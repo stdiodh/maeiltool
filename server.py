@@ -112,7 +112,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if p.startswith("/assets/") or p.startswith("/og/"):
             self.send_header("Cache-Control", "public, max-age=604800")       # 주소에 ?v=가 붙어 바뀌면 새로 받음
         elif not p.startswith("/api/"):
-            self.send_header("Cache-Control", "public, max-age=300, s-maxage=300")
+            self.send_header("Cache-Control", "public, no-cache")   # 페이지는 매번 새로 확인 (고친 내용이 새로고침 한 번에 보이게). 파일 주소에 버전이 붙어 있어 부담 적음
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         # 다른 사이트가 이 페이지를 틀에 넣어 속이는 것(클릭재킹)과 스크립트 기준 주소 바꿔치기를 막음. 광고는 그대로 동작
