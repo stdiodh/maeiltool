@@ -63,7 +63,8 @@ def layout(p):
         alts = (f'<link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}">'
                 f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}">')
     og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d}'
-    head_ads = "" if p.get("noindex") else (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
+    # 애드센스 사이트 확인: 공식 확인 방법인 메타 태그도 함께 둠 (광고 코드만으로도 되지만 확인이 더 확실해짐)
+    head_ads = "" if p.get("noindex") else (f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
                 if ADSENSE_CLIENT else "")
     nav = "".join(f'<a href="{h}"{" aria-current=page" if p.get("section") == h else ""}>{t}</a>' for h, t in (NAV_EN if en else NAV))
     crumbs = ""
