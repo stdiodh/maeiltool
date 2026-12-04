@@ -3,7 +3,8 @@
   const {$, comma, saveState, loadState} = T;
   const s = loadState(), b = $('#birth'), base = $('#base');
   const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  b.value = s.b || '1995-05-15'; base.value = s.d || iso(new Date());
+  b.value = s.b || b.dataset.def || '1995-05-15';   // 출생 연도별 페이지는 그 해로 채워 둠
+  base.value = s.d || iso(new Date());
   const ZODIAC = ['원숭이', '닭', '개', '돼지', '쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양'];
   const STARS = [[120, '염소자리'], [219, '물병자리'], [321, '물고기자리'], [420, '양자리'], [521, '황소자리'], [621, '쌍둥이자리'],
                  [723, '게자리'], [823, '사자자리'], [923, '처녀자리'], [1023, '천칭자리'], [1122, '전갈자리'], [1222, '사수자리'], [1232, '염소자리']];

@@ -4,12 +4,15 @@ from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVI
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
 from content_en import EN_TOOLS, en_home, SITE_NAME_EN
-from amounts import salary_pages, SALARY_AMOUNTS, salary_path, man_label
+from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from content import SALARY
+from daily import AGE
 # 계산기 설명 끝에 금액·연도별 페이지로 가는 길을 둠 (검색엔진이 따라 들어올 수 있게)
 SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
                       "".join(f'<a href="{salary_path(m)}">{man_label(m)}</a>' for m in SALARY_AMOUNTS if m % 500 == 0 or m in (2400, 2800, 3200, 3800, 4200)) +
                       '<a href="/calc/salary-table/">전체 표</a></div>')
+AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
+                   "".join(f'<a href="{age_path(y)}">{y}년생</a>' for y in reversed(BIRTH_YEARS)) + '</div>')
 from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
 
 ROOT = pathlib.Path(__file__).parent
@@ -143,7 +146,7 @@ def tool_page(t, group, crumbs, app):
     ALL = CALCS + LIFE + DAILY + PLAY + TOOLS
     others = [x for x in group if x is not t][:4] + ([] if en else [x for x in ALL if x not in group][:2])
     nxt = ""
-    key = t.get("base_slug", t["slug"])   # 금액별 페이지는 원래 계산기와 같은 이어서 쓰기
+    key = t.get("base_slug", t["slug"])   # 금액·연도별 페이지는 원래 계산기와 같은 이어서 쓰기
     if not en and key in NEXT:   # 결과를 본 뒤 바로 이어서 쓸 도구
         by = {x["slug"]: x for x in ALL}
         nxt = ('<nav class="next-tools" aria-label="이어서 쓰기"><b>이어서 쓰기 좋은 도구</b><div>' +
@@ -272,8 +275,9 @@ def main():
     pages += [tool_page(t, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in DAILY]
     pages += [tool_page(t, PLAY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in PLAY]
     pages.append(salary_table_page(ad) | {"section": "/calc/"})
-    # 사람들이 그대로 검색하는 값별 페이지 (연봉 3000 실수령액)
+    # 사람들이 그대로 검색하는 값별 페이지 (연봉 3000 실수령액, 1995년생 나이)
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기"), ("/calc/salary/", "연봉 실수령액")], "FinanceApplication") | {"section": "/calc/"} for t in salary_pages()]
+    pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기"), ("/calc/age/", "만 나이")], "UtilitiesApplication") | {"section": "/calc/"} for t in age_pages(NOW.date())]
     pages.append(en_home() | {"alt": "/"})
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS]
     if rates:

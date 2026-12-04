@@ -1,6 +1,8 @@
-# 사람들이 그대로 검색하는 값마다 만든 개별 페이지 ("연봉 3000 실수령액")
+# 사람들이 그대로 검색하는 값마다 만든 개별 페이지 ("연봉 3000 실수령액", "1995년생 나이")
 # 숫자만 바꾼 껍데기가 되지 않도록, 페이지마다 그 값으로 실제 계산한 표와 비교를 넣는다.
+import datetime
 from content import SALARY, _salary, money_field, seg, stepper
+from daily import AGE
 
 MIN_WAGE = 10320            # 2026 최저시급
 MIN_HOURS = 209             # 주 40시간 + 주휴 기준 월 소정근로시간
@@ -94,3 +96,63 @@ def salary_page(man):
 
 def salary_pages():
     return [salary_page(x) for x in SALARY_AMOUNTS]
+
+# ---------- 출생 연도별 나이 ----------
+BIRTH_YEARS = list(range(1960, 2021))
+ZODIAC = ["원숭이", "닭", "개", "돼지", "쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양"]
+GAN = "경신임계갑을병정무기"
+JI = "신유술해자축인묘진사오미"
+
+def age_path(y):
+    return f"/calc/age/{y}/"
+
+def pension_age(y):
+    """국민연금 노령연금 수령 시작 나이 (출생 연도별)"""
+    return 60 if y <= 1952 else 61 if y <= 1956 else 62 if y <= 1960 else 63 if y <= 1964 else 64 if y <= 1968 else 65
+
+def age_page(y, today):
+    t = today.year
+    after, before = t - y, t - y - 1
+    yy = y % 100
+    near = [x for x in BIRTH_YEARS if abs(x - y) <= 4 and x != y]
+    ani = ZODIAC[y % 12]
+    ganji = GAN[y % 10] + JI[y % 12]
+    school = y + 7              # 초등학교 입학 (만 6세가 된 다음 해 3월)
+    events = [("초등학교 입학", school), ("중학교 입학", school + 6), ("고등학교 입학", school + 9),
+              ("고등학교 졸업·대학 입학 (재수 없이)", school + 12), ("술·담배 살 수 있는 해 (연 나이 19세)", y + 19),
+              ("국민연금 받기 시작하는 해", y + pension_age(y))]
+    rows = "".join(f"<tr><td>{k}</td><td>{v}년</td><td>{'지남' if v < t else '올해' if v == t else f'{v - t}년 뒤'}</td></tr>" for k, v in events)
+    content = f"""
+<h2>{y}년생은 {t}년에 몇 살?</h2>
+<p>{t}년 기준 {y}년생의 만 나이는 <b>올해 생일이 지났으면 {after}세</b>, <b>아직 생일 전이면 {before}세</b>입니다. 연 나이(현재 연도 − 출생 연도)는 {after}세, 예전 방식의 세는 나이는 {after + 1}세입니다.</p>
+<div class="tscroll"><table>
+<tr><th>구분</th><th>{y}년생 ({t}년)</th></tr>
+<tr><td>만 나이 (생일 지남)</td><td><b>{after}세</b></td></tr>
+<tr><td>만 나이 (생일 전)</td><td><b>{before}세</b></td></tr>
+<tr><td>연 나이</td><td>{after}세</td></tr>
+<tr><td>세는 나이</td><td>{after + 1}세</td></tr>
+<tr><td>띠</td><td>{ani}띠 ({ganji}년)</td></tr>
+<tr><td>학번 (재수 없이 입학 시)</td><td>{(school + 12) % 100:02d}학번</td></tr></table></div>
+<p class="note">띠는 설날(또는 입춘)에 바뀐다고 보는 경우가 많아, 1~2월생은 한 해 앞 띠일 수 있습니다. 1~2월생은 예전 '빠른 년생'으로 한 해 일찍 입학했을 수 있습니다.</p>
+<h2>{y}년생의 주요 연도</h2>
+<div class="tscroll"><table><tr><th>일</th><th>연도</th><th>{t}년 기준</th></tr>{rows}</table></div>
+<p>초등학교는 만 6세가 된 해의 다음 해 3월에 입학합니다. 국민연금 노령연금은 출생 연도에 따라 받기 시작하는 나이가 다르며, {y}년생은 만 {pension_age(y)}세부터입니다.</p>
+<h2>다른 출생 연도 보기</h2>
+<div class="related">{"".join(f'<a href="{age_path(x)}">{x}년생</a>' for x in near)}</div>
+"""
+    faq = [(f"{y}년생은 {t}년에 만 몇 살인가요?", f"생일이 지났으면 만 {after}세, 생일 전이면 만 {before}세입니다. 정확한 나이는 위 계산기에 생년월일을 넣으면 바로 나옵니다."),
+           (f"{y}년생은 무슨 띠인가요?", f"{ganji}년, {ani}띠입니다. 다만 1~2월생은 설날 전이면 한 해 앞 띠로 보기도 합니다.")]
+    ui = AGE["ui"].replace('<input type="date" id="birth">', f'<input type="date" id="birth" data-def="{y}-01-01">', 1)
+    return dict(
+        slug=f"age-{y}", path=age_path(y), short=f"{y}년생 나이", icon="🎂", blurb=f"{t}년 만 {before}~{after}세",
+        title=f"{y}년생 나이 – {t}년 만 나이 {after}세(생일 전 {before}세), {ani}띠, {yy:02d}년생",
+        h1=f"{y}년생 나이 ({t}년 기준)",
+        desc=f"{y}년생({yy:02d}년생)은 {t}년에 생일이 지났으면 만 {after}세, 생일 전이면 만 {before}세입니다. 연 나이·띠·학번과 초등학교 입학·국민연금 수령 연도까지 확인하세요.",
+        lead=f"{y}년생은 {t}년에 <b>만 {after}세</b>(생일 전이면 {before}세)입니다. 아래 생년월일의 월·일을 내 생일로 바꾸면 정확히 계산합니다.",
+        og_big=f"{y}년생 나이", og_small=f"{t}년 만 {after}세 · {ani}띠",
+        scripts=AGE["scripts"], ui=ui, content=content, faq=faq, base_slug="age",
+    )
+
+def age_pages(today=None):
+    today = today or datetime.date.today()
+    return [age_page(y, today) for y in BIRTH_YEARS]
