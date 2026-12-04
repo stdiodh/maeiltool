@@ -8,6 +8,8 @@ GIF_SLOTS = threading.BoundedSemaphore(2)      # 동시에 2건까지만 변환
 FFMPEG = "/opt/homebrew/bin/ffmpeg"
 ORIGINS = ("https://maeiltool.com", "http://127.0.0.1:8090", "http://localhost:8090")
 HOURLY = 30                                   # 한 사람(IP)당 시간당 GIF 변환 횟수
+UPLOAD_SECONDS = 300                          # 영상 업로드에 허용하는 최대 시간
+MAX_CONN = 512                                # 동시에 처리하는 연결 수 상한 (연결 폭주로 서버가 멈추지 않게)
 _hits, _busy, _lock = collections.defaultdict(list), set(), threading.Lock()
 EN = {'없는 주소입니다.': 'Not found.',
       '50MB 이하 영상만 변환할 수 있습니다.': 'Videos up to 50MB only.',
@@ -15,7 +17,9 @@ EN = {'없는 주소입니다.': 'Not found.',
       '변환 시간이 너무 오래 걸립니다. 길이나 크기를 줄여 보세요.': 'Conversion took too long. Try a shorter clip or smaller size.',
       '이 영상은 변환하지 못했습니다. 시작 시간이 영상 길이 안에 있는지 확인하세요.': 'Could not convert this video. Check that the start time is within the video.',
       '변환 횟수가 많습니다. 잠시 후 다시 시도하세요.': 'Too many conversions. Please try again later.',
-      '이 사이트에서만 쓸 수 있습니다.': 'Only available on this site.'}
+      '이 사이트에서만 쓸 수 있습니다.': 'Only available on this site.',
+      '업로드가 너무 오래 걸립니다. 다시 시도하세요.': 'The upload took too long. Please try again.',
+      '업로드가 중간에 끊겼습니다. 다시 시도하세요.': 'The upload was interrupted. Please try again.'}
 
 HITS_LOG = pathlib.Path(__file__).parent / "logs" / "hits.jsonl"
 HIT_HOURLY = 120                              # 한 사람(IP)당 시간당 방문 기록 수
@@ -110,7 +114,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
         origin = self.headers.get("Origin")
-        if origin and origin not in ORIGINS:          # 다른 사이트가 이 변환기를 가져다 쓰는 것 차단
+        if origin not in ORIGINS:                     # 다른 사이트·스크립트가 이 변환기를 가져다 쓰는 것 차단 (브라우저는 항상 Origin을 보냄)
             return self.fail(403, "이 사이트에서만 쓸 수 있습니다.")
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = 0
@@ -170,17 +174,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except ValueError: return d
         start, dur = num("start", 0, 0, 36000), num("dur", 3, 0.5, 15)
         width, fps = int(num("width", 480, 160, 640)), int(num("fps", 15, 5, 20))
-        if not GIF_SLOTS.acquire(timeout=30):
-            return self.fail(503, "지금 변환 요청이 많습니다. 잠시 후 다시 시도하세요.")
-        try:
-            with tempfile.TemporaryDirectory(prefix="gif-") as d:
-                src, out = os.path.join(d, "in"), os.path.join(d, "out.gif")
-                left = n
-                with open(src, "wb") as f:
-                    while left:
-                        chunk = self.rfile.read(min(1 << 20, left))
-                        if not chunk: break
-                        f.write(chunk); left -= len(chunk)
+        with tempfile.TemporaryDirectory(prefix="gif-") as d:
+            src, out = os.path.join(d, "in"), os.path.join(d, "out.gif")
+            # 업로드를 먼저 다 받은 뒤에 변환 자리를 잡음: 아주 느리게 보내며 자리를 붙잡는 공격 차단
+            left, deadline = n, time.time() + UPLOAD_SECONDS
+            with open(src, "wb") as f:
+                while left:
+                    if time.time() > deadline:
+                        return self.fail(408, "업로드가 너무 오래 걸립니다. 다시 시도하세요.")
+                    chunk = self.rfile.read1(min(1 << 20, left))
+                    if not chunk: break
+                    f.write(chunk); left -= len(chunk)
+            if left:
+                return self.fail(400, "업로드가 중간에 끊겼습니다. 다시 시도하세요.")
+            if not GIF_SLOTS.acquire(timeout=30):
+                return self.fail(503, "지금 변환 요청이 많습니다. 잠시 후 다시 시도하세요.")
+            try:
                 vf = (f"fps={fps},scale={width}:-2:flags=lanczos,split[a][b];"
                       f"[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle")
                 cmd = [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{dur:.2f}",
@@ -196,8 +205,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 data = pathlib.Path(out).read_bytes()
                 try: log_hit({"t": int(time.time()), "p": "/api/gif", "k": "gif"})
                 except OSError: pass
-        finally:
-            GIF_SLOTS.release()
+            finally:
+                GIF_SLOTS.release()
         self.send_response(200)
         self.send_header("Content-Type", "image/gif")
         self.send_header("Content-Length", str(len(data)))
@@ -221,7 +230,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    _slots = threading.BoundedSemaphore(MAX_CONN)
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):   # 연결이 너무 많으면 새 연결은 바로 끊음
+            self.shutdown_request(request); return
+        try: super().process_request(request, client_address)
+        except Exception: self._slots.release(); raise
+
+    def process_request_thread(self, request, client_address):
+        try: super().process_request_thread(request, client_address)
+        finally: self._slots.release()
 
 if __name__ == "__main__":
+    import resource   # 기본 파일 열기 한도(256)로는 연결이 조금만 몰려도 새 접속을 못 받음
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (min(4096, hard), hard))
     print(f"http://127.0.0.1:{PORT}")
     Server(("127.0.0.1", PORT), Handler).serve_forever()
