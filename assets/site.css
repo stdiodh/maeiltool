@@ -319,3 +319,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 타자 연습 기록 세 칸은 폰에서도 한 줄로 (두 줄로 갈라지면 눈이 분산됨) */
 #live.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 #live .stat small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 광고 정책: 광고와 버튼·링크 사이를 충분히 띄우고, 고정 결과 막대가 PC 옆 광고를 가리지 않게 */
+.ad-top:has(ins[data-ad-status=filled]){margin-top:40px}
+@media (min-width:1040px){.peek{display:none}}

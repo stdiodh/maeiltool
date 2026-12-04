@@ -155,11 +155,12 @@ def tool_page(t, group, crumbs, app):
         nxt = ('<nav class="next-tools" aria-label="Try next"><b>Try next</b><div>' +
                "".join(f'<a href="{x["path"]}">{x["icon"]} {esc(x["short"])}</a>' for x in t["next"]) + '</div></nav>')
     meta = "" if en else f' data-tool="{t["path"]}" data-icon="{t["icon"]}" data-short="{esc(t["short"])}"'
-    # 연달아 누르는 게임·타자 연습은 버튼 바로 아래에 광고를 두지 않음 (잘못 누름 방지)
-    top = "" if t["slug"] in ("reaction", "typing", "en-reaction", "en-typing") else ad("top", en)
+    # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
+    game = t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing")
+    top = "" if game else ad("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + ad("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
-            f'<aside class="side">{related_html(others[:6], en)}{ad("side", en)}</aside></div>')
+            f'<aside class="side">{related_html(others[:6], en)}{"" if game else ad("side", en)}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
 
 def tiles(items):
