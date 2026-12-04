@@ -1,0 +1,16 @@
+# 빌드 결과·가상환경
+dist/
+dist.new/
+.venv/
+__pycache__/
+*.pyc
+# 실행 기록
+logs/
+*.log
+# 매일 받아오는 환율 (fetch_rates.py가 만듦)
+data/rates.json
+data/history.json
+# 로컬 비밀값
+.env
+*.pem
+.DS_Store
