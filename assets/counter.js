@@ -23,6 +23,7 @@
       $('#meter i').style.width = Math.min(100, all / limit * 100) + '%';
       lf.className = all > limit ? 'over-msg' : ''; lf.textContent = all > limit ? L(`${comma(all - limit)}자 초과`, `${comma(all - limit)} over`) : L(`${comma(limit - all)}자 남음`, `${comma(limit - all)} left`);
     } else { m.hidden = true; lf.textContent = ''; }
+    document.querySelectorAll('[data-lim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lim === String(limit || '') ? 'true' : 'false'));   // 고른 목표 표시
     try { localStorage.setItem(KEY, s); } catch (e) {}
   }
   ta.addEventListener('input', run); lim.addEventListener('input', run);

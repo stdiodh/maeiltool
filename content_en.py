@@ -111,12 +111,13 @@ EN_COUNTER = dict(
     lead="Paste or type your text to see <b>characters, words and bytes</b> instantly. Your text stays on this device.",
     og_big="Word counter", og_small="Characters · words · limit tracker",
     scripts=["counter.js"],
-    ui=('<div class="field" style="margin-bottom:8px"><label for="txt" class="sr">Your text</label><div class="inp"><textarea id="txt" placeholder="Type or paste your text here"></textarea></div></div>'
-        + '<div class="live" aria-live="polite"><span><b id="l-all">0</b> characters <span class="sub">· <span id="l-ns">0</span> without spaces</span></span><span id="left"></span></div>'
-          '<div class="meter" id="meter" hidden><i></i></div>'
-        + '<div class="btns"><button class="btn" id="copy">Copy</button><button class="btn ghost" id="trim">Clean spaces</button><button class="btn ghost" id="clear">Clear</button></div>'
-        + '<div class="field" style="margin-top:16px"><label for="lim">Character limit</label><div class="inp"><input id="lim" inputmode="numeric" placeholder="e.g. 280"></div>'
-          '<div class="chips"><button class="chip" data-lim="160">160 (SMS)</button><button class="chip" data-lim="280">280 (X)</button><button class="chip" data-lim="2200">2,200 (Instagram)</button><button class="chip" data-lim="">None</button></div></div>'
+    ui=('<div class="cbar"><div class="live" aria-live="polite"><span><b id="l-all">0</b> characters <span class="sub">· <span id="l-ns">0</span> without spaces</span></span><span id="left"></span></div>'
+          '<div class="cacts"><button type="button" class="mini" id="copy">Copy</button><button type="button" class="mini" id="clear">Clear</button></div>'
+          '<div class="meter" id="meter" hidden><i></i></div></div>'
+        + '<div class="field" style="margin-bottom:10px"><label for="txt" class="sr">Your text</label><div class="inp"><textarea id="txt" class="doc" placeholder="Type or paste your text here"></textarea></div></div>'
+        + '<div class="goal"><label for="lim">Limit</label><div class="chips"><button class="chip" data-lim="160">160 SMS</button><button class="chip" data-lim="280">280 X</button><button class="chip" data-lim="2200">2,200 Instagram</button><button class="chip" data-lim="">None</button></div>'
+          '<div class="inp goal-in"><input id="lim" inputmode="numeric" autocomplete="off" placeholder="Custom"></div>'
+          '<button type="button" class="mini" id="trim">Clean spaces</button></div>'
         + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>Characters</small><b id="c-all">0</b></div><div class="stat"><small>No spaces</small><b id="c-ns">0</b></div>'
           '<div class="stat"><small>Words</small><b id="c-w">0</b></div><div class="stat"><small>Bytes (UTF-8)</small><b id="c-b3">0</b></div>'
           '<div class="stat"><small>Lines / paragraphs</small><b id="c-l">0</b></div><div class="stat" hidden><b id="c-b2">0</b></div></div>'),

@@ -326,3 +326,24 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 숫자는 크게, 글은 읽기 좋은 크기로. 입력칸 글씨는 16px 이상이어야 아이폰이 확대하지 않음 */
 .col>.card .inp input:not([inputmode=numeric]):not([inputmode=decimal]):not([type=date]){font-size:17px;font-weight:500;padding:14px}
 .col>.card .inp textarea{font-size:16px;font-weight:400;line-height:1.6;padding:12px 14px}
+.col>.card .inp textarea.doc{font-size:16px;font-weight:400;line-height:1.65;height:clamp(200px,40svh,420px);min-height:0;resize:vertical}
+@media (min-width:720px){.col>.card .inp textarea.doc{height:clamp(260px,46vh,460px)}}
+.cbar{position:sticky;top:61px;z-index:5;background:var(--card);margin:-8px -6px 10px;padding:8px 6px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;border-bottom:1px solid var(--line)}
+.cbar .live{gap:2px 10px}
+.cbar .live b{font-size:24px}
+.cbar .meter{grid-column:1/-1;margin:0}
+.cacts{display:flex;gap:6px}
+.mini{font:inherit;font-size:14.5px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
+.mini:hover{border-color:var(--pri)}
+#copy.mini{background:var(--pri);border-color:var(--pri);color:#fff}
+.goal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.goal>label{font-size:14.5px;font-weight:700;color:var(--sub)}
+.goal .chips{margin:0;gap:6px}
+.col>.card .goal .chip{min-height:36px;font-size:14px;padding:0 11px}
+.goal-in{width:104px;position:relative}
+.col>.card .goal-in input{font-size:16px;padding:8px 30px 8px 10px;min-height:38px}
+.col>.card .goal-in .unit{font-size:14px;right:10px}
+.goal #trim{margin-left:auto}
+.col>.card .stats .stat{padding:8px 10px}
+.col>.card .stats .stat b{font-size:18px}
+.chip[aria-pressed=true]{background:var(--pri-weak);border-color:var(--pri);color:var(--pri-text)}

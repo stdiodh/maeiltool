@@ -253,12 +253,13 @@ COUNTER = dict(
     lead="글을 붙여 넣으면 <b>공백 포함·제외 글자수</b>와 바이트를 바로 셉니다. 글은 이 기기에만 임시로 저장됩니다.",
     og_big="글자수 세기", og_small="자소서 · 공백 포함/제외 · 바이트",
     scripts=["counter.js"],
-    ui=('<div class="field" style="margin-bottom:8px"><label for="txt" class="sr">글 입력</label><div class="inp"><textarea id="txt" placeholder="여기에 글을 입력하거나 붙여 넣으세요"></textarea></div></div>'
-        + '<div class="live" aria-live="polite"><span><b id="l-all">0</b>자 <span class="sub">· 공백 제외 <span id="l-ns">0</span>자</span></span><span id="left"></span></div>'
-          '<div class="meter" id="meter" hidden><i></i></div>'
-        + '<div class="btns"><button class="btn" id="copy">복사</button><button class="btn ghost" id="trim">공백 정리</button><button class="btn ghost" id="clear">지우기</button></div>'
-        + '<div class="field" style="margin-top:16px"><label for="lim">목표 글자수 (공백 포함)</label><div class="inp"><input id="lim" class="has-unit" inputmode="numeric" placeholder="예: 1000"><span class="unit">자</span></div>'
-          '<div class="chips"><button class="chip" data-lim="500">500자</button><button class="chip" data-lim="1000">1,000자</button><button class="chip" data-lim="1500">1,500자</button><button class="chip" data-lim="2000">2,000자</button><button class="chip" data-lim="">없음</button></div></div>'
+    ui=('<div class="cbar"><div class="live" aria-live="polite"><span><b id="l-all">0</b>자 <span class="sub">· 공백 제외 <span id="l-ns">0</span>자</span></span><span id="left"></span></div>'
+          '<div class="cacts"><button type="button" class="mini" id="copy">복사</button><button type="button" class="mini" id="clear">지우기</button></div>'
+          '<div class="meter" id="meter" hidden><i></i></div></div>'
+        + '<div class="field" style="margin-bottom:10px"><label for="txt" class="sr">글 입력</label><div class="inp"><textarea id="txt" class="doc" placeholder="여기에 글을 입력하거나 붙여 넣으세요"></textarea></div></div>'
+        + '<div class="goal"><label for="lim">목표 글자수</label><div class="chips"><button class="chip" data-lim="500">500</button><button class="chip" data-lim="1000">1,000</button><button class="chip" data-lim="1500">1,500</button><button class="chip" data-lim="2000">2,000</button><button class="chip" data-lim="">없음</button></div>'
+          '<div class="inp goal-in"><input id="lim" class="has-unit" inputmode="numeric" autocomplete="off" placeholder="직접"><span class="unit">자</span></div>'
+          '<button type="button" class="mini" id="trim">공백 정리</button></div>'
         + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>공백 포함</small><b id="c-all">0</b></div><div class="stat"><small>공백 제외</small><b id="c-ns">0</b></div>'
           '<div class="stat"><small>단어</small><b id="c-w">0</b></div><div class="stat"><small>바이트 (한글 2)</small><b id="c-b2">0</b></div>'
           '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div>'),
