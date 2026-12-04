@@ -125,7 +125,7 @@
   }
   const box = document.getElementById('recent');
   if (box && rec.length) {
-    box.querySelector('div').replaceChildren(...rec.filter(r => typeof r.p === 'string' && r.p.startsWith('/')).map(r => {
+    box.querySelector('div').replaceChildren(...rec.filter(r => typeof r.p === 'string' && /^\/[a-z0-9][a-z0-9\/-]*$/.test(r.p)).map(r => {
       const a = document.createElement('a'); a.href = r.p; a.textContent = `${r.i || ''} ${r.s || ''}`.trim(); return a;
     }));
     box.hidden = false;
