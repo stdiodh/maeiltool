@@ -11,7 +11,7 @@ ADSENSE_SLOTS = {"top": "", "mid": "", "side": ""}   # top: 결과 아래, mid: 
 # 광고 위치를 점선 상자로 미리 보기 (개발용). ADS_PREVIEW=1 python3 build.py
 ADS_PREVIEW = os.environ.get("ADS_PREVIEW") == "1"
 # 문의 이메일 (소개·개인정보처리방침 페이지에 표시)
-CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "")
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "contact@maeiltool.com")
 # 서버 포트
 PORT = int(os.environ.get("PORT", "8090"))
 
