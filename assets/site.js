@@ -135,6 +135,11 @@
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
   try { if (!navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
+  // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 완료(엔터)를 누르면 키보드를 내려 결과가 보이게
+  const isNum = el => el && el.tagName === 'INPUT' && /^(numeric|decimal)$/.test(el.inputMode);
+  document.addEventListener('focusin', e => { if (isNum(e.target) && e.target.value) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && isNum(e.target)) { e.preventDefault(); e.target.blur(); } });
+  document.querySelectorAll('input[inputmode=numeric],input[inputmode=decimal]').forEach(el => { if (!el.enterKeyHint) el.enterKeyHint = 'done'; });
   // 홈 검색: 입력하는 대로 도구를 걸러 보여 줌
   const q = document.getElementById('tool-q');
   if (q) {
