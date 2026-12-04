@@ -131,4 +131,6 @@
   // 홈 화면에 추가하면 앱처럼 열리고, 한 번 본 페이지는 인터넷이 끊겨도 열림
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
+  try { if (!navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
 })();

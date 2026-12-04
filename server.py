@@ -1,5 +1,5 @@
 """정적 페이지(dist/)를 내보내고 /api/gif 변환만 처리하는 작은 서버. python3 server.py"""
-import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections
+import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, secrets, re, datetime
 from config import PORT
 
 DIST = pathlib.Path(__file__).parent / "dist"
@@ -16,6 +16,26 @@ EN = {'없는 주소입니다.': 'Not found.',
       '이 영상은 변환하지 못했습니다. 시작 시간이 영상 길이 안에 있는지 확인하세요.': 'Could not convert this video. Check that the start time is within the video.',
       '변환 횟수가 많습니다. 잠시 후 다시 시도하세요.': 'Too many conversions. Please try again later.',
       '이 사이트에서만 쓸 수 있습니다.': 'Only available on this site.'}
+
+HITS_LOG = pathlib.Path(__file__).parent / "logs" / "hits.jsonl"
+HIT_HOURLY = 120                              # 한 사람(IP)당 시간당 방문 기록 수
+BOT = re.compile(r"bot|crawl|spider|slurp|headless", re.I)
+MOBILE = re.compile(r"Mobi|Android|iPhone|iPad", re.I)
+KST = datetime.timezone(datetime.timedelta(hours=9))
+_hit_ips, _salt, _log_lock = collections.defaultdict(list), ["", ""], threading.Lock()
+
+def visitor_id(ip, ua):
+    # 같은 날 같은 방문자를 구분만 하고, IP·브라우저 원본은 남기지 않음. 임의값은 메모리에만 두고 한국 시간 자정마다 바꿈
+    today = datetime.datetime.now(KST).strftime("%Y%m%d")
+    with _lock:
+        if _salt[0] != today: _salt[0], _salt[1] = today, secrets.token_hex(16)
+        salt = _salt[1]
+    return hashlib.sha256((salt + ip + ua).encode()).hexdigest()[:16]
+
+def log_hit(rec):
+    with _log_lock:
+        HITS_LOG.parent.mkdir(exist_ok=True)
+        with open(HITS_LOG, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 def client_ip(h):
     # Cloudflare 터널을 거친 요청은 실제 방문자 IP가 이 헤더에 들어 있음 (서버는 127.0.0.1에만 열려 있음)
@@ -85,6 +105,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == "/api/hit":
+            return self.hit()
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
         origin = self.headers.get("Origin")
@@ -106,6 +128,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.convert(u, n)
         finally:
             with _lock: _busy.discard(ip)
+
+    def hit(self):
+        # 방문 기록 (sendBeacon). 응답은 항상 204, 잘못된 요청은 조용히 버림
+        try:
+            ua = self.headers.get("User-Agent", "")
+            try: n = int(self.headers.get("Content-Length") or 0)
+            except ValueError: n = -1
+            if self.headers.get("Origin") not in ORIGINS or not 0 < n <= 2048 or not ua or BOT.search(ua):
+                return
+            body = self.rfile.read(n)
+            ip, now = client_ip(self), time.time()
+            with _lock:
+                if len(_hit_ips) > 20000: _hit_ips.clear()
+                hits = _hit_ips[ip] = [t for t in _hit_ips[ip] if now - t < 3600]
+                if len(hits) >= HIT_HOURLY: return
+                hits.append(now)
+            d = json.loads(body)
+            p = d.get("p") if isinstance(d, dict) else None
+            if not isinstance(p, str) or not p.startswith("/"): return
+            r = d.get("r") if isinstance(d.get("r"), str) else ""
+            host = (urllib.parse.urlparse(r).hostname or "")[:100] if r else ""
+            if host == "maeiltool.com" or host.endswith(".maeiltool.com") or host in ("127.0.0.1", "localhost"): host = ""
+            c = self.headers.get("CF-IPCountry", "")
+            log_hit({"t": int(now), "p": p[:200], "r": host, "v": visitor_id(ip, ua), "m": int(bool(MOBILE.search(ua))),
+                     "c": c if re.fullmatch(r"[A-Z0-9]{2}", c) else ""})
+        except Exception:
+            pass
+        finally:
+            self.send_response(204)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close")   # 읽지 않고 버린 본문이 다음 요청과 섞이지 않게
+            self.end_headers()
+            self.close_connection = True
 
     def convert(self, u, n):
         q = urllib.parse.parse_qs(u.query)
@@ -138,6 +194,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if r.returncode or not os.path.exists(out) or os.path.getsize(out) == 0:
                     return self.fail(422, "이 영상은 변환하지 못했습니다. 시작 시간이 영상 길이 안에 있는지 확인하세요.")
                 data = pathlib.Path(out).read_bytes()
+                try: log_hit({"t": int(time.time()), "p": "/api/gif", "k": "gif"})
+                except OSError: pass
         finally:
             GIF_SLOTS.release()
         self.send_response(200)
