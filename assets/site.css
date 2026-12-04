@@ -164,11 +164,15 @@ details p{margin:0 0 12px;color:var(--sub);max-width:72ch}
   .side .related{grid-template-columns:1fr}
 }
 /* ads */
-.ad{margin:32px 0;min-height:120px;text-align:center}
+/* 광고가 실제로 채워졌을 때만 자리를 차지함 (승인 전·광고 차단 시 빈 공간 없음) */
+.ad{text-align:center}
+.ad .ad-label{display:none}
+.ad:has(ins[data-ad-status=filled]){margin:32px 0}
+.ad:has(ins[data-ad-status=filled]) .ad-label{display:block}
 .ad:has(ins[data-ad-status=unfilled]){display:none}
-.ad-side{margin:24px 0 0;min-height:250px}
+.ad-side:has(ins[data-ad-status=filled]){margin:24px 0 0}
 @media (max-width:1039px){.ad-side{display:none}}
-.ad.preview{display:grid;place-items:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;min-height:120px}
+.ad.preview{margin:32px 0;display:grid;place-items:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;min-height:120px}
 .ad-label{font-size:11px;color:var(--muted);margin-bottom:2px}
 /* footer */
 footer{border-top:1px solid var(--line);padding:28px 0 48px;font-size:14.5px;color:var(--muted)}
