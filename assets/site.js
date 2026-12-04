@@ -83,13 +83,15 @@
   // 결과가 화면 아래에 있으면 하단에 요약 막대를 띄움 (모바일에서 스크롤 없이 결과 확인)
   document.addEventListener('DOMContentLoaded', () => {
     const out = W.$('#out'); if (!out || !('IntersectionObserver' in window)) return;
-    const bar = document.createElement('button'); bar.className = 'peek'; bar.type = 'button';
+    const bar = document.createElement('button'); bar.className = 'peek'; bar.type = 'button'; bar.setAttribute('aria-hidden', 'true'); bar.tabIndex = -1;
     document.body.appendChild(bar);
     let below = false;
     const upd = () => {
       const k = W.$('.k', out), b = W.$('.big', out);
       bar.replaceChildren(Object.assign(document.createElement('span'), {textContent: k ? k.textContent : W.L('결과', 'Result')}), Object.assign(document.createElement('b'), {textContent: b ? b.textContent : ''}));
-      bar.classList.toggle('show', below && !out.hidden && !!(b && b.textContent));
+      const on = below && !out.hidden && !!(b && b.textContent);
+      bar.classList.toggle('show', on);
+      bar.setAttribute('aria-hidden', !on); bar.tabIndex = on ? 0 : -1;   // 숨어 있을 땐 키보드·스크린리더가 지나치게
     };
     new IntersectionObserver(([e]) => { below = e.intersectionRatio < 0.4 && e.boundingClientRect.top > 0; upd(); }, {threshold: [0, 0.4, 1]}).observe(out);
     new MutationObserver(upd).observe(out, {subtree: true, childList: true, characterData: true, attributes: true});
