@@ -15,3 +15,5 @@ data/history.json
 *.pem
 .DS_Store
 data/lastmod.json
+# 운영자 본인 IP 목록
+data/exclude_ips.txt

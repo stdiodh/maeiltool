@@ -133,8 +133,23 @@
   // 홈 화면에 추가하면 앱처럼 열리고, 한 번 본 페이지는 인터넷이 끊겨도 열림
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // 내 방문 집계 제외: 주소 끝에 #notrack 을 붙여 열면 이 기기(브라우저)의 방문을 세지 않음, #track 이면 다시 셈
+  const NT = 'maeiltool.notrack';
+  let noTrack = false;
+  try {
+    if (location.hash === '#notrack' || location.hash === '#track') {
+      if (location.hash === '#notrack') localStorage.setItem(NT, '1'); else localStorage.removeItem(NT);
+      history.replaceState(null, '', location.pathname + location.search);
+      W.toast(localStorage.getItem(NT) ? W.L('이 기기의 방문은 이제 통계에 넣지 않습니다', 'Visits from this device are no longer counted') : W.L('이 기기의 방문을 다시 통계에 넣습니다', 'Visits from this device are counted again'));
+    }
+    noTrack = localStorage.getItem(NT) === '1';
+  } catch (e) {}
+  if (noTrack) {   // 켜져 있는지 바닥글에서 바로 보이게
+    const f = document.querySelector('footer nav');
+    if (f) { const a = document.createElement('a'); a.href = '#track'; a.textContent = W.L('내 방문 집계 제외 중 (해제)', 'Not counting my visits (undo)'); a.addEventListener('click', e => { e.preventDefault(); location.hash = 'track'; location.reload(); }); f.append(a); }
+  }
   // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
-  try { if (!navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
+  try { if (!noTrack && !navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
   // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 완료(엔터)를 누르면 키보드를 내려 결과가 보이게
   const isNum = el => el && el.tagName === 'INPUT' && /^(numeric|decimal)$/.test(el.inputMode);
   document.addEventListener('focusin', e => { if (isNum(e.target) && e.target.value) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });

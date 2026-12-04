@@ -1,5 +1,5 @@
 """정적 페이지(dist/)를 내보내고 /api/gif 변환만 처리하는 작은 서버. python3 server.py"""
-import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, secrets, re, datetime
+import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, secrets, re, datetime, ipaddress
 from config import PORT
 
 DIST = pathlib.Path(__file__).parent / "dist"
@@ -49,6 +49,46 @@ def log_hit(rec):
         _global[1] += 1
         HITS_LOG.parent.mkdir(exist_ok=True)
         with open(HITS_LOG, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+# 운영자 본인 IP: 이 주소에서 온 방문은 통계에 넣지 않음. 저장소에 올리지 않는 파일(data/exclude_ips.txt)에 한 줄에 하나씩, 192.168.0.0/24 같은 범위도 됨
+EXCLUDE_FILE = pathlib.Path(__file__).parent / "data" / "exclude_ips.txt"
+_excl = {"mtime": None, "nets": []}
+_purged = set()   # 오늘 이미 지운 방문자 값 (한국 시간 날짜와 함께)
+
+def excluded(ip):
+    try: m = EXCLUDE_FILE.stat().st_mtime
+    except OSError: m = 0
+    if m != _excl["mtime"]:   # 파일을 고치면 서버를 다시 켜지 않아도 바로 적용
+        nets = []
+        if m:
+            for line in EXCLUDE_FILE.read_text().splitlines():
+                line = line.split("#")[0].strip()
+                if line:
+                    try: nets.append(ipaddress.ip_network(line, strict=False))
+                    except ValueError: pass
+        _excl["mtime"], _excl["nets"] = m, nets
+    try: a = ipaddress.ip_address(ip)
+    except ValueError: return False
+    return any(a in n for n in _excl["nets"])
+
+def purge_today(v):
+    # 제외 IP에서 온 기기가 오늘 앞서 남긴 기록을 지움 (같은 날·같은 IP·같은 브라우저여야 같은 값이 나옴)
+    day = datetime.datetime.now(KST)
+    key = (day.strftime("%Y%m%d"), v)
+    if key in _purged: return
+    _purged.add(key)
+    if len(_purged) > 1000: _purged.clear()
+    start = int(day.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    with _log_lock:
+        if not HITS_LOG.exists() or HITS_LOG.stat().st_size > 64 * 1024 * 1024: return
+        lines = HITS_LOG.read_text().splitlines(keepends=True)
+        def mine(l):
+            try: d = json.loads(l); return d.get("v") == v and d.get("t", 0) >= start
+            except ValueError: return False
+        keep = [l for l in lines if not mine(l)]
+        if len(keep) != len(lines):
+            tmp = HITS_LOG.with_suffix(".tmp")
+            tmp.write_text("".join(keep)); os.replace(tmp, HITS_LOG)
 
 def client_ip(h):
     # Cloudflare 터널을 거친 요청은 실제 방문자 IP가 이 헤더에 들어 있음 (서버는 127.0.0.1에만 열려 있음)
@@ -157,6 +197,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 hits = _hit_ips[ip] = [t for t in _hit_ips[ip] if now - t < 3600]
                 if len(hits) >= HIT_HOURLY: return
                 hits.append(now)
+            if excluded(ip):   # 운영자 본인 방문: 남기지 않고, 이 기기가 오늘 앞서 남긴 기록도 지움
+                purge_today(visitor_id(ip, ua)); return
             d = json.loads(body)
             p = d.get("p") if isinstance(d, dict) else None
             if not isinstance(p, str) or not SAFE_PATH.fullmatch(p[:200]): return   # 주소에 쓰는 글자만 (대시보드에 이상한 값이 들어가지 않게)
