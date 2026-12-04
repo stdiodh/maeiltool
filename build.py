@@ -163,8 +163,8 @@ def home(rates):
         tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
                 f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
     sec = lambda t, href, items: f'<div class="sec-h"><h2>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
-    body = ('<div class="search"><label class="sr" for="q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-            '<input id="q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
+    body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+            '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
             '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보세요.</p></div><div id="home-list">'
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>' +
             sec("매일 쓰는 도구", "/tools/", DAILY) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +

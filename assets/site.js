@@ -136,7 +136,7 @@
   // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
   try { if (!navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
   // 홈 검색: 입력하는 대로 도구를 걸러 보여 줌
-  const q = document.getElementById('q');
+  const q = document.getElementById('tool-q');
   if (q) {
     const all = [...document.querySelectorAll('#home-list .tile')], res = document.getElementById('qres'), list = document.getElementById('home-list');
     const run = () => {
