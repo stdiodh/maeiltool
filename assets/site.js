@@ -112,4 +112,20 @@
     meta();
   });
   if (tb && isDark()) tb.setAttribute('aria-label', W.L('라이트 모드', 'Light mode'));
+  // 최근 쓴 도구: 도구 페이지를 열면 이 기기에 기억하고, 홈 맨 위에 보여 줌
+  const RK = 'maeiltool.recent';
+  const pg = document.querySelector('.page[data-tool]');
+  let rec = [];
+  try { rec = JSON.parse(localStorage.getItem(RK)) || []; } catch (e) {}
+  if (pg) {
+    rec = [{p: pg.dataset.tool, i: pg.dataset.icon, s: pg.dataset.short}, ...rec.filter(r => r.p !== pg.dataset.tool)].slice(0, 8);
+    try { localStorage.setItem(RK, JSON.stringify(rec)); } catch (e) {}
+  }
+  const box = document.getElementById('recent');
+  if (box && rec.length) {
+    box.querySelector('div').replaceChildren(...rec.filter(r => typeof r.p === 'string' && r.p.startsWith('/')).map(r => {
+      const a = document.createElement('a'); a.href = r.p; a.textContent = `${r.i || ''} ${r.s || ''}`.trim(); return a;
+    }));
+    box.hidden = false;
+  }
 })();

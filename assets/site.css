@@ -252,3 +252,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 밈 만들기 */
 .meme-box{background:var(--muted-bg);border-radius:16px;padding:12px;margin:4px 0 8px;display:grid;place-items:center}
 .meme-box canvas{max-width:100%;max-height:70vh;height:auto;width:auto;border-radius:8px;display:block}
+/* 이어서 쓰기 · 최근 쓴 도구 */
+.next-tools{margin-top:16px}
+.next-tools>b,.recent>b{display:block;font-size:15px;color:var(--sub);margin:0 0 8px}
+.next-tools div,.recent div{display:flex;gap:8px;flex-wrap:wrap}
+.next-tools a,.recent a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-weight:600;font-size:15.5px}
+.next-tools a:hover,.recent a:hover{border-color:var(--pri);text-decoration:none}
+.recent{margin:4px 0 8px}
