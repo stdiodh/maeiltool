@@ -7,10 +7,22 @@
   try { best = +localStorage.getItem(KEY) || 0; } catch (e) {}
   const grade = ms => ms < 200 ? L('번개 ⚡', 'Lightning ⚡') : ms < 250 ? L('아주 빠름', 'Very fast') : ms < 300 ? L('빠름', 'Fast') : ms < 350 ? L('보통', 'Average') : L('느긋함', 'Relaxed');
   const showBest = () => { $('#best').textContent = best ? L(`이 기기 최고 평균: ${best}ms`, `Best average on this device: ${best}ms`) : ''; };
-  // 친구가 보낸 도전장 (?r=268)
-  const vs = Math.round(+new URLSearchParams(location.search).get('r'));
-  const rival = vs >= 80 && vs <= 2000 ? vs : 0;
-  if (rival) { $('#vs').hidden = false; $('#vs').textContent = L(`친구 기록 ${rival}ms – 이겨 보세요!`, `Your friend scored ${rival}ms. Can you beat it?`); }
+  // 친구가 보낸 도전장 (?c=서버가 서명한 기록). 주소의 숫자를 고치면 서명이 맞지 않아 기록을 보여 주지 않음
+  let rival = 0, token = '';
+  const qs = new URLSearchParams(location.search), sent = qs.get('c');
+  const badLink = () => { $('#vs').hidden = false; $('#vs').textContent = L('기록을 확인할 수 없는 도전 링크입니다. 직접 해 보세요!', "This challenge link can't be verified. Give it a try yourself!"); };
+  if (sent) {
+    fetch('/api/challenge?k=reaction&c=' + encodeURIComponent(sent.slice(0, 64)))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d || !d.v) return badLink();
+        rival = d.v; $('#vs').hidden = false;
+        $('#vs').textContent = L(`친구 기록 ${rival}ms – 이겨 보세요!`, `Your friend scored ${rival}ms. Can you beat it?`);
+      }).catch(() => {});
+  } else if (qs.has('r')) badLink();   // 예전 형식(?r=숫자)은 고쳐 쓸 수 있어 믿지 않음
+  // 내 기록에 서명을 미리 받아 둠 (공유 버튼을 누르는 순간 바로 공유 창이 뜨도록)
+  const sign = avg => { token = ''; fetch('/api/challenge', {method: 'POST', body: JSON.stringify({k: 'reaction', v: avg})})
+    .then(r => r.ok ? r.json() : null).then(d => { if (d && d.c && parseInt(d.c) === avg) token = d.c; }).catch(() => {}); };
 
   function set(s, t, sub) { state = s; pad.dataset.s = s; tt.textContent = t; ts.textContent = sub || ''; }
   function paintDots() { dots.forEach((d, i) => { d.className = i < times.length ? 'on' : ''; d.textContent = times[i] ? times[i] : ''; }); }
@@ -32,6 +44,7 @@
     rows.push([L('최고 기록', 'Best'), isBest ? L(`${best}ms (새 기록!)`, `${best}ms (new!)`) : best + 'ms']);
     $('#lines').replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: k}), Object.assign(document.createElement('b'), {textContent: v})); return d; }));
     $('#again').hidden = $('#share').hidden = false;
+    if (avg >= 80 && avg <= 2000) sign(avg);
     showBest();
   }
   function press() {
@@ -57,7 +70,7 @@
   $('#again').addEventListener('click', () => { times = []; paintDots(); out.hidden = true; set('idle', L('눌러서 시작', 'Tap to start'), L('초록색으로 바뀌면 최대한 빨리 누르세요', 'Tap as fast as you can when it turns green')); pad.focus(); });
   $('#share').addEventListener('click', () => {
     const avg = parseInt($('#big').textContent);
-    history.replaceState(null, '', location.pathname + '?r=' + avg);
+    history.replaceState(null, '', location.pathname + (token && parseInt(token) === avg ? '?c=' + token : ''));   // 서명을 못 받았으면 기록 없이 페이지만 공유
     T.share(L(`반응속도 평균 ${avg}ms 나왔어요. 저를 이길 수 있나요?`, `My reaction time is ${avg}ms. Can you beat me?`));
   });
   showBest();

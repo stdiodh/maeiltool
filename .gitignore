@@ -17,3 +17,5 @@ data/history.json
 data/lastmod.json
 # 운영자 본인 IP 목록
 data/exclude_ips.txt
+# 친구 도전 링크 서명 키
+data/challenge.key

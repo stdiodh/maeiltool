@@ -237,7 +237,7 @@ EN_REACTION = dict(
 <li>A keyboard is usually a little faster than a phone screen.</li>
 <li>Sleep makes a real difference. Reaction time slows noticeably when you are short on sleep.</li></ul>
 <h2>Challenge a friend</h2>
-<p>Press <b>Challenge a friend</b> to share a link with your average in it. When your friend opens it, your score appears above the box so they know what to beat.</p>
+<p>Press <b>Challenge a friend</b> to share a link with your average in it. When your friend opens it, your score appears above the box so they know what to beat. The score in the link is signed by the site, so editing the number in the address makes it invalid.</p>
 """,
     faq=[("Where is my best score saved?", "Only in this browser on this device. Nothing is sent to a server, and clearing your browser data removes it."),
          ("Why is my score different on my phone?", "Screens refresh at different rates (60 Hz, 120 Hz) and touch panels have different delays. For a fair contest, use the same device.")],

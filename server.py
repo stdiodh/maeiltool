@@ -1,5 +1,5 @@
 """정적 페이지(dist/)를 내보내고 /api/gif 변환만 처리하는 작은 서버. python3 server.py"""
-import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, secrets, re, datetime, ipaddress
+import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
 
 DIST = pathlib.Path(__file__).parent / "dist"
@@ -95,6 +95,36 @@ INAPP = [("kakaotalk", re.compile(r"KAKAOTALK", re.I)), ("naver", re.compile(r"N
          ("everytime", re.compile(r"everytimeApp", re.I)), ("threads", re.compile(r"Barcelona"))]
 UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 
+# 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
+CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
+CHALLENGE_KINDS = {"reaction": (80, 2000)}   # 도구별로 사람이 낼 수 있는 기록 범위
+CHALLENGE_HOURLY = 60
+_ch_ips, _ch_key = collections.defaultdict(list), []
+
+def challenge_key():
+    if not _ch_key:
+        with _lock:
+            if not _ch_key:
+                if not CHALLENGE_KEY_FILE.exists():
+                    CHALLENGE_KEY_FILE.parent.mkdir(exist_ok=True)
+                    fd = os.open(CHALLENGE_KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, "wb") as f: f.write(secrets.token_bytes(32))
+                _ch_key.append(CHALLENGE_KEY_FILE.read_bytes())
+    return _ch_key[0]
+
+def challenge_sig(kind, v, t):
+    mac = hmac.new(challenge_key(), f"{kind}|{v}|{t}".encode(), hashlib.sha256).digest()[:12]
+    return base64.urlsafe_b64encode(mac).decode().rstrip("=")
+
+def challenge_read(kind, token):
+    # "268.1a2b3c.서명" 꼴. 맞으면 기록 숫자, 아니면 None
+    m = re.fullmatch(r"(\d{1,5})\.([0-9a-f]{1,10})\.([A-Za-z0-9_-]{16})", token or "")
+    if not m or kind not in CHALLENGE_KINDS: return None
+    v, t, sig = int(m.group(1)), m.group(2), m.group(3)
+    lo, hi = CHALLENGE_KINDS[kind]
+    if not lo <= v <= hi or not hmac.compare_digest(sig, challenge_sig(kind, v, t)): return None
+    return v
+
 def client_ip(h):
     # Cloudflare 터널을 거친 요청은 실제 방문자 IP가 이 헤더에 들어 있음 (서버는 127.0.0.1에만 열려 있음)
     return h.headers.get("CF-Connecting-IP") or h.client_address[0]
@@ -161,10 +191,56 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass   # 접속 기록을 남기지 않음 (오류만 stderr)
 
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        if u.path == "/api/challenge":
+            return self.challenge_get(u)
+        return super().do_GET()
+
+    def send_json(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def challenge_limited(self):
+        ip, now = client_ip(self), time.time()
+        with _lock:
+            if len(_ch_ips) > 20000: _ch_ips.clear()
+            hits = _ch_ips[ip] = [t for t in _ch_ips[ip] if now - t < 3600]
+            if len(hits) >= CHALLENGE_HOURLY: return True
+            hits.append(now)
+        return False
+
+    def challenge_get(self, u):
+        # 링크의 기록 확인: GET /api/challenge?k=reaction&c=토큰 → {"v": 268}
+        q = urllib.parse.parse_qs(u.query)
+        v = challenge_read((q.get("k") or [""])[0], (q.get("c") or [""])[0][:64])
+        return self.send_json(200, {"v": v}) if v else self.send_json(400, {})
+
+    def challenge_post(self):
+        # 기록 서명: POST /api/challenge {"k": "reaction", "v": 268} → {"c": 토큰}. 이 사이트에서만, IP당 시간당 60번
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except ValueError: n = -1
+        if self.headers.get("Origin") not in ORIGINS or not 0 < n <= 256: return self.send_json(403, {})
+        if self.challenge_limited(): return self.send_json(429, {})
+        try: d = json.loads(self.rfile.read(n))
+        except ValueError: return self.send_json(400, {})
+        k, v = (d.get("k"), d.get("v")) if isinstance(d, dict) else (None, None)
+        if k not in CHALLENGE_KINDS or type(v) is not int or not CHALLENGE_KINDS[k][0] <= v <= CHALLENGE_KINDS[k][1]:
+            return self.send_json(400, {})
+        t = format(int(time.time()), "x")
+        return self.send_json(200, {"c": f"{v}.{t}.{challenge_sig(k, v, t)}"})
+
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/hit":
             return self.hit()
+        if u.path == "/api/challenge":
+            return self.challenge_post()
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
         origin = self.headers.get("Origin")
