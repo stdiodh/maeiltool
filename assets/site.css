@@ -314,3 +314,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 :root[data-theme=dark] .guide{background:#0B1222;border:1px solid #1E293B}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .guide{background:#0B1222;border:1px solid #1E293B}}
 @media (max-width:719px){.guide{margin-left:-4px;margin-right:-4px;padding:4px 18px 20px}}
+/* 좁은 폰(≈360px 이하): 두 칸 줄에 숫자 버튼이 있으면 한 줄씩 쌓아 넘치지 않게 */
+@media (max-width:379px){.row2:has(.stepper){grid-template-columns:minmax(0,1fr)}.col>.card .stepper output{min-width:40px}}
