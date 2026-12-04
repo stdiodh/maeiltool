@@ -128,4 +128,7 @@
     }));
     box.hidden = false;
   }
+  // 홈 화면에 추가하면 앱처럼 열리고, 한 번 본 페이지는 인터넷이 끊겨도 열림
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();

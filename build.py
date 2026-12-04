@@ -80,7 +80,7 @@ def layout(p):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>{CSS}</style>
 {head_ads}
@@ -204,6 +204,10 @@ def og_images(pages):
     im = Image.new("RGB", (180, 180), "#0F172A"); d = ImageDraw.Draw(im)
     d.text((90, 92), "M", font=F(120), fill="white", anchor="mm")
     im.save(DIST / "apple-touch-icon.png")
+    for n in (192, 512):   # 홈 화면 앱 아이콘 (가장자리를 잘라도 되게 여백 둠)
+        im = Image.new("RGB", (n, n), "#0F172A"); d = ImageDraw.Draw(im)
+        d.text((n / 2, n / 2 + n * .02), "M", font=F(int(n * .5)), fill="white", anchor="mm")
+        im.save(DIST / f"icon-{n}.png")
 
 def main():
     if DIST.exists():
@@ -252,6 +256,12 @@ def main():
     (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     for f in (ROOT / "verify").glob("*.html"):   # 검색엔진 소유 확인 파일 (구글·네이버에서 받은 파일)
         shutil.copy(f, DIST / f.name)
+    shutil.copy(ROOT / "sw.js", DIST / "sw.js")
+    (DIST / "manifest.webmanifest").write_text(json.dumps({
+        "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기와 도구", "lang": "ko",
+        "start_url": "/?src=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
+        "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
+        ensure_ascii=False))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n")
     today = NOW.date().isoformat()
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
