@@ -361,3 +361,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .pick.fin span{animation:pick-fin .5s ease both}
 @keyframes pick-fin{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
 .skip{margin-top:10px;cursor:pointer}
+.pick span.slow{animation:pick-beat .6s ease-in-out infinite;opacity:.85;box-shadow:0 0 0 3px var(--pri-weak)}
+@keyframes pick-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}

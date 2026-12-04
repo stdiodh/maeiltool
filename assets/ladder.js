@@ -44,7 +44,7 @@
   }
   const val = (box, i) => (box.querySelectorAll('input')[i] || {}).value || '';
   // 처음엔 일정하게 내려가다가 바닥 근처에서 느려져 긴장감을 줌
-  const ease = t => t < .72 ? t / .72 * .82 : .82 + .18 * (1 - Math.pow(1 - (t - .72) / .28, 2));
+  const ease = t => t < .6 ? t / .6 * .818 : .818 + .182 * (1 - Math.pow(1 - (t - .6) / .4, 3));   // 마지막 40% 시간 동안 남은 18%만 천천히
   // 이름·결과 글자: 칸이 좁으면 글씨를 줄이고 두 줄까지 보여 줌 (… 로 잘리지 않게)
   const clamp = 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all;';
   const tag = (el, x, text) => {
@@ -118,14 +118,14 @@
   }
   function go(i, delay = 0) {
     if (done.has(i) || run.has(i)) return;
-    run.set(i, {t0: performance.now() + delay, dur: CALM.matches ? 1400 : 2600});   // 움직임 줄이기 설정이면 짧게
+    run.set(i, {t0: performance.now() + delay, dur: CALM.matches ? 1600 : 3400});   // 움직임 줄이기 설정이면 짧게
     draw();
     // 휴대폰에서 사다리가 화면 밖이면 보이게
     const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
   $('#all').addEventListener('click', () => {
     const left = [...Array(n).keys()].filter(i => !done.has(i) && !run.has(i));
-    left.forEach((i, k) => run.set(i, {t0: performance.now() + k * (CALM.matches ? 250 : 450), dur: CALM.matches ? 1400 : 2600}));   // 한 명씩 조금씩 늦게 출발
+    left.forEach((i, k) => run.set(i, {t0: performance.now() + k * (CALM.matches ? 250 : 450), dur: CALM.matches ? 1600 : 3400}));   // 한 명씩 조금씩 늦게 출발
     if (left.length) { draw(); const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'}); }
   });
   $('#again').addEventListener('click', build);

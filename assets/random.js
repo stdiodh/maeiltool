@@ -32,7 +32,9 @@
   let stop = null;
   function reveal(pool, picked, sorted) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, k = picked.length;
-    const each = (k === 1 ? 2400 : Math.max(450, Math.min(1300, 4800 / k))) * (calm ? .5 : 1);   // 여러 개면 한 칸당 짧게(전체 5초 안쪽), 움직임 줄이기 설정이면 절반 길이
+    // 한 칸에 쓰는 시간: 마지막 칸은 길게 끌어 긴장감을 주고, 앞 칸들은 짧게 (움직임 줄이기 설정이면 절반)
+    const scale = calm ? .5 : 1, LAST = (k === 1 ? 5200 : 3600) * scale, REST = Math.max(350, Math.min(900, 3000 / Math.max(1, k - 1))) * scale;
+    const each = i => i === k - 1 ? LAST : REST;
     go.disabled = true;
     res.setAttribute('aria-busy', 'true');
     res.innerHTML = '<div class="pick">' + picked.map(() => '<span class="spin">?</span>').join('') + '</div>'
@@ -54,19 +56,24 @@
     if (k > 20) { finish(); return; }
     res.addEventListener('click', finish);
     const land = (slot, i) => {
-      // 간격이 점점 길어지는 회전 (처음 45ms → 끝 무렵 300ms 이상)
-      const start = performance.now();
+      // 처음엔 빠르게 돌다가, 후반엔 간격이 점점 벌어져 슬로모션처럼 멈춤 (마지막 칸은 끝 무렵 한 번에 0.8초 가까이 멈칫)
+      const start = performance.now(), dur = each(i), last = i === k - 1;
+      // 도는 동안 이미 나온 것은 다시 보이지 않게 (헷갈리지 않도록)
+      const taken = new Set(picked.slice(0, i)), spinPool = pool.length <= 5000 && taken.size ? pool.filter(x => !taken.has(x)) : pool;
       const tick = () => {
         if (ended) return;
         const el = performance.now() - start;
-        if (el >= each) {
+        if (el >= dur) {
+          slot.classList.remove('slow');
           slot.textContent = picked[i]; slot.classList.remove('spin'); slot.classList.add('hit');
           try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate(15); } catch (e) {}
           if (i + 1 < k) land(slots[i + 1], i + 1); else timers.push(setTimeout(finish, 650));
           return;
         }
-        slot.textContent = pool.length > 1 ? pool[rnd(pool.length)] : pool[0];
-        const p = el / each; timers.push(setTimeout(tick, 45 + 300 * p * p * p));
+        slot.textContent = spinPool.length > 1 ? spinPool[rnd(spinPool.length)] : spinPool[0];
+        const p = el / dur, q = Math.max(0, (p - (last ? .4 : .5)) / (last ? .6 : .5));
+        if (last && q > 0) slot.classList.add('slow');   // 마지막 칸이 느려지기 시작하면 두근거리듯 커졌다 작아짐
+        timers.push(setTimeout(tick, 45 + (last ? 950 : 380) * q * q));   // 마지막 멈칫은 다 기다린 뒤에 결과
       };
       tick();
     };
