@@ -5,7 +5,7 @@ SITE_NAME = "매일툴"
 # 실제 도메인이 정해지면 바꾸세요 (끝에 / 없이). canonical·공유 미리보기·sitemap에 쓰입니다.
 SITE_URL = os.environ.get("SITE_URL", "https://maeiltool.com")
 # AdSense 게시자 ID (예: ca-pub-1234567890123456). 비워 두면 광고 코드가 들어가지 않습니다.
-ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "")
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "ca-pub-9941884395591385")
 # 수동 광고 단위 ID (AdSense > 광고 > 광고 단위별 > 디스플레이 광고). 자리마다 하나씩 만들어 넣습니다.
 ADSENSE_SLOTS = {"top": "", "mid": "", "side": ""}   # top: 결과 아래, mid: 설명 중간, side: PC 오른쪽
 # 광고 위치를 점선 상자로 미리 보기 (개발용). ADS_PREVIEW=1 python3 build.py
