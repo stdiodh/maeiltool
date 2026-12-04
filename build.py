@@ -2,6 +2,7 @@
 import json, hashlib, shutil, pathlib, datetime, html, os
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY
 from daily import LIFE, DAILY
+from play import PLAY, NEXT
 from content_en import EN_TOOLS, en_home, SITE_NAME_EN
 from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
 
@@ -117,7 +118,7 @@ def related_html(items, en=False):
 
 def tool_page(t, group, crumbs, app):
     en = t.get("lang") == "en"
-    ALL = CALCS + LIFE + DAILY + TOOLS
+    ALL = CALCS + LIFE + DAILY + PLAY + TOOLS
     others = [x for x in group if x is not t][:4] + ([] if en else [x for x in ALL if x not in group][:2])
     body = (f'<div class="page"><div class="col"><div class="card">{t["ui"]}</div>' + ad("top") +
             f'<div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</div>'
@@ -147,7 +148,7 @@ def home(rates):
         tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
                 f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
     sec = lambda t, href, items: f'<div class="sec-h"><h2>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
-    body = (sec("매일 쓰는 도구", "/tools/", DAILY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
+    body = (sec("매일 쓰는 도구", "/tools/", DAILY) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
             sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) + tick +
             '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 글자수 세기, 날짜 계산, 타이머처럼 매일 찾게 되는 도구와 돈 계산기, 파일 도구를 한곳에 모은 무료 사이트입니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
@@ -218,12 +219,13 @@ def main():
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
-             hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
-                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("파일 도구", TOOLS)], "/tools/", "tools")]
+             hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
+                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools")]
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
     pages += [tool_page(t, TOOLS, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in TOOLS]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in LIFE]
     pages += [tool_page(t, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in DAILY]
+    pages += [tool_page(t, PLAY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in PLAY]
     pages.append(salary_table_page(ad) | {"section": "/calc/"})
     pages.append(en_home())
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS]
