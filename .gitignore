@@ -14,3 +14,4 @@ data/history.json
 .env
 *.pem
 .DS_Store
+data/lastmod.json

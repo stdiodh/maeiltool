@@ -1,5 +1,5 @@
 """사이트 전체를 dist/에 만듭니다. python3 build.py"""
-import json, hashlib, shutil, pathlib, datetime, html, os
+import json, hashlib, shutil, pathlib, datetime, html, os, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
@@ -66,6 +66,15 @@ def layout(p):
         ld.append({"@context": "https://schema.org", "@type": "WebApplication", "name": p["h1"], "url": url,
                    "applicationCategory": p["app"], "operatingSystem": "All", "inLanguage": "en" if en else "ko",
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD" if en else "KRW"}})
+    if p["path"] in ("/", "/en/"):   # 검색 결과에 사이트 이름을 정확히 보여 주도록 (홈은 빵부스러기 대신)
+        ld = []
+        ld.append({"@context": "https://schema.org", "@type": "WebSite", "name": name, "alternateName": [SITE_NAME_EN if not en else SITE_NAME, "maeiltool"],
+                   "url": SITE_URL + p["path"], "inLanguage": "en" if en else "ko"})
+        ld.append({"@context": "https://schema.org", "@type": "Organization", "name": SITE_NAME, "alternateName": SITE_NAME_EN, "url": SITE_URL + "/",
+                   "logo": SITE_URL + "/icon-512.png", "email": CONTACT_EMAIL})
+    if p.get("faq"):
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en" if en else "ko", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub(r"<[^>]+>", "", a))}} for q, a in p["faq"]]})
     scripts = "".join(f'<script src="/assets/{s}?v={ver(s)}" defer></script>' for s in ["site.js"] + p.get("scripts", []))
     title = p["title"] if p["path"] in ("/", "/en/") else f'{p["title"]} | {name}'
     return f"""<!doctype html>
@@ -87,7 +96,7 @@ def layout(p):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+{'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>{CSS}</style>
 {head_ads}
@@ -181,7 +190,7 @@ def home(rates):
     return dict(path="/", h1="매일 쓰는 계산기와 도구", title=f"{SITE_NAME} – 글자수 세기·D-day·만 나이·실수령액 계산기 모음",
                 desc="글자수 세기, D-day, 만 나이, 주휴수당, 더치페이, 사다리타기, QR 코드, 타이머부터 연봉 실수령액·대출 이자 계산기까지. 설치·가입 없이 무료로 바로 씁니다.",
                 lead="자주 찾는 계산기와 도구를 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
-                og_big="매일 쓰는 계산기와 도구", og_small="글자수 · D-day · 만 나이 · 실수령액 · QR · 타이머", og_title=f"{SITE_NAME} – 매일 쓰는 계산기와 도구")
+                og_big="매일 쓰는 계산기와 도구", og_small="글자수 · D-day · 만 나이 · 실수령액 · QR · 타이머", og_title=f"{SITE_NAME} – 매일 쓰는 계산기와 도구", alt="/en/")
 
 # ---------- 공유 미리보기 이미지 ----------
 def og_images(pages):
@@ -256,7 +265,7 @@ def main():
     pages += [tool_page(t, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in DAILY]
     pages += [tool_page(t, PLAY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in PLAY]
     pages.append(salary_table_page(ad) | {"section": "/calc/"})
-    pages.append(en_home())
+    pages.append(en_home() | {"alt": "/"})
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS]
     if rates:
         pages.append(fx_index(rates, hist, ad))
@@ -281,9 +290,36 @@ def main():
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n")
+    # 내용이 실제로 바뀐 날만 lastmod를 바꿈 (매번 오늘 날짜면 검색엔진이 lastmod를 믿지 않음)
     today = NOW.date().isoformat()
-    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"<url><loc>{SITE_URL}{p['path']}</loc><lastmod>{today}</lastmod></url>\n" for p in pages) + "</urlset>\n")
+    mod_f = ROOT / "data" / "lastmod.json"
+    try:
+        mods = json.loads(mod_f.read_text())
+    except (OSError, ValueError):
+        mods = {}
+    for p in pages:
+        h = hashlib.sha256((p["title"] + p["desc"] + re.sub(r"\?v=[\w.]+", "", p["body"])).encode()).hexdigest()[:16]
+        if mods.get(p["path"], {}).get("h") != h:
+            mods[p["path"]] = {"h": h, "d": today}
+    mod_f.parent.mkdir(exist_ok=True)
+    mod_f.write_text(json.dumps(mods, ensure_ascii=False, indent=0))
+    lm = lambda path: mods[path]["d"]
+    def alt_links(p):
+        if not p.get("alt"):
+            return ""
+        ko_p, en_p = (p["alt"], p["path"]) if p.get("lang") == "en" else (p["path"], p["alt"])
+        return (f'<xhtml:link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"/><xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}"/>'
+                f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}"/>')
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(
+        f"<url><loc>{SITE_URL}{p['path']}</loc><lastmod>{lm(p['path'])}</lastmod>{alt_links(p)}</url>\n" for p in pages) + "</urlset>\n")
+    # 네이버 서치어드바이저에 제출하는 RSS: 한국어 도구·계산기 페이지
+    rfc = lambda d: datetime.datetime.fromisoformat(d).strftime("%a, %d %b %Y 09:00:00 +0900")
+    items = sorted([p for p in pages if p.get("app") and p.get("lang") != "en"], key=lambda p: lm(p["path"]), reverse=True)
+    (DIST / "rss.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+        f"<title>{esc(SITE_NAME)}</title><link>{SITE_URL}/</link><description>매일 쓰는 계산기와 도구</description><language>ko</language>"
+        f"<lastBuildDate>{rfc(max(lm(p['path']) for p in items))}</lastBuildDate>" + "".join(
+        f"<item><title>{esc(p['title'])}</title><link>{SITE_URL}{p['path']}</link><guid>{SITE_URL}{p['path']}</guid>"
+        f"<description>{esc(p['desc'])}</description><pubDate>{rfc(lm(p['path']))}</pubDate></item>" for p in items) + "</channel></rss>\n")
     if ADSENSE_CLIENT:
         (DIST / "ads.txt").write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
     og_images([p for p in pages if p.get("og_big")])
