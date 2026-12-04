@@ -428,7 +428,7 @@ def fx_page(c, rates, hist, ad):
     label = f'{c["short"]} {per}' if per > 1 else c["short"]
     ch = c.get("change")
     chs = (f'<span class="{"up" if ch > 0 else "down"}">전일 대비 {"▲" if ch > 0 else "▼"} {abs(ch):,.2f}원</span>' if ch
-           else "전일 데이터가 쌓이면 변동폭을 보여 줍니다")
+           else "")   # 전날 기록이 없으면 비워 둠 (준비 중처럼 보이지 않게)
     amts = [1, 10, 50, 100, 500, 1000, 5000, 10000] if per == 1 else [1000, 5000, 10000, 50000, 100000, 500000, 1000000]
     if code == "VND": amts = [10000, 50000, 100000, 500000, 1000000, 5000000, 10000000]
     one = rates["rates"][code]
@@ -438,15 +438,16 @@ def fx_page(c, rates, hist, ad):
     th = "".join(f'<tr><td>{d}</td><td>{hist[d][code] * per:,.2f}</td></tr>' for d in days if code in hist[d])
     quick = "".join(f'<button class="chip" data-fa="{a}">{a:,}</button>' for a in amts[1:5])
     conv = (f'<div id="fx" data-rate="{v:.6f}" data-per="{per}" data-dec="{dec}">'
-            f'<div class="result" style="margin-bottom:16px"><div class="k">{c["flag"]} {label} =</div><div class="big">{v:,.2f}원</div><div class="sub">{chs} · {rates["date"]} 기준</div></div>'
+            f'<div class="result" style="margin-bottom:16px"><div class="k">{c["flag"]} {label} =</div><div class="big">{v:,.2f}원</div><div class="sub">{chs + " · " if chs else ""}{rates["date"]} 기준</div></div>'
             f'<div class="field"><label for="fa">{c["name"]} ({code})</label><div class="inp"><input id="fa" class="has-unit" inputmode="decimal" value="{amts[2] if per == 1 else amts[2]}"><span class="unit">{code}</span></div>'
             f'<div class="chips">{quick}</div></div>'
             f'<div class="field"><label for="fk">원화 (KRW)</label><div class="inp"><input id="fk" class="has-unit" inputmode="numeric"><span class="unit">원</span></div><div class="hint" id="fkh"></div></div>'
             '<div class="btns"><button class="btn ghost" data-share="">공유</button></div></div>')
     body = (f'<div class="card">{conv}</div>' + ad("top") +
             f'<div class="prose"><h2>{c["short"]} → 원화 환산표</h2><div class="card tscroll"><table><thead><tr><th>{c["name"]}</th><th>원화</th></tr></thead><tbody>{t1}</tbody></table></div>'
-            f'<h2>원화 → {c["short"]} 환산표</h2><div class="card tscroll"><table><thead><tr><th>원화</th><th>{c["name"]}</th></tr></thead><tbody>{t2}</tbody></table></div>'
-            f'<h2>최근 {c["short"]} 환율 추이</h2><div class="card tscroll"><table><thead><tr><th>날짜</th><th>{label} 원화</th></tr></thead><tbody>{th}</tbody></table></div>'
+            f'<h2>원화 → {c["short"]} 환산표</h2><div class="card tscroll"><table><thead><tr><th>원화</th><th>{c["name"]}</th></tr></thead><tbody>{t2}</tbody></table></div>' +
+            (f'<h2>최근 {c["short"]} 환율 추이</h2><div class="card tscroll"><table><thead><tr><th>날짜</th><th>{label} 원화</th></tr></thead><tbody>{th}</tbody></table></div>'
+             if len(days) >= 3 else "") +   # 기록이 사흘 이상 쌓이면 추이 표를 보여 줌
             f"""<h2>{c["country"]} 여행·직구 전 알아 두세요</h2>
 <p>이 환율은 은행 간 거래에 쓰이는 시장 중간값입니다. 은행 창구에서 {josa(c["short"], "를", "을")} 현찰로 살 때는 수수료가 더해져 이보다 비싸고, 팔 때는 더 싸게 쳐 줍니다. 해외 카드 결제는 국제 브랜드 환율에 해외 이용 수수료(보통 1% 안팎)가 붙습니다.</p>
 <ul><li>환전은 은행 앱에서 미리 신청하고 공항 지점에서 찾으면 우대율을 받기 쉽습니다.</li>
