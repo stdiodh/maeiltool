@@ -167,6 +167,7 @@ details p{margin:0 0 12px;color:var(--sub);max-width:72ch}
 /* 광고가 실제로 채워졌을 때만 자리를 차지함 (승인 전·광고 차단 시 빈 공간 없음) */
 .ad{text-align:center}
 .ad .ad-label{display:none}
+.ad:not(.preview):not(:has(ins[data-ad-status=filled])){height:0;overflow:hidden}   /* 채워지기 전 흰 빈칸이 번쩍이지 않게 */
 .ad:has(ins[data-ad-status=filled]){margin:32px 0}
 .ad:has(ins[data-ad-status=filled]) .ad-label{display:block}
 .ad:has(ins[data-ad-status=unfilled]){display:none}
