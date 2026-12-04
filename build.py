@@ -136,7 +136,7 @@ def tool_page(t, group, crumbs, app):
     # 연달아 누르는 게임·타자 연습은 버튼 바로 아래에 광고를 두지 않음 (잘못 누름 방지)
     top = "" if t["slug"] in ("reaction", "typing") else ad("top")
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
-            f'<div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</div>'
+            f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</section></div>'
             f'<aside class="side">{related_html(others[:6], en)}{ad("side")}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
 
