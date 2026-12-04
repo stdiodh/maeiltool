@@ -148,8 +148,18 @@
     const f = document.querySelector('footer nav');
     if (f) { const a = document.createElement('a'); a.href = '#track'; a.textContent = W.L('내 방문 집계 제외 중 (해제)', 'Not counting my visits (undo)'); a.addEventListener('click', e => { e.preventDefault(); location.hash = 'track'; location.reload(); }); f.append(a); }
   }
-  // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
-  try { if (!noTrack && !navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
+  // 자체 방문 통계: 본 페이지, 들어온 사이트, 광고 자리 수, 홈 화면 앱 여부, 첫 페이지 여부, utm 태그만 보냄 (서버는 IP 원본을 저장하지 않음)
+  try {
+    if (!noTrack && !navigator.webdriver && navigator.sendBeacon) {
+      const q = new URLSearchParams(location.search), d = {p: location.pathname, r: document.referrer};
+      d.ad = document.querySelectorAll('.ad ins.adsbygoogle').length;
+      d.a = (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) ? 1 : 0;
+      let first = 1; try { first = sessionStorage.getItem('mt_l') ? 0 : 1; sessionStorage.setItem('mt_l', '1'); } catch (e) {}
+      d.l = first;
+      [['us', 'utm_source'], ['um', 'utm_medium'], ['uc', 'utm_campaign']].forEach(([k, n]) => { const v = q.get(n); if (v) d[k] = v.toLowerCase().slice(0, 40); });
+      navigator.sendBeacon('/api/hit', JSON.stringify(d));
+    }
+  } catch (e) {}
   // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 완료(엔터)를 누르면 키보드를 내려 결과가 보이게
   const isNum = el => el && el.tagName === 'INPUT' && /^(numeric|decimal)$/.test(el.inputMode);
   document.addEventListener('focusin', e => { if (isNum(e.target) && e.target.value) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });

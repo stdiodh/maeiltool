@@ -90,6 +90,11 @@ def purge_today(v):
             tmp = HITS_LOG.with_suffix(".tmp")
             tmp.write_text("".join(keep)); os.replace(tmp, HITS_LOG)
 
+INAPP = [("kakaotalk", re.compile(r"KAKAOTALK", re.I)), ("naver", re.compile(r"NAVER\(inapp")), ("instagram", re.compile(r"Instagram")),
+         ("facebook", re.compile(r"FBAN|FBAV")), ("line", re.compile(r"\bLine/")), ("band", re.compile(r"BAND/")), ("daum", re.compile(r"DaumApps")),
+         ("everytime", re.compile(r"everytimeApp", re.I)), ("threads", re.compile(r"Barcelona"))]
+UTM = re.compile(r"[a-z0-9_.-]{1,40}")
+
 def client_ip(h):
     # Cloudflare 터널을 거친 요청은 실제 방문자 IP가 이 헤더에 들어 있음 (서버는 127.0.0.1에만 열려 있음)
     return h.headers.get("CF-Connecting-IP") or h.client_address[0]
@@ -206,8 +211,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             host = (urllib.parse.urlparse(r).hostname or "")[:100] if r else ""
             if host == "maeiltool.com" or host.endswith(".maeiltool.com") or host in ("127.0.0.1", "localhost") or not SAFE_HOST.fullmatch(host or "x"): host = ""
             c = self.headers.get("CF-IPCountry", "")
-            log_hit({"t": int(now), "p": p[:200], "r": host, "v": visitor_id(ip, ua), "m": int(bool(MOBILE.search(ua))),
-                     "c": c if re.fullmatch(r"[A-Z0-9]{2}", c) else ""})
+            rec = {"t": int(now), "p": p[:200], "r": host, "v": visitor_id(ip, ua), "m": int(bool(MOBILE.search(ua))),
+                   "c": c if re.fullmatch(r"[A-Z0-9]{2}", c) else ""}
+            # 아래는 있을 때만 남기는 값: 광고 자리 수, 홈 화면 앱, 첫 페이지, utm 태그, 인앱 브라우저 이름 (UA 원본은 남기지 않음)
+            ad = d.get("ad")
+            if type(ad) is int and 0 <= ad <= 5: rec["ad"] = ad
+            for k in ("a", "l"):
+                if d.get(k) in (0, 1) and type(d.get(k)) is int: rec[k] = d[k]
+            for k in ("us", "um", "uc"):
+                v = d.get(k)
+                if isinstance(v, str) and UTM.fullmatch(v): rec[k] = v
+            ia = next((name for name, rx in INAPP if rx.search(ua)), None)
+            if ia: rec["ia"] = ia
+            log_hit(rec)
         except Exception:
             pass
         finally:
