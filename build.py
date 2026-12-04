@@ -133,7 +133,7 @@ def tool_page(t, group, crumbs, app):
 
 def tiles(items):
     return '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
+        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"]).lower())}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
         for i in items) + "</div>"
 
 def hub_page(path, h1, title, desc, lead, sections, section, og):
@@ -154,9 +154,15 @@ def home(rates):
         tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
                 f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
     sec = lambda t, href, items: f'<div class="sec-h"><h2>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
-    body = ('<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>' +
+    body = ('<div class="search"><label class="sr" for="q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+            '<input id="q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
+            '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보세요.</p></div><div id="home-list">'
+            '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>' +
             sec("매일 쓰는 도구", "/tools/", DAILY) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
-            sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) + tick +
+            sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
+            '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
+                                    dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
+            '</div>' + tick +
             '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 글자수 세기, 날짜 계산, 타이머처럼 매일 찾게 되는 도구와 돈 계산기, 파일 도구를 한곳에 모은 무료 사이트입니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
             '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')

@@ -133,4 +133,23 @@
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   // 자체 방문 통계: 본 페이지와 들어온 사이트만 보냄 (서버는 IP 원본을 저장하지 않음)
   try { if (!navigator.webdriver && navigator.sendBeacon) navigator.sendBeacon('/api/hit', JSON.stringify({p: location.pathname, r: document.referrer})); } catch (e) {}
+  // 홈 검색: 입력하는 대로 도구를 걸러 보여 줌
+  const q = document.getElementById('q');
+  if (q) {
+    const all = [...document.querySelectorAll('#home-list .tile')], res = document.getElementById('qres'), list = document.getElementById('home-list');
+    const run = () => {
+      const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      res.hidden = !words.length; list.hidden = !!words.length;
+      if (!words.length) return;
+      const hit = all.filter(t => words.every(w => t.dataset.k.includes(w)));
+      res.querySelector('.grid').replaceChildren(...hit.map(t => t.cloneNode(true)));
+      document.getElementById('qnone').hidden = !!hit.length;
+    };
+    q.addEventListener('input', run);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const a = res.querySelector('.tile'); if (a && !res.hidden) location.href = a.getAttribute('href'); }
+      if (e.key === 'Escape') { q.value = ''; run(); }
+    });
+    run();
+  }
 })();
