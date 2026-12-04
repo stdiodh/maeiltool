@@ -347,3 +347,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .col>.card .stats .stat{padding:8px 10px}
 .col>.card .stats .stat b{font-size:18px}
 .chip[aria-pressed=true]{background:var(--pri-weak);border-color:var(--pri);color:var(--pri-text)}
+/* 짤 만들기: 휴대폰에서 글자를 치는 동안 미리보기를 위에 붙여 둠 */
+@media (max-width:719px){.col>.card:has(#top:focus,#bot:focus) .meme-box:not([hidden]){position:sticky;top:61px;z-index:5;padding:8px;box-shadow:0 6px 14px -10px rgba(15,23,42,.5)}.col>.card:has(#top:focus,#bot:focus) .meme-box canvas{max-height:28svh}}
