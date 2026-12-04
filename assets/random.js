@@ -5,7 +5,7 @@
   const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const mode = seg($('#mode'), sync), cnt = stepper($('#cnt'), 1, 100);
   const items = $('#items'), lo = $('#lo'), hi = $('#hi'), res = $('#res'), go = $('#go');
-  const KEY = 'maeiltool.random';
+  const KEY = L('maeiltool.random', 'maeiltool.random.en');   // 언어별로 따로 저장 (영문 페이지에 한글 명단이 뜨지 않게)
   try { const v = localStorage.getItem(KEY); if (v) items.value = v; } catch (e) {}
   function sync() { $('#f-items').hidden = mode.get() !== 'items'; $('#f-num').hidden = mode.get() !== 'num'; }
   sync();

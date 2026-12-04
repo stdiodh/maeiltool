@@ -5,7 +5,7 @@
   const N = el => { const v = parseFloat(el.value.replace(/,/g, '')); return isFinite(v) ? v : NaN; };
   const calcs = {
     of: (a, b) => [f(a * b / 100), L(`${f(a)}의 ${f(b)}%`, `${f(b)}% of ${f(a)}`)],
-    ratio: (a, b) => [f(a / b * 100) + '%', L(`${f(b)} 중 ${f(a)}`, `${f(a)} is this % of ${f(b)}`)],
+    ratio: (a, b) => [f(a / b * 100) + '%', L(`${f(b)} 중 ${f(a)}`, `${f(a)} out of ${f(b)}`)],
     change: (a, b) => { const r = (b - a) / a * 100; return [(r > 0 ? '+' : '') + f(r) + '%', r > 0 ? L('증가', 'increase') : r < 0 ? L('감소', 'decrease') : L('변화 없음', 'no change')]; },
     up: (a, b) => [f(a * (1 + b / 100)), L(`${f(b)}% 올리면 (내리면: ${f(a * (1 - b / 100))})`, `after +${f(b)}% (after −${f(b)}%: ${f(a * (1 - b / 100))})`)],
   };

@@ -198,16 +198,245 @@ EN_TIMER = dict(
          ("Does it work offline?", "Yes. Once the page is open, the timer keeps working without a connection.")],
 )
 
-EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_IMAGE, EN_PDF, EN_GIF]
+
+# ---------- 2026-12: everyday tools that work anywhere ----------
+from play import REACTION, TYPING, MEME
+from daily import PERCENT, UNIT, RANDOM
+
+EN_REACTION = dict(
+    slug="en-reaction", path="/en/reaction-time-test/", alt=REACTION["path"], short="Reaction time test", icon="⚡",
+    blurb="Tap when it turns green. How fast are you?",
+    title="Reaction Time Test – Tap When It Turns Green (ms)",
+    h1="Reaction time test",
+    desc="Test your reaction time in milliseconds. Tap the moment the box turns green, get your average of 5 tries, keep your best score and challenge a friend with a link.",
+    lead="Tap the moment the box turns green. Your score is the <b>average of 5 tries</b>.",
+    og_big="Reaction time test", og_small="Tap on green · average of 5 · challenge a friend",
+    scripts=["reaction.js"],
+    ui=('<p class="challenge" id="vs" hidden></p>'
+        '<button type="button" class="rx" id="pad" data-s="idle"><b id="rx-t">Tap to start</b><span id="rx-s">Tap as fast as you can when it turns green</span></button>'
+        '<ol class="dots" id="dots" aria-label="Progress"><li></li><li></li><li></li><li></li><li></li></ol>'
+        '<div class="result" id="out" hidden><div class="k" id="k">Average of 5</div><div class="big" id="big"></div>'
+        '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
+        '<div class="btns"><button class="btn" id="again" hidden>Play again</button><button class="btn ghost" id="share" hidden>Challenge a friend</button></div>'
+        '<p class="note center" id="best"></p>'),
+    content="""
+<h2>How it works</h2>
+<ol><li>Tap the grey box to start. It turns dark navy: wait.</li>
+<li>After one to four seconds it turns <b>green</b>. Tap as fast as you can. On a computer the space bar works too.</li>
+<li>After five rounds you get your average and your fastest round. Tapping before green does not count, so that round starts again.</li></ol>
+<h2>What is a good reaction time?</h2>
+<p>Most people react to something they see in about 200 to 300 milliseconds. Screens and touch panels add their own delay, so the same person can score 20 to 50 ms differently on two devices. Use these bands for fun, not as a medical measure:</p>
+<ul><li><b>Under 200 ms</b>: lightning, the range of trained gamers and athletes</li>
+<li><b>200–250 ms</b>: very fast</li>
+<li><b>250–300 ms</b>: fast, where most people land</li>
+<li><b>300–350 ms</b>: average</li>
+<li><b>Over 350 ms</b>: relaxed, common when you are tired or distracted</li></ul>
+<h2>Getting a better score</h2>
+<ul><li>Keep your finger just above the screen and look at the middle of the box.</li>
+<li>A keyboard is usually a little faster than a phone screen.</li>
+<li>Sleep makes a real difference. Reaction time slows noticeably when you are short on sleep.</li></ul>
+<h2>Challenge a friend</h2>
+<p>Press <b>Challenge a friend</b> to share a link with your average in it. When your friend opens it, your score appears above the box so they know what to beat.</p>
+""",
+    faq=[("Where is my best score saved?", "Only in this browser on this device. Nothing is sent to a server, and clearing your browser data removes it."),
+         ("Why is my score different on my phone?", "Screens refresh at different rates (60 Hz, 120 Hz) and touch panels have different delays. For a fair contest, use the same device.")],
+)
+
+EN_TYPING = dict(
+    slug="en-typing", path="/en/typing-test/", alt=TYPING["path"], short="Typing test", icon="⌨️",
+    blurb="Words per minute and accuracy",
+    title="Typing Test – Check Your WPM and Accuracy",
+    h1="Typing speed test",
+    desc="Type the sentence on screen and see your words per minute (WPM) and accuracy right away. Short sentences, live mistakes, and your best score saved on your device.",
+    lead="Type the sentence and see your <b>WPM and accuracy</b> instantly. Then try to beat your best.",
+    og_big="Typing test", og_small="WPM · accuracy · best score",
+    scripts=["typing.js"],
+    ui=(seg("tlang", [("en", "English"), ("ko", "Korean")])
+        + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p>'
+          '<label class="sr" for="ty">Type the sentence</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Type here"></div>'
+        + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small>Sentences</small><b id="s-cnt">0</b></div></div>'
+        + '<div class="btns"><button class="btn ghost" id="skip">New sentence</button><button class="btn ghost" id="reset">Start over</button></div>'
+        + '<div class="result" id="out" hidden><div class="k" id="k">Last sentence</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
+        + '<div class="btns"><button class="btn ghost" id="share" data-share="" hidden>Share result</button></div>'
+        + '<p class="note center" id="best"></p>'),
+    content="""
+<h2>How it works</h2>
+<ol><li>Type the sentence shown above the box. The timer starts with your first key.</li>
+<li>Correct letters turn dark and mistakes turn red, so you can see where you slipped.</li>
+<li>When you reach the full stop, you get your speed and accuracy and a new sentence appears.</li></ol>
+<h2>How WPM is calculated</h2>
+<p>Words differ in length, so typing tests count <b>every five characters, spaces included, as one word</b>. Only correctly typed characters count toward your speed. Your best score is kept only when accuracy is 90% or higher, so speed without care does not win.</p>
+<h2>What is a good typing speed?</h2>
+<ul><li><b>Under 30 WPM</b>: still learning where the keys are</li>
+<li><b>30–40 WPM</b>: fine for messages and everyday work</li>
+<li><b>40–60 WPM</b>: faster than most office workers</li>
+<li><b>Over 70 WPM</b>: very fast</li></ul>
+<h2>Practice tips</h2>
+<ul><li>Rest your index fingers on F and J. The small bumps let you find them without looking.</li>
+<li>Go for accuracy first. Once you stay above 95%, speed follows.</li>
+<li>Ten minutes a day beats an hour once a week.</li></ul>
+""",
+    faq=[("Where do the sentences come from?", "We wrote them ourselves, plus a few well-known pangrams, sentences that use every letter of the alphabet."),
+         ("Does it work on a phone?", "Yes, but autocorrect and predictive text change the results a lot. For a fair score, use a computer keyboard."),
+         ("Is anything I type saved?", "No. Only your best score is saved, in this browser. Your typing is never sent anywhere.")],
+)
+
+EN_MEME = dict(
+    slug="en-meme", path="/en/meme-generator/", alt=MEME["path"], short="Meme generator", icon="😂",
+    blurb="Add top and bottom text to your photo",
+    title="Meme Generator – Add Text to Your Photo (No Watermark)",
+    h1="Meme generator",
+    desc="Make a meme from your own photo: classic top and bottom text or a white caption bar. Free, no watermark, and your photo never leaves your device.",
+    lead="Pick a photo and type your text. <b>Your photo is never uploaded.</b>",
+    og_big="Meme generator", og_small="Your photo + text · caption memes · no watermark",
+    scripts=["meme.js"],
+    ui=('<div class="drop" id="drop" role="button" tabindex="0"><b>🖼️ Choose or drop a photo</b><span>Paste (Ctrl+V) works too · or start from a plain background</span></div>'
+        '<input type="file" id="pick" accept="image/*" hidden>'
+        '<div class="chips" id="bgs" style="justify-content:center"><button class="chip" data-bg="#FFFFFF">White background</button><button class="chip" data-bg="#0F172A">Black background</button></div>'
+        '<div class="meme-box" id="mbox" hidden><canvas id="mcv" aria-label="Meme preview"></canvas></div>'
+        + seg("mstyle", [("classic", "Outlined text"), ("caption", "Caption bar")], "Style")
+        + '<div class="field"><label for="top" id="top-lbl">Top text</label><div class="inp"><input id="top" autocomplete="off" maxlength="80" placeholder="e.g. Me on Monday morning"></div></div>'
+          '<div class="field" id="f-bot"><label for="bot">Bottom text</label><div class="inp"><input id="bot" autocomplete="off" maxlength="80" placeholder="e.g. Me on Friday night"></div></div>'
+        + seg("msize", [("s", "Small"), ("m", "Medium"), ("l", "Large")], "Text size")
+        + '<div class="btns"><button class="btn" id="msave" disabled>Save PNG</button><button class="btn ghost" id="mshare" disabled>Share</button><button class="btn ghost" id="mnew" hidden>Another photo</button></div>'
+        '<p class="note center" id="mmsg"></p>'),
+    content="""
+<h2>How to make a meme</h2>
+<ol><li>Choose or drop a photo. You can also start from a plain white or black background for a text-only meme.</li>
+<li>Pick a style. <b>Outlined text</b> is the classic white text with a black outline. <b>Caption bar</b> adds a white bar above the photo with black text, the format you see all over social media.</li>
+<li>Type your text and the preview updates as you go. Long lines wrap and shrink to fit.</li>
+<li>Press <b>Save PNG</b>, or on a phone use <b>Share</b> to send it straight to a chat.</li></ol>
+<h2>Your photo stays on your device</h2>
+<p>Nothing is uploaded. The meme is drawn in your browser and the file is created on your device when you save it. We never see your photo or your text.</p>
+<h2>Tips for a better meme</h2>
+<ul><li>Short text lands better. Set up the situation on top and deliver the twist at the bottom.</li>
+<li>Close-up faces with a clear expression work best.</li>
+<li>The caption bar does not cover the photo, so it handles longer text well.</li></ul>
+<h2>Be kind and stay safe</h2>
+<ul><li>Think twice before using photos of other people. Sharing someone's face without permission can hurt them and may break the law where you live.</li>
+<li>Screenshots from films, TV or other people's art may be protected by copyright. Your own photos are the safest choice.</li></ul>
+""",
+    faq=[("Is there a watermark?", "No. Your meme is saved without any watermark."),
+         ("Can I make an animated GIF meme?", "Not here. This tool makes still images. To turn a video clip into a GIF, use the video to GIF tool."),
+         ("Saving does not work on my iPhone", "Press Share, then choose Save Image to put it in your Photos.")],
+)
+
+def _pct_ui():
+    rows = [("of", "What is B% of A?", "A (total)", "B (%)", "50", "15"),
+            ("ratio", "A is what % of B?", "A (part)", "B (total)", "30", "120"),
+            ("change", "Percent change from A to B", "A (before)", "B (after)", "80", "92"),
+            ("up", "Increase or decrease A by B%", "A (original)", "B (%)", "39", "20")]
+    return "".join(
+        f'<div data-calc="{k}" style="padding:4px 0 18px;border-bottom:1px solid var(--line);margin-bottom:16px">'
+        f'<div class="lbl" style="font-weight:700;margin-bottom:8px">{t}</div>'
+        f'<div class="row2"><div class="field" style="margin:0"><label for="{k}a">{a}</label><div class="inp"><input id="{k}a" inputmode="decimal" value="{va}"></div></div>'
+        f'<div class="field" style="margin:0"><label for="{k}b">{b}</label><div class="inp"><input id="{k}b" inputmode="decimal" value="{vb}"></div></div></div>'
+        f'<div style="margin-top:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="res" style="font-size:26px;font-variant-numeric:tabular-nums">-</b><span class="res-note" style="color:var(--sub);font-size:14px"></span></div></div>'
+        for k, t, a, b, va, vb in rows)
+
+EN_PERCENT = dict(
+    slug="en-percent", path="/en/percentage-calculator/", alt=PERCENT["path"], short="Percentage calculator", icon="％",
+    blurb="% of a number, percent change, discounts",
+    title="Percentage Calculator – Percent of, Percent Change, Discounts",
+    h1="Percentage calculator",
+    desc="Four everyday percentage calculations on one screen: B% of A, what percent A is of B, percent increase or decrease, and a price after a discount or markup.",
+    lead="The four percentage questions people ask most, <b>answered as you type</b>.",
+    og_big="Percentage calculator", og_small="% of · percent change · discounts",
+    scripts=["percent.js"],
+    ui=_pct_ui(),
+    content="""
+<h2>The four calculations</h2>
+<ul><li><b>B% of A</b>: A × B ÷ 100. 15% of 50 is 7.5, handy for tips and tax.</li>
+<li><b>A is what % of B</b>: A ÷ B × 100. 30 out of 120 is 25%, handy for scores and budgets.</li>
+<li><b>Percent change</b>: (B − A) ÷ A × 100. Going from 80 to 92 is a 15% increase.</li>
+<li><b>Increase or decrease by B%</b>: A × (1 ± B ÷ 100). A 39 item at 20% off costs 31.2.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li><b>A 50% drop needs a 100% rise to recover.</b> 100 down 50% is 50, and 50 up 50% is only 75.</li>
+<li><b>Percent and percentage points are different.</b> A rate going from 3% to 4% rose by 1 percentage point, which is a 33% increase.</li>
+<li><b>Stacked discounts do not add up.</b> 20% off and then another 10% off is 28% off in total, not 30%.</li></ul>
+""",
+    faq=[("How do I work out a tip?", "Use the first row. Put the bill in A and the tip rate in B, for example 15 or 20."),
+         ("Can I use negative numbers?", "Yes for percent change. For a decrease in the last row, the result also shows the price after the same percent off.")],
+)
+
+EN_UNIT = dict(
+    slug="en-unit", path="/en/unit-converter/", alt=UNIT["path"], short="Unit converter", icon="📏",
+    blurb="Length, weight, temperature and more",
+    title="Unit Converter – Length, Weight, Temperature, Speed, Data",
+    h1="Unit converter",
+    desc="Convert length, weight, area, volume, temperature, speed and data size. Type one value and see it in every unit at once: cm to inches, kg to pounds, °C to °F and more.",
+    lead="Type one value and see it in <b>every unit at once</b>.",
+    og_big="Unit converter", og_small="cm ↔ in · kg ↔ lb · °C ↔ °F",
+    scripts=["unit.js"],
+    ui=('<div id="unit-app"><div class="field" id="cat-field"><div class="seg grid4" id="cat" role="group">'
+        + "".join(f'<button type="button" data-v="{v}">{t}</button>' for v, t in
+                  [("len", "Length"), ("wt", "Weight"), ("area", "Area"), ("vol", "Volume"), ("temp", "Temp"), ("speed", "Speed"), ("data", "Data")])
+        + '</div></div><div class="row2"><div class="field"><label for="val">Value</label><div class="inp"><input id="val" inputmode="decimal" value="1"></div></div>'
+          '<div class="field"><label for="from">From</label><div class="inp"><select id="from"></select></div></div></div><ul class="list" id="conv"></ul></div>'),
+    content="""
+<h2>Handy conversions</h2>
+<ul><li>1 inch = 2.54 cm, 1 foot = 30.48 cm, 1 mile ≈ 1.609 km</li>
+<li>1 kg ≈ 2.205 lb, 1 ounce ≈ 28.35 g</li>
+<li>°F = °C × 9/5 + 32, so 20 °C is 68 °F and 37 °C is 98.6 °F</li>
+<li>1 US gallon ≈ 3.785 liters</li>
+<li>1 knot = 1.852 km/h</li></ul>
+<h2>Why does my 1 TB drive show less space?</h2>
+<p>Drive makers count 1 TB as 1,000,000,000,000 bytes, while most computers count in powers of 1,024. This converter uses 1,024, the way your computer shows it, so a 1 TB drive shows about 931 GB.</p>
+""",
+    faq=[("How many decimal places are shown?", "Up to six, with very small values shown to four significant figures and tiny values in scientific notation."),
+         ("Does it work offline?", "Yes. Once the page has loaded, conversions run in your browser without a connection.")],
+)
+
+EN_RANDOM = dict(
+    slug="en-random", path="/en/random-picker/", alt=RANDOM["path"], short="Random picker", icon="🎲",
+    blurb="Pick names or numbers fairly",
+    title="Random Picker – Pick a Random Name or Number",
+    h1="Random name & number picker",
+    desc="Draw random names from a list or random numbers from a range, without repeats. Great for giveaways, teams, raffles, and deciding who goes first.",
+    lead="Paste a list or set a range, then draw. <b>No repeats</b> in a single draw.",
+    og_big="Random picker", og_small="Names · numbers · giveaways",
+    scripts=["random.js"],
+    ui=('<div class="field" id="mode-field"><div class="seg" id="mode" role="group"><button type="button" data-v="items">From a list</button><button type="button" data-v="num">Numbers</button></div></div>'
+        '<div id="f-items"><div class="field"><label for="items">Items (one per line, or separated by commas)</label><div class="inp"><textarea id="items" style="min-height:140px">Alex\nSam\nJordan\nTaylor\nRiley</textarea></div><div class="hint" id="ic" style="color:var(--sub)"></div></div></div>'
+        '<div id="f-num" hidden><div class="row2"><div class="field"><label for="lo">From</label><div class="inp"><input id="lo" inputmode="numeric" autocomplete="off" value="1"></div></div>'
+        '<div class="field"><label for="hi">To</label><div class="inp"><input id="hi" inputmode="numeric" autocomplete="off" value="100"></div></div></div>'
+        '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> Sort from smallest</label>'
+        '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,6,1">Dice</button><button class="chip" data-preset="num,1,100,1">1–100</button><button class="chip" data-preset="num,1,49,6">6 of 49</button></div></div>'
+        '<div class="field"><span class="lbl">How many to draw</span><div class="stepper" id="cnt" data-value="1"><button type="button" aria-label="Fewer">−</button><output>1</output><button type="button" aria-label="More">+</button></div></div>'
+        '<div class="btns"><button class="btn" id="go">Draw</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>'),
+    content="""
+<h2>How it works</h2>
+<ul><li><b>From a list</b>: type or paste names, one per line or separated by commas, then press <b>Draw</b>. Your list is kept on this device for next time.</li>
+<li><b>Numbers</b>: set a range, choose how many to draw and press <b>Draw</b>. The presets cover a dice roll, 1 to 100 and a 6-of-49 lottery style draw.</li>
+<li>Within a single draw nobody is picked twice.</li></ul>
+<h2>Is it really random?</h2>
+<p>Yes. Picks use your browser's cryptographic random number generator, the same kind used for security keys, and every item has exactly the same chance. Listing a name twice doubles its chance, which is useful for weighted draws.</p>
+""",
+    faq=[("Can I pick teams?", "Draw as many names as one team needs, then draw again from the rest for the next team. Or set the count to the full list to shuffle everyone into an order."),
+         ("Is there a limit?", "Lists can be as long as you like. Number ranges can hold up to 100,000 numbers.")],
+)
+
+EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF]
+EN_GROUPS = [("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_RANDOM]),
+             ("Games & fun", [EN_REACTION, EN_TYPING, EN_MEME]),
+             ("File tools", [EN_IMAGE, EN_PDF, EN_GIF])]
+_by = {t["slug"]: t for t in EN_TOOLS}
+for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en-counter", "en-meme", "en-image"], "en-timer": ["en-reaction", "en-typing", "en-random"],
+               "en-reaction": ["en-typing", "en-random", "en-timer"], "en-typing": ["en-reaction", "en-counter", "en-timer"], "en-meme": ["en-gif", "en-image", "en-qr"],
+               "en-percent": ["en-unit", "en-random", "en-counter"], "en-unit": ["en-percent", "en-timer", "en-counter"], "en-random": ["en-reaction", "en-percent", "en-timer"],
+               "en-image": ["en-pdf", "en-meme", "en-gif"], "en-pdf": ["en-image", "en-counter", "en-qr"], "en-gif": ["en-meme", "en-image", "en-timer"]}.items():
+    _by[_s]["next"] = [_by[x] for x in _n]
 
 def en_home():
-    tiles = '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}"><span class="ic">{i["icon"]}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
-        for i in EN_TOOLS) + "</div>"
-    body = (tiles + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, and file tools. '
-            'Text, QR codes, image compression and PDF merging run entirely on your device, so your data stays with you. No sign-up, no watermark.</p></div>')
+    tiles = lambda items: '<div class="grid">' + "".join(
+        f'<a class="tile" href="{i["path"]}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
+        for i in items) + "</div>"
+    body = ("".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS)
+            + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '
+            'percentages and unit conversion, a reaction time test, a typing test, a meme generator and file tools. Almost everything runs on your device, so your text, '
+            'photos and files stay with you. No sign-up, no watermark.</p></div>')
     return dict(path="/en/", lang="en", h1="Free everyday tools that respect your privacy",
-                title="MaeilTool – Free Word Counter, QR Code, Timer & File Tools",
-                desc="Free online tools you use every day: word counter, QR code generator, timer and stopwatch, image compressor, PDF merger and video to GIF. No sign-up, no watermark.",
-                lead="Count words, make QR codes, time things and fix files. Free, no sign-up.", body=body, section="/en/", wide=True,
-                og="en-home", og_big="Free everyday tools", og_small="Word counter · QR code · Timer · Files")
+                title="MaeilTool – Free Word Counter, Typing Test, Meme Generator & More",
+                desc="Free tools you use every day: word counter, QR codes, timer, percentages, unit converter, typing test, reaction test, memes and file tools. No sign-up.",
+                lead="Count words, test your reflexes, make memes and fix files. Free, no sign-up.", body=body, section="/en/", wide=True,
+                og="en-home", og_big="Free everyday tools", og_small="Word counter · Typing test · Memes · Files")

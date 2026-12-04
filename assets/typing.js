@@ -36,7 +36,7 @@
     inp.maxLength = text.length + 2;
     inp.placeholder = isKo() ? L('여기에 따라 치세요', 'Type here') : 'Type here';
     inp.lang = isKo() ? 'ko' : 'en';
-    $('#s-unit').textContent = isKo() ? L('타수 (타/분)', 'Speed (keys/min)') : L('속도 (WPM)', 'Speed (WPM)');
+    $('#s-unit').textContent = isKo() ? L('타수 (타/분)', 'Keys/min') : L('속도 (WPM)', 'WPM');
     paint(); stats();
   }
   function paint() {

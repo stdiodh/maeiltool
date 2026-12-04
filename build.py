@@ -19,14 +19,14 @@ def ver(name):
     f = ASSETS / name if (ASSETS / name).exists() else ROOT / "data" / "taxtable.json"
     return hashlib.md5(f.read_bytes()).hexdigest()[:8]
 
-def ad(pos):
+def ad(pos, en=False):
     """광고 자리. top: 결과 아래, mid: 설명 중간, side: PC 오른쪽 칸. 실제로 보일지는 기기마다 adShow()가 정함"""
     if ADS_PREVIEW and not ADSENSE_CLIENT:
         return f'<div class="ad ad-{pos} preview">광고 영역 ({pos})</div>'
     slot = ADSENSE_SLOTS.get(pos)
     if not (ADSENSE_CLIENT and slot):
         return ""
-    return (f'<div class="ad ad-{pos}"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" '
+    return (f'<div class="ad ad-{pos}"><div class="ad-label">{"Advertisement" if en else "광고"}</div><ins class="adsbygoogle" style="display:block" '
             f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="{"vertical" if pos == "side" else "auto"}" '
             f'data-full-width-responsive="true"></ins><script>adShow("{pos}")</script></div>')
 
@@ -132,12 +132,15 @@ def tool_page(t, group, crumbs, app):
         by = {x["slug"]: x for x in ALL}
         nxt = ('<nav class="next-tools" aria-label="이어서 쓰기"><b>이어서 쓰기 좋은 도구</b><div>' +
                "".join(f'<a href="{by[s]["path"]}">{by[s]["icon"]} {esc(by[s]["short"])}</a>' for s in NEXT[t["slug"]]) + '</div></nav>')
+    elif en and t.get("next"):
+        nxt = ('<nav class="next-tools" aria-label="Try next"><b>Try next</b><div>' +
+               "".join(f'<a href="{x["path"]}">{x["icon"]} {esc(x["short"])}</a>' for x in t["next"]) + '</div></nav>')
     meta = "" if en else f' data-tool="{t["path"]}" data-icon="{t["icon"]}" data-short="{esc(t["short"])}"'
     # 연달아 누르는 게임·타자 연습은 버튼 바로 아래에 광고를 두지 않음 (잘못 누름 방지)
-    top = "" if t["slug"] in ("reaction", "typing") else ad("top")
+    top = "" if t["slug"] in ("reaction", "typing", "en-reaction", "en-typing") else ad("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
-            f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</section></div>'
-            f'<aside class="side">{related_html(others[:6], en)}{ad("side")}</aside></div>')
+            f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + ad("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
+            f'<aside class="side">{related_html(others[:6], en)}{ad("side", en)}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
 
 def tiles(items):
@@ -241,7 +244,7 @@ def main():
 
     # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
     for e in EN_TOOLS:
-        next(k for k in TOOLS + DAILY if k["path"] == e["alt"])["alt"] = e["path"]
+        next(k for k in TOOLS + DAILY + LIFE + PLAY if k["path"] == e["alt"])["alt"] = e["path"]
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
