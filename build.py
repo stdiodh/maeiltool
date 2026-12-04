@@ -1,6 +1,6 @@
 """사이트 전체를 dist/에 만듭니다. python3 build.py"""
 import json, hashlib, shutil, pathlib, datetime, html, os, re
-from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY
+from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY, VALUE_PAGES
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
 from content_en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
@@ -8,10 +8,11 @@ from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary
 from content import SALARY
 from daily import AGE
 # 계산기 설명 끝에 금액·연도별 페이지로 가는 길을 둠 (검색엔진이 따라 들어올 수 있게)
-SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
+if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목록을 빼 둠
+  SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
                       "".join(f'<a href="{salary_path(m)}">{man_label(m)}</a>' for m in SALARY_AMOUNTS if m % 500 == 0 or m in (2400, 2800, 3200, 3800, 4200)) +
                       '<a href="/calc/salary-table/">전체 표</a></div>')
-AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
+  AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
                    "".join(f'<a href="{age_path(y)}">{y}년생</a>' for y in reversed(BIRTH_YEARS)) + '</div>')
 from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
 
@@ -62,7 +63,7 @@ def layout(p):
         alts = (f'<link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}">'
                 f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}">')
     og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d}'
-    head_ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
+    head_ads = "" if p.get("noindex") else (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
                 if ADSENSE_CLIENT else "")
     nav = "".join(f'<a href="{h}"{" aria-current=page" if p.get("section") == h else ""}>{t}</a>' for h, t in (NAV_EN if en else NAV))
     crumbs = ""
@@ -93,7 +94,7 @@ def layout(p):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(p['desc'])}">
-<link rel="canonical" href="{url}">{alts}{"".join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v) if p["path"] == "/" else ""}
+{'<meta name="robots" content="noindex,follow">' if p.get("noindex") else ""}<link rel="canonical" href="{url}">{alts}{"".join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v) if p["path"] == "/" else ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{name}">
 <meta property="og:locale" content="{"en_US" if en else "ko_KR"}">
@@ -155,13 +156,15 @@ def tool_page(t, group, crumbs, app):
         nxt = ('<nav class="next-tools" aria-label="Try next"><b>Try next</b><div>' +
                "".join(f'<a href="{x["path"]}">{x["icon"]} {esc(x["short"])}</a>' for x in t["next"]) + '</div></nav>')
     meta = "" if en else f' data-tool="{t["path"]}" data-icon="{t["icon"]}" data-short="{esc(t["short"])}"'
+    hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
+    A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
     game = t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing")
-    top = "" if game else ad("top", en)
+    top = "" if game else A("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
-            f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + ad("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
-            f'<aside class="side">{related_html(others[:6], en)}{"" if game else ad("side", en)}</aside></div>')
-    return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
+            f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
+            f'<aside class="side">{related_html(others[:6], en)}{"" if game else A("side", en)}</aside></div>')
+    return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden)
 
 def tiles(items):
     return '<div class="grid">' + "".join(
@@ -326,10 +329,10 @@ def main():
         return (f'<xhtml:link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"/><xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}"/>'
                 f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}"/>')
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(
-        f"<url><loc>{SITE_URL}{p['path']}</loc><lastmod>{lm(p['path'])}</lastmod>{alt_links(p)}</url>\n" for p in pages) + "</urlset>\n")
+        f"<url><loc>{SITE_URL}{p['path']}</loc><lastmod>{lm(p['path'])}</lastmod>{alt_links(p)}</url>\n" for p in pages if not p.get("noindex")) + "</urlset>\n")
     # 네이버 서치어드바이저에 제출하는 RSS: 한국어 도구·계산기 페이지
     rfc = lambda d: datetime.datetime.fromisoformat(d).strftime("%a, %d %b %Y 09:00:00 +0900")
-    items = sorted([p for p in pages if p.get("app") and p.get("lang") != "en"], key=lambda p: lm(p["path"]), reverse=True)
+    items = sorted([p for p in pages if p.get("app") and p.get("lang") != "en" and not p.get("noindex")], key=lambda p: lm(p["path"]), reverse=True)
     (DIST / "rss.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
         f"<title>{esc(SITE_NAME)}</title><link>{SITE_URL}/</link><description>매일 쓰는 계산기와 도구</description><language>ko</language>"
         f"<lastBuildDate>{rfc(max(lm(p['path']) for p in items))}</lastBuildDate>" + "".join(

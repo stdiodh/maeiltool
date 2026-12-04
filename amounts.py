@@ -91,7 +91,7 @@ def salary_page(man):
         lead=f"연봉 {label}이면 매달 <b>약 {won(net)}</b>을 받습니다. 조건을 바꿔 바로 다시 계산해 보세요.",
         og_big=f"연봉 {short} 실수령액", og_small=f"월 {won(net)} · 2026년 기준",
         scripts=SALARY["scripts"], ui=ui, content=content, faq=faq,
-        base_slug="salary",
+        base_slug="salary", value_page=True,
     )
 
 def salary_pages():
@@ -150,7 +150,7 @@ def age_page(y, today):
         desc=f"{y}년생({yy:02d}년생)은 {t}년에 생일이 지났으면 만 {after}세, 생일 전이면 만 {before}세입니다. 연 나이·띠·학번과 초등학교 입학·국민연금 수령 연도까지 확인하세요.",
         lead=f"{y}년생은 {t}년에 <b>만 {after}세</b>(생일 전이면 {before}세)입니다. 아래 생년월일의 월·일을 내 생일로 바꾸면 정확히 계산합니다.",
         og_big=f"{y}년생 나이", og_small=f"{t}년 만 {after}세 · {ani}띠",
-        scripts=AGE["scripts"], ui=ui, content=content, faq=faq, base_slug="age",
+        scripts=AGE["scripts"], ui=ui, content=content, faq=faq, base_slug="age", value_page=True,
     )
 
 def age_pages(today=None):

@@ -351,11 +351,12 @@ def _salary(monthly, nontax=200000, fam=1):
 
 def salary_table_page(ad):
     from amounts import SALARY_AMOUNTS, salary_path
+    from config import VALUE_PAGES
     rows = []
     for man in list(range(2400, 10001, 200)) + [11000, 12000, 15000]:
         a = man * 10000
         r = _salary(a / 12)
-        href = salary_path(man) if man in SALARY_AMOUNTS else f"/calc/salary/?m=y&a={a}"   # 금액별 페이지가 있으면 그리로
+        href = salary_path(man) if VALUE_PAGES and man in SALARY_AMOUNTS else f"/calc/salary/?m=y&a={a}"   # 금액별 페이지가 공개돼 있으면 그리로
         rows.append(f'<tr><td><a href="{href}">{man:,}만</a></td><td><b>{r["net"]:,.0f}</b></td>'
                     f'<td>{r["pension"] + r["health"] + r["ltc"] + r["employ"]:,}</td><td>{r["tax"] + r["local"]:,}</td><td>{r["net"] * 12 / 1e4:,.0f}만</td></tr>')
     r40 = _salary(40_000_000 / 12)
