@@ -20,14 +20,21 @@ def ver(name):
     return hashlib.md5(f.read_bytes()).hexdigest()[:8]
 
 def ad(pos):
+    """광고 자리. top: 결과 아래, mid: 설명 중간, side: PC 오른쪽 칸. 실제로 보일지는 기기마다 adShow()가 정함"""
     if ADS_PREVIEW and not ADSENSE_CLIENT:
-        return f'<div class="ad preview">광고 영역 ({pos})</div>'
+        return f'<div class="ad ad-{pos} preview">광고 영역 ({pos})</div>'
     slot = ADSENSE_SLOTS.get(pos)
     if not (ADSENSE_CLIENT and slot):
-        return ""   # 슬롯 ID가 없으면 자동 광고에 맡김
-    return (f'<div class="ad"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" '
-            f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="auto" '
-            f'data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
+        return ""
+    return (f'<div class="ad ad-{pos}"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" '
+            f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="{"vertical" if pos == "side" else "auto"}" '
+            f'data-full-width-responsive="true"></ins><script>adShow("{pos}")</script></div>')
+
+# 기기에 맞춰 광고 수를 줄임: 홈 화면 앱으로 연 사람·휴대폰은 덜, PC 넓은 화면만 옆 광고
+AD_JS = ("<script>function adShow(p){var s=document.currentScript,w=matchMedia('(min-width:1040px)').matches,"
+         "app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;"
+         "if((p==='side'&&!w)||(p==='top'&&app)){s.parentNode.remove();return}"
+         "(window.adsbygoogle=window.adsbygoogle||[]).push({})}</script>")
 
 NAV = [("/calc/", "계산기"), ("/tools/", "도구"), ("/rates/", "환율")]
 NAV_EN = [("/en/word-counter/", "Words"), ("/en/qr-code-generator/", "QR"), ("/en/online-timer/", "Timer")]
@@ -46,7 +53,7 @@ def layout(p):
         alts = (f'<link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}">'
                 f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}">')
     og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d}'
-    head_ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
+    head_ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
                 if ADSENSE_CLIENT else "")
     nav = "".join(f'<a href="{h}"{" aria-current=page" if p.get("section") == h else ""}>{t}</a>' for h, t in (NAV_EN if en else NAV))
     crumbs = ""
@@ -126,9 +133,11 @@ def tool_page(t, group, crumbs, app):
         nxt = ('<nav class="next-tools" aria-label="이어서 쓰기"><b>이어서 쓰기 좋은 도구</b><div>' +
                "".join(f'<a href="{by[s]["path"]}">{by[s]["icon"]} {esc(by[s]["short"])}</a>' for s in NEXT[t["slug"]]) + '</div></nav>')
     meta = "" if en else f' data-tool="{t["path"]}" data-icon="{t["icon"]}" data-short="{esc(t["short"])}"'
-    body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + ad("top") +
+    # 연달아 누르는 게임·타자 연습은 버튼 바로 아래에 광고를 두지 않음 (잘못 누름 방지)
+    top = "" if t["slug"] in ("reaction", "typing") else ad("top")
+    body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</div>'
-            f'<aside class="side">{related_html(others[:6], en)}</aside></div>')
+            f'<aside class="side">{related_html(others[:6], en)}{ad("side")}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
 
 def tiles(items):
