@@ -32,11 +32,11 @@
   let stop = null;
   function reveal(pool, picked, sorted) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, k = picked.length;
-    const each = k === 1 ? 2400 : Math.max(450, Math.min(1300, 4800 / k));   // 여러 개면 한 칸당 짧게, 전체 5초 안쪽
+    const each = (k === 1 ? 2400 : Math.max(450, Math.min(1300, 4800 / k))) * (calm ? .5 : 1);   // 여러 개면 한 칸당 짧게(전체 5초 안쪽), 움직임 줄이기 설정이면 절반 길이
     go.disabled = true;
     res.setAttribute('aria-busy', 'true');
     res.innerHTML = '<div class="pick">' + picked.map(() => '<span class="spin">?</span>').join('') + '</div>'
-      + (calm || k > 20 ? '' : `<p class="hint center skip">${L('누르면 바로 결과', 'Tap to skip')}</p>`);
+      + (k > 20 ? '' : `<p class="hint center skip">${L('누르면 바로 결과', 'Tap to skip')}</p>`);
     const slots = [...res.querySelectorAll('.pick span')];
     const r = res.getBoundingClientRect(); if (r.bottom > innerHeight - 90) res.scrollIntoView({behavior: 'smooth', block: 'center'});   // 결과 칸이 화면 아래에 걸리면 가운데로
     let timers = [], ended = false;
@@ -51,7 +51,7 @@
       go.textContent = L('다시 뽑기', 'Draw again');
     };
     stop = finish;
-    if (calm || k > 20) { finish(); return; }
+    if (k > 20) { finish(); return; }
     res.addEventListener('click', finish);
     const land = (slot, i) => {
       // 간격이 점점 길어지는 회전 (처음 45ms → 끝 무렵 300ms 이상)

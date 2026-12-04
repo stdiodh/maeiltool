@@ -99,7 +99,6 @@
     say.textContent = list.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
     draw();
   }
-  const arrive = i => land([i]);
   function place(now) {   // 말과 색 선을 지금 시각에 맞는 위치로. 도착한 사람 목록을 돌려줌
     const finished = [];
     run.forEach((a, i) => {
@@ -119,16 +118,14 @@
   }
   function go(i, delay = 0) {
     if (done.has(i) || run.has(i)) return;
-    if (CALM.matches) { arrive(i); return; }   // 움직임 줄이기 설정이면 바로 결과
-    run.set(i, {t0: performance.now() + delay, dur: 2600});
+    run.set(i, {t0: performance.now() + delay, dur: CALM.matches ? 1400 : 2600});   // 움직임 줄이기 설정이면 짧게
     draw();
     // 휴대폰에서 사다리가 화면 밖이면 보이게
     const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
   $('#all').addEventListener('click', () => {
     const left = [...Array(n).keys()].filter(i => !done.has(i) && !run.has(i));
-    if (CALM.matches) { if (left.length) land(left); return; }
-    left.forEach((i, k) => run.set(i, {t0: performance.now() + k * 450, dur: 2600}));   // 한 명씩 조금씩 늦게 출발
+    left.forEach((i, k) => run.set(i, {t0: performance.now() + k * (CALM.matches ? 250 : 450), dur: CALM.matches ? 1400 : 2600}));   // 한 명씩 조금씩 늦게 출발
     if (left.length) { draw(); const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'}); }
   });
   $('#again').addEventListener('click', build);
