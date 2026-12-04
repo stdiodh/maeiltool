@@ -3,7 +3,7 @@ import json, hashlib, shutil, pathlib, datetime, html, os, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
-from content_en import EN_TOOLS, en_home, SITE_NAME_EN
+from content_en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
 from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from content import SALARY
 from daily import AGE
@@ -127,9 +127,9 @@ def layout(p):
 </body>
 </html>"""
 
-FOOT_KO = ('<nav><a href="/about/">소개</a><a href="/privacy/">개인정보처리방침</a><a href="/calc/">계산기</a><a href="/tools/">도구</a>'
+FOOT_KO = ('<nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/calc/">계산기</a><a href="/tools/">도구</a>'
            '<a href="/rates/">환율</a>{alt}</nav><div>© {year} 매일툴. 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.</div>')
-FOOT_EN = ('<nav><a href="/en/">Home</a><a href="/privacy/">Privacy (Korean)</a><a href="{alt}">한국어</a></nav>'
+FOOT_EN = ('<nav><a href="/en/">Home</a><a href="/en/about/">About &amp; contact</a><a href="/en/privacy/">Privacy</a><a href="{alt}">한국어</a></nav>'
            '<div>© {year} MaeilTool. Free tools that run in your browser.</div>')
 
 def faq_html(faq, en=False):
@@ -285,6 +285,7 @@ def main():
         pages.append(fx_index(rates, hist, ad))
         pages += [fx_page(c, rates, hist, ad) for c in CURRENCIES]
     pages += [dict(sp, crumbs=[("/", "홈")]) for sp in STATIC_PAGES(CONTACT_EMAIL)]
+    pages += [dict(sp, crumbs=[("/en/", "Home")]) for sp in EN_STATIC_PAGES(CONTACT_EMAIL)]
 
     for p in pages:
         out = DIST / p["path"].strip("/") / "index.html"

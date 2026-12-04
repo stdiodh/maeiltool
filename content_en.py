@@ -440,3 +440,36 @@ def en_home():
                 desc="Free tools you use every day: word counter, QR codes, timer, percentages, unit converter, typing test, reaction test, memes and file tools. No sign-up.",
                 lead="Count words, test your reflexes, make memes and fix files. Free, no sign-up.", body=body, section="/en/", wide=True,
                 og="en-home", og_big="Free everyday tools", og_small="Word counter · Typing test · Memes · Files")
+
+# ---------- About · Privacy (English) ----------
+def EN_STATIC_PAGES(email):
+    contact = f'<a href="mailto:{email}">{email}</a>'
+    about = f"""<div class="prose card">
+<p><b>MaeilTool</b> ("maeil" means "every day" in Korean) is a free collection of tools people reach for every day: a word counter, QR codes, a timer, percentages and unit conversion, a typing test, a reaction time test, a meme generator, and image, PDF and video tools. There is nothing to install and no account to create.</p>
+<h2>How we build it</h2>
+<ul><li>Almost every tool runs entirely in your browser. Your text, photos and files are processed on your device and are not uploaded. The only exception is the video to GIF converter, which converts the clip on our server and deletes it as soon as it is done.</li>
+<li>Each tool page explains how the result is calculated, so you can check it yourself.</li>
+<li>We fix errors as soon as we hear about them. If something looks wrong, please tell us.</li></ul>
+<h2>Contact</h2>
+<p>Bug reports, corrections and ideas for new tools are welcome at {contact}. We usually reply within a few days.</p></div>"""
+    privacy = f"""<div class="prose card">
+<p>This policy explains what information MaeilTool ("the site") handles and how. Effective date: December 4, 2026.</p>
+<h2>1. Information we collect</h2>
+<p>The site has no sign-up and does not ask for your name, email or other personal details. Text and numbers you type into a tool are processed in your browser and are not stored on our server. Some tools put your inputs in the page address so you can share a result; that address only goes where you choose to share it.</p>
+<h2>2. Files</h2>
+<p>Image compression and PDF merging run on your device, and your files are never uploaded. The video to GIF converter processes the clip on our server and deletes both the upload and the result as soon as the conversion is finished.</p>
+<h2>3. Information created automatically</h2>
+<p>To keep the service running and secure, our server and our content delivery network may briefly keep access logs such as IP address, browser type and time of visit.</p>
+<p>To learn which pages are useful, the site keeps its own simple visit statistics: the time, the page, the referring site's domain, whether the device is a phone, and the country. To count daily visitors, the IP address and browser details are mixed with a random value that changes every day and turned into a short code that cannot be reversed. <b>The original IP address and browser details are not stored</b>, and the statistics are not sent to any outside analytics service.</p>
+<p>Convenience features such as your best reaction and typing scores and recently used tools are kept only in your browser's storage on your device. Clearing your browser data removes them.</p>
+<h2>4. Advertising and cookies</h2>
+<p>The site may show ads from Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet.</p>
+<p>You can opt out of personalized advertising in <a href="https://adssettings.google.com" rel="nofollow noopener">Google Ads Settings</a>, and opt out of third-party vendors' cookies for personalized advertising at <a href="https://www.aboutads.info" rel="nofollow noopener">www.aboutads.info</a>. See <a href="https://policies.google.com/technologies/ads" rel="nofollow noopener">how Google uses information from sites that use its services</a> for details. You can also block cookies in your browser settings.</p>
+<h2>5. Outside data</h2>
+<p>Exchange rates on the Korean pages are fetched once a day from ExchangeRate-API. No information about you is sent in that process.</p>
+<h2>6. Contact</h2>
+<p>Questions about this policy: {contact}. If this policy changes, we will post the update on this page.</p></div>"""
+    return [dict(path="/en/about/", lang="en", alt="/about/", h1="About MaeilTool", title="About MaeilTool",
+                 desc="MaeilTool is a free collection of everyday tools that run in your browser: word counter, QR codes, timer, typing test, meme generator and file tools.", body=about),
+            dict(path="/en/privacy/", lang="en", alt="/privacy/", h1="Privacy policy", title="Privacy Policy",
+                 desc="What information MaeilTool handles, whether your files are uploaded, and how advertising cookies work and how to opt out.", body=privacy)]
