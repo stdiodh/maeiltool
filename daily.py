@@ -160,7 +160,7 @@ DUTCH = dict(
     ui=(money_field("total", "총금액", value="87000")
         + '<div class="row2">' + stepper("ppl", "인원", 4) + seg("unit", [("10", "10원"), ("100", "100원"), ("1000", "1천원")], "올림 단위") + '</div>'
         + result("1인당 금액")
-        + '<div class="field" style="margin-top:16px"><label for="msg">정산 메시지</label><div class="inp"><textarea id="msg" readonly style="min-height:80px;font-size:15px"></textarea></div></div>'
+        + '<div class="field" style="margin-top:16px"><label for="msg">정산 메시지</label><div class="inp"><textarea id="msg" readonly style="min-height:80px"></textarea></div></div>'
         + '<div class="btns"><button class="btn" id="copy">메시지 복사</button></div>'),
     content="""
 <h2>이렇게 나눕니다</h2>

@@ -322,3 +322,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 광고 정책: 광고와 버튼·링크 사이를 충분히 띄우고, 고정 결과 막대가 PC 옆 광고를 가리지 않게 */
 .ad-top:has(ins[data-ad-status=filled]){margin-top:40px}
 @media (min-width:1040px){.peek{display:none}}
+/* ---------- 글을 다루는 도구: 글과 결과가 한 화면에 ---------- */
+/* 숫자는 크게, 글은 읽기 좋은 크기로. 입력칸 글씨는 16px 이상이어야 아이폰이 확대하지 않음 */
+.col>.card .inp input:not([inputmode=numeric]):not([inputmode=decimal]):not([type=date]){font-size:17px;font-weight:500;padding:14px}
+.col>.card .inp textarea{font-size:16px;font-weight:400;line-height:1.6;padding:12px 14px}
