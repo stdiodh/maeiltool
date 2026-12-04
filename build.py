@@ -1,0 +1,264 @@
+"""사이트 전체를 dist/에 만듭니다. python3 build.py"""
+import json, hashlib, shutil, pathlib, datetime, html, os
+from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY
+from daily import LIFE, DAILY
+from content_en import EN_TOOLS, en_home, SITE_NAME_EN
+from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
+
+ROOT = pathlib.Path(__file__).parent
+LIVE = ROOT / "dist"
+DIST = ROOT / "dist.new"   # 여기에 만든 뒤 마지막에 dist와 바꿔치기 (빌드 중에도 사이트가 끊기지 않게)
+ASSETS = ROOT / "assets"
+KST = datetime.timezone(datetime.timedelta(hours=9))
+NOW = datetime.datetime.now(KST)
+esc = html.escape
+
+CSS = (ASSETS / "site.css").read_text()
+def ver(name):
+    f = ASSETS / name if (ASSETS / name).exists() else ROOT / "data" / "taxtable.json"
+    return hashlib.md5(f.read_bytes()).hexdigest()[:8]
+
+def ad(pos):
+    if ADS_PREVIEW and not ADSENSE_CLIENT:
+        return f'<div class="ad preview">광고 영역 ({pos})</div>'
+    slot = ADSENSE_SLOTS.get(pos)
+    if not (ADSENSE_CLIENT and slot):
+        return ""   # 슬롯 ID가 없으면 자동 광고에 맡김
+    return (f'<div class="ad"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" '
+            f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="auto" '
+            f'data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
+
+NAV = [("/calc/", "계산기"), ("/tools/", "도구"), ("/rates/", "환율")]
+NAV_EN = [("/en/word-counter/", "Words"), ("/en/qr-code-generator/", "QR"), ("/en/online-timer/", "Timer")]
+GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>'
+MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+
+def layout(p):
+    """p: path, title, desc, h1, lead, body, crumbs, scripts, og, jsonld, section"""
+    url = SITE_URL + p["path"]
+    en = p.get("lang") == "en"
+    name = SITE_NAME_EN if en else SITE_NAME
+    alts = ""
+    if p.get("alt"):   # 한국어·영어 짝 페이지
+        ko_p, en_p = (p["alt"], p["path"]) if en else (p["path"], p["alt"])
+        alts = (f'<link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}">'
+                f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}">')
+    og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d}'
+    head_ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
+                if ADSENSE_CLIENT else "")
+    nav = "".join(f'<a href="{h}"{" aria-current=page" if p.get("section") == h else ""}>{t}</a>' for h, t in (NAV_EN if en else NAV))
+    crumbs = ""
+    if p.get("crumbs"):
+        crumbs = '<div class="crumb">' + " › ".join(f'<a href="{h}">{esc(t)}</a>' for h, t in p["crumbs"]) + "</div>"
+    ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": t, "item": SITE_URL + h}
+        for i, (h, t) in enumerate([("/en/" if en else "/", name)] + (p.get("crumbs") or [])[1:] + [(p["path"], p["h1"])])]}]
+    if p.get("app"):
+        ld.append({"@context": "https://schema.org", "@type": "WebApplication", "name": p["h1"], "url": url,
+                   "applicationCategory": p["app"], "operatingSystem": "All", "inLanguage": "en" if en else "ko",
+                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD" if en else "KRW"}})
+    scripts = "".join(f'<script src="/assets/{s}?v={ver(s)}" defer></script>' for s in ["site.js"] + p.get("scripts", []))
+    title = p["title"] if p["path"] in ("/", "/en/") else f'{p["title"]} | {name}'
+    return f"""<!doctype html>
+<html lang="{"en" if en else "ko"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(p['desc'])}">
+<link rel="canonical" href="{url}">{alts}{"".join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v) if p["path"] == "/" else ""}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{name}">
+<meta property="og:locale" content="{"en_US" if en else "ko_KR"}">
+<meta property="og:title" content="{esc(p.get('og_title', p['title']))}">
+<meta property="og:description" content="{esc(p['desc'])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<style>{CSS}</style>
+{head_ads}
+<script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>
+{scripts}
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="{"/en/" if en else "/"}" aria-label="{name}"><i>M</i><span>{name}</span></a><nav class="nav">{nav}</nav>
+<div class="acts"><a class="ib" href="{p.get("alt") or ("/" if en else "/en/")}" hreflang="{"ko" if en else "en"}" lang="{"ko" if en else "en"}" aria-label="{"한국어" if en else "English"}">{GLOBE}{"KO" if en else "EN"}</a>
+<button class="ib" type="button" id="theme" aria-label="{"Dark mode" if en else "다크 모드"}">{MOON}{SUN}</button></div></div></header>
+<main class="{"wide" if p.get("wide") else "narrow"}"><div class="wrap">
+{crumbs}<h1>{esc(p['h1'])}</h1>
+{f'<p class="lead">{p["lead"]}</p>' if p.get("lead") else ""}
+{p['body']}
+</div></main>
+<footer><div class="wrap">
+{FOOT_EN.format(alt=p.get("alt") or "/", year=NOW.year) if en else FOOT_KO.format(alt=(f'<a href="{p["alt"]}">English</a>' if p.get("alt") else ""), year=NOW.year)}
+</div></footer>
+</body>
+</html>"""
+
+FOOT_KO = ('<nav><a href="/about/">소개</a><a href="/privacy/">개인정보처리방침</a><a href="/calc/">계산기</a><a href="/tools/">도구</a>'
+           '<a href="/rates/">환율</a>{alt}</nav><div>© {year} 매일툴. 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.</div>')
+FOOT_EN = ('<nav><a href="/en/">Home</a><a href="/privacy/">Privacy (Korean)</a><a href="{alt}">한국어</a></nav>'
+           '<div>© {year} MaeilTool. Free tools that run in your browser.</div>')
+
+def faq_html(faq, en=False):
+    if not faq:
+        return ""
+    return ("<h2>FAQ</h2>" if en else "<h2>자주 묻는 질문</h2>") + "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in faq)
+
+def related_html(items, en=False):
+    return ('<h2>More tools</h2>' if en else '<h2>함께 쓰면 좋은 도구</h2>') + '<div class="related">' + "".join(
+        f'<a href="{i["path"]}">{i["icon"]} {esc(i["short"])}</a>' for i in items) + "</div>"
+
+def tool_page(t, group, crumbs, app):
+    en = t.get("lang") == "en"
+    ALL = CALCS + LIFE + DAILY + TOOLS
+    others = [x for x in group if x is not t][:4] + ([] if en else [x for x in ALL if x not in group][:2])
+    body = (f'<div class="page"><div class="col"><div class="card">{t["ui"]}</div>' + ad("top") +
+            f'<div class="prose">{t["content"]}</div>' + ad("mid") + faq_html(t.get("faq"), en) + '</div>'
+            f'<aside class="side">{related_html(others[:6], en)}</aside></div>')
+    return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True)
+
+def tiles(items):
+    return '<div class="grid">' + "".join(
+        f'<a class="tile" href="{i["path"]}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
+        for i in items) + "</div>"
+
+def hub_page(path, h1, title, desc, lead, sections, section, og):
+    body = "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)
+    allitems = [i for _, items in sections for i in items]
+    return dict(path=path, h1=h1, title=title, desc=desc, lead=lead, body=body, section=section, og=og, crumbs=[("/", "홈")], wide=True,
+                og_big=h1 + " 모음", og_small=" · ".join(i["short"] for i in allitems[:5]))
+
+def home(rates):
+    tick = ""
+    if rates:
+        cells = []
+        for c in CURRENCIES[:6]:
+            v = rates["rates"][c["code"]] * c["per"]
+            ch = c.get("change")
+            em = f'<em class="{"up" if ch > 0 else "down"}">{"▲" if ch > 0 else "▼"}{abs(ch):,.2f}</em>' if ch else ""
+            cells.append(f'<a href="/rates/{c["code"].lower()}/"><small>{c["flag"]} {c["name"]}{" 100" if c["per"] > 1 else ""}</small><strong>{v:,.2f}</strong>{em}</a>')
+        tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
+                f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
+    sec = lambda t, href, items: f'<div class="sec-h"><h2>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
+    body = (sec("매일 쓰는 도구", "/tools/", DAILY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
+            sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) + tick +
+            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 글자수 세기, 날짜 계산, 타이머처럼 매일 찾게 되는 도구와 돈 계산기, 파일 도구를 한곳에 모은 무료 사이트입니다. '
+            '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
+            '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')
+    return dict(path="/", h1="매일 쓰는 계산기와 도구", title=f"{SITE_NAME} – 글자수 세기·D-day·만 나이·실수령액 계산기 모음",
+                desc="글자수 세기, D-day, 만 나이, 주휴수당, 더치페이, 사다리타기, QR 코드, 타이머부터 연봉 실수령액·대출 이자 계산기까지. 설치·가입 없이 무료로 바로 씁니다.",
+                lead="자주 찾는 계산기와 도구를 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
+                og_big="매일 쓰는 계산기와 도구", og_small="글자수 · D-day · 만 나이 · 실수령액 · QR · 타이머", og_title=f"{SITE_NAME} – 매일 쓰는 계산기와 도구")
+
+# ---------- 공유 미리보기 이미지 ----------
+def og_images(pages):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        print("Pillow가 없어 공유 이미지를 건너뜁니다 (.venv/bin/python build.py 로 실행하세요)")
+        return
+    font = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
+    def F(size, bold=True):
+        return ImageFont.truetype(font, size, index=6 if bold else 0)   # 6 = Bold
+    (DIST / "og").mkdir(parents=True, exist_ok=True)
+    for p in pages:
+        im = Image.new("RGB", (1200, 630), "#0F172A")   # DESIGN.md: Navy 바탕, 장식 그라데이션 없음
+        d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, 1200, 10), fill="#2563EB")
+        d.rounded_rectangle((80, 80, 152, 152), 16, fill="#2563EB")
+        d.text((116, 116), "M", font=F(50), fill="white", anchor="mm")
+        en = p.get("lang") == "en"
+        d.text((172, 116), SITE_NAME_EN if en else SITE_NAME, font=F(40), fill="white", anchor="lm")
+        lines, cur = [], ""
+        for w in p["og_big"].split(" "):
+            t = (cur + " " + w).strip()
+            if d.textlength(t, font=F(76)) > 1000 and cur:
+                lines.append(cur); cur = w
+            else:
+                cur = t
+        lines.append(cur)
+        y = 250 if len(lines) == 1 else 210
+        for ln in lines[:2]:
+            d.text((80, y), ln, font=F(76), fill="white"); y += 96
+        d.text((80, y + 24), p["og_small"], font=F(36, False), fill="#CBD5E1")
+        badge = "Free · No sign-up" if en else "무료 · 설치 없이 바로"
+        d.rounded_rectangle((80, 520, 80 + d.textlength(badge, font=F(28)) + 48, 576), 12, fill="#2563EB")
+        d.text((104, 548), badge, font=F(28), fill="white", anchor="lm")
+        im.save(DIST / "og" / f'{p["og"]}.png', optimize=True)
+    # 파비콘
+    im = Image.new("RGB", (180, 180), "#0F172A"); d = ImageDraw.Draw(im)
+    d.text((90, 92), "M", font=F(120), fill="white", anchor="mm")
+    im.save(DIST / "apple-touch-icon.png")
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
+    shutil.copytree(ASSETS, DIST / "assets", ignore=shutil.ignore_patterns("site.css"))
+    (DIST / "assets" / "taxtable.js").write_text("window.TAXTABLE=" + (ROOT / "data" / "taxtable.json").read_text() + ";")
+    rp = ROOT / "data" / "rates.json"
+    rates = json.loads(rp.read_text()) if rp.exists() else None
+    hist = json.loads((ROOT / "data" / "history.json").read_text()) if rates else {}
+    if rates:   # 전일 대비 계산
+        days = sorted(d for d in hist if d < rates["date"])
+        prev = hist[days[-1]] if days else None
+        for c in CURRENCIES:
+            c["change"] = (rates["rates"][c["code"]] - prev[c["code"]]) * c["per"] if prev and c["code"] in prev else None
+
+    # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
+    for e in EN_TOOLS:
+        next(k for k in TOOLS + DAILY if k["path"] == e["alt"])["alt"] = e["path"]
+    pages = [home(rates),
+             hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
+                      "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
+             hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
+                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("파일 도구", TOOLS)], "/tools/", "tools")]
+    pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
+    pages += [tool_page(t, TOOLS, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in TOOLS]
+    pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in LIFE]
+    pages += [tool_page(t, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in DAILY]
+    pages.append(salary_table_page(ad) | {"section": "/calc/"})
+    pages.append(en_home())
+    pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS]
+    if rates:
+        pages.append(fx_index(rates, hist, ad))
+        pages += [fx_page(c, rates, hist, ad) for c in CURRENCIES]
+    pages += [dict(sp, crumbs=[("/", "홈")]) for sp in STATIC_PAGES(CONTACT_EMAIL)]
+
+    for p in pages:
+        out = DIST / p["path"].strip("/") / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(layout(p))
+    nf = dict(path="/404/", h1="페이지를 찾을 수 없습니다", title="페이지를 찾을 수 없습니다", desc="", crumbs=None,
+              body='<p>주소가 바뀌었거나 없는 페이지입니다.</p><p><a class="btn" href="/">홈으로 가기</a></p>')
+    (DIST / "404.html").write_text(layout(nf).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"'))
+    (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F172A"/><text x="32" y="45" font-size="38" font-weight="700" text-anchor="middle" fill="#fff" font-family="-apple-system,Segoe UI,Arial,sans-serif">M</text></svg>')
+    (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
+    for f in (ROOT / "verify").glob("*.html"):   # 검색엔진 소유 확인 파일 (구글·네이버에서 받은 파일)
+        shutil.copy(f, DIST / f.name)
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n")
+    today = NOW.date().isoformat()
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"<url><loc>{SITE_URL}{p['path']}</loc><lastmod>{today}</lastmod></url>\n" for p in pages) + "</urlset>\n")
+    if ADSENSE_CLIENT:
+        (DIST / "ads.txt").write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
+    og_images([p for p in pages if p.get("og_big")])
+    old = ROOT / "dist.old"
+    if old.exists():
+        shutil.rmtree(old)
+    if LIVE.exists():
+        LIVE.rename(old)
+    DIST.rename(LIVE)
+    if old.exists():
+        shutil.rmtree(old)
+    print(f"{len(pages)}개 페이지 생성 → {LIVE}")
+
+if __name__ == "__main__":
+    main()

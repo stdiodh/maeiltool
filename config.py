@@ -1,0 +1,21 @@
+# 사이트 설정. 값을 바꾼 뒤 `python3 build.py`로 다시 만들면 반영됩니다.
+import os
+
+SITE_NAME = "매일툴"
+# 실제 도메인이 정해지면 바꾸세요 (끝에 / 없이). canonical·공유 미리보기·sitemap에 쓰입니다.
+SITE_URL = os.environ.get("SITE_URL", "https://maeiltool.com")
+# AdSense 게시자 ID (예: ca-pub-1234567890123456). 비워 두면 광고 코드가 들어가지 않습니다.
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "")
+# 수동 광고 단위 ID (AdSense > 광고 > 광고 단위별). 비워 두면 '자동 광고'에만 맡깁니다.
+ADSENSE_SLOTS = {"top": "", "mid": ""}
+# 광고 위치를 점선 상자로 미리 보기 (개발용). ADS_PREVIEW=1 python3 build.py
+ADS_PREVIEW = os.environ.get("ADS_PREVIEW") == "1"
+# 문의 이메일 (소개·개인정보처리방침 페이지에 표시)
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "")
+# 서버 포트
+PORT = int(os.environ.get("PORT", "8090"))
+
+# 검색엔진 소유 확인 코드 (구글 서치 콘솔·네이버 서치어드바이저·빙 웹마스터에서 받은 meta content 값)
+VERIFY = {"google-site-verification": "", "naver-site-verification": "", "msvalidate.01": ""}
+# IndexNow(빙·네이버·얀덱스에 새 페이지 알림) 키. 공개돼도 되는 값
+INDEXNOW_KEY = "7dfc74fac3218cbced41a8671bfea331"

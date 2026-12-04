@@ -1,0 +1,115 @@
+// 공통 도우미: 숫자 입력 포맷, 금액 표기, URL 상태 저장, 공유
+(function(){
+  const W = window.T = {};
+  W.$ = (s, r) => (r || document).querySelector(s);
+  W.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  W.L = (ko, en) => document.documentElement.lang === 'en' ? en : ko;
+  W.comma = n => (Math.round(n) || 0).toLocaleString('ko-KR');   // -0·NaN은 0으로
+  W.won = n => W.comma(n) + '원';
+  // 1억 2,345만 6,789원 형태
+  W.kor = n => {
+    n = Math.round(n);
+    if (!n) return '0원';
+    const neg = n < 0; n = Math.abs(n);
+    const eok = Math.floor(n / 1e8), man = Math.floor(n % 1e8 / 1e4), rest = n % 1e4;
+    const p = [];
+    if (eok) p.push(W.comma(eok) + '억');
+    if (man) p.push(W.comma(man) + '만');
+    if (rest && !eok) p.push(W.comma(rest));
+    return (neg ? '-' : '') + p.join(' ') + '원';
+  };
+  W.num = el => {
+    if (typeof el === 'string') el = W.$(el);
+    const v = parseFloat(String(el.value).replace(/[^\d.]/g, ''));
+    return isFinite(v) ? v : 0;
+  };
+  // 금액 입력칸: 쉼표 자동, 아래에 한글 금액 표시
+  W.money = el => {
+    const hint = W.$('[data-hint-for="' + el.id + '"]');
+    const fmt = () => {
+      const pos = el.value.length - el.selectionStart;
+      const digits = el.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+      el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+      try { const p = Math.max(0, el.value.length - pos); el.setSelectionRange(p, p); } catch (e) {}
+      if (hint) hint.textContent = digits && Number(digits) >= 1e4 ? W.kor(Number(digits)) : '';
+    };
+    el.addEventListener('input', fmt);
+    fmt();
+  };
+  W.setMoney = (el, v) => { el.value = Math.round(v).toLocaleString('ko-KR'); el.dispatchEvent(new Event('input', {bubbles: true})); };
+  // 폼 상태를 주소에 담아 결과 링크를 공유할 수 있게
+  W.saveState = (obj) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(obj)) if (v !== '' && v != null) q.set(k, v);
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  };
+  W.loadState = () => Object.fromEntries(new URLSearchParams(location.search));
+  W.toast = msg => {
+    let t = W.$('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
+  };
+  W.share = async (text) => {
+    const data = {title: document.title, text: text || '', url: location.href};
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(location.href); W.toast(W.L('결과 링크를 복사했습니다', 'Link copied')); }
+    catch (e) { prompt(W.L('아래 링크를 복사하세요', 'Copy this link'), location.href); }
+  };
+  // 세그먼트 버튼
+  W.seg = (box, onChange) => {
+    const bs = W.$$('button', box);
+    const set = v => { bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); box.dataset.value = v; };
+    bs.forEach(b => b.addEventListener('click', () => { set(b.dataset.v); onChange && onChange(b.dataset.v); }));
+    set(box.dataset.value || bs[0].dataset.v);
+    return {get: () => box.dataset.value, set};
+  };
+  W.stepper = (box, min, max, onChange) => {
+    const out = W.$('output', box);
+    const [dec, inc] = W.$$('button', box);
+    const set = v => { v = Math.max(min, Math.min(max, v)); out.value = out.textContent = v; box.dataset.value = v; dec.disabled = v <= min; inc.disabled = v >= max; };
+    dec.addEventListener('click', () => { set(+box.dataset.value - 1); onChange && onChange(); });
+    inc.addEventListener('click', () => { set(+box.dataset.value + 1); onChange && onChange(); });
+    set(+box.dataset.value || min);
+    return {get: () => +box.dataset.value, set};
+  };
+  W.bytes = b => b < 1024 ? b + 'B' : b < 1048576 ? (b / 1024).toFixed(0) + 'KB' : (b / 1048576).toFixed(1) + 'MB';
+  W.download = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  // 결과가 화면 아래에 있으면 하단에 요약 막대를 띄움 (모바일에서 스크롤 없이 결과 확인)
+  document.addEventListener('DOMContentLoaded', () => {
+    const out = W.$('#out'); if (!out || !('IntersectionObserver' in window)) return;
+    const bar = document.createElement('button'); bar.className = 'peek'; bar.type = 'button';
+    document.body.appendChild(bar);
+    let below = false;
+    const upd = () => {
+      const k = W.$('.k', out), b = W.$('.big', out);
+      bar.replaceChildren(Object.assign(document.createElement('span'), {textContent: k ? k.textContent : W.L('결과', 'Result')}), Object.assign(document.createElement('b'), {textContent: b ? b.textContent : ''}));
+      bar.classList.toggle('show', below && !out.hidden && !!(b && b.textContent));
+    };
+    new IntersectionObserver(([e]) => { below = e.intersectionRatio < 0.4 && e.boundingClientRect.top > 0; upd(); }, {threshold: [0, 0.4, 1]}).observe(out);
+    new MutationObserver(upd).observe(out, {subtree: true, childList: true, characterData: true, attributes: true});
+    bar.addEventListener('click', () => out.scrollIntoView({behavior: 'smooth', block: 'center'}));
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-share]');
+    if (b) { e.preventDefault(); W.share(b.dataset.share); }
+  });
+  // 다크 모드: 처음엔 기기 설정을 따르고, 버튼을 누르면 이 기기에 기억
+  const root = document.documentElement, tb = document.getElementById('theme');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const meta = () => { if (root.dataset.theme) document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = isDark() ? '#0F172A' : '#FFFFFF'); };
+  meta();
+  if (tb) tb.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    tb.setAttribute('aria-label', next === 'dark' ? W.L('라이트 모드', 'Light mode') : W.L('다크 모드', 'Dark mode'));
+    meta();
+  });
+  if (tb && isDark()) tb.setAttribute('aria-label', W.L('라이트 모드', 'Light mode'));
+})();

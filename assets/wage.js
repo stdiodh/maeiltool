@@ -1,0 +1,36 @@
+// 시급·주휴수당 계산
+(function(){
+  const {$, num, money, won, seg, stepper, saveState, loadState, setMoney} = T;
+  const s = loadState(), wage = $('#wage'), hrs = $('#hrs');
+  if (s.w) wage.value = s.w; if (s.h) hrs.value = s.h;
+  money(wage);
+  const days = stepper($('#days'), 1, 7, run);
+  if (s.d) days.set(+s.d);
+  const tax = seg($('#tax'), run);
+  if (s.t) tax.set(s.t);
+  [wage, hrs].forEach(e => e.addEventListener('input', run));
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { setMoney(wage, +b.dataset.w); run(); }));
+  const WEEKS = 365 / 7 / 12;   // 한 달 평균 4.345주
+  function run() {
+    const w = num(wage), h = Math.min(24, Math.max(0, num(hrs))), wk = h * days.get(), out = $('#out');
+    if (!w || !wk) { out.hidden = true; return; }
+    out.hidden = false;
+    const paidH = wk >= 15 ? Math.min(wk, 40) / 40 * 8 : 0;          // 주휴시간
+    const base = w * wk, ju = w * paidH, week = base + ju;
+    const mh = Math.round((wk + paidH) * WEEKS);   // 월 환산 시간 (주 40시간이면 209시간, 노동부 방식)
+    const month = mh * w;
+    const cut = tax.get() === '33' ? 0.033 : 0;
+    const net = v => Math.floor(v * (1 - cut) / 10) * 10;
+    $('#k').textContent = cut ? '예상 월급 (3.3% 공제 후)' : '예상 월급 (세전)';
+    $('#big').textContent = won(net(month));
+    $('#sub').textContent = wk >= 15 ? `주 ${wk}시간 근무 · 주휴수당 포함` : `주 ${wk}시간: 주 15시간 미만이라 주휴수당이 없습니다`;
+    $('#lines').innerHTML = [['주 근무시간', `${wk}시간`], ['주휴시간', `${+paidH.toFixed(2)}시간`], ['주급 (근무분)', won(base)], ['주휴수당 (주)', won(ju)],
+      ['주급 합계', won(week)], ['월 환산 시간', `${mh}시간`]]
+      .map(([k, v], i) => `<div class="line${i === 4 ? ' total' : ''}"><span>${k}</span><span>${v}</span></div>`).join('') +
+      (cut ? `<div class="line"><span>3.3% 공제 (월)</span><span>-${won(Math.ceil(month * cut / 10) * 10)}</span></div>` : '');
+    $('#low').hidden = w >= 10320;
+    saveState({w, h: hrs.value, d: days.get(), t: tax.get() === '33' ? '33' : ''});
+    $('#share').dataset.share = `시급 ${won(w)}, 월 ${won(net(month))}`;
+  }
+  run();
+})();

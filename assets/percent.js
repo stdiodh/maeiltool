@@ -1,0 +1,22 @@
+// 퍼센트 계산: 네 가지 계산을 한 화면에서
+(function(){
+  const {$$, L} = T;
+  const f = v => isFinite(v) ? (+v.toFixed(4)).toLocaleString('ko-KR', {maximumFractionDigits: 4}) : '-';
+  const N = el => { const v = parseFloat(el.value.replace(/,/g, '')); return isFinite(v) ? v : NaN; };
+  const calcs = {
+    of: (a, b) => [f(a * b / 100), L(`${f(a)}의 ${f(b)}%`, `${f(b)}% of ${f(a)}`)],
+    ratio: (a, b) => [f(a / b * 100) + '%', L(`${f(b)} 중 ${f(a)}`, `${f(a)} is this % of ${f(b)}`)],
+    change: (a, b) => { const r = (b - a) / a * 100; return [(r > 0 ? '+' : '') + f(r) + '%', r > 0 ? L('증가', 'increase') : r < 0 ? L('감소', 'decrease') : L('변화 없음', 'no change')]; },
+    up: (a, b) => [f(a * (1 + b / 100)), L(`${f(b)}% 올리면 (내리면: ${f(a * (1 - b / 100))})`, `after +${f(b)}% (after −${f(b)}%: ${f(a * (1 - b / 100))})`)],
+  };
+  $$('[data-calc]').forEach(box => {
+    const [a, b] = $$('input', box), out = box.querySelector('.res'), note = box.querySelector('.res-note');
+    const run = () => {
+      const x = N(a), y = N(b);
+      if (isNaN(x) || isNaN(y)) { out.textContent = '-'; note.textContent = ''; return; }
+      const [v, n] = calcs[box.dataset.calc](x, y); out.textContent = v; note.textContent = n;
+    };
+    [a, b].forEach(e => e.addEventListener('input', run));
+    run();
+  });
+})();
