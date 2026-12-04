@@ -349,3 +349,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .chip[aria-pressed=true]{background:var(--pri-weak);border-color:var(--pri);color:var(--pri-text)}
 /* 짤 만들기: 휴대폰에서 글자를 치는 동안 미리보기를 위에 붙여 둠 */
 @media (max-width:719px){.col>.card:has(#top:focus,#bot:focus) .meme-box:not([hidden]){position:sticky;top:61px;z-index:5;padding:8px;box-shadow:0 6px 14px -10px rgba(15,23,42,.5)}.col>.card:has(#top:focus,#bot:focus) .meme-box canvas{max-height:28svh}}
+/* 사다리타기: 이름칸은 읽기 좋은 크기, 사다리 위 이름은 칸이 좁으면 두 줄로 */
+.names input.plain{font-size:16px;font-weight:600;padding:10px 12px}
+.lad-name{font:inherit;font-weight:700;color:var(--text);background:var(--card);border:1.5px solid var(--line-strong);border-radius:10px;padding:4px 2px;min-height:36px;cursor:pointer}
+.lad-name:disabled{cursor:default;opacity:1}
+.lad-pop{animation:lad-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lad-pop{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}

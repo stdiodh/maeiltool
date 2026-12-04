@@ -1,20 +1,23 @@
-// 사다리타기
+// 사다리타기: 이름을 누르면 말이 한 칸씩 내려가고, 바닥에 닿아야 결과가 열림
 (function(){
   const {$, stepper, L} = T;
   const COLORS = ['#2563EB', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#64748B'];
   const ROWS = 9, TOP = 20, H = 300, wrap = document.querySelector('.ladder-wrap');
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)');
   let GAP = 72;
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
-  const names = $('#names'), results = $('#results'), svg = $('#ladder'), maps = $('#maps');
-  let n = 4, rungs = [], revealed = new Set(), animated = new Set();
+  const names = $('#names'), results = $('#results'), svg = $('#ladder'), maps = $('#maps'), say = $('#lad-say');
+  // done: 바닥까지 내려간 사람, run: 내려가는 중인 사람 (i → 시작 시각·걸리는 시간), order: 결과가 나온 순서
+  let n = 4, rungs = [], done = new Set(), run = new Map(), order = [], raf = 0, fresh = false;
   const cnt = stepper($('#cnt'), 2, 8, () => { n = cnt.get(); fields(); build(); });
   function fields() {
     const keep = (box, def) => {
       const old = [...box.querySelectorAll('input')].map(i => i.value);
       box.innerHTML = '';
       for (let i = 0; i < n; i++) {
-        const inp = document.createElement('input'); inp.className = 'plain'; inp.style.fontSize = '16px'; inp.style.padding = '10px 12px';
+        const inp = document.createElement('input'); inp.className = 'plain';
         inp.value = old[i] ?? def(i); inp.setAttribute('aria-label', box.dataset.label + ' ' + (i + 1));
+        inp.autocomplete = 'off'; inp.enterKeyHint = 'next';
         inp.addEventListener('input', draw); box.appendChild(inp);
       }
     };
@@ -26,7 +29,7 @@
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < n - 1; c++)
       if (!(c > 0 && rungs[r][c - 1]) && rnd(100) < 45) rungs[r][c] = true;
     for (let c = 0; c < n - 1; c++) if (!rungs.some(row => row[c])) { const r = rnd(ROWS); rungs[r][c] = true; if (c > 0) rungs[r][c - 1] = false; if (c < n - 2) rungs[r][c + 1] = false; }
-    revealed = new Set(); animated = new Set(); draw();
+    done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; draw();
   }
   const X = i => 32 + i * GAP, Y = r => TOP + (r + 1) * (H / (ROWS + 1));
   function trace(c) {
@@ -40,47 +43,94 @@
     return {pts, end: c};
   }
   const val = (box, i) => (box.querySelectorAll('input')[i] || {}).value || '';
+  // 처음엔 일정하게 내려가다가 바닥 근처에서 느려져 긴장감을 줌
+  const ease = t => t < .72 ? t / .72 * .82 : .82 + .18 * (1 - Math.pow(1 - (t - .72) / .28, 2));
+  // 이름·결과 글자: 칸이 좁으면 글씨를 줄이고 두 줄까지 보여 줌 (… 로 잘리지 않게)
+  const clamp = 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all;';
+  const tag = (el, x, text) => {
+    const fs = GAP >= 64 ? 14 : GAP >= 50 ? 13 : 12;
+    el.style.cssText = `position:absolute;bottom:0;left:${x}px;transform:translateX(-50%);width:${GAP - 4}px;font-size:${fs}px;line-height:1.2;text-align:center;`;
+    const t = document.createElement('span'); t.style.cssText = clamp; t.textContent = text; el.replaceChildren(t);
+  };
   function draw() {
-    GAP = Math.max(40, Math.min(72, Math.floor((wrap.clientWidth - 64) / (n - 1))));   // 화면 폭에 맞춤
+    GAP = Math.max(44, Math.min(72, Math.floor((wrap.clientWidth - 64) / (n - 1))));   // 화면 폭에 맞춤
     const w = X(n - 1) + 32, h = TOP + H + 20;
     let g = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${L('사다리', 'Ladder')}">`;
     for (let i = 0; i < n; i++) g += `<line x1="${X(i)}" y1="${TOP}" x2="${X(i)}" y2="${TOP + H}" stroke="var(--line-strong)" stroke-width="4" stroke-linecap="round"/>`;
     rungs.forEach((row, r) => row.forEach((on, c) => { if (on) g += `<line x1="${X(c)}" y1="${Y(r)}" x2="${X(c + 1)}" y2="${Y(r)}" stroke="var(--line-strong)" stroke-width="4" stroke-linecap="round"/>`; }));
-    revealed.forEach(i => {
-      const {pts} = trace(i);
-      const d = 'M' + pts.map(p => p.join(',')).join('L');
-      g += `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" class="trace" data-i="${i}"/>`;
+    [...done, ...run.keys()].forEach(i => {
+      const d = 'M' + trace(i).pts.map(p => p.join(',')).join('L');
+      g += `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" data-i="${i}"/>`;
     });
+    run.forEach((_, i) => { g += `<circle r="10" fill="${COLORS[i]}" stroke="var(--card)" stroke-width="3" data-t="${i}" cx="${X(i)}" cy="${TOP}"/>`; });
     g += '</svg>';
     svg.innerHTML = g;
-    svg.querySelectorAll('path.trace').forEach(p => {
-      if (animated.has(+p.dataset.i)) return;
-      animated.add(+p.dataset.i);
-      const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.2s ease'; p.style.strokeDashoffset = 0;
-    });
+    if (run.size) { place(performance.now()); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }   // 다시 그려도 내려가던 위치 그대로
     // 이름 버튼 줄
-    const btns = $('#starts'); btns.innerHTML = '';
-    btns.style.width = w + 'px';
+    const btns = $('#starts'); btns.innerHTML = ''; btns.style.width = w + 'px';
     for (let i = 0; i < n; i++) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
-      b.style.cssText = `position:absolute;left:${X(i)}px;transform:translateX(-50%);max-width:${GAP - 4}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 ${GAP < 60 ? 4 : 8}px;${revealed.has(i) ? `border-color:${COLORS[i]};color:${COLORS[i]}` : ''}`;
-      const nm = val(names, i); b.textContent = !nm || (GAP < 60 && [...nm].length > 3) ? i + 1 : nm; b.title = nm; b.setAttribute('aria-label', (nm || i + 1) + ' ' + L('결과 보기', 'reveal'));
-      b.addEventListener('click', () => { revealed.add(i); draw(); });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lad-name';
+      const nm = val(names, i) || String(i + 1);
+      b.title = nm; tag(b, X(i), nm);
+      if (done.has(i) || run.has(i)) { b.style.borderColor = COLORS[i]; b.style.color = COLORS[i]; }
+      b.disabled = run.has(i);
+      b.setAttribute('aria-label', nm + ' ' + L('사다리 타기', 'go down the ladder'));
+      b.addEventListener('click', () => go(i));
       btns.appendChild(b);
     }
+    // 바닥 결과: 누군가 도착하기 전에는 ? 로 가려 둠
     const ends = $('#ends'); ends.innerHTML = ''; ends.style.width = w + 'px';
     for (let i = 0; i < n; i++) {
-      const hit = [...revealed].find(j => trace(j).end === i);
-      const sp = document.createElement('span');
-      sp.style.cssText = `position:absolute;left:${X(i)}px;transform:translateX(-50%);max-width:${GAP - 4}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;${hit !== undefined ? `color:${COLORS[hit]}` : 'color:var(--sub)'}`;
-      sp.textContent = val(results, i); ends.appendChild(sp);
+      const hit = [...done].find(j => trace(j).end === i);
+      const sp = document.createElement('span'); tag(sp, X(i), hit === undefined ? '?' : val(results, i));
+      sp.style.fontWeight = '800';
+      if (hit === undefined) { sp.style.color = 'var(--sub)'; sp.style.fontSize = '17px'; }
+      else { sp.style.color = COLORS[hit]; if (hit === order[order.length - 1] && fresh) { sp.className = 'lad-pop'; fresh = false; } }
+      ends.appendChild(sp);
     }
     $('#swipe').hidden = wrap.scrollWidth <= wrap.clientWidth + 2;
-    maps.innerHTML = [...revealed].map(i => `<li><span style="color:${COLORS[i]};font-weight:700"></span><span></span></li>`).join('');
-    [...revealed].forEach((i, k) => { const li = maps.children[k]; li.children[0].textContent = val(names, i); li.children[1].textContent = '→ ' + val(results, trace(i).end); });
+    maps.innerHTML = order.map(i => `<li><span style="color:${COLORS[i]};font-weight:700"></span><span></span></li>`).join('');
+    order.forEach((i, k) => { const li = maps.children[k]; li.children[0].textContent = val(names, i); li.children[1].textContent = '→ ' + val(results, trace(i).end); });
   }
-  $('#all').addEventListener('click', () => { for (let i = 0; i < n; i++) revealed.add(i); draw(); });
+  function land(list) {   // 바닥 도착: 결과를 열고 짧게 진동, 화면 읽기 프로그램에도 알림
+    list.forEach(i => { run.delete(i); done.add(i); order.push(i); });
+    fresh = true;
+    try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate(35); } catch (e) {}
+    say.textContent = list.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
+    draw();
+  }
+  const arrive = i => land([i]);
+  function place(now) {   // 말과 색 선을 지금 시각에 맞는 위치로. 도착한 사람 목록을 돌려줌
+    const finished = [];
+    run.forEach((a, i) => {
+      const p = svg.querySelector(`path[data-i="${i}"]`), dot = svg.querySelector(`circle[data-t="${i}"]`);
+      if (!p) return;
+      const len = p.getTotalLength(), t = Math.min(1, Math.max(0, (now - a.t0) / a.dur)), d = len * ease(t);
+      p.style.strokeDasharray = len; p.style.strokeDashoffset = len - d;
+      const pt = p.getPointAtLength(d); if (dot) { dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); }
+      if (t >= 1) finished.push(i);
+    });
+    return finished;
+  }
+  function frame(now) {
+    const finished = place(now);
+    if (finished.length) land(finished);   // land → draw 가 다음 프레임을 예약함
+    else if (run.size) raf = requestAnimationFrame(frame);
+  }
+  function go(i, delay = 0) {
+    if (done.has(i) || run.has(i)) return;
+    if (CALM.matches) { arrive(i); return; }   // 움직임 줄이기 설정이면 바로 결과
+    run.set(i, {t0: performance.now() + delay, dur: 2600});
+    draw();
+    // 휴대폰에서 사다리가 화면 밖이면 보이게
+    const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  $('#all').addEventListener('click', () => {
+    const left = [...Array(n).keys()].filter(i => !done.has(i) && !run.has(i));
+    if (CALM.matches) { if (left.length) land(left); return; }
+    left.forEach((i, k) => run.set(i, {t0: performance.now() + k * 450, dur: 2600}));   // 한 명씩 조금씩 늦게 출발
+    if (left.length) { draw(); const r = wrap.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 80) wrap.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+  });
   $('#again').addEventListener('click', build);
   let rw = 0; addEventListener('resize', () => { if (wrap.clientWidth !== rw) { rw = wrap.clientWidth; draw(); } });
   fields(); build();
