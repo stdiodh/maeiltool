@@ -23,10 +23,14 @@ EN = {'없는 주소입니다.': 'Not found.',
 
 HITS_LOG = pathlib.Path(__file__).parent / "logs" / "hits.jsonl"
 HIT_HOURLY = 120                              # 한 사람(IP)당 시간당 방문 기록 수
+HIT_GLOBAL_HOURLY = 30000                     # 전체 시간당 기록 상한 (여러 IP로 디스크를 채우는 공격 대비)
+HIT_MAX_BYTES = 512 * 1024 * 1024             # 기록 파일이 이 크기를 넘으면 더 쓰지 않음
+SAFE_PATH = re.compile(r"/[A-Za-z0-9/_.~%-]*")
+SAFE_HOST = re.compile(r"[a-z0-9.-]+")
 BOT = re.compile(r"bot|crawl|spider|slurp|headless", re.I)
 MOBILE = re.compile(r"Mobi|Android|iPhone|iPad", re.I)
 KST = datetime.timezone(datetime.timedelta(hours=9))
-_hit_ips, _salt, _log_lock = collections.defaultdict(list), ["", ""], threading.Lock()
+_hit_ips, _salt, _log_lock, _global = collections.defaultdict(list), ["", ""], threading.Lock(), [0, 0]
 
 def visitor_id(ip, ua):
     # 같은 날 같은 방문자를 구분만 하고, IP·브라우저 원본은 남기지 않음. 임의값은 메모리에만 두고 한국 시간 자정마다 바꿈
@@ -38,6 +42,11 @@ def visitor_id(ip, ua):
 
 def log_hit(rec):
     with _log_lock:
+        hour = int(time.time() // 3600)
+        if _global[0] != hour: _global[0], _global[1] = hour, 0
+        if _global[1] >= HIT_GLOBAL_HOURLY: return
+        if HITS_LOG.exists() and HITS_LOG.stat().st_size > HIT_MAX_BYTES: return
+        _global[1] += 1
         HITS_LOG.parent.mkdir(exist_ok=True)
         with open(HITS_LOG, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -150,10 +159,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 hits.append(now)
             d = json.loads(body)
             p = d.get("p") if isinstance(d, dict) else None
-            if not isinstance(p, str) or not p.startswith("/"): return
+            if not isinstance(p, str) or not SAFE_PATH.fullmatch(p[:200]): return   # 주소에 쓰는 글자만 (대시보드에 이상한 값이 들어가지 않게)
             r = d.get("r") if isinstance(d.get("r"), str) else ""
             host = (urllib.parse.urlparse(r).hostname or "")[:100] if r else ""
-            if host == "maeiltool.com" or host.endswith(".maeiltool.com") or host in ("127.0.0.1", "localhost"): host = ""
+            if host == "maeiltool.com" or host.endswith(".maeiltool.com") or host in ("127.0.0.1", "localhost") or not SAFE_HOST.fullmatch(host or "x"): host = ""
             c = self.headers.get("CF-IPCountry", "")
             log_hit({"t": int(now), "p": p[:200], "r": host, "v": visitor_id(ip, ua), "m": int(bool(MOBILE.search(ua))),
                      "c": c if re.fullmatch(r"[A-Z0-9]{2}", c) else ""})
