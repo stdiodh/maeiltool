@@ -355,3 +355,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .lad-name:disabled{cursor:default;opacity:1}
 .lad-pop{animation:lad-pop .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes lad-pop{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+/* 랜덤 뽑기 연출: 도는 칸은 흐리게, 멈춘 칸은 튀어나오고, 다 끝나면 한 번 더 강조 */
+.pick span.spin{opacity:.55;animation:none;min-width:3.2em;text-align:center}
+.pick span.hit{animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+.pick.fin span{animation:pick-fin .5s ease both}
+@keyframes pick-fin{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+.skip{margin-top:10px;cursor:pointer}
