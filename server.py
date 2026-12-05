@@ -131,6 +131,9 @@ def challenge_read(kind, token):
 GAMES_DB = pathlib.Path(__file__).parent / "data" / "games.db"
 M10_COLS, M10_ROWS, M10_TIME = 8, 12, 120
 RANK_HOURLY = 40
+KEEP_DAYS = 30            # 랭킹은 최근 30일만 보관 (기기당 하루 한 줄, 그보다 오래된 날은 자동 삭제)
+DAY_CAP = 20000           # 하루 기록 수 상한 (넘으면 그날 꼴찌보다 높은 점수만 들어감)
+_pruned = [""]
 BAD_WORDS = ("씨발", "시발", "씨빨", "시빨", "병신", "븅신", "좆", "존나", "졸라", "개새", "새끼", "섹스", "보지", "자지", "니애미", "느금", "애미", "애비",
              "썅", "닥쳐", "fuck", "shit", "sex", "bitch", "porn", "nigg", "admin", "운영자", "관리자", "매일툴")
 _db_lock, _rank_ips = threading.Lock(), collections.defaultdict(list)
@@ -141,6 +144,12 @@ def kst_day():
 def db():
     c = sqlite3.connect(GAMES_DB, timeout=5)
     c.execute("CREATE TABLE IF NOT EXISTS scores (g TEXT, day TEXT, dev TEXT, name TEXT, score INTEGER, t INTEGER, PRIMARY KEY (g, day, dev))")
+    c.execute("CREATE INDEX IF NOT EXISTS by_rank ON scores (g, day, score DESC, t)")
+    today = kst_day()
+    if _pruned[0] != today:   # 하루 한 번 오래된 기록 정리
+        _pruned[0] = today
+        cut = (datetime.datetime.now(KST) - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
+        if c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount: c.commit(); c.execute("VACUUM")
     return c
 
 def m10_board(day):
@@ -352,6 +361,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         GAMES_DB.parent.mkdir(exist_ok=True)
         with _db_lock, db() as c:
             row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", ("make10", day, dev)).fetchone()
+            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", ("make10", day)).fetchone()[0] >= DAY_CAP:
+                low = c.execute("SELECT MIN(score) FROM scores WHERE g=? AND day=?", ("make10", day)).fetchone()[0]
+                if score <= low: return self.send_json(200, ranking("make10", day, None) | {"score": score, "full": True})
+                c.execute("DELETE FROM scores WHERE rowid = (SELECT rowid FROM scores WHERE g=? AND day=? ORDER BY score ASC, t DESC LIMIT 1)", ("make10", day))
             if not row or score > row[0]:
                 c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", ("make10", day, dev, name, score, int(now * 1000)))
             elif name != "":
