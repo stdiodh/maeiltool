@@ -8,6 +8,24 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let g = [], cells = [], score = 0, left = TIME, running = false, last = 0, raf = 0, hints = HINTS, best = 0;
   let a = null, b = null, dragging = false, cur = {r: 0, c: 0}, anchor = null;
+  // 화면 방향: 넓은 화면(PC·가로로 든 폰)은 판을 눕혀 가로로 길게. 판 자체(서버 검증)는 8×12 그대로, 보이는 것만 뒤집음
+  let W = false, DR = ROWS, DC = COLS;
+  const idx = (r, c) => W ? c * COLS + r : r * COLS + c;
+  const toDisp = m => W ? {r0: m.c0, r1: m.c1, c0: m.r0, c1: m.r1} : m;
+  function layout() {
+    const w = board.parentElement.clientWidth, nw = w >= 560 || (innerWidth > innerHeight && innerWidth >= 480);
+    if (nw === W && cells.length) return;
+    W = nw; DR = W ? COLS : ROWS; DC = W ? ROWS : COLS;
+    board.classList.toggle('wide', W);
+    for (const el of [cellsBox, box.parentElement]) { el.style.gridTemplateColumns = `repeat(${DC},minmax(0,1fr))`; el.style.gridTemplateRows = `repeat(${DR},minmax(0,1fr))`; el.style.aspectRatio = `${DC}/${DR}`; }
+    a = b = anchor = null; cur = {r: 0, c: 0};
+    if (g.length) draw();
+  }
+  function draw() {
+    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'); s.textContent = g[idx(Math.floor(i / DC), i % DC)]; return s; })));
+    paint();
+  }
+  addEventListener('resize', () => { if (!dragging) layout(); });
   // 오늘의 판: 모두 같은 판, 끝나면 '어디를 묶었는지'를 보내 서버가 점수를 다시 계산해 랭킹에 올림
   let mode = 'daily', tok = '', moves = [], dev = '', myName = '';
   try {
@@ -27,10 +45,10 @@
       const r = g.reduce((s, v) => s + v, 0) % 10;
       if (r) { const i = rnd(g.length); g[i] = (g[i] - r - 1 + 18) % 9 + 1; }
     } while (g.reduce((s, v) => s + v, 0) % 10);
-    cellsBox.replaceChildren(...(cells = g.map(v => { const s = document.createElement('span'); s.textContent = v; return s; })));
+    draw();
   }
   const rect = (p, q) => ({r0: Math.min(p.r, q.r), r1: Math.max(p.r, q.r), c0: Math.min(p.c, q.c), c1: Math.max(p.c, q.c)});
-  function sumOf(R) { let s = 0, n = 0; for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) { const v = g[r * COLS + c]; if (v) { s += v; n++; } } return [s, n]; }
+  function sumOf(R) { let s = 0, n = 0; for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) { const v = g[idx(r, c)]; if (v) { s += v; n++; } } return [s, n]; }
   // 아직 지울 수 있는 네모가 있는지 (2차원 누적합으로 모든 네모를 빠르게 봄)
   function findMove() {
     const P = Array.from({length: ROWS + 1}, () => new Array(COLS + 1).fill(0));
@@ -57,8 +75,8 @@
     sumEl.textContent = R && n ? L(`합 ${s}`, `Sum ${s}`) : '';
     sumEl.className = 'mk-sum' + (s === 10 ? ' ok' : s > 10 ? ' over' : '');
     cells.forEach((el, i) => {
-      const r = Math.floor(i / COLS), c = i % COLS;
-      el.className = (g[i] ? '' : 'gone') + (R && r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1 && g[i] ? ' in' : '') + (!running || dragging || anchor || r !== cur.r || c !== cur.c || !board.matches(':focus-visible') ? '' : ' cur');
+      const r = Math.floor(i / DC), c = i % DC, v = g[idx(r, c)];
+      el.className = (v ? '' : 'gone') + (R && r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1 && v ? ' in' : '') + (!running || dragging || anchor || r !== cur.r || c !== cur.c || !board.matches(':focus-visible') ? '' : ' cur');
     });
     return [s, n];
   }
@@ -69,10 +87,10 @@
     const [s, n] = sumOf(R);
     if (s === 10) {
       for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) {
-        const i = r * COLS + c;
+        const i = idx(r, c);
         if (g[i]) g[i] = 0;
       }
-      score += n; scoreEl.textContent = score; moves.push([R.r0, R.c0, R.r1, R.c1]);
+      score += n; scoreEl.textContent = score; moves.push(W ? [R.c0, R.r0, R.c1, R.r1] : [R.r0, R.c0, R.r1, R.c1]);   // 서버에는 늘 8×12 기준 좌표로
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
       live.textContent = L(`${n}칸 지움, ${score}점`, `Cleared ${n}, score ${score}`);
       paint();
@@ -91,8 +109,8 @@
   // 손가락·마우스: 누른 칸에서 끄는 칸까지 네모
   function at(e) {
     const r = cellsBox.getBoundingClientRect();
-    const c = Math.floor((e.clientX - r.left) / r.width * COLS), w = Math.floor((e.clientY - r.top) / r.height * ROWS);
-    return {r: Math.max(0, Math.min(ROWS - 1, w)), c: Math.max(0, Math.min(COLS - 1, c))};
+    const c = Math.floor((e.clientX - r.left) / r.width * DC), w = Math.floor((e.clientY - r.top) / r.height * DR);
+    return {r: Math.max(0, Math.min(DR - 1, w)), c: Math.max(0, Math.min(DC - 1, c))};
   }
   cellsBox.addEventListener('pointerdown', e => {
     if (!running || e.button > 0) return;
@@ -113,10 +131,10 @@
     const d = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
     if (d) {
       e.preventDefault();
-      cur = {r: Math.max(0, Math.min(ROWS - 1, cur.r + d[0])), c: Math.max(0, Math.min(COLS - 1, cur.c + d[1]))};
+      cur = {r: Math.max(0, Math.min(DR - 1, cur.r + d[0])), c: Math.max(0, Math.min(DC - 1, cur.c + d[1]))};
       if (anchor) { a = anchor; b = cur; }
       const [s] = paint();
-      live.textContent = anchor ? L(`합 ${s}`, `Sum ${s}`) : (g[cur.r * COLS + cur.c] || L('빈 칸', 'empty')) + L(` (${cur.r + 1}줄 ${cur.c + 1}칸)`, ` (row ${cur.r + 1}, col ${cur.c + 1})`);
+      live.textContent = anchor ? L(`합 ${s}`, `Sum ${s}`) : (g[idx(cur.r, cur.c)] || L('빈 칸', 'empty')) + L(` (${cur.r + 1}줄 ${cur.c + 1}칸)`, ` (row ${cur.r + 1}, col ${cur.c + 1})`);
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
       if (!anchor) { anchor = a = b = {...cur}; const [s] = paint(); live.textContent = L(`시작점, 합 ${s}. 화살표로 넓히고 스페이스로 확정`, `Start, sum ${s}. Extend with arrows, press Space to confirm`); }
@@ -242,7 +260,8 @@
   $('#mk-quit').addEventListener('click', () => end('quit'));
   $('#mk-hint').addEventListener('click', () => {
     if (!running || !hints) return;
-    const m = findMove(); if (!m) return;
+    const m0 = findMove(); if (!m0) return;
+    const m = toDisp(m0);
     hints--; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = !hints;
     a = {r: m.r0, c: m.c0}; b = {r: m.r1, c: m.c1}; paint(); box.classList.add('hint');
     live.textContent = L(`${m.r0 + 1}줄 ${m.c0 + 1}칸부터 ${m.r1 + 1}줄 ${m.c1 + 1}칸까지`, `Row ${m.r0 + 1} col ${m.c0 + 1} to row ${m.r1 + 1} col ${m.c1 + 1}`);
@@ -250,5 +269,5 @@
     board.focus({preventScroll: true});
   });
   $('#share').addEventListener('click', () => T.share(L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`)));
-  deal(); paint(); showTime(); showBest();
+  layout(); deal(); showTime(); showBest();
 })();
