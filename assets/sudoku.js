@@ -151,7 +151,7 @@
   }
   // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
   let fitted = false;
-  const fit = () => { if (fitted) return; fitted = true; const pad = padEl.getBoundingClientRect(); if (pad.bottom > innerHeight) { const head = document.querySelector('.top'); scrollBy({top: Math.min(pad.bottom - innerHeight + 12, $('.g-top').getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 8), behavior: calm ? 'auto' : 'smooth'}); } };
+  const fit = () => { if (fitted) return; fitted = true; T.fitGame(); };
   $('#sd-start').addEventListener('click', () => { getTok(); running = true; last = performance.now(); cover(); render(); cells[sel].focus({preventScroll: true}); fit(); });
   gridEl.addEventListener('click', e => { if (!running) return; const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; render(); cells[sel].focus({preventScroll: true}); fit(); });
   gridEl.addEventListener('keydown', e => {

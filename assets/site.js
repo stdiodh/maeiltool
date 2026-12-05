@@ -63,6 +63,17 @@
     box.replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})])); };
   // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
   W.dev = () => { let d = ''; try { d = localStorage.getItem('maeiltool.dev') || ''; if (!/^[0-9a-f]{16}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', d); } } catch (e) {} return d; };
+  // 게임: 판·점수·버튼이 한 화면에 다 보이도록 한 번 내려 줌. 손가락을 뗀 뒤(pointerup)나 시작 버튼 뒤에만 불러, 끄는 중에는 화면이 움직이지 않음
+  W.fitGame = now => {
+    const card = document.querySelector('.page.gp>.col>.card'); if (!card) return;
+    const vis = e => e && !e.closest('[hidden]') && e.getClientRects().length;
+    const t = ['.g-top', '.mk-top'].map(s => card.querySelector(s)).find(vis), b = ['#mk-ctl', '.sd-pad', '.g-tools'].map(s => card.querySelector(s)).find(vis);
+    if (!t || !b) return;
+    const head = document.querySelector('.top'), h = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
+    const top = t.getBoundingClientRect().top, bot = b.getBoundingClientRect().bottom;
+    const dy = bot > innerHeight ? Math.min(bot - innerHeight + 10, top - h - 8) : top < h ? top - h - 8 : 0;
+    if (Math.abs(dy) > 4) scrollBy({top: dy, behavior: now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  };
   W.nick = () => { try { return localStorage.getItem('maeiltool.name') || ''; } catch (e) { return ''; } };
   // 랭킹 닉네임이 거절됐을 때 이유별 안내 (서버 namefilter.check의 why)
   W.nameErr = why => why === 'word' ? W.L('욕설·비하·운영자 사칭으로 보이는 말이 있어 쓸 수 없습니다. 다른 닉네임을 써 주세요', 'That name looks rude or like staff. Please pick another')
@@ -465,5 +476,19 @@
       if (e.key === 'Escape') { q.value = ''; run(); }
     });
     run();
+  }
+  // 휴대폰에서 판을 처음 만진 뒤 한 번 게임 전체가 보이게 맞춤
+  const gc = document.querySelector('.page.gp>.col>.card');
+  if (gc) {
+    // 한 번 휴대폰으로 해 본 게임은 다음에 열 때부터 바로 게임 화면에 맞춤 (처음 온 사람은 제목·설명부터 보게 둠)
+    const FK = 'maeiltool.gfit', here = location.pathname;
+    let seen = []; try { seen = JSON.parse(localStorage.getItem(FK)) || []; } catch (e) {}
+    let fitted = false;
+    if (seen.includes(here) && innerWidth <= 719 && !location.hash) addEventListener('load', () => setTimeout(() => { if (scrollY < 10) W.fitGame(true); }, 60), {once: true});
+    gc.addEventListener('pointerup', e => {
+      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad')) return;
+      fitted = true; setTimeout(W.fitGame, 150);
+      if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
+    });
   }
 })();

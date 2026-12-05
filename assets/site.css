@@ -680,3 +680,26 @@ dialog.ask .btns{margin-top:16px}
 @keyframes mk-tick{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}}
 @media (prefers-reduced-motion: reduce){#mk-time.low{animation:none}}
 .gb-box+.gb-box{margin-top:12px}
+/* 휴대폰 게임 화면: 판·점수·버튼이 한 화면에 들어오도록 위쪽을 줄이고, 게임 중에는 위 메뉴가 따라오지 않게 함 (판에 쓸 높이 확보) */
+.st,.sd,.sd-pad,.sd-tools,.g-tools{touch-action:manipulation}
+.bl-tray,.bl-slot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (max-width:719px){
+  body:has(.page.gp) .top{position:static}
+  main:has(.page.gp){padding-top:12px}
+  main:has(.page.gp) .crumb{display:none}
+  main:has(.page.gp) .h1row h1{font-size:22px;margin:0 0 2px;line-height:1.3}
+  main:has(.page.gp) .lead{font-size:15px;line-height:1.5;margin:0 0 12px}
+  .page.gp>.col>.card{padding:12px 12px 14px}
+  .gp .g-top,.gp .mk-top{margin-bottom:8px}
+  .gp .g-top b,.gp .mk-top b{font-size:22px}
+  .gp .g-tools{margin-top:10px}
+  .gp #mk-mode-field,.gp #sd-diff-field{margin-bottom:10px}
+  .gp .mg~.note{margin-top:6px}
+  .bl-slot{height:88px}
+  .bl-tray{margin-top:10px}
+  /* 위 메뉴가 따라오지 않으니 판은 화면 높이에서 점수·버튼 자리만 빼고 키움 */
+  .mk:not(.wide){width:min(100%,calc((100svh - 175px) * .66),440px)}
+  .bl,.bl-tray{width:min(100%,400px,max(220px,calc(100svh - 250px)))}
+  .mg{width:min(100%,420px,max(230px,calc(100svh - 200px)))}
+  .sd-wrap{width:min(100%,460px,calc(100svh - 205px));min-width:min(100%,240px)}
+}
