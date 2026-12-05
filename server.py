@@ -1,4 +1,5 @@
 """정적 페이지(dist/)를 내보내고 /api/gif 변환만 처리하는 작은 서버. python3 server.py"""
+import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
 
@@ -125,6 +126,80 @@ def challenge_read(kind, token):
     if not lo <= v <= hi or not hmac.compare_digest(sig, challenge_sig(kind, v, t)): return None
     return v
 
+# ---------- 오늘의 판·랭킹 (10 만들기) ----------
+# 모두가 같은 날 같은 판을 받고, 점수 대신 '어디를 묶었는지'를 받아 서버가 같은 판에서 다시 계산함 (점수 숫자를 고쳐 보내도 소용없음)
+GAMES_DB = pathlib.Path(__file__).parent / "data" / "games.db"
+M10_COLS, M10_ROWS, M10_TIME = 8, 12, 120
+RANK_HOURLY = 40
+BAD_WORDS = ("씨발", "시발", "씨빨", "시빨", "병신", "븅신", "좆", "존나", "졸라", "개새", "새끼", "섹스", "보지", "자지", "니애미", "느금", "애미", "애비",
+             "썅", "닥쳐", "fuck", "shit", "sex", "bitch", "porn", "nigg", "admin", "운영자", "관리자", "매일툴")
+_db_lock, _rank_ips = threading.Lock(), collections.defaultdict(list)
+
+def kst_day():
+    return datetime.datetime.now(KST).strftime("%Y%m%d")
+
+def db():
+    c = sqlite3.connect(GAMES_DB, timeout=5)
+    c.execute("CREATE TABLE IF NOT EXISTS scores (g TEXT, day TEXT, dev TEXT, name TEXT, score INTEGER, t INTEGER, PRIMARY KEY (g, day, dev))")
+    return c
+
+def m10_board(day):
+    # 날짜와 비밀 키로 섞은 판: 키를 모르면 내일 판을 미리 알 수 없음
+    rng = random.Random(hmac.new(challenge_key(), f"make10|{day}".encode(), hashlib.sha256).digest())
+    while True:
+        g = [rng.randint(1, 9) for _ in range(M10_COLS * M10_ROWS)]
+        r = sum(g) % 10
+        if r:
+            i = rng.randrange(len(g)); g[i] = (g[i] - r - 1) % 9 + 1
+            if sum(g) % 10: continue
+        return g
+
+def m10_replay(day, moves):
+    g = m10_board(day)
+    if not isinstance(moves, list) or len(moves) > 96: return None
+    score = 0
+    for m in moves:
+        if not (isinstance(m, list) and len(m) == 4 and all(type(x) is int for x in m)): return None
+        r0, c0, r1, c1 = m
+        if not (0 <= r0 <= r1 < M10_ROWS and 0 <= c0 <= c1 < M10_COLS): return None
+        idx = [r * M10_COLS + c for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
+        if sum(g[i] for i in idx) != 10: return None
+        n = sum(1 for i in idx if g[i]); score += n
+        for i in idx: g[i] = 0
+    return score
+
+def clean_name(n):
+    if not isinstance(n, str): return None
+    n = re.sub(r"\s+", " ", n).strip()
+    if not re.fullmatch(r"[가-힣A-Za-z0-9 _]{2,10}", n): return None
+    flat = re.sub(r"[\s_0-9]", "", n).lower()
+    return None if any(w in flat for w in BAD_WORDS) else n
+
+def start_token(g, day):
+    t = format(int(time.time() * 1000), "x"); body = f"{g}|{day}|{t}"
+    return f"{day}.{t}.{base64.urlsafe_b64encode(hmac.new(challenge_key(), body.encode(), hashlib.sha256).digest()[:12]).decode().rstrip('=')}"
+
+def read_start(g, tok):
+    m = re.fullmatch(r"(\d{8})\.([0-9a-f]{1,14})\.([A-Za-z0-9_-]{16})", tok or "")
+    if not m: return None
+    day, t, sig = m.groups()
+    ok = base64.urlsafe_b64encode(hmac.new(challenge_key(), f"{g}|{day}|{t}".encode(), hashlib.sha256).digest()[:12]).decode().rstrip("=")
+    return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
+
+def ranking(g, day, dev=None):
+    with _db_lock, db() as c:
+        top = c.execute("SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score DESC, t ASC LIMIT 50", (g, day)).fetchall()
+        total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
+        me = None
+        if dev:
+            row = c.execute("SELECT score, t, name FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
+            if row:
+                ahead = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score>? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
+                me = {"rank": ahead + 1, "score": row[0], "name": row[2]}
+    return {"day": day, "top": [{"n": n, "s": s} for n, s in top], "total": total, "me": me}
+
+MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
+
 def client_ip(h):
     # Cloudflare 터널을 거친 요청은 실제 방문자 IP가 이 헤더에 들어 있음 (서버는 127.0.0.1에만 열려 있음)
     return h.headers.get("CF-Connecting-IP") or h.client_address[0]
@@ -162,6 +237,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return None
+        moved = MOVED.get(self.path.split("?")[0])
+        if moved:   # 옮긴 페이지는 새 주소로 영구 이동
+            self.send_response(301)
+            self.send_header("Location", moved)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         path = self.translate_path(self.path)
         if os.path.isdir(path):
             if not self.path.split("?")[0].endswith("/"):
@@ -195,6 +277,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/challenge":
             return self.challenge_get(u)
+        if u.path == "/api/rank":
+            q = urllib.parse.parse_qs(u.query)
+            dev = (q.get("d") or [""])[0]
+            return self.send_json(200, ranking("make10", kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
     def send_json(self, code, obj):
@@ -235,12 +321,51 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         t = format(int(time.time()), "x")
         return self.send_json(200, {"c": f"{v}.{t}.{challenge_sig(k, v, t)}"})
 
+    def daily_post(self, path):
+        # /api/daily {} → 오늘의 판과 시작 표. /api/score {tok, moves, name, d} → 다시 계산한 점수를 저장하고 순위를 돌려줌
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except ValueError: n = -1
+        if self.headers.get("Origin") not in ORIGINS or not 0 < n <= 8192: return self.send_json(403, {})
+        try: d = json.loads(self.rfile.read(n))
+        except ValueError: return self.send_json(400, {})
+        if not isinstance(d, dict): return self.send_json(400, {})
+        if path == "/api/daily":
+            day = kst_day()
+            return self.send_json(200, {"day": day, "board": m10_board(day), "tok": start_token("make10", day)})
+        ip, now = client_ip(self), time.time()
+        with _lock:
+            if len(_rank_ips) > 20000: _rank_ips.clear()
+            hits = _rank_ips[ip] = [t for t in _rank_ips[ip] if now - t < 3600]
+            if len(hits) >= RANK_HOURLY: return self.send_json(429, {})
+            hits.append(now)
+        st = read_start("make10", d.get("tok"))
+        dev = d.get("d")
+        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        moves = d.get("moves")
+        score = m10_replay(day, moves)
+        # 2분 판이라 시작 뒤 2분+여유 안에 끝나야 하고, 사람이 끌 수 있는 속도여야 함
+        if score is None or not (now - t0 <= M10_TIME + 20) or (moves and now - t0 < len(moves) * 0.35): return self.send_json(400, {"e": "bad"})
+        name = clean_name(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name"})
+        if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음
+        GAMES_DB.parent.mkdir(exist_ok=True)
+        with _db_lock, db() as c:
+            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", ("make10", day, dev)).fetchone()
+            if not row or score > row[0]:
+                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", ("make10", day, dev, name, score, int(now * 1000)))
+            elif name != "":
+                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
+        return self.send_json(200, ranking("make10", day, dev) | {"score": score})
+
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/hit":
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
+        if u.path in ("/api/daily", "/api/score"):
+            return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
         origin = self.headers.get("Origin")

@@ -1,8 +1,10 @@
-"""미니게임 (10 만들기). 문체: 합니다/입니다 (DESIGN.md)"""
+"""힐링 미니게임 (10 만들기 등). 문체: 합니다/입니다 (DESIGN.md)"""
+from content import seg
 
 
 def _ui(t):
-    return (f'<div class="mk-top"><div><small>{t["score"]}</small><b id="mk-score">0</b></div>'
+    return (seg("mk-mode", [("daily", t["daily"]), ("practice", t["practice"])])
+            + f'<div class="mk-top"><div><small>{t["score"]}</small><b id="mk-score">0</b></div>'
             '<div class="mk-sum" id="mk-sum" aria-hidden="true"></div>'
             f'<div class="r"><small>{t["time"]}</small><b id="mk-time">2:00</b></div></div>'
             '<div class="mk-track" aria-hidden="true"><i id="mk-bar"></i></div>'
@@ -14,20 +16,30 @@ def _ui(t):
             f'<div class="btns" id="mk-ctl" hidden><button type="button" class="btn ghost" id="mk-hint">{t["hint"]}</button>'
             f'<button type="button" class="btn ghost" id="mk-quit">{t["quit"]}</button></div>'
             '<div class="result" id="out" hidden><div class="k" id="k"></div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>'
+            f'<form class="mk-namebox" id="mk-name-form"><div id="mk-namebox" hidden><label for="mk-name">{t["nameq"]}</label>'
+            f'<div class="mk-namerow"><input id="mk-name" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
+            f'<button class="btn" id="mk-name-go">{t["namego"]}</button></div><p class="hint" id="mk-name-err" role="alert"></p>'
+            f'<button type="button" class="linkbtn" id="mk-name-skip">{t["nameskip"]}</button></div></form>'
+            f'<section class="mk-rank" id="mk-rank" aria-labelledby="mk-rank-h" hidden><div class="mk-rank-head"><h2 id="mk-rank-h"></h2><small id="mk-rank-n"></small></div>'
+            '<ol id="mk-rank-list"></ol>'
+            f'<p class="mk-rank-me"><span id="mk-rank-me"></span> <button type="button" class="linkbtn" id="mk-rename">{t["rename"]}</button></p>'
+            f'<button type="button" class="btn ghost" id="mk-rank-more" hidden>{t["more"]}</button></section>'
             f'<div class="btns"><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button></div>'
             '<p class="note center" id="best"></p>')
 
 
 MAKE10 = dict(
-    slug="make10", path="/tools/make-10/", alt="/en/make-10/", short="10 만들기", icon="🔟", blurb="숫자를 묶어 합 10, 2분 퍼즐 게임",
+    slug="make10", path="/games/make-10/", alt="/en/make-10/", short="10 만들기", icon="🔟", blurb="숫자를 묶어 합 10, 2분 퍼즐 게임",
     title="10 만들기 – 합이 10이 되게 묶는 2분 숫자 퍼즐 게임 (무료·설치 없음)",
     h1="10 만들기",
     desc="숫자 칸을 손가락으로 끌어 네모로 묶고, 합이 10이면 사라집니다. 2분 동안 몇 칸을 지울 수 있는지 겨루는 숫자 퍼즐 미니게임입니다. 설치와 가입 없이 휴대폰에서 바로 합니다.",
     lead="숫자를 네모로 묶어 <b>합이 10</b>이 되면 사라집니다. <b>2분</b> 동안 최대한 많이 지워 보세요.",
     og_big="10 만들기", og_small="합이 10이 되게 묶는 2분 숫자 퍼즐",
-    scripts=["make10.js"],
+    scripts=["make10.js"], game=True,
     ui=_ui(dict(score="점수", time="남은 시간", aria="숫자판. 화살표로 움직이고 스페이스로 네모를 시작하고 확정합니다",
-                start="시작하기", cover="끌어서 네모로 묶고, 합이 10이면 사라집니다", hint="힌트 3", quit="그만하기", share="친구에게 점수 보내기")),
+                start="오늘의 판 시작", cover="모두 같은 판으로 겨룹니다. 자정에 새 판이 나옵니다",
+                daily="오늘의 판 (랭킹)", practice="연습", nameq="랭킹에 올릴 이름 (한 번만 정하면 됩니다)", nameph="2~10자", namego="랭킹에 올리기",
+                nameskip="올리지 않기", rename="이름 바꾸기", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 점수 보내기")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li><b>시작하기</b>를 누르면 1~9 숫자가 적힌 96칸이 나오고 2분이 흐르기 시작합니다.</li>
@@ -53,15 +65,17 @@ MAKE10 = dict(
 )
 
 EN_MAKE10 = dict(
-    slug="en-make10", path="/en/make-10/", alt="/tools/make-10/", short="Make 10", icon="🔟", blurb="Box numbers that add to 10, 2-minute puzzle",
+    slug="en-make10", path="/en/make-10/", alt="/games/make-10/", short="Make 10", icon="🔟", blurb="Box numbers that add to 10, 2-minute puzzle",
     title="Make 10 – Free 2-Minute Number Puzzle Game (Add Up to Ten)",
     h1="Make 10",
     desc="Drag a box over number tiles. If they add up to exactly 10, they disappear. Clear as many tiles as you can in two minutes. A free number puzzle that works on your phone, no download.",
     lead="Drag a box over numbers that <b>add up to 10</b> to clear them. You have <b>2 minutes</b>.",
     og_big="Make 10", og_small="Box numbers that add up to ten · 2 minutes",
-    scripts=["make10.js"],
+    scripts=["make10.js"], game=True,
     ui=_ui(dict(score="Score", time="Time left", aria="Number board. Move with the arrow keys, press Space to start and confirm a box",
-                start="Start", cover="Drag a box. If it adds up to 10, it clears", hint="Hint 3", quit="Stop", share="Challenge a friend")),
+                start="Play today's board", cover="Everyone plays the same board. A new one comes at midnight (KST)",
+                daily="Daily board (ranked)", practice="Practice", nameq="Name for the ranking (you only set it once)", nameph="2–10 characters", namego="Submit",
+                nameskip="Don't submit", rename="Change name", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend")),
     content="""
 <h2>How to play</h2>
 <ol><li>Press <b>Start</b>. You get 96 tiles numbered 1 to 9 and a two-minute clock.</li>
@@ -85,3 +99,6 @@ EN_MAKE10 = dict(
 
 GAME_NEXT = {"make10": ["reaction", "typing", "roulette"]}
 EN_GAME_NEXT = {"en-make10": ["en-reaction", "en-typing", "en-roulette"]}
+
+GAMES = [MAKE10]
+EN_GAMES = [EN_MAKE10]

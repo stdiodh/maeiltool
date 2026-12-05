@@ -21,9 +21,8 @@ DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
 LIFE += [BMI, LEAVE]
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
-# 미니게임은 '기록 깨기·만들기' 맨 앞에 (가장 오래 머무는 페이지)
-from game import MAKE10, GAME_NEXT
-PLAY.insert(0, MAKE10)
+# 힐링 미니게임은 따로 '게임' 묶음 (/games/)
+from game import GAMES, GAME_NEXT
 NEXT.update(GAME_NEXT)
 NEXT["reaction"] = ["make10", "typing", "ladder"]
 
@@ -57,7 +56,7 @@ AD_JS = ("<script>function adShow(p){var s=document.currentScript,w=matchMedia('
          "if((p==='side'&&!w)||(p==='top'&&app)){s.parentNode.remove();return}"
          "(window.adsbygoogle=window.adsbygoogle||[]).push({})}</script>")
 
-NAV = [("/calc/", "계산기"), ("/tools/", "도구"), ("/rates/", "환율")]
+NAV = [("/calc/", "계산기"), ("/tools/", "도구"), ("/games/", "게임"), ("/rates/", "환율")]
 NAV_EN = [("/en/word-counter/", "Words"), ("/en/qr-code-generator/", "QR"), ("/en/online-timer/", "Timer")]
 GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>'
 MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
@@ -140,7 +139,7 @@ def layout(p):
 </body>
 </html>"""
 
-FOOT_KO = ('<nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/calc/">계산기</a><a href="/tools/">도구</a>'
+FOOT_KO = ('<nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/calc/">계산기</a><a href="/tools/">도구</a><a href="/games/">게임</a>'
            '<a href="/rates/">환율</a>{alt}</nav><div>© {year} 매일툴. 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.</div>')
 FOOT_EN = ('<nav><a href="/en/">Home</a><a href="/en/about/">About &amp; contact</a><a href="/en/privacy/">Privacy</a><a href="{alt}">한국어</a></nav>'
            '<div>© {year} MaeilTool. Free tools that run in your browser.</div>')
@@ -156,7 +155,7 @@ def related_html(items, en=False):
 
 def tool_page(t, group, crumbs, app):
     en = t.get("lang") == "en"
-    ALL = CALCS + LIFE + DAILY + PLAY + TOOLS
+    ALL = CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES
     others = [x for x in group if x is not t][:4] + ([] if en else [x for x in ALL if x not in group][:2])
     nxt = ""
     key = t.get("base_slug", t["slug"])   # 금액·연도별 페이지는 원래 계산기와 같은 이어서 쓰기
@@ -171,7 +170,7 @@ def tool_page(t, group, crumbs, app):
     hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
     A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
-    game = t["slug"] in ("reaction", "typing", "ladder", "make10", "en-reaction", "en-typing", "en-ladder", "en-make10")
+    game = t.get("game") or t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing", "en-ladder")
     top = "" if game else A("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
@@ -217,7 +216,7 @@ def home(rates):
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
-            sec("매일 쓰는 도구", "/tools/", DAILY) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
+            sec("매일 쓰는 도구", "/tools/", DAILY) + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
             sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
@@ -300,17 +299,20 @@ def main():
 
     # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
     for e in EN_TOOLS:
-        next(k for k in TOOLS + DAILY + LIFE + PLAY + CALCS if k["path"] == e["alt"])["alt"] = e["path"]
+        next(k for k in TOOLS + DAILY + LIFE + PLAY + CALCS + GAMES if k["path"] == e["alt"])["alt"] = e["path"]
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
-                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools")]
+                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
+             hub_page("/games/", "힐링 게임", "힐링 게임 – 머리 식히는 무료 미니게임 (설치·가입 없음)", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
+                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games")]
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
     pages += [tool_page(t, TOOLS, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in TOOLS]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in LIFE]
     pages += [tool_page(t, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in DAILY]
     pages += [tool_page(t, PLAY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in PLAY]
+    pages += [tool_page(t, GAMES, [("/", "홈"), ("/games/", "게임")], "GameApplication") | {"section": "/games/"} for t in GAMES]
     pages.append(salary_table_page(ad) | {"section": "/calc/"})
     # 사람들이 그대로 검색하는 값별 페이지 (연봉 3000 실수령액, 1995년생 나이)
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기"), ("/calc/salary/", "연봉 실수령액")], "FinanceApplication") | {"section": "/calc/"} for t in salary_pages()]

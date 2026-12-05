@@ -8,14 +8,25 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let g = [], cells = [], score = 0, left = TIME, running = false, last = 0, raf = 0, hints = HINTS, best = 0;
   let a = null, b = null, dragging = false, cur = {r: 0, c: 0}, anchor = null;
+  // 오늘의 판: 모두 같은 판, 끝나면 '어디를 묶었는지'를 보내 서버가 점수를 다시 계산해 랭킹에 올림
+  let mode = 'daily', tok = '', moves = [], dev = '', myName = '';
+  try {
+    dev = localStorage.getItem('maeiltool.dev') || '';
+    if (!/^[0-9a-f]{16}$/.test(dev)) { dev = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', dev); }
+    myName = localStorage.getItem('maeiltool.name') || '';
+  } catch (e) {}
+  const modeSeg = T.seg($('#mk-mode'), v => { mode = v; if (!running) idle(); });
   try { best = +localStorage.getItem(KEY) || 0; } catch (e) {}
   const rnd = n => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; };
 
   // 판 만들기: 1~9 무작위, 전체 합을 10의 배수로 맞춰 '전부 지우기'가 가능할 수도 있게
-  function deal() {
-    g = Array.from({length: ROWS * COLS}, () => 1 + rnd(9));
-    const r = g.reduce((s, v) => s + v, 0) % 10;
-    if (r) { const i = rnd(g.length); g[i] = ((g[i] - r + 9) % 9 + 9) % 9 + 1; }
+  function deal(given) {
+    if (given) g = given.slice();
+    else do {
+      g = Array.from({length: ROWS * COLS}, () => 1 + rnd(9));
+      const r = g.reduce((s, v) => s + v, 0) % 10;
+      if (r) { const i = rnd(g.length); g[i] = (g[i] - r - 1 + 18) % 9 + 1; }
+    } while (g.reduce((s, v) => s + v, 0) % 10);
     cellsBox.replaceChildren(...(cells = g.map(v => { const s = document.createElement('span'); s.textContent = v; return s; })));
   }
   const rect = (p, q) => ({r0: Math.min(p.r, q.r), r1: Math.max(p.r, q.r), c0: Math.min(p.c, q.c), c1: Math.max(p.c, q.c)});
@@ -61,7 +72,7 @@
         const i = r * COLS + c;
         if (g[i]) g[i] = 0;
       }
-      score += n; scoreEl.textContent = score;
+      score += n; scoreEl.textContent = score; moves.push([R.r0, R.c0, R.r1, R.c1]);
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
       live.textContent = L(`${n}칸 지움, ${score}점`, `Cleared ${n}, score ${score}`);
       paint();
@@ -130,9 +141,25 @@
   }
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
-  function start() {
-    deal(); score = 0; left = TIME; hints = HINTS; a = b = anchor = null; cur = {r: 0, c: 0};
-    if (!findMove()) deal();
+  async function start() {
+    const go = $('#mk-go');
+    moves = []; tok = '';
+    if (mode === 'daily') {
+      go.disabled = true; go.textContent = L('판 받는 중…', 'Loading…');
+      try {
+        const r = await fetch('/api/daily', {method: 'POST', body: '{}'});
+        const d = r.ok ? await r.json() : null;
+        if (!d || !Array.isArray(d.board) || d.board.length !== ROWS * COLS) throw 0;
+        deal(d.board); tok = d.tok;
+      } catch (e) {
+        toast(L('오늘의 판을 받지 못해 연습 판으로 합니다', "Couldn't load today's board. Playing practice instead"));
+        mode = 'practice'; modeSeg.set('practice'); deal();
+      }
+      go.disabled = false;
+    } else deal();
+    score = 0; left = TIME; hints = HINTS; a = b = anchor = null; cur = {r: 0, c: 0};
+    if (!tok && !findMove()) deal();
+    $('#mk-mode-field').hidden = true;
     scoreEl.textContent = 0; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = false;
     cover.hidden = true; $('#out').hidden = true; $('#share').hidden = true; $('#mk-ctl').hidden = false;
     running = true; last = performance.now(); showTime(); paint();
@@ -152,12 +179,64 @@
     $('#big').textContent = L(`${score}점`, `${score} points`);
     const pct = Math.round(score / (ROWS * COLS) * 100);
     $('#sub').textContent = L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
-    $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score;
-    $('#mk-go').textContent = L('다시 하기', 'Play again');
+    $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
+    if (tok && moves.length) { if (myName) submit(myName); else askName(); }
+    $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 다시 하기', "Replay today's board") : L('새 연습 판', 'New practice board');
+    cover.querySelector('p').textContent = mode === 'daily' ? L('다시 해도 가장 높은 점수만 남습니다', 'Only your best score counts') : L('매번 새로 섞인 판입니다', 'A new random board each time');
     showBest();
     $('#out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
   }
   function showBest() { $('#best').textContent = best ? L(`이 기기 최고 기록: ${best}점`, `Best on this device: ${best} points`) : ''; }
+
+  // ---- 랭킹 ----
+  const rankBox = $('#mk-rank'), nameBox = $('#mk-namebox'), nameIn = $('#mk-name');
+  function idle() {
+    $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 시작', "Play today's board") : L('연습 시작', 'Start practice');
+    cover.querySelector('p').textContent = mode === 'daily' ? L('모두 같은 판으로 겨룹니다. 자정에 새 판이 나옵니다', 'Everyone plays the same board. A new one comes at midnight (KST)') : L('매번 새로 섞인 판입니다. 랭킹에는 올라가지 않습니다', 'A new random board each time. Not ranked');
+  }
+  function askName() {
+    nameBox.hidden = false; nameIn.value = myName; $('#mk-name-err').textContent = '';
+    // 결과와 이름 칸이 한눈에 보이게. 휴대폰은 자판이 화면을 가리지 않게 바로 포커스하지 않음
+    setTimeout(() => { nameBox.scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'}); if (!matchMedia('(pointer: coarse)').matches) nameIn.focus({preventScroll: true}); }, 60);
+  }
+  async function submit(name) {
+    const err = $('#mk-name-err'), btn = $('#mk-name-go');
+    btn.disabled = true; err.textContent = '';
+    try {
+      const r = await fetch('/api/score', {method: 'POST', body: JSON.stringify({tok, moves, name, d: dev})});
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 400 && d.e === 'name') { nameBox.hidden = false; err.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); nameIn.focus(); return; }
+      if (!r.ok) throw 0;
+      myName = name; try { localStorage.setItem('maeiltool.name', name); } catch (e) {}
+      nameBox.hidden = true;
+      if (d.old) { toast(L('자정이 지나 어제 판은 랭킹에 넣지 않았습니다', 'Past midnight, so yesterday’s board was not ranked')); return loadRank(); }
+      showRank(d, true);
+    } catch (e) { err.textContent = L('랭킹에 올리지 못했습니다. 잠시 뒤 다시 눌러 주세요', 'Could not submit. Please try again'); nameBox.hidden = false; }
+    finally { btn.disabled = false; }
+  }
+  function showRank(d, fresh) {
+    const list = $('#mk-rank-list'), me = d.me;
+    const day = d.day ? `${+d.day.slice(4, 6)}/${+d.day.slice(6)}` : '';
+    $('#mk-rank-h').textContent = L(`오늘의 랭킹 (${+d.day.slice(4, 6)}월 ${+d.day.slice(6)}일)`, `Today's ranking (${day})`);
+    $('#mk-rank-n').textContent = d.total ? L(`${d.total}명 참여`, `${d.total} players`) : L('아직 아무도 없습니다. 첫 기록을 남겨 보세요', 'No scores yet. Be the first!');
+    const shown = d.top.slice(0, rankBox.dataset.all ? 50 : 10);
+    list.replaceChildren(...shown.map((x, i) => {
+      const li = document.createElement('li');
+      if (me && me.rank === i + 1 && me.name === x.n) li.className = 'me';
+      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: x.s}));
+      return li;
+    }));
+    $('#mk-rank-more').hidden = !!rankBox.dataset.all || d.top.length <= 10;
+    $('#mk-rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 최고 ${me.score}점`, `You: #${me.rank} · today's best ${me.score}`) : '';
+    rankBox.hidden = false; rankBox._d = d;
+    if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
+  }
+  function loadRank() { fetch('/api/rank?d=' + dev).then(r => r.ok ? r.json() : null).then(d => d && showRank(d)).catch(() => {}); }
+  $('#mk-rank-more').addEventListener('click', () => { rankBox.dataset.all = 1; showRank(rankBox._d); });
+  $('#mk-name-form').addEventListener('submit', e => { e.preventDefault(); const v = nameIn.value.trim(); if (v.length < 2) { $('#mk-name-err').textContent = L('두 글자 이상 써 주세요', 'At least 2 characters'); return; } submit(v); });
+  $('#mk-name-skip').addEventListener('click', () => { nameBox.hidden = true; });
+  $('#mk-rename').addEventListener('click', () => { if (tok && moves.length) askName(); else { myName = ''; try { localStorage.removeItem('maeiltool.name'); } catch (e) {} toast(L('다음 판이 끝나면 새 이름을 물어봅니다', "We'll ask for a new name after your next game")); } });
+  idle(); loadRank();
 
   $('#mk-go').addEventListener('click', start);
   $('#mk-quit').addEventListener('click', () => end('quit'));
