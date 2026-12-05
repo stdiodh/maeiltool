@@ -109,3 +109,61 @@ def nn_make(seed, n):
         if sol is not None and sol == flat:
             return {"n": n, "rows": rows, "cols": cols, "sol": "".join(map(str, flat))}
     raise RuntimeError("nonogram generation failed")
+
+
+# ---- 한붓그리기: 벽을 뺀 모든 칸을 한 번씩만 지나는 길 (시작 칸은 정해 줌) ----
+def _st_try(rng, w, h, walls, start):
+    """벽이 정해진 판에서 시작 칸부터 바르게 이어 가며(갈 곳이 적은 칸 먼저, 같으면 무작위) 모든 칸을 지나는 길을 찾아봄"""
+    open_n = w * h - len(walls)
+    path, seen = [start], {start} | set(walls)
+    def nbs(i):
+        r, c = divmod(i, w)
+        out = []
+        if r > 0: out.append(i - w)
+        if r < h - 1: out.append(i + w)
+        if c > 0: out.append(i - 1)
+        if c < w - 1: out.append(i + 1)
+        return [j for j in out if j not in seen]
+    while len(path) < open_n:
+        nb = nbs(path[-1])
+        if not nb: return None
+        best = min(len(nbs(j)) for j in nb)
+        pick = [j for j in nb if len(nbs(j)) == best]
+        j = pick[int(rng() * len(pick))]
+        path.append(j); seen.add(j)
+    return path
+
+
+def st_make(seed, w, h, k_lo, k_hi):
+    """벽 k_lo~k_hi개를 무작위로 놓고, 어느 시작 칸에서 모든 칸을 지나는 길이 있으면 그 판을 냄. 답은 서버 확인용(여러 길이 맞을 수 있음)"""
+    rng = Rng(seed)
+    for _ in range(2000):
+        k = k_lo + int(rng() * (k_hi - k_lo + 1))
+        walls = set()
+        while len(walls) < k: walls.add(int(rng() * w * h))
+        # 벽이 서로 붙어 큰 덩어리가 되거나, 가장자리만 막는 판은 재미가 없어 벽끼리는 가로·세로로 붙지 않게
+        if any((i + 1 in walls and (i + 1) % w) or (i + w in walls) for i in walls): continue
+        cells = [i for i in range(w * h) if i not in walls]
+        start = cells[int(rng() * len(cells))]
+        for _ in range(6):
+            p = _st_try(rng, w, h, sorted(walls), start)
+            if p: return {"w": w, "h": h, "walls": sorted(walls), "start": start, "sol": p}
+    raise RuntimeError("one-stroke generation failed")
+
+
+ST_DAILY = ((6, 6, 2, 3), (7, 7, 3, 5), (8, 8, 4, 6))   # 오늘의 판: 세 판을 이어서 풂 (너비, 높이, 벽 수 범위)
+
+
+def st_daily(seed):
+    return [st_make(seed * 7 + i, *spec) for i, spec in enumerate(ST_DAILY)]
+
+
+def st_check(b, path):
+    """낸 길이 시작 칸에서 출발해 벽 아닌 모든 칸을 한 번씩, 가로·세로로 이어 지나는가"""
+    w, h, walls = b["w"], b["h"], set(b["walls"])
+    if not isinstance(path, list) or not path or path[0] != b["start"]: return False
+    if len(path) != w * h - len(walls) or any(type(i) is not int or not 0 <= i < w * h or i in walls for i in path): return False
+    if len(set(path)) != len(path): return False
+    for a, c in zip(path, path[1:]):
+        if not (abs(a - c) == w or (abs(a - c) == 1 and a // w == c // w)): return False
+    return True

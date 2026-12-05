@@ -64,6 +64,9 @@ play = {
 # 네모 로직: 위·왼쪽 숫자 칸 + 흰 판에 칠한 칸(십자)과 ✕ 하나
 "nono": f'<path d="M10.85 3v3.6M14.75 4.4v2.2M18.65 3v3.6M3 10.85h3.6M4.4 14.75h2.2M3 18.65h3.6" stroke="{W}" stroke-opacity=".75" stroke-width="1.6"/>'
         f'<rect x="8.4" y="8.4" width="13.1" height="13.1" rx="2.2" fill="{W}"/><rect x="13.1" y="9.2" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="9.2" y="13.1" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="13.1" y="13.1" width="3.3" height="3.3" rx=".7" fill="{Y}"/><rect x="17.0" y="13.1" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="13.1" y="17.0" width="3.3" height="3.3" rx=".7" fill="currentColor"/><path d="M17.6 17.6l2 2M19.6 17.6l-2 2" stroke="currentColor" stroke-width="1.2"/>',
+# 한붓그리기: 흰 칸 점 위로 이어진 노란 길 + 출발 동그라미
+"onestroke": "".join(f'<circle cx="{4.5 + 5 * c}" cy="{4.5 + 5 * r}" r="1.1" fill="{W}" fill-opacity=".55"/>' for r in range(4) for c in range(4))
+             + f'<path d="M4.5 4.5h15v5h-15v5h15v5h-15" stroke="{Y}" stroke-width="2.6"/><circle cx="4.5" cy="4.5" r="2.4" fill="{W}"/><circle cx="4.5" cy="19.5" r="1.9" fill="{Y}"/>',
 # 반응속도: 번개 + 속도선
 "reaction": f'<path d="M14 2.5 5.5 13.5h6l-1.5 8 9-11.5h-6z" fill="{Y}" stroke="{W}" stroke-width="1.2"/><path d="M2.5 8h3M2 12h2M18.5 17h3M19.5 20.5h2" stroke="{W}" stroke-width="1.5"/>',
 # 타자: 흰 키보드 + 색 키

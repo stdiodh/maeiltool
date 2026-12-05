@@ -549,8 +549,89 @@ GAME_NEXT["sudoku"] = ["nono", "make10", "merge"]
 EN_GAME_NEXT["en-nono"] = ["en-sudoku", "en-make10", "en-sort"]
 EN_GAME_NEXT["en-sudoku"] = ["en-nono", "en-make10", "en-merge"]
 
+# ---- 한붓그리기: 오늘의 판(세 판 이어서, 합친 시간 랭킹) + 자유 플레이(단계마다 판이 커짐) ----
+def _os_ui(t):
+    return ('<p class="challenge" id="os-vs" hidden></p>' + seg("os-mode", [("daily", t["daily"]), ("free", t["free"])])
+            + f'<div class="g-top"><div><small id="os-kind"></small><b id="os-time">0:00</b></div><div class="r"><small>{t["left"]}</small><b id="os-left">0</b></div></div>'
+            f'<div class="os-wrap" id="os-wrap"><div class="os" id="os" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
+            f'<div class="mk-cover os-cover" id="os-cover"><button type="button" class="btn" id="os-start">{t["start"]}</button><p id="os-cover-p"></p></div></div>'
+            f'<p class="os-warn" id="os-warn" hidden>{t["warn"]}</p>'
+            '<p class="sr" id="os-live" aria-live="polite"></p>'
+            f'<div class="os-tools"><button type="button" class="btn ghost" id="os-undo">{t["undo"]}</button><button type="button" class="btn ghost" id="os-reset">{t["reset"]}</button></div>'
+            f'<p class="nn-how">{t["how"]}</p>'
+            f'<div class="result g-win" id="os-out" hidden><div class="k" id="os-k"></div><div class="big" id="os-big"></div><div class="sub" id="os-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="os-again"></button><button type="button" class="btn ghost" id="os-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="os-card">{t["card"]}</button></div></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="os-new" hidden>{t["new"]}</button></div>')
+
+
+STROKE = dict(
+    slug="onestroke", path="/games/one-stroke/", alt="/en/one-stroke/", short="한붓그리기", icon="✏️", blurb="모든 칸을 한 번씩 지나는 길 긋기",
+    title="한붓그리기 – 모든 칸을 한 번에 잇는 퍼즐, 매일 새 판 (무료 온라인 게임)",
+    h1="한붓그리기",
+    desc="시작 칸에서 손을 떼지 않고 모든 칸을 한 번씩만 지나도록 길을 긋는 한붓그리기 퍼즐입니다. 매일 자정 모두에게 같은 세 판이 나와 합친 시간으로 겨루고, 자유 플레이는 단계마다 판이 커집니다. 한 손으로 끌기만 하면 됩니다.",
+    lead="동그라미가 있는 칸에서 출발해 <b>모든 칸을 한 번씩만</b> 지나도록 길을 그어 보세요.",
+    og_big="한붓그리기", og_small="모든 칸을 한 번에 잇는 길 · 매일 새 판",
+    scripts=["stroke.js"], game=True,
+    ui=_os_ui(dict(daily="오늘의 판", free="자유 플레이", left="남은 칸", aria="한붓그리기 판. 화살표로 길을 잇고 지나온 쪽으로 가면 지웁니다",
+                   start="시작하기", warn="더 갈 수 없는 칸이 생겼습니다. 빨간 칸을 지나도록 길을 조금 되돌려 보세요.", undo="되돌리기", reset="처음부터",
+                   how="끝 칸에서 손가락을 떼지 않고 끌면 길이 이어집니다. 왔던 칸으로 되돌아가면 지워지고, 지나온 칸을 누르면 거기까지 돌아갑니다.",
+                   share="친구에게 도전장 보내기", card="이미지로 저장", new="같은 단계 다른 판")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li><b>시작하기</b>를 누르면 판이 나옵니다. 작은 동그라미가 있는 칸이 출발점입니다.</li>
+<li>출발점에서 손가락(또는 마우스)을 누른 채 위·아래·왼쪽·오른쪽 칸으로 끌면 길이 이어집니다. 칸을 하나씩 눌러도 됩니다.</li>
+<li>어두운 칸은 벽이라 지날 수 없습니다. 벽을 뺀 <b>모든 칸을 한 번씩만</b> 지나면 완성입니다. 끝나는 칸은 어디든 괜찮습니다.</li>
+<li>왔던 칸으로 되돌아가면 길이 지워지고, 이미 지나온 칸을 누르면 그 칸까지 되돌아갑니다.</li></ol>
+<h2>막히지 않는 요령</h2>
+<ul><li>구석 칸과 벽 옆 칸은 드나들 길이 적습니다. 이런 칸을 먼저 지나가도록 길을 잡으면 덜 막힙니다.</li>
+<li>판 가장자리를 따라 돌다가 안쪽으로 지그재그로 채우면 대부분 풀립니다.</li>
+<li>더는 갈 수 없는 칸이 생기면 그 칸이 빨갛게 보입니다. 그 칸 근처까지 길을 되돌려 다른 길로 가 보세요.</li></ul>
+<h2>오늘의 판과 랭킹</h2>
+<p><b>오늘의 판</b>은 한국 시간 자정마다 바뀌는 6×6, 7×7, 8×8 세 판으로, 하루 동안 누구에게나 같습니다. 세 판을 이어서 풀고 합친 시간으로 순위를 매깁니다. 
+서버는 낸 길이 정말 모든 칸을 한 번씩 지나는지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. 모든 판은 출발점에서 다 지나는 길이 있는 것을 확인하고 냅니다. 길은 여러 가지일 수 있고, 어느 길이든 맞습니다.</p>
+<p><b>자유 플레이</b>는 5×5부터 시작해 단계를 깰 때마다 판이 조금씩 커지고 벽이 늘어납니다.</p>
+""",
+    faq=[("끝나는 칸이 정해져 있나요?", "아닙니다. 출발점만 정해져 있고, 모든 칸을 한 번씩 지나면 어디서 끝나도 완성입니다."),
+         ("풀 수 없는 판도 나오나요?", "아닙니다. 판을 만들 때 출발점에서 모든 칸을 지나는 길이 있는지 컴퓨터가 확인합니다."),
+         ("한 손으로 할 수 있나요?", "네. 엄지로 끌기만 하면 되고, 칸을 하나씩 눌러도 이어집니다. 화면을 보고 있을 때만 시간이 흐릅니다.")],
+)
+
+EN_STROKE = dict(
+    slug="en-onestroke", path="/en/one-stroke/", alt="/games/one-stroke/", short="One stroke", icon="✏️", blurb="Draw one line through every cell",
+    title="One Stroke Puzzle – Draw a Line Through Every Cell, Daily Boards",
+    h1="One stroke",
+    desc="Start at the circle and draw one line that passes through every open cell exactly once. Three new boards every day for a time ranking, plus a free play mode that grows level by level. One thumb is all you need.",
+    lead="Start at the circle and draw one line through <b>every cell exactly once</b>.",
+    og_big="One stroke", og_small="One line through every cell · new boards daily",
+    scripts=["stroke.js"], game=True,
+    ui=_os_ui(dict(daily="Daily boards", free="Free play", left="Cells left", aria="One stroke board. Arrow keys extend the line, going back erases",
+                   start="Start", warn="A cell can no longer be reached. Back up the line so it can pass the red cell.", undo="Undo", reset="Restart",
+                   how="Drag from the end of the line to extend it. Drag back to erase, or tap a cell on the line to go back to it.",
+                   share="Challenge a friend", card="Save image", new="Another board")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Press <b>Start</b>. The cell with a small circle is where the line begins.</li>
+<li>Drag up, down, left or right to extend the line, or tap the next cell.</li>
+<li>Dark cells are walls. Pass through <b>every other cell exactly once</b> to win. The line can end anywhere.</li>
+<li>Drag back over the line to erase, or tap a cell on the line to go back to it.</li></ol>
+<h2>Tips</h2>
+<ul><li>Corners and cells next to walls have few ways in and out. Visit them early.</li>
+<li>If a cell turns red, it can no longer be reached. Back up and try another way.</li></ul>
+<h2>Daily boards and ranking</h2>
+<p>The <b>daily boards</b> are a 6×6, a 7×7 and an 8×8 board that change at midnight Korea time and are the same for everyone. Solve all three in a row; your total time is ranked. Any valid line counts. <b>Free play</b> starts at 5×5 and grows as you level up.</p>
+""",
+    faq=[("Is the end cell fixed?", "No. Only the start is fixed. Cover every cell once and you're done."),
+         ("Can a board be impossible?", "No. Every board is checked to have a full line from the start.")],
+)
+STROKE["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "os") + _rec_board("내 기록", "오늘의 판 세 판을 풀면 합친 시간으로 순위가 매겨집니다. 자유 플레이 단계는 이 기기에만 저장됩니다.")
+EN_STROKE["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "os") + _rec_board("My records", "Solve today's three boards to be ranked by total time. Free play levels stay on this device.")
+STROKE["content"] += "<h2>올해 최고 기록</h2>" + _YR
+EN_STROKE["content"] += "<h2>Yearly best</h2>" + _EN_YR
+GAMES.append(STROKE)
+EN_GAMES.append(EN_STROKE)
+
 # ---- 오늘의 도전: 매일 새 판이 나오는 게임을 한곳에 모아, 오늘 몇 개 했는지 보여 줌 (홈·게임 모음·게임 화면) ----
 # (페이지, 끝낸 날을 적는 이름 = site.js T.streak, 오늘의 판으로 바로 여는 주소)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
              (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
-             (NONO, "nono", NONO["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
+             (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
