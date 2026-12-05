@@ -124,12 +124,46 @@
     rec = [{p: pg.dataset.tool, i: pg.dataset.icon, s: pg.dataset.short}, ...rec.filter(r => r.p !== pg.dataset.tool)].slice(0, 8);
     try { localStorage.setItem(RK, JSON.stringify(rec)); } catch (e) {}
   }
+  // 즐겨찾기: 도구 제목 옆 별을 누르면 이 기기에 기억하고, 홈 맨 위에 보여 줌
+  const FK = 'maeiltool.fav';
+  let fav = [];
+  try { fav = JSON.parse(localStorage.getItem(FK)) || []; } catch (e) {}
+  const ok = r => r && typeof r.p === 'string' && /^\/[a-z0-9][a-z0-9\/-]*$/.test(r.p);
+  const links = list => list.filter(ok).map(r => { const a = document.createElement('a'); a.href = r.p; a.textContent = `${r.i || ''} ${r.s || ''}`.trim(); return a; });
+  const fb = document.getElementById('fav');
+  if (fb && pg) {
+    const on = () => fav.some(f => f.p === pg.dataset.tool);
+    const paint = () => { fb.setAttribute('aria-pressed', on()); fb.querySelector('span').textContent = on() ? '즐겨찾기됨' : '즐겨찾기'; };
+    paint();
+    fb.addEventListener('click', () => {
+      fav = on() ? fav.filter(f => f.p !== pg.dataset.tool) : [{p: pg.dataset.tool, i: pg.dataset.icon, s: pg.dataset.short}, ...fav].slice(0, 12);
+      try { localStorage.setItem(FK, JSON.stringify(fav)); } catch (e) {}
+      paint();
+      W.toast(on() ? '즐겨찾기에 넣었습니다. 홈 맨 위에서 바로 열 수 있습니다' : '즐겨찾기에서 뺐습니다');
+    });
+  }
+  const fbox = document.getElementById('favs');
+  if (fbox && fav.length) { fbox.querySelector('div').replaceChildren(...links(fav)); fbox.hidden = false; }
   const box = document.getElementById('recent');
-  if (box && rec.length) {
-    box.querySelector('div').replaceChildren(...rec.filter(r => typeof r.p === 'string' && /^\/[a-z0-9][a-z0-9\/-]*$/.test(r.p)).map(r => {
-      const a = document.createElement('a'); a.href = r.p; a.textContent = `${r.i || ''} ${r.s || ''}`.trim(); return a;
-    }));
-    box.hidden = false;
+  const recShow = rec.filter(r => !fav.some(f => f.p === r.p)).slice(0, 6);   // 즐겨찾기에 있는 건 최근 목록에서 빼 겹치지 않게
+  if (box && recShow.length) { box.querySelector('div').replaceChildren(...links(recShow)); box.hidden = false; }
+  // 홈 화면에 추가 안내: 휴대폰에서 다른 날 다시 온 사람에게만, 한 번 닫으면 다시 안 띄움
+  const card = document.getElementById('a2hs');
+  if (card) {
+    const AK = 'maeiltool.a2hs', today = new Date().toISOString().slice(0, 10);
+    let st = {}; try { st = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
+    if (!st.first) { st.first = today; try { localStorage.setItem(AK, JSON.stringify(st)); } catch (e) {} }
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) && !/CriOS|FxiOS/.test(ua);
+    const inapp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const phone = matchMedia('(pointer: coarse)').matches && innerWidth < 900;
+    let ev = null;
+    const show = () => { if (!st.no && !standalone && !inapp && phone && st.first !== today && (ev || ios)) card.hidden = false; };
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; show(); });
+    if (ios) { W.$('#a2hs-t').textContent = 'Safari 아래쪽 공유 버튼(네모에 화살표)을 누르고 ‘홈 화면에 추가’를 고르면 앱처럼 열립니다.'; W.$('#a2hs-add').hidden = true; show(); }
+    W.$('#a2hs-add').addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; card.hidden = true; });
+    W.$('#a2hs-no').addEventListener('click', () => { st.no = 1; try { localStorage.setItem(AK, JSON.stringify(st)); } catch (e) {} card.hidden = true; });
+    addEventListener('appinstalled', () => { card.hidden = true; });
   }
   // 홈 화면에 추가하면 앱처럼 열리고, 한 번 본 페이지는 인터넷이 끊겨도 열림
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))

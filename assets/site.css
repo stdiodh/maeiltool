@@ -379,3 +379,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .bmi-bar span{position:absolute;top:16px;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .bmi-bar span:nth-of-type(1){left:14%}.bmi-bar span:nth-of-type(2){left:32%}.bmi-bar span:nth-of-type(3){left:40%}.bmi-bar span:nth-of-type(4){left:60%}.bmi-bar span:nth-of-type(5){left:80%}
 @media (prefers-reduced-motion:reduce){.bmi-bar i{transition:none}}
+/* 도구 제목 옆 즐겨찾기 별 */
+.h1row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.h1row h1{min-width:0}
+.fav{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;margin-top:2px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fav svg path{fill:none}
+.fav:hover{border-color:var(--pri);color:var(--pri-text)}
+.fav[aria-pressed=true]{color:#B45309;border-color:#F59E0B;background:#FFFBEB}
+.fav[aria-pressed=true] svg path{fill:currentColor}
+:root[data-theme=dark] .fav[aria-pressed=true]{color:#FCD34D;background:#422006;border-color:#B45309}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fav[aria-pressed=true]{color:#FCD34D;background:#422006;border-color:#B45309}}
+@media (max-width:420px){.fav span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.fav{padding:0;width:44px;min-height:44px;justify-content:center}}
+/* 홈 화면에 추가 안내 */
+.a2hs{border:1px solid var(--line-strong);background:var(--card);border-radius:16px;padding:14px 16px;margin:6px 0 10px}
+.a2hs p{margin:0 0 10px;font-size:15px;color:var(--sub)}
+.a2hs p b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
+.a2hs .btns{margin:0}

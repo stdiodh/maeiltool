@@ -125,7 +125,7 @@ def layout(p):
 <div class="acts"><a class="ib" href="{p.get("alt") or ("/" if en else "/en/")}" hreflang="{"ko" if en else "en"}" lang="{"ko" if en else "en"}" aria-label="{"한국어" if en else "English"}">{GLOBE}{"KO" if en else "EN"}</a>
 <button class="ib" type="button" id="theme" aria-label="{"Dark mode" if en else "다크 모드"}">{MOON}{SUN}</button></div></div></header>
 <main class="{"wide" if p.get("wide") else "narrow"}"><div class="wrap">
-{crumbs}<h1>{esc(p['h1'])}</h1>
+{crumbs}{f'<div class="h1row"><h1>{esc(p["h1"])}</h1><button class="fav" id="fav" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>즐겨찾기</span></button></div>' if p.get('fav') else '<h1>' + esc(p['h1']) + '</h1>'}
 {f'<p class="lead">{p["lead"]}</p>' if p.get("lead") else ""}
 {p['body']}
 </div></main>
@@ -171,7 +171,7 @@ def tool_page(t, group, crumbs, app):
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
             f'<aside class="side">{related_html(others[:6], en)}{"" if game else A("side", en)}</aside></div>')
-    return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden)
+    return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
 
 def tiles(items):
     return '<div class="grid">' + "".join(
@@ -199,7 +199,10 @@ def home(rates):
     body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
             '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
             '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보세요.</p></div><div id="home-list">'
-            '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>' +
+            '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
+            '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
+            '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
+            '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
             sec("매일 쓰는 도구", "/tools/", DAILY) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
             sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
