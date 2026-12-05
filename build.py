@@ -1,6 +1,6 @@
 """사이트 전체를 dist/에 만듭니다. python3 build.py"""
 import json, hashlib, shutil, pathlib, datetime, html, os, re
-from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY, VALUE_PAGES
+from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, DAUM_VERIFY, INDEXNOW_KEY, VALUE_PAGES
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
 from icons import svg, ikey, hue, attrs
@@ -351,7 +351,7 @@ def main():
         "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n\n{DAUM_VERIFY}\n")   # 다음 웹마스터도구 소유 확인 줄
     # 내용이 실제로 바뀐 날만 lastmod를 바꿈 (매번 오늘 날짜면 검색엔진이 lastmod를 믿지 않음)
     today = NOW.date().isoformat()
     mod_f = ROOT / "data" / "lastmod.json"

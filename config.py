@@ -16,6 +16,7 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "contact@maeiltool.com")
 PORT = int(os.environ.get("PORT", "8090"))
 
 # 검색엔진 소유 확인 코드 (구글 서치 콘솔·네이버 서치어드바이저·빙 웹마스터에서 받은 meta content 값)
+DAUM_VERIFY = "#DaumWebMasterTool:30bbecbc85f0959aae7350aadcd5f95b7c048645b7543fa8713bf1d22af6a1f6:gF204Is8/X13k/s8CuODvQ=="   # 다음 웹마스터도구 소유 확인 (robots.txt에 들어감)
 VERIFY = {"google-site-verification": "", "naver-site-verification": "", "msvalidate.01": ""}
 # IndexNow(빙·네이버·얀덱스에 새 페이지 알림) 키. 공개돼도 되는 값
 INDEXNOW_KEY = "7dfc74fac3218cbced41a8671bfea331"
