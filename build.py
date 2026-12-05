@@ -15,6 +15,12 @@ if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목
   AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
                    "".join(f'<a href="{age_path(y)}">{y}년생</a>' for y in reversed(BIRTH_YEARS)) + '</div>')
 from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
+from more import ROULETTE, BMI, LEAVE, VAT, SAVINGS, NEW_NEXT
+# 새 도구를 각 묶음에 끼움 (룰렛은 사다리·랜덤 뽑기 옆, 계산기는 비슷한 것 옆)
+DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
+LIFE += [BMI, LEAVE]
+CALCS += [VAT, SAVINGS]
+NEXT.update(NEW_NEXT)
 
 ROOT = pathlib.Path(__file__).parent
 LIVE = ROOT / "dist"

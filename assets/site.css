@@ -363,3 +363,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .skip{margin-top:10px;cursor:pointer}
 .pick span.slow{animation:pick-beat .6s ease-in-out infinite;opacity:.85;box-shadow:0 0 0 3px var(--pri-weak)}
 @keyframes pick-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* 룰렛 돌리기 */
+.wheel-box{position:relative;width:min(100%,340px);margin:4px auto 0;padding-top:14px}
+.wheel-box svg{display:block;width:100%;height:auto;cursor:pointer;border-radius:50%;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--line-strong)}
+.wheel-box svg g{transform-origin:0 0}
+.wheel-pin{position:absolute;top:0;left:50%;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid #EF4444;transform:translateX(-50%);transform-origin:50% 0;z-index:2;filter:drop-shadow(0 2px 2px rgba(15,23,42,.35))}
+.wheel-res{min-height:40px;text-align:center;font-size:26px;font-weight:800;margin:14px 0 4px;color:var(--text);word-break:break-all}
+.wheel-res.pop{animation:pick-fin .5s ease-out}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin:4px 0 6px;min-height:40px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--pri);flex:none}
+#hist li b{font-weight:700}
+/* BMI 막대: 15~40 구간, 단계별 색 */
+.bmi-bar{position:relative;height:12px;border-radius:6px;margin:16px 0 26px;background:linear-gradient(90deg,#94A3B8 0 14%,#10B981 14% 32%,#F59E0B 32% 40%,#F97316 40% 60%,#EF4444 60% 80%,#B91C1C 80%)}
+.bmi-bar i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--text);transform:translate(-50%,-50%);transition:left .3s}
+.bmi-bar span{position:absolute;top:16px;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.bmi-bar span:nth-of-type(1){left:14%}.bmi-bar span:nth-of-type(2){left:32%}.bmi-bar span:nth-of-type(3){left:40%}.bmi-bar span:nth-of-type(4){left:60%}.bmi-bar span:nth-of-type(5){left:80%}
+@media (prefers-reduced-motion:reduce){.bmi-bar i{transition:none}}
