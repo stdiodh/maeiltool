@@ -396,3 +396,7 @@ EN_SUDOKU["board"] = _rank_board(dict(rankh="Today's sudoku ranking", loading="L
 
 GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]
+
+# 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 play.py·content_en.py
+from play import TYPING
+TYPING["board"] = _rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")

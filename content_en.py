@@ -252,7 +252,7 @@ EN_TYPING = dict(
     lead="Type the sentence and see your <b>WPM and accuracy</b> instantly. Then try to beat your best.",
     og_big="Typing test", og_small="WPM · accuracy · best score",
     scripts=["typing.js"],
-    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("en", "English"), ("ko", "Korean")]) + seg("tmode", [("short", "Sentence"), ("long", "Passage")]) + '</div>'
+    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("en", "English"), ("ko", "Korean")]) + seg("tmode", [("short", "Sentence"), ("long", "Passage"), ("daily", "Daily · ranked")]) + '</div>'
         + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">Type the sentence</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Type here"></div>'
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">Sentences</small><b id="s-cnt">0</b></div></div>'
@@ -418,7 +418,8 @@ EN_RANDOM = dict(
 )
 
 from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
-from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT
+from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
+EN_TYPING["board"] = _rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
 from icons import svg, hue, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES

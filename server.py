@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-import namefilter
+import namefilter, typing_texts
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -277,6 +277,11 @@ def read_start(g, tok):
     ok = base64.urlsafe_b64encode(hmac.new(challenge_key(), f"{g}|{day}|{t}".encode(), hashlib.sha256).digest()[:12]).decode().rstrip("=")
     return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
 
+def ty_lines(lang, day):
+    # 날짜와 비밀 키로 고른 오늘의 글 (언어마다 하나, 모두에게 같음)
+    pool = typing_texts.POOL[lang]
+    return pool[int.from_bytes(hmac.new(challenge_key(), f"typing|{lang}|{day}".encode(), hashlib.sha256).digest()[:4], "big") % len(pool)]
+
 def ranking(g, day, dev=None):
     asc = g.startswith("sudoku")   # 스도쿠는 시간이 짧을수록 위
     with _db_lock, db() as c:
@@ -377,7 +382,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
-            if g != "make10" and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            if g not in ("make10", "typing-ko", "typing-en") and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
             return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
@@ -430,6 +435,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/daily":
             day = kst_day()
             return self.send_json(200, {"day": day, "board": m10_board(day), "tok": start_token("make10", day)})
+        if path == "/api/ty" and "tok" not in d: return self.typing_post(d, time.time())   # 글·시작 표 받기는 횟수 제한 없이
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -450,6 +456,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(200, {"name": name})
         if path == "/api/sd":
             return self.sudoku_post(d, now)
+        if path == "/api/ty":
+            return self.typing_post(d, now)
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -473,6 +481,37 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             elif name != "":
                 c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
         return self.send_json(200, ranking("make10", day, dev) | {"score": score})
+
+    def typing_post(self, d, now):
+        # {lang} → 오늘의 글과 시작 표. {tok, lang, typed, ms, name, d} → 친 글·시간으로 속도를 다시 계산해 랭킹에 올림
+        lang = d.get("lang")
+        if lang not in typing_texts.POOL: return self.send_json(400, {"e": "bad"})
+        g = "typing-" + lang
+        if "tok" not in d:
+            day = kst_day()
+            return self.send_json(200, {"day": day, "lines": ty_lines(lang, day), "tok": start_token(g, day)})
+        st, dev = read_start(g, d.get("tok")), d.get("d")
+        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        if day != kst_day(): return self.send_json(200, {"old": True})
+        r = typing_texts.score(lang, ty_lines(lang, day), d.get("typed"), d.get("ms"))
+        # 잰 시간은 시작 표를 받은 뒤 실제로 흐른 시간보다 길 수 없음
+        if not r or d["ms"] > (now - t0) * 1000 + 3000: return self.send_json(400, {"e": "bad"})
+        sp, acc = r
+        if acc < 90: return self.send_json(400, {"e": "acc"})
+        if sp > typing_texts.CAP[lang] or sp <= 0: return self.send_json(400, {"e": "fast"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        GAMES_DB.parent.mkdir(exist_ok=True)
+        with _db_lock, db() as c:
+            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
+            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] >= DAY_CAP:
+                return self.send_json(200, ranking(g, day, None) | {"full": True, "sp": sp})
+            if not row or sp > row[0]:
+                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", (g, day, dev, name, sp, int(now * 1000)))
+            else:
+                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, g, day, dev))
+        return self.send_json(200, ranking(g, day, dev) | {"sp": sp, "acc": acc})
 
     def sudoku_post(self, d, now):
         # {diff} → 시작 표 (시작하기를 누를 때). {tok, diff, grid, t, name, d} → 답·시간을 확인해 랭킹에 올림
@@ -507,7 +546,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

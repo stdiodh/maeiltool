@@ -38,13 +38,15 @@
   let t0 = 0, tLast = 0;
   // 긴 글 진행 상황
   let passage = null, lineNo = 0, acc = {keys: 0, ok: 0, chars: 0};
+  // 오늘의 글(랭킹): 서버가 준 글과 시작 표, 줄마다 친 글
+  let dayTok = '', typed = [], pend = null, loadN = 0;
   try { best = JSON.parse(localStorage.getItem('maeiltool.typing')) || {}; } catch (e) {}
-  const lang = seg($('#tlang'), () => { session = []; start(); });
+  const lang = seg($('#tlang'), () => { session = []; start(); rank.load(); });
   const mode = seg($('#tmode'), () => { session = []; out.hidden = true; $('#share').hidden = true; start(); inp.focus({preventScroll: true}); });
-  const isKo = () => lang.get() === 'ko', isLong = () => mode.get() === 'long';
-  const recKey = () => lang.get() + (isLong() ? '-long' : '');
+  const isKo = () => lang.get() === 'ko', isDaily = () => mode.get() === 'daily', isLong = () => mode.get() !== 'short';
+  const recKey = () => lang.get() + (isDaily() ? '-day' : isLong() ? '-long' : '');
   // 친구 도전장: 친구 링크로 오면 친구 타수를 먼저 보여 주고, 같은 언어·길이로 맞춤 (정확도 90% 이상 친 판만 서명)
-  const ch = T.challenge({kind: () => 'typing-' + recKey(), fmt: v => v + unit(), box: $('#vs'),
+  const ch = T.challenge({kind: () => 'typing-' + lang.get() + (isLong() ? '-long' : ''), fmt: v => v + unit(), box: $('#vs'),
     banner: (v, k) => { const ko = k.startsWith('typing-ko'), lg = k.endsWith('-long'); return L(`친구가 ${ko ? '한글' : '영문'} ${lg ? '긴 글' : '짧은 글'}에서 ${v}${ko ? '타' : ' WPM'} 기록을 냈습니다. 이겨 보세요!`, `Your friend typed ${v}${ko ? ' CPM' : ' WPM'} (${ko ? 'Korean' : 'English'}, ${lg ? 'passage' : 'short'}). Can you beat it?`); },
     onRival: (v, k) => { const m = k.match(/^typing-(ko|en)(-long)?$/); if (!m || t0) return; lang.set(m[1]); mode.set(m[2] ? 'long' : 'short'); session = []; start(); }});
   // 두벌식 기준 자판 횟수: 겹모음(ㅘ 등)·겹받침(ㄳ 등)은 2번, 쌍자음은 Shift와 함께 1번
@@ -57,18 +59,30 @@
 
   function start() {
     composing = false; t0 = tLast = 0; bulk = false;
-    if (isLong()) {
+    typed = [];
+    if (isDaily()) {
+      // 오늘의 글은 서버에서 받음 (모두 같은 글). 판마다 새 시작 표
+      const n = ++loadN; passage = null; dayTok = ''; acc = {keys: 0, ok: 0, chars: 0};
+      text = ''; inp.value = ''; inp.disabled = true; src.textContent = L('오늘의 글을 불러오는 중입니다…', "Loading today's passage…"); nextEl.hidden = true;
+      fetch('/api/ty', {method: 'POST', body: JSON.stringify({lang: lang.get()})}).then(r => r.ok ? r.json() : null).then(d => {
+        if (n !== loadN || !isDaily()) return;
+        if (!d || !Array.isArray(d.lines)) throw 0;
+        dayTok = d.tok; passage = d.lines; lineNo = 0; inp.disabled = false; setLine(passage[0]);
+        if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
+      }).catch(() => { if (n === loadN) src.textContent = L('오늘의 글을 받지 못했습니다. 잠시 뒤 다른 모드를 골랐다가 다시 와 주세요', "Couldn't load today's passage. Please try again shortly"); });
+    } else if (isLong()) {
+      inp.disabled = false;
       const list = isKo() ? KO_LONG : EN_LONG;
       let i; do { i = Math.floor(Math.random() * list.length); } while (i === lastLong && list.length > 1);
       lastLong = i; passage = list[i]; lineNo = 0; acc = {keys: 0, ok: 0, chars: 0};
       setLine(passage[0]);
     } else {
-      passage = null;
+      inp.disabled = false; passage = null;
       const list = isKo() ? KO : EN;
       let i; do { i = Math.floor(Math.random() * list.length); } while (i === last && list.length > 1);
       last = i; setLine(list[i]);
     }
-    $('#skip').textContent = isLong() ? L('다른 글', 'New passage') : L('다른 문장', 'New sentence');
+    $('#skip').textContent = isDaily() ? L('처음부터', 'Restart') : isLong() ? L('다른 글', 'New passage') : L('다른 문장', 'New sentence');
     $('#s-cnt-l').textContent = isLong() ? L('진행', 'Progress') : L('완료 문장', 'Sentences');
     inp.placeholder = isKo() ? L('여기에 따라 치세요', 'Type here') : 'Type here';
     inp.lang = isKo() ? 'ko' : 'en';
@@ -97,11 +111,12 @@
     const k = acc.keys + keys(ok), chars = acc.ok + ok.length, typed = acc.chars + done.length;
     $('#s-speed').textContent = t0 ? rate(k, chars, performance.now() - t0) : 0;
     $('#s-acc').textContent = typed ? Math.round(chars / typed * 100) + '%' : '-';
-    $('#s-cnt').textContent = isLong() ? `${lineNo + (done.length >= text.length ? 1 : 0)}/${passage.length}` : session.length;
+    $('#s-cnt').textContent = isLong() ? (passage ? `${lineNo + (done.length >= text.length ? 1 : 0)}/${passage.length}` : '-') : session.length;
   }
   // 한 줄(또는 한 문장)을 끝냄
   function lineDone() {
     const v = inp.value.slice(0, text.length), ok = correctPart(v);
+    typed.push(v);
     acc.keys += keys(ok); acc.ok += ok.length; acc.chars += text.length;
     if (isLong() && lineNo < passage.length - 1) {
       lineNo++; setLine(passage[lineNo]);
@@ -118,7 +133,7 @@
     const isBest = fair && sp > (best[k] || 0);   // 정확도 90% 이상, 자동 완성 없이 친 판만 최고 기록으로 인정
     if (isBest) { best[k] = sp; try { localStorage.setItem('maeiltool.typing', JSON.stringify(best)); } catch (e) {} }
     out.hidden = false;
-    $('#k').textContent = isLong() ? L(`긴 글 ${passage.length}줄`, `Passage, ${passage.length} lines`) : L('방금 문장', 'Last sentence');
+    $('#k').textContent = isDaily() ? L('오늘의 글', "Today's passage") : isLong() ? L(`긴 글 ${passage.length}줄`, `Passage, ${passage.length} lines`) : L('방금 문장', 'Last sentence');
     $('#big').textContent = sp + unit();
     $('#sub').textContent = L(`정확도 ${ac}% · ${(ms / 1000).toFixed(1)}초`, `Accuracy ${ac}% · ${(ms / 1000).toFixed(1)}s`)
       + (isBest ? L(' · 새 최고 기록!', ' · New best!') : '')
@@ -129,12 +144,16 @@
       const avgAcc = Math.round(session.reduce((a, b) => a + b.acc, 0) / session.length);
       rows.push([L(`평균 (${session.length}문장)`, `Average (${session.length})`), avg + unit()], [L('평균 정확도', 'Average accuracy'), avgAcc + '%']);
     }
-    rows.push([isLong() ? L('긴 글 최고 기록', 'Best (passage)') : L('최고 기록', 'Best'), (best[k] || 0) + unit()]);
+    rows.push([isDaily() ? L('오늘의 글 최고 기록', 'Best (daily)') : isLong() ? L('긴 글 최고 기록', 'Best (passage)') : L('최고 기록', 'Best'), (best[k] || 0) + unit()]);
     $('#lines').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: a}), Object.assign(document.createElement('b'), {textContent: b})); return d; }));
     if (fair) ch.sign(sp);
     { const vs = ch.vs(sp); if (vs) $('#sub').textContent += ' · ' + vs; }
     $('#share').hidden = false;
     $('#share').dataset.msg = isKo() ? L(`한글 타자 ${isLong() ? '긴 글 ' : ''}${sp}타, 정확도 ${ac}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test${isLong() ? ' (passage)' : ''}: ${sp} WPM, ${ac}% accuracy!`;
+    if (isDaily()) {
+      if (fair) { pend = {tok: dayTok, lang: lang.get(), typed: typed.slice(), ms: Math.round(ms)}; submit(); }
+      else $('#sub').textContent += bulk ? '' : L(' · 정확도 90% 이상이어야 랭킹에 올라갑니다', ' · 90%+ accuracy is needed to be ranked');
+    }
     if (isLong()) out.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     acc = {keys: 0, ok: 0, chars: 0};
     start();
@@ -178,6 +197,34 @@
   src.addEventListener('click', () => inp.focus());
   $('#skip').addEventListener('click', () => { acc = {keys: 0, ok: 0, chars: 0}; start(); inp.focus(); });
   $('#reset').addEventListener('click', () => { session = []; acc = {keys: 0, ok: 0, chars: 0}; out.hidden = true; $('#share').hidden = true; start(); inp.focus(); });
+  // ---- 오늘의 글 랭킹: 친 글과 걸린 시간을 보내면 서버가 같은 방법으로 속도를 다시 계산해 올림 ----
+  const unitOf = l => l === 'ko' ? L('타', ' CPM') : ' WPM';
+  const rank = T.rankBoard('ty', {
+    g: () => 'typing-' + lang.get(), fmt: v => v + unitOf(lang.get()), streak: 'typing',
+    title: d => L(`오늘의 글 랭킹 · ${isKo() ? '한글' : '영문'}${d ? ` (${d})` : ''}`, `Daily passage · ${isKo() ? 'Korean' : 'English'}${d ? ` (${d})` : ''}`),
+    empty: () => L("아직 아무도 없습니다. '오늘의 글'을 정확도 90% 이상으로 치면 1위로 올라갑니다", "No one yet. Type today's passage with 90%+ accuracy to take #1"),
+    onName: () => { if (pend) submit(); else rank.load(); }});
+  async function submit() {
+    if (!pend) return;
+    const name = T.nick();
+    if (!name) { rank.openNick(); T.toast(L('닉네임을 정하면 오늘의 글 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
+    const p = pend; pend = null;
+    try {
+      const r = await fetch('/api/ty', {method: 'POST', body: JSON.stringify({...p, name, d: T.dev()})});
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.top) {
+        if (p.lang === lang.get()) rank.show(d);
+        T.streak('typing', T.kday());
+        if (d.me) T.toast(L(`오늘의 글 랭킹 ${d.me.rank}위입니다`, `You're #${d.me.rank} today`));
+      } else if (d.old) T.toast(L('자정이 지나 어제 글은 랭킹에 넣지 않았습니다', "Past midnight, so this was not ranked"));
+      else if (r.status === 400 && d.e === 'name') { pend = p; rank.openNick(T.nameErr(d.why)); }
+      else if (r.status === 400 && d.e === 'fast') T.toast(L('사람이 치기 어려운 속도라 랭킹에 넣지 않았습니다', 'That speed looks automated, so it was not ranked'));
+      else if (r.status === 429) { pend = p; T.toast(L('잠시 뒤 다시 올려 주세요', 'Please try again in a moment')); }
+      else if (r.status === 400) T.toast(L('기록을 확인하지 못해 랭킹에 올리지 못했습니다', "We couldn't verify this run, so it was not ranked"));
+      else throw 0;
+    } catch (e) { pend = p; T.toast(L('랭킹에 올리지 못했습니다. 잠시 뒤 다시 쳐 주세요', "Couldn't submit. Please try again")); }
+  }
+  rank.load();
   start();
   if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
   setInterval(() => { if (t0 && document.activeElement === inp) stats(); }, 500);
