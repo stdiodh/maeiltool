@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-import namefilter, typing_texts, daily_games
+import namefilter, typing_texts, daily_games, puzzles
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -101,7 +101,7 @@ UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 # 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
 CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
 CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 216),   # 도구별로 사람이 낼 수 있는 기록 범위
-                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400),   # 스도쿠는 초
+                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400), "nono": (20, 14400),   # 스도쿠는 초
                    "typing-ko": (10, 2500), "typing-ko-long": (10, 2500), "typing-en": (3, 300), "typing-en-long": (3, 300)}
 CHALLENGE_HOURLY = 60
 _ch_ips, _ch_key = collections.defaultdict(list), []
@@ -323,6 +323,23 @@ def pl_moves(moves):
     # 한 수에 몇 글자인지 게임마다 다르므로, 시간 검사에 쓸 대략의 수 개수
     return len(re.findall(r"[a-l]{2}|[0-2][0-7][0-7]|[A-Za-z]", moves))
 
+# ---- 오늘의 퍼즐 (네모 로직 등): 서버가 오늘의 판을 내려 주고, 다 푼 답과 걸린 시간(초)을 확인. 빠를수록 위 ----
+PZ_MIN = {"nono": 20}       # 사람이 풀 수 있는 가장 짧은 시간(초)
+PZ_MAX = 4 * 3600           # 시작 표는 4시간까지 (이어서 풀기 포함)
+
+@functools.lru_cache(maxsize=8)
+def pz_board(g, day):
+    seed = pl_seed(g, day)
+    if g == "nono": return puzzles.nn_make(seed, 10)
+
+def pz_public(g, b):
+    # 브라우저에 보내는 것: 답은 빼고 힌트만
+    if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]}
+
+def pz_check(g, b, ans):
+    if g == "nono": return isinstance(ans, str) and ans == b["sol"]
+    return False
+
 # ---- 반응속도 오늘의 랭킹: 시작 표를 받은 뒤 5판의 ms를 보내면 서버가 평균을 계산 ----
 RX_MIN, RX_MAX = 100, 1500   # 한 판에 받는 범위 (100ms 미만은 신호를 보기 전에 누른 것으로 봄)
 
@@ -364,7 +381,7 @@ def save_score(g, day, dev, name, score, now):
 
 def is_asc(g):
     # 스도쿠는 시간, 색 정렬은 옮긴 횟수, 반응속도는 ms가 적을수록 위
-    return g.startswith("sudoku") or g in ("sort", "reaction")
+    return g.startswith("sudoku") or g in ("sort", "reaction") or g in PZ_MIN
 
 _dist_cache = {}
 def score_dist(c, g, day):
@@ -496,7 +513,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
-            if g not in ("make10", "typing-ko", "typing-en", "reaction", *PL_GAMES) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            if g not in ("make10", "typing-ko", "typing-en", "reaction", *PL_GAMES, *PZ_MIN) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
             return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
@@ -552,6 +569,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/ty" and "tok" not in d: return self.typing_post(d, time.time())   # 글·시작 표 받기는 횟수 제한 없이
         if path == "/api/pl" and "tok" not in d and d.get("g") != "stage": return self.play_post(d, time.time())
         if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
+        if path == "/api/pz" and "tok" not in d: return self.puzzle_post(d, time.time())   # 오늘의 판·시작 표 받기는 횟수 제한 없이
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -577,6 +595,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.typing_post(d, now)
         if path == "/api/pl":
             return self.play_post(d, now)
+        if path == "/api/pz":
+            return self.puzzle_post(d, now)
         if path == "/api/rx":
             st, dev = read_start("reaction", d.get("tok")), d.get("d")
             if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -666,6 +686,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             reached = c.execute("SELECT COUNT(*) FROM yearly WHERE g='sort-stage' AND year=? AND score>=?", (yr, lv)).fetchone()[0]
         return self.send_json(200, ranking("sort", kst_day(), dev) | {"lv": lv, "reached": reached})
 
+    def puzzle_post(self, d, now):
+        # {g} → 오늘의 판(답 없이)과 시작 표. {g, tok, ans, t, name, d} → 답과 시간을 확인해 랭킹에 올림
+        g = d.get("g")
+        if g not in PZ_MIN: return self.send_json(400, {"e": "bad"})
+        if "tok" not in d:
+            day = kst_day()
+            return self.send_json(200, {"day": day, "tok": start_token(g, day), **pz_public(g, pz_board(g, day))})
+        st, dev, t = read_start(g, d.get("tok")), d.get("d"), d.get("t")
+        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        if day != kst_day(): return self.send_json(200, {"old": True})      # 자정을 넘긴 판은 랭킹에 넣지 않음
+        if not pz_check(g, pz_board(g, day), d.get("ans")): return self.send_json(400, {"e": "bad"})
+        if not (PZ_MIN[g] <= t <= now - t0 + 5) or now - t0 > PZ_MAX: return self.send_json(400, {"e": "time"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        return self.send_json(200, save_score(g, day, dev, name, t, now) | {"t": t})
+
     def sudoku_post(self, d, now):
         # {diff} → 시작 표 (시작하기를 누를 때). {tok, diff, grid, t, name, d} → 답·시간을 확인해 랭킹에 올림
         diff = d.get("diff")
@@ -690,7 +727,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

@@ -20,12 +20,12 @@ HUE = {
     "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "sky",
     "roulette": "violet", "qr": "slate", "timer": "red", "reaction": "red", "typing": "blue", "meme": "pink",
     "image": "teal", "pdf": "red", "gif": "violet", "make10": "blue", "sort": "teal", "blocks": "orange",
-    "merge": "amber", "sudoku": "indigo", "compound": "green", "rates": "sky", "salary-table": "green",
+    "merge": "amber", "sudoku": "indigo", "nono": "violet", "compound": "green", "rates": "sky", "salary-table": "green",
 }
 assert ICONS <= set(HUE), f"색이 없는 아이콘: {ICONS - set(HUE)}"
 
 # 게임·놀이: 색을 꽉 채운 앱 아이콘 모양 (scripts/make_icons.py의 play)
-PLAY = {"make10", "sort", "blocks", "merge", "sudoku", "reaction", "typing", "ladder", "roulette", "random", "meme"}
+PLAY = {"make10", "sort", "blocks", "merge", "sudoku", "nono", "reaction", "typing", "ladder", "roulette", "random", "meme"}
 
 def hue(t):
     return HUE[ikey(t)]

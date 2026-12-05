@@ -61,6 +61,9 @@ play = {
 # 스도쿠: 흰 판 + 색 칸
 "sudoku": f'<rect x="3" y="3" width="18" height="18" rx="3" fill="{W}"/><rect x="3.7" y="3.7" width="4.9" height="4.9" rx="1.2" fill="{Y}"/><rect x="15.4" y="9.55" width="4.9" height="4.9" rx=".6" fill="{G}"/><rect x="9.55" y="15.4" width="4.9" height="4.9" rx=".6" fill="{P}"/>'
           f'<path d="M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17" stroke="currentColor" stroke-width="1.2"/>',
+# 네모 로직: 위·왼쪽 숫자 칸 + 흰 판에 칠한 칸(십자)과 ✕ 하나
+"nono": f'<path d="M10.85 3v3.6M14.75 4.4v2.2M18.65 3v3.6M3 10.85h3.6M4.4 14.75h2.2M3 18.65h3.6" stroke="{W}" stroke-opacity=".75" stroke-width="1.6"/>'
+        f'<rect x="8.4" y="8.4" width="13.1" height="13.1" rx="2.2" fill="{W}"/><rect x="13.1" y="9.2" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="9.2" y="13.1" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="13.1" y="13.1" width="3.3" height="3.3" rx=".7" fill="{Y}"/><rect x="17.0" y="13.1" width="3.3" height="3.3" rx=".7" fill="currentColor"/><rect x="13.1" y="17.0" width="3.3" height="3.3" rx=".7" fill="currentColor"/><path d="M17.6 17.6l2 2M19.6 17.6l-2 2" stroke="currentColor" stroke-width="1.2"/>',
 # 반응속도: 번개 + 속도선
 "reaction": f'<path d="M14 2.5 5.5 13.5h6l-1.5 8 9-11.5h-6z" fill="{Y}" stroke="{W}" stroke-width="1.2"/><path d="M2.5 8h3M2 12h2M18.5 17h3M19.5 20.5h2" stroke="{W}" stroke-width="1.5"/>',
 # 타자: 흰 키보드 + 색 키

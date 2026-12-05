@@ -67,7 +67,7 @@
   W.fitGame = now => {
     const card = document.querySelector('.page.gp>.col>.card'); if (!card) return;
     const vis = e => e && !e.closest('[hidden]') && e.getClientRects().length;
-    const t = ['.g-top', '.mk-top'].map(s => card.querySelector(s)).find(vis), b = ['#mk-ctl', '.sd-pad', '.g-tools'].map(s => card.querySelector(s)).find(vis);
+    const t = ['.g-top', '.mk-top'].map(s => card.querySelector(s)).find(vis), b = ['#mk-ctl', '.sd-pad', '.nn-tools', '.g-tools'].map(s => card.querySelector(s)).find(vis);
     if (!t || !b) return;
     const head = document.querySelector('.top'), h = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
     const top = t.getBoundingClientRect().top, bot = b.getBoundingClientRect().bottom;
@@ -556,7 +556,7 @@
     let fitted = false;
     if (seen.includes(here) && innerWidth <= 719 && !location.hash) addEventListener('load', () => setTimeout(() => { if (scrollY < 10) W.fitGame(true); }, 60), {once: true});
     gc.addEventListener('pointerup', e => {
-      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad')) return;
+      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad,.nn-wrap')) return;
       fitted = true; setTimeout(W.fitGame, 150);
       if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
     });
