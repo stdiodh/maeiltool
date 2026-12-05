@@ -119,11 +119,27 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--text);transition:border-color .12s}
 .tile:hover{text-decoration:none;border-color:var(--pri)}
-.tile .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pri-weak);color:var(--pri-text);margin-bottom:10px;transition:background .15s,color .15s}
+/* 도구 아이콘 색: 도구마다 다른 색 (라이트 바탕·선, 다크 바탕·선) */
+[data-c=blue]{--lb:#DBEAFE;--lf:#1D4ED8;--db:#172554;--df:#93C5FD}
+[data-c=sky]{--lb:#E0F2FE;--lf:#0369A1;--db:#082F49;--df:#7DD3FC}
+[data-c=teal]{--lb:#CCFBF1;--lf:#0F766E;--db:#042F2E;--df:#5EEAD4}
+[data-c=green]{--lb:#DCFCE7;--lf:#15803D;--db:#052E16;--df:#86EFAC}
+[data-c=amber]{--lb:#FEF3C7;--lf:#B45309;--db:#451A03;--df:#FCD34D}
+[data-c=orange]{--lb:#FFEDD5;--lf:#C2410C;--db:#431407;--df:#FDBA74}
+[data-c=rose]{--lb:#FFE4E6;--lf:#BE123C;--db:#4C0519;--df:#FDA4AF}
+[data-c=red]{--lb:#FEE2E2;--lf:#B91C1C;--db:#450A0A;--df:#FCA5A5}
+[data-c=pink]{--lb:#FCE7F3;--lf:#BE185D;--db:#500724;--df:#F9A8D4}
+[data-c=violet]{--lb:#EDE9FE;--lf:#6D28D9;--db:#2E1065;--df:#C4B5FD}
+[data-c=indigo]{--lb:#E0E7FF;--lf:#4338CA;--db:#1E1B4B;--df:#A5B4FC}
+[data-c=slate]{--lb:#E2E8F0;--lf:#334155;--db:#1E293B;--df:#CBD5E1}
+[data-c]{--hb:var(--lb);--hf:var(--lf)}
+:root[data-theme=dark] [data-c]{--hb:var(--db);--hf:var(--df)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) [data-c]{--hb:var(--db);--hf:var(--df)}}
+.tile .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--hb,var(--pri-weak));color:var(--hf,var(--pri-text));margin-bottom:10px;transition:background .15s,color .15s}
 .tile .ic svg{width:22px;height:22px}
-.tile:hover .ic{background:var(--pri);color:#fff}
+.tile:hover .ic{background:var(--hf,var(--pri));color:var(--card)}
 /* 칩 속 작은 도구 아이콘 */
-.ci{width:18px;height:18px;flex:none;color:var(--pri-text)}
+.ci{width:18px;height:18px;flex:none;color:var(--hf,var(--pri-text))}
 .tile b{font-size:17px;letter-spacing:-.3px}
 .tile span{font-size:14.5px;color:var(--sub);line-height:1.5}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 10px}
