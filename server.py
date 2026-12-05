@@ -3,6 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
+import namefilter
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -137,8 +138,6 @@ RANK_HOURLY = 40
 KEEP_DAYS = 30            # 랭킹은 최근 30일만 보관 (기기당 하루 한 줄, 그보다 오래된 날은 자동 삭제)
 DAY_CAP = 20000           # 하루 기록 수 상한 (넘으면 그날 꼴찌보다 높은 점수만 들어감)
 _pruned = [""]
-BAD_WORDS = ("씨발", "시발", "씨빨", "시빨", "병신", "븅신", "좆", "존나", "졸라", "개새", "새끼", "섹스", "보지", "자지", "니애미", "느금", "애미", "애비",
-             "썅", "닥쳐", "fuck", "shit", "sex", "bitch", "porn", "nigg", "admin", "운영자", "관리자", "매일툴")
 _db_lock, _rank_ips = threading.Lock(), collections.defaultdict(list)
 
 def kst_day():
@@ -240,12 +239,6 @@ def sd_solution(day, diff):
     fill(0)
     return tuple(a)
 
-def clean_name(n):
-    if not isinstance(n, str): return None
-    n = re.sub(r"\s+", " ", n).strip()
-    if not re.fullmatch(r"[가-힣A-Za-z0-9 _]{2,10}", n): return None
-    flat = re.sub(r"[\s_0-9]", "", n).lower()
-    return None if any(w in flat for w in BAD_WORDS) else n
 
 def start_token(g, day):
     t = format(int(time.time() * 1000), "x"); body = f"{g}|{day}|{t}"
@@ -268,10 +261,12 @@ def ranking(g, day, dev=None):
             row = c.execute("SELECT score, t, name FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
             if row:
                 ahead = c.execute(f"SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score{'<' if asc else '>'}? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
-                me = {"rank": ahead + 1, "score": row[0], "name": row[2]}
+                me = {"rank": ahead + 1, "score": row[0], "name": namefilter.shown(row[2])}
         prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
         y = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 1", (g, prev)).fetchone()
-    return {"day": day, "top": [{"n": n, "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": y[0], "s": y[1]} if y else None}
+    # 지금 기준(운영자가 나중에 막은 말 포함)에 걸리는 예전 이름은 '숨긴 이름'으로 보여 줌
+    sh = namefilter.shown
+    return {"day": day, "top": [{"n": sh(n), "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 
@@ -419,8 +414,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             # 닉네임만 바꿈: 오늘 이 기기의 기록이 있으면 랭킹의 이름도 바로 바뀜
             dev = d.get("d")
             if not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
-            name = clean_name(d.get("name"))
-            if not name: return self.send_json(400, {"e": "name"})
+            name, why = namefilter.check(d.get("name"))
+            if not name: return self.send_json(400, {"e": "name", "why": why})
             day = kst_day()
             if GAMES_DB.exists():
                 with _db_lock, db() as c:
@@ -437,8 +432,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         score = m10_replay(day, moves)
         # 2분 판이라 시작 뒤 2분+여유 안에 끝나야 하고, 사람이 끌 수 있는 속도여야 함
         if score is None or not (now - t0 <= M10_TIME + 20) or (moves and now - t0 < len(moves) * 0.35): return self.send_json(400, {"e": "bad"})
-        name = clean_name(d.get("name"))
-        if not name: return self.send_json(400, {"e": "name"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
         if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음
         GAMES_DB.parent.mkdir(exist_ok=True)
         with _db_lock, db() as c:
@@ -467,8 +462,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # 낸 답이 오늘 퍼즐의 답이어야 하고, 시간은 시작 표 이후 실제로 흐른 시간 이하·사람이 풀 수 있는 시간 이상
         if not isinstance(grid, list) or tuple(grid) != sd_solution(day, diff): return self.send_json(400, {"e": "bad"})
         if not (SD_DIFFS[diff] <= t <= now - t0 + 5) or now - t0 > SD_MAX: return self.send_json(400, {"e": "time"})
-        name = clean_name(d.get("name"))
-        if not name: return self.send_json(400, {"e": "name"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
         GAMES_DB.parent.mkdir(exist_ok=True)
         with _db_lock, db() as c:
             row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()

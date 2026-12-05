@@ -236,7 +236,7 @@
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.top) { g.ranked = true; persist(); rank.show(d); if (d.me) toast(L(`오늘의 랭킹 ${d.me.rank}위입니다`, `You're #${d.me.rank} today`)); }
       else if (d.old) toast(L('자정이 지나 어제 퍼즐은 랭킹에 넣지 않았습니다', "Past midnight, so yesterday's puzzle was not ranked"));
-      else if (r.status === 400 && d.e === 'name') { g.pend = true; persist(); rank.openNick(); }
+      else if (r.status === 400 && d.e === 'name') { g.pend = true; persist(); rank.openNick(T.nameErr(d.why)); }
       else if (r.status === 400) toast(L('풀이 시간을 확인하지 못해 랭킹에 올리지 못했습니다', "We couldn't verify the time, so this was not ranked"));
       else throw 0;
     } catch (e) { g.pend = true; persist(); }

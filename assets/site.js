@@ -64,6 +64,10 @@
   // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
   W.dev = () => { let d = ''; try { d = localStorage.getItem('maeiltool.dev') || ''; if (!/^[0-9a-f]{16}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', d); } } catch (e) {} return d; };
   W.nick = () => { try { return localStorage.getItem('maeiltool.name') || ''; } catch (e) { return ''; } };
+  // 랭킹 닉네임이 거절됐을 때 이유별 안내 (서버 namefilter.check의 why)
+  W.nameErr = why => why === 'word' ? W.L('욕설·비하·운영자 사칭으로 보이는 말이 있어 쓸 수 없습니다. 다른 닉네임을 써 주세요', 'That name looks rude or like staff. Please pick another')
+    : why === 'contact' ? W.L('연락처나 광고로 보이는 닉네임은 쓸 수 없습니다', "Names that look like contact info or ads aren't allowed")
+    : W.L('2~10자 한글·영문·숫자로 써 주세요', 'Use 2–10 letters or numbers');
   // 연속 참여: 오늘의 판을 하루라도 거르지 않고 한 날 수 (이 기기에만 저장)
   const SK = 'maeiltool.streak', dnum = d => Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 864e5;
   const sRead = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } };
@@ -194,7 +198,7 @@
     };
     const load = () => fetch(`/api/rank?g=${o.g()}&d=${W.dev()}`).then(r => r.ok ? r.json() : null).then(d => d ? show(d) : 0)
       .catch(() => { $('rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); });
-    const openNick = () => { form.hidden = false; err.textContent = ''; inp.value = W.nick(); inp.focus(); inp.select(); };
+    const openNick = msg => { form.hidden = false; err.textContent = msg || ''; inp.value = W.nick(); inp.focus(); inp.select(); };
     $('rank-more').addEventListener('click', () => { all = true; if (data) show(data); });
     $('rename').addEventListener('click', () => form.hidden ? openNick() : (form.hidden = true));
     form.addEventListener('submit', async e => {
@@ -205,7 +209,7 @@
       try {
         const r = await fetch('/api/name', {method: 'POST', body: JSON.stringify({name: v, d: W.dev()})});
         const d = await r.json().catch(() => ({}));
-        if (r.status === 400 && d.e === 'name') { err.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); return; }
+        if (r.status === 400 && d.e === 'name') { err.textContent = W.nameErr(d.why); return; }
         if (!r.ok) throw 0;
         setNick(v); form.hidden = true; W.toast(L(`닉네임을 '${v}'(으)로 정했습니다`, `Your name is now ${v}`));
         if (o.onName) o.onName(v); else load();

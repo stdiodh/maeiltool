@@ -272,7 +272,7 @@
     try {
       const r = await fetch('/api/score', {method: 'POST', body: JSON.stringify({tok, moves, name, d: dev})});
       const d = await r.json().catch(() => ({}));
-      if (r.status === 400 && d.e === 'name') { nameBox.hidden = false; err.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); nameIn.focus(); return; }
+      if (r.status === 400 && d.e === 'name') { nameBox.hidden = false; err.textContent = T.nameErr(d.why); nameIn.focus(); return; }
       if (!r.ok) throw 0;
       setNick(name);
       nameBox.hidden = true;
@@ -324,7 +324,7 @@
     try {
       const r = await fetch('/api/name', {method: 'POST', body: JSON.stringify({name: v, d: dev})});
       const d = await r.json().catch(() => ({}));
-      if (r.status === 400 && d.e === 'name') { nickErr.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); return; }
+      if (r.status === 400 && d.e === 'name') { nickErr.textContent = T.nameErr(d.why); return; }
       if (!r.ok) throw 0;
       setNick(v); nickForm.hidden = true; toast(L(`닉네임을 '${v}'(으)로 정했습니다`, `Your name is now ${v}`));
       if (d.top) showRank(d);
