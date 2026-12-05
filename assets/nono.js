@@ -342,7 +342,7 @@
   async function submit() {
     const d = store.daily;
     if (!d || !d.done || !d.tok || d.ranked || d.day !== T.kday()) return;
-    if (d.t < MIN_T) return;
+    if (d.t < MIN_T) { toast(L('너무 빨리 끝나 랭킹에 넣지 않았습니다', 'Too fast to be ranked')); return; }
     const name = T.nick();
     if (!name) { d.pend = true; persist(); rank.openNick(); toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
     d.pend = false;

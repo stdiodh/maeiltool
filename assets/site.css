@@ -855,3 +855,33 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .mt-wrap .mt-cover{border-radius:12px}
 .mt-bubble{position:absolute;left:50%;top:38%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:var(--text);color:var(--card);font-weight:800;font-size:18px;pointer-events:none;white-space:nowrap;z-index:3}
 :root[data-theme=dark] .mt-back{background:#1E3A8A;border-color:#2B4A9B}
+
+/* 단어 찾기: 글자판 + 찾은 낱말 띠(SVG) */
+#ws-mode-field,#ws-size-field{margin-bottom:12px}
+.ws-theme{margin:0 0 10px;font-size:17px;font-weight:800;color:var(--pri-text);text-align:center;min-height:1.4em}
+.ws-wrap{position:relative;width:min(100%,500px,calc(100svh - 330px));min-width:min(100%,290px);margin:0 auto}
+.ws{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);width:100%;aspect-ratio:1;background:var(--card);border:1.5px solid var(--line-strong);border-radius:14px;padding:4px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.ws span{position:relative;z-index:1;display:grid;place-items:center;font-size:clamp(17px,5.2vw,25px);font-weight:700;color:var(--text);line-height:1}
+.ws.big span{font-size:clamp(14px,4.2vw,21px)}
+.ws.en span{font-size:clamp(15px,4.4vw,22px);font-weight:800;letter-spacing:0}
+.ws.en.big span{font-size:clamp(13px,3.6vw,19px)}
+.ws span.sel{color:var(--pri-text)}
+.ws span.anc{color:#fff}
+.ws span.anc::before{content:"";position:absolute;inset:10%;border-radius:50%;background:var(--pri);z-index:-1}
+.ws-svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none;z-index:0}
+.ws-got{stroke-width:.74;stroke-linecap:round;opacity:.55}
+.ws-sel{stroke:var(--pri);stroke-width:.74;stroke-linecap:round;opacity:.35;display:none}
+.ws-miss{stroke:var(--bad);stroke-width:.74;stroke-linecap:round;opacity:.3}
+:root[data-theme=dark] .ws-got{opacity:.4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ws-got{opacity:.4}}
+.ws-wrap.wait .ws{filter:blur(4px);opacity:.55}
+.ws-wrap .ws-cover{border-radius:14px}
+.ws-words{list-style:none;margin:14px auto 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,500px)}
+.ws-words[hidden]{display:none}
+.ws-words li{padding:7px 13px;border-radius:999px;border:1.5px solid var(--line-strong);font-weight:700;font-size:16px;background:var(--card);white-space:nowrap}
+.ws-words li.got{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted);border-color:transparent;background:color-mix(in srgb,var(--wc) 40%,var(--card))}
+.ws-type{display:flex;gap:8px;margin:12px auto 0;width:min(100%,500px)}
+.ws-type[hidden]{display:none}
+.ws-type input{flex:1;min-width:0}
+@media (max-width:420px){html[lang=en] .nav a{padding:8px 5px;font-size:14.5px}html[lang=en] .top .wrap{gap:4px}}
+@media (max-width:350px){html[lang=en] .nav a[href="/en/online-timer/"]{display:none}}

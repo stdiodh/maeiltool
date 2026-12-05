@@ -556,7 +556,7 @@
     let fitted = false;
     if (seen.includes(here) && innerWidth <= 719 && !location.hash) addEventListener('load', () => setTimeout(() => { if (scrollY < 10) W.fitGame(true); }, 60), {once: true});
     gc.addEventListener('pointerup', e => {
-      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad,.nn-wrap,.os-wrap,.mt-wrap')) return;
+      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad,.nn-wrap,.os-wrap,.mt-wrap,.ws-wrap')) return;
       fitted = true; setTimeout(W.fitGame, 150);
       if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
     });

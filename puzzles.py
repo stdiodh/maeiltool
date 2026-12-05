@@ -167,3 +167,87 @@ def st_check(b, path):
     for a, c in zip(path, path[1:]):
         if not (abs(a - c) == w or (abs(a - c) == 1 and a // w == c // w)): return False
     return True
+
+
+# ---- 단어 찾기: 글자판에 주제 낱말을 숨김 (→ ↓ ↘ ↗ 방향). 찾을 때는 거꾸로 끌어도 됨 ----
+import wordsearch_words as _WW
+
+WS_DIRS = ((0, 1), (1, 0), (1, 1), (-1, 1))
+WS_ALL = WS_DIRS + tuple((-a, -b) for a, b in WS_DIRS)
+
+
+def _ws_cells(r, c, dr, dc, n):
+    return [(r + dr * k, c + dc * k) for k in range(n)]
+
+
+def ws_find(grid, w):
+    """낱말이 판에 놓인 자리들 (여덟 방향, 같은 칸 묶음은 하나로)"""
+    n, out = len(grid), set()
+    for r in range(n):
+        for c in range(n):
+            for dr, dc in WS_ALL:
+                cells = _ws_cells(r, c, dr, dc, len(w))
+                if all(0 <= a < n and 0 <= b < n for a, b in cells) and "".join(grid[a][b] for a, b in cells) == w:
+                    out.add(frozenset(cells))
+    return out
+
+
+def ws_make(seed, lang, n, k, theme=None):
+    """오늘의 판·자유 플레이 판: 주제에서 낱말 k개를 골라 n×n 판에 숨기고 빈칸은 다른 낱말의 글자로 채움. 각 낱말이 판에 꼭 한 번만 보이게 함"""
+    themes = _WW.KO if lang == "ko" else _WW.EN
+    names = list(themes)
+    fill = [ch for ws in themes.values() for w in ws for ch in w]
+    rng = Rng(seed)
+    for _ in range(300):
+        name = theme or names[int(rng() * len(names))]
+        pool = themes[name][:]
+        for i in range(len(pool) - 1, 0, -1):
+            j = int(rng() * (i + 1)); pool[i], pool[j] = pool[j], pool[i]
+        words = []
+        for w in pool:
+            if len(w) <= n and not any(w in x or x in w for x in words): words.append(w)
+            if len(words) == k: break
+        if len(words) < k: continue
+        grid = [[""] * n for _ in range(n)]
+        ok = True
+        for w in sorted(words, key=len, reverse=True):
+            for _ in range(300):
+                dr, dc = WS_DIRS[int(rng() * 4)]
+                r, c = int(rng() * n), int(rng() * n)
+                cells = _ws_cells(r, c, dr, dc, len(w))
+                if all(0 <= a < n and 0 <= b < n and grid[a][b] in ("", w[i]) for i, (a, b) in enumerate(cells)):
+                    for i, (a, b) in enumerate(cells): grid[a][b] = w[i]
+                    break
+            else:
+                ok = False; break
+        if not ok: continue
+        for a in range(n):
+            for b in range(n):
+                if not grid[a][b]: grid[a][b] = fill[int(rng() * len(fill))]
+        if all(len(ws_find(grid, w)) == 1 for w in words):
+            return {"theme": name, "n": n, "grid": ["".join(row) if lang == "en" else row for row in grid], "words": words}
+    raise RuntimeError("word search generation failed")
+
+
+WS_DAILY = {"ko": (8, 8), "en": (10, 8)}
+
+
+def ws_daily(seed, lang):
+    n, k = WS_DAILY[lang]
+    return ws_make(seed, lang, n, k)
+
+
+def ws_check(b, ans):
+    """ans: 낱말 순서대로 [r1, c1, r2, c2]. 곧은 선(여덟 방향)으로 읽은 글자가 그 낱말(거꾸로도)이어야 함"""
+    n, grid = b["n"], [list(row) for row in b["grid"]]
+    if not isinstance(ans, list) or len(ans) != len(b["words"]): return False
+    for w, a in zip(b["words"], ans):
+        if not (isinstance(a, list) and len(a) == 4 and all(type(x) is int and 0 <= x < n for x in a)): return False
+        r1, c1, r2, c2 = a
+        dr, dc = r2 - r1, c2 - c1
+        L = max(abs(dr), abs(dc)) + 1
+        if L != len(w) or not (dr == 0 or dc == 0 or abs(dr) == abs(dc)): return False
+        sr, sc = (dr > 0) - (dr < 0), (dc > 0) - (dc < 0)
+        s = "".join(grid[r1 + sr * k][c1 + sc * k] for k in range(L))
+        if s != w and s[::-1] != w: return False
+    return True

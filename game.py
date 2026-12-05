@@ -703,8 +703,93 @@ EN_MATCH["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(MATCH)
 EN_GAMES.append(EN_MATCH)
 
+# ---- 단어 찾기: 오늘의 판(주제 하나, 모두 같은 판, 시간 랭킹) + 자유 플레이 ----
+import json as _json
+import wordsearch_words as _WW
+
+
+def _ws_ui(t, data, sizes):
+    return ('<p class="challenge" id="ws-vs" hidden></p>' + seg("ws-mode", [("daily", t["daily"]), ("free", t["free"])])
+            + seg("ws-size", [(str(n), f"{n}×{n}") for n in sizes])
+            + f'<p class="ws-theme" id="ws-theme"></p>'
+            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="ws-time">0:00</b></div><div class="r"><small>{t["found"]}</small><b id="ws-count">0</b></div></div>'
+            f'<div class="ws-wrap" id="ws-wrap"><div class="ws" id="ws" role="application" aria-label="{t["aria"]}"></div>'
+            f'<div class="mk-cover ws-cover" id="ws-cover"><button type="button" class="btn" id="ws-start">{t["start"]}</button><p id="ws-cover-p"></p></div></div>'
+            '<p class="sr" id="ws-live" aria-live="polite"></p>'
+            f'<ul class="ws-words" id="ws-words" aria-label="{t["list"]}"></ul>'
+            f'<form class="ws-type" id="ws-type" hidden><label class="sr" for="ws-type-in">{t["type"]}</label><input id="ws-type-in" autocomplete="off" enterkeyhint="done" placeholder="{t["type"]}"><button class="btn ghost">{t["ok"]}</button></form>'
+            f'<p class="nn-how">{t["how"]}</p>'
+            f'<div class="result g-win" id="ws-out" hidden><div class="k" id="ws-k"></div><div class="big" id="ws-big"></div><div class="sub" id="ws-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="ws-again"></button><button type="button" class="btn ghost" id="ws-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="ws-card">{t["card"]}</button></div></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div>'
+            f'<script type="application/json" id="ws-data">{_json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script>')
+
+
+WORDS = dict(
+    slug="words", path="/games/word-search/", alt="/en/word-search/", short="단어 찾기", icon="🔤", blurb="글자판에 숨은 주제 낱말 찾기",
+    title="단어 찾기 – 매일 새 주제, 한글 낱말 찾기 퍼즐 (무료 온라인 게임)",
+    h1="한글 단어 찾기",
+    desc="글자판에 숨어 있는 주제 낱말을 가로·세로·대각선으로 끌어서 찾는 한글 단어 찾기 퍼즐입니다. 매일 자정 새 주제의 같은 판으로 시간을 겨루고, 자유 플레이는 6×6부터 10×10까지 끝없이 할 수 있습니다.",
+    lead="글자판에 숨은 <b>오늘의 주제 낱말</b>을 찾아 끌어 보세요. 가로·세로·대각선으로 숨어 있습니다.",
+    og_big="한글 단어 찾기", og_small="숨은 낱말 찾기 · 매일 새 주제",
+    scripts=["words.js"], game=True,
+    ui=_ws_ui(dict(daily="오늘의 판", free="자유 플레이", time="시간", found="찾은 낱말", aria="단어 찾기 글자판. 낱말의 첫 글자에서 마지막 글자까지 끌어 고릅니다",
+                   start="시작하기", list="찾을 낱말", type="낱말을 적어 찾기", ok="찾기",
+                   how="낱말의 첫 글자를 누른 채 마지막 글자까지 끄세요. 첫 글자와 끝 글자를 차례로 눌러도 됩니다. 거꾸로 끌어도 맞습니다.",
+                   share="친구에게 도전장 보내기", card="이미지로 저장", new="새 판"), _WW.KO, (6, 8, 10)),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li><b>시작하기</b>를 누르면 오늘의 주제와 글자판, 찾을 낱말 목록이 나옵니다.</li>
+<li>낱말의 첫 글자를 누른 채 마지막 글자까지 끌면 줄이 그어집니다. 첫 글자와 끝 글자를 차례로 눌러도 됩니다.</li>
+<li>낱말은 <b>오른쪽, 아래, 오른쪽 아래, 오른쪽 위</b> 방향으로 숨어 있습니다. 거꾸로 끌어도 맞게 봅니다.</li>
+<li>찾은 낱말은 색 띠로 남고 목록에서 지워집니다. 모두 찾으면 끝입니다.</li></ol>
+<h2>잘 찾는 요령</h2>
+<ul><li>목록에서 받침이 있거나 잘 안 쓰는 글자(예: 쥐, 꽹)가 든 낱말부터 찾으면 빠릅니다.</li>
+<li>첫 글자를 하나 정해 판에서 그 글자를 모두 찾은 뒤, 둘레 여덟 칸에서 둘째 글자를 찾아보세요.</li>
+<li>긴 낱말을 먼저 찾으면 남은 칸이 줄어 짧은 낱말이 잘 보입니다.</li></ul>
+<h2>오늘의 판과 랭킹</h2>
+<p><b>오늘의 판</b>은 한국 시간 자정마다 주제가 바뀌는 8×8 판으로, 하루 동안 누구에게나 같습니다. 낱말 8개를 다 찾으면 걸린 시간으로 오늘의 랭킹에 오릅니다. 
+서버는 고른 자리가 정말 그 낱말인지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. 낱말마다 판에 꼭 한 번만 나오도록 만듭니다.</p>
+<p><b>자유 플레이</b>는 6×6, 8×8, 10×10 판을 고르면 주제와 판이 새로 나오고, 크기별 최고 기록이 이 기기에 저장됩니다. 자유 플레이에서는 낱말을 적어서 찾을 수도 있습니다.</p>
+""",
+    faq=[("주제는 어떤 것이 나오나요?", "과일, 채소, 동물, 바다, 날씨, 직업, 탈것, 한식, 운동, 악기, 색깔, 곤충, 꽃, 집 안, 학교, 우리나라 도시, 몸, 겨울, 카페, 마음 가운데 하나가 날마다 나옵니다."),
+         ("낱말이 두 군데 보이면 어떻게 하나요?", "판을 만들 때 낱말마다 한 번만 나오게 확인하므로 그런 일은 없습니다."),
+         ("휴대폰에서 끌기가 어려워요.", "첫 글자와 마지막 글자를 차례로 눌러도 됩니다. 자유 플레이에서는 낱말을 적어서 찾을 수도 있습니다.")],
+)
+
+EN_WORDS = dict(
+    slug="en-words", path="/en/word-search/", alt="/games/word-search/", short="Word search", icon="🔤", blurb="Find hidden theme words",
+    title="Daily Word Search – Free Online Word Find Puzzle",
+    h1="Daily word search",
+    desc="Find the hidden theme words in a letter grid by dragging across them, horizontally, vertically or diagonally. A new theme every day for a time ranking, plus endless free play boards.",
+    lead="Find today's <b>theme words</b> hidden in the grid. Drag across each word.",
+    og_big="Word search", og_small="Hidden theme words · new every day",
+    scripts=["words.js"], game=True,
+    ui=_ws_ui(dict(daily="Daily board", free="Free play", time="Time", found="Found", aria="Word search grid. Drag from the first to the last letter of a word",
+                   start="Start", list="Words to find", type="Type a word to find it", ok="Find",
+                   how="Press the first letter and drag to the last. You can also tap the first and last letters. Backwards works too.",
+                   share="Challenge a friend", card="Save image", new="New board"), _WW.EN, (8, 10, 12)),
+    content="""
+<h2>How to play</h2>
+<ol><li>Press <b>Start</b> to see today's theme, the grid and the word list.</li>
+<li>Press the first letter of a word and drag to the last letter, or tap the first and then the last letter.</li>
+<li>Words run <b>right, down, down-right or up-right</b>. Dragging backwards also counts.</li>
+<li>Found words stay highlighted. Find them all to finish.</li></ol>
+<h2>Daily board and ranking</h2>
+<p>The <b>daily board</b> is a 10×10 grid with a new theme every midnight (Korea time), the same for everyone. Find all 8 words to be ranked by time. Each word appears exactly once. <b>Free play</b> offers 8×8, 10×10 and 12×12 boards, and you can type a word to find it.</p>
+""",
+    faq=[("Can a word appear twice?", "No. Every board is checked so each word appears exactly once."),
+         ("Dragging is hard on my phone.", "Tap the first letter, then the last letter. In free play you can also type the word.")],
+)
+WORDS["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ws") + _rec_board("내 기록", "오늘의 판 낱말을 다 찾으면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
+EN_WORDS["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ws") + _rec_board("My records", "Find all of today's words to be ranked by time. Free play records stay on this device.")
+WORDS["content"] += "<h2>올해 최고 기록</h2>" + _YR
+EN_WORDS["content"] += "<h2>Yearly best</h2>" + _EN_YR
+GAMES.append(WORDS)
+EN_GAMES.append(EN_WORDS)
+
 # ---- 오늘의 도전: 매일 새 판이 나오는 게임을 한곳에 모아, 오늘 몇 개 했는지 보여 줌 (홈·게임 모음·게임 화면) ----
 # (페이지, 끝낸 날을 적는 이름 = site.js T.streak, 오늘의 판으로 바로 여는 주소)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
              (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
-             (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
+             (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (WORDS, "words-ko", WORDS["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]

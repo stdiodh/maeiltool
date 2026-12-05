@@ -101,7 +101,7 @@ UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 # 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
 CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
 CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 216),   # 도구별로 사람이 낼 수 있는 기록 범위
-                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400), "nono": (20, 14400), "stroke": (15, 14400), "match": (10015, 99999),   # 스도쿠는 초
+                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400), "nono": (20, 14400), "stroke": (15, 14400), "match": (10015, 99999), "words-ko": (20, 14400), "words-en": (20, 14400),   # 스도쿠는 초
                    "typing-ko": (10, 2500), "typing-ko-long": (10, 2500), "typing-en": (3, 300), "typing-en-long": (3, 300)}
 CHALLENGE_HOURLY = 60
 _ch_ips, _ch_key = collections.defaultdict(list), []
@@ -324,7 +324,7 @@ def pl_moves(moves):
     return len(re.findall(r"[a-l]{2}|[0-2][0-7][0-7]|[A-Za-z]", moves))
 
 # ---- 오늘의 퍼즐 (네모 로직 등): 서버가 오늘의 판을 내려 주고, 다 푼 답과 걸린 시간(초)을 확인. 빠를수록 위 ----
-PZ_MIN = {"nono": 20, "stroke": 15, "match": 15}       # 사람이 풀 수 있는 가장 짧은 시간(초). 한붓그리기는 세 판을 합친 시간
+PZ_MIN = {"nono": 20, "stroke": 15, "match": 15, "words-ko": 20, "words-en": 20}       # 사람이 풀 수 있는 가장 짧은 시간(초). 한붓그리기는 세 판을 합친 시간
 PZ_MAX = 4 * 3600           # 시작 표는 4시간까지 (이어서 풀기 포함)
 
 @functools.lru_cache(maxsize=8)
@@ -332,15 +332,18 @@ def pz_board(g, day):
     seed = pl_seed(g, day)
     if g == "nono": return puzzles.nn_make(seed, 10)
     if g == "stroke": return puzzles.st_daily(seed)
+    if g.startswith("words-"): return puzzles.ws_daily(seed, g[6:])
 
 def pz_public(g, b):
     # 브라우저에 보내는 것: 답은 빼고 힌트만
     if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]}
     if g == "stroke": return {"boards": [{k: x[k] for k in ("w", "h", "walls", "start")} for x in b]}
+    if g.startswith("words-"): return b   # 낱말 목록은 보여 주는 문제라 그대로 (자리는 알려 주지 않음)
 
 def pz_check(g, b, ans):
     if g == "nono": return isinstance(ans, str) and ans == b["sol"]
     if g == "stroke": return isinstance(ans, list) and len(ans) == len(b) and all(puzzles.st_check(x, a) for x, a in zip(b, ans))
+    if g.startswith("words-"): return puzzles.ws_check(b, ans)
     return False
 
 # ---- 짝 맞추기: 랭킹 판(20장)은 시작할 때마다 서버가 따로 섞고, 카드는 한 장씩 뒤집을 때만 알려 줌.
