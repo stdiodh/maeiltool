@@ -451,13 +451,14 @@ def en_home():
     body = ("".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS)
             + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '
             'percentages and unit conversion, date and age calculators, a spin-the-wheel picker and ladder game, VAT, loan, compound interest, '
-            'bill-splitting and BMI calculators, a reaction time test, a typing test, a meme generator and file tools. Almost everything runs on your device, so your text, '
+            'bill-splitting and BMI calculators, a reaction time test, a typing test, a meme generator, file tools, and daily puzzles: a new sudoku, nonogram, '
+            'word search and memory game every day, the same board for everyone. Almost everything runs on your device, so your text, '
             'photos and files stay with you. No sign-up, no watermark.</p></div>')
     return dict(path="/en/", lang="en", h1="Free everyday tools that respect your privacy",
-                title="MaeilTool – Free Word Counter, Spin the Wheel, VAT & Loan Calculators",
-                desc="Free tools you use every day: word counter, spin the wheel, VAT, loan and compound interest calculators, age and date calculators, typing test and file tools. No sign-up.",
+                title="MaeilTool – Free Calculators, Everyday Tools, File Tools & Daily Puzzles",
+                desc="Free tools you use every day: word counter, spin the wheel, VAT and loan calculators, image and PDF tools, plus a new sudoku, nonogram and word search every day. No sign-up.",
                 lead="Count words, test your reflexes, make memes and fix files. Free, no sign-up.", body=body, section="/en/", wide=True,
-                og="en-home", og_big="Free everyday tools", og_small="Word counter · Typing test · Memes · Files")
+                og="en-home", og_big="Free everyday tools\n& daily puzzles", og_small="Word counter · PDF · Sudoku · Nonogram")
 
 # ---------- About · Privacy (English) ----------
 def EN_STATIC_PAGES(email):
