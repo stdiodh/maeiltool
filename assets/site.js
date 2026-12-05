@@ -204,11 +204,17 @@
   const q = document.getElementById('tool-q');
   if (q) {
     const all = [...document.querySelectorAll('#home-list .tile')], res = document.getElementById('qres'), list = document.getElementById('home-list');
+    // 초성 검색: 'ㅈㅎ'만 쳐도 주휴수당이 나오게 (한글 음절의 첫소리만 뽑아 둠)
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const cho = s => s.replace(/[가-힣]/g, c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)]);
+    // 초성은 도구 이름과 다른 이름에서만, 낱말 안에서만 (설명까지 보면 엉뚱한 게 걸림)
+    all.forEach(t => t.dataset.c = ' ' + cho(t.dataset.n) + ' ');
+    const isCho = w => /^[ㄱ-ㅎ]{2,}$/.test(w);
     const run = () => {
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       res.hidden = !words.length; list.hidden = !!words.length;
       if (!words.length) return;
-      const hit = all.filter(t => words.every(w => t.dataset.k.includes(w)));
+      const hit = all.filter(t => words.every(w => isCho(w) ? t.dataset.c.includes(w) : t.dataset.k.includes(w)));
       res.querySelector('.grid').replaceChildren(...hit.map(t => t.cloneNode(true)));
       document.getElementById('qnone').hidden = !!hit.length;
     };

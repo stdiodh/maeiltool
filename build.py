@@ -173,9 +173,17 @@ def tool_page(t, group, crumbs, app):
             f'<aside class="side">{related_html(others[:6], en)}{"" if game else A("side", en)}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
 
+# 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
+KW = {"leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
+      "salary": "월급 세후 4대보험 연봉", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
+      "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품",
+      "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
+      "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
+      "unit": "단위 인치 센치 파운드", "pyeong": "제곱미터 평수 아파트", "percent": "할인 퍼센트 비율 증가율"}
+
 def tiles(items):
     return '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"]).lower())}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
+        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
         for i in items) + "</div>"
 
 def hub_page(path, h1, title, desc, lead, sections, section, og):
