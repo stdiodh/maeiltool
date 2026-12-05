@@ -396,3 +396,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .a2hs p{margin:0 0 10px;font-size:15px;color:var(--sub)}
 .a2hs p b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
 .a2hs .btns{margin:0}
+
+/* 영문 BMI 막대: 15~45, WHO 단계 */
+.bmi-bar.en{background:linear-gradient(90deg,#94A3B8 0 11.7%,#10B981 11.7% 33.3%,#F59E0B 33.3% 50%,#F97316 50% 66.7%,#EF4444 66.7% 83.3%,#B91C1C 83.3%)}
+.bmi-bar.en span:nth-of-type(1){left:11.7%}.bmi-bar.en span:nth-of-type(2){left:33.3%}.bmi-bar.en span:nth-of-type(3){left:50%}.bmi-bar.en span:nth-of-type(4){left:66.7%}.bmi-bar.en span:nth-of-type(5){left:83.3%}

@@ -166,7 +166,7 @@ def tool_page(t, group, crumbs, app):
     hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
     A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
-    game = t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing")
+    game = t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing", "en-ladder")
     top = "" if game else A("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
@@ -277,7 +277,7 @@ def main():
 
     # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
     for e in EN_TOOLS:
-        next(k for k in TOOLS + DAILY + LIFE + PLAY if k["path"] == e["alt"])["alt"] = e["path"]
+        next(k for k in TOOLS + DAILY + LIFE + PLAY + CALCS if k["path"] == e["alt"])["alt"] = e["path"]
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),

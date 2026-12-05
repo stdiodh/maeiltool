@@ -417,15 +417,23 @@ EN_RANDOM = dict(
          ("Is there a limit?", "Lists can be as long as you like. Number ranges can hold up to 100,000 numbers.")],
 )
 
-EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF]
-EN_GROUPS = [("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_RANDOM]),
-             ("Games & fun", [EN_REACTION, EN_TYPING, EN_MEME]),
+from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
+EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
+            EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT]
+EN_GROUPS = [("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),
+             ("Decide & play", [EN_ROULETTE, EN_LADDER, EN_RANDOM, EN_REACTION, EN_TYPING, EN_MEME]),
+             ("Money & health", [EN_VAT, EN_COMPOUND, EN_LOAN, EN_SPLIT, EN_BMI]),
              ("File tools", [EN_IMAGE, EN_PDF, EN_GIF])]
 _by = {t["slug"]: t for t in EN_TOOLS}
 for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en-counter", "en-meme", "en-image"], "en-timer": ["en-reaction", "en-typing", "en-random"],
                "en-reaction": ["en-typing", "en-random", "en-timer"], "en-typing": ["en-reaction", "en-counter", "en-timer"], "en-meme": ["en-gif", "en-image", "en-qr"],
                "en-percent": ["en-unit", "en-random", "en-counter"], "en-unit": ["en-percent", "en-timer", "en-counter"], "en-random": ["en-reaction", "en-percent", "en-timer"],
-               "en-image": ["en-pdf", "en-meme", "en-gif"], "en-pdf": ["en-image", "en-counter", "en-qr"], "en-gif": ["en-meme", "en-image", "en-timer"]}.items():
+               "en-image": ["en-pdf", "en-meme", "en-gif"], "en-pdf": ["en-image", "en-counter", "en-qr"], "en-gif": ["en-meme", "en-image", "en-timer"],
+               "en-ladder": ["en-roulette", "en-random", "en-split"], "en-roulette": ["en-ladder", "en-random", "en-reaction"],
+               "en-bmi": ["en-age", "en-unit", "en-percent"], "en-vat": ["en-percent", "en-split", "en-loan"],
+               "en-compound": ["en-loan", "en-percent", "en-vat"], "en-loan": ["en-compound", "en-percent", "en-vat"],
+               "en-age": ["en-days", "en-bmi", "en-timer"], "en-days": ["en-age", "en-timer", "en-counter"],
+               "en-split": ["en-percent", "en-vat", "en-roulette"]}.items():
     _by[_s]["next"] = [_by[x] for x in _n]
 
 def en_home():
@@ -434,11 +442,12 @@ def en_home():
         for i in items) + "</div>"
     body = ("".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS)
             + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '
-            'percentages and unit conversion, a reaction time test, a typing test, a meme generator and file tools. Almost everything runs on your device, so your text, '
+            'percentages and unit conversion, date and age calculators, a spin-the-wheel picker and ladder game, VAT, loan, compound interest, '
+            'bill-splitting and BMI calculators, a reaction time test, a typing test, a meme generator and file tools. Almost everything runs on your device, so your text, '
             'photos and files stay with you. No sign-up, no watermark.</p></div>')
     return dict(path="/en/", lang="en", h1="Free everyday tools that respect your privacy",
-                title="MaeilTool – Free Word Counter, Typing Test, Meme Generator & More",
-                desc="Free tools you use every day: word counter, QR codes, timer, percentages, unit converter, typing test, reaction test, memes and file tools. No sign-up.",
+                title="MaeilTool – Free Word Counter, Spin the Wheel, VAT & Loan Calculators",
+                desc="Free tools you use every day: word counter, spin the wheel, VAT, loan and compound interest calculators, age and date calculators, typing test and file tools. No sign-up.",
                 lead="Count words, test your reflexes, make memes and fix files. Free, no sign-up.", body=body, section="/en/", wide=True,
                 og="en-home", og_big="Free everyday tools", og_small="Word counter · Typing test · Memes · Files")
 

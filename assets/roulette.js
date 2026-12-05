@@ -1,9 +1,15 @@
 // 룰렛 돌리기: 멈출 칸을 먼저 암호학적 난수로 정하고, 돌림판은 그 칸에 천천히 멈추도록 움직임
 (function(){
-  const {$, $$, toast} = T;
-  const NS = 'http://www.w3.org/2000/svg', KEY = 'maeiltool.roulette', MAX = 16;
+  const {$, $$, toast, L} = T;
+  const EN = document.documentElement.lang === 'en';
+  const NS = 'http://www.w3.org/2000/svg', KEY = 'maeiltool.roulette' + (document.documentElement.lang === 'en' ? '.en' : ''), MAX = 16;
   const COLORS = ['#1E3A8A', '#2563EB', '#334155', '#1D4ED8', '#475569', '#0F172A', '#1E40AF', '#64748B'];
-  const PRESET = {
+  const PRESET = EN ? {
+    lunch: ['Pizza', 'Burger', 'Sushi', 'Tacos', 'Pasta', 'Salad', 'Curry', 'Noodles'],
+    yn: ['Yes', 'No'],
+    num: ['1', '2', '3', '4', '5', '6'],
+    fine: ['Buy coffee', 'Sing a song', 'Do the dishes', 'Free pass!', 'Run an errand', 'Buy snacks'],
+  } : {
     lunch: ['짜장면', '짬뽕', '김치찌개', '돈가스', '제육볶음', '국밥', '비빔밥', '마라탕'],
     yn: ['예', '아니오'],
     num: ['1', '2', '3', '4', '5', '6'],
@@ -29,7 +35,8 @@
   function render() {
     const all = parse(); items = all.slice(0, MAX);
     const n = items.length;
-    ic.textContent = n < 2 ? '2개 이상 적어 주세요.' : all.length > MAX ? `${all.length}개 중 앞의 ${MAX}개만 올렸습니다. 더 많으면 랜덤 뽑기를 쓰세요.` : `${n}개 · 칸마다 ${(100 / n).toFixed(n % 3 ? 1 : 0)}% 확률`;
+    const pc = (100 / n).toFixed(n % 3 ? 1 : 0);
+    ic.textContent = n < 2 ? L('2개 이상 적어 주세요.', 'Enter at least 2 items.') : all.length > MAX ? L(`${all.length}개 중 앞의 ${MAX}개만 올렸습니다. 더 많으면 랜덤 뽑기를 쓰세요.`, `Only the first ${MAX} of ${all.length} are on the wheel. For more, use the random picker.`) : L(`${n}개 · 칸마다 ${pc}% 확률`, `${n} items · ${pc}% chance each`);
     ic.style.color = n < 2 || all.length > MAX ? 'var(--bad-text, #B91C1C)' : '';
     btn.disabled = n < 2;
     svg.replaceChildren();
@@ -58,7 +65,7 @@
     });
     const hub = document.createElementNS(NS, 'circle'); hub.setAttribute('r', 13); hub.setAttribute('fill', 'var(--card)'); hub.setAttribute('stroke', 'var(--line-strong)'); hub.setAttribute('stroke-width', '2');
     svg.appendChild(hub);
-    svg.setAttribute('aria-label', n >= 2 ? `돌림판, ${n}칸: ${items.join(', ')}` : '돌림판, 항목이 부족합니다');
+    svg.setAttribute('aria-label', n >= 2 ? L(`돌림판, ${n}칸: `, `Wheel, ${n} slices: `) + items.join(', ') : L('돌림판, 항목이 부족합니다', 'Wheel, not enough items'));
   }
   // 빠르게 돌다가 끝으로 갈수록 아주 천천히 (긴장감)
   const ease = t => 1 - Math.pow(1 - t, 4.2);
@@ -68,11 +75,11 @@
       const all = parse(), k = all.indexOf(last);
       if (k >= 0) { all.splice(k, 1); box.value = all.join('\n'); }
       last = null; render(); save();
-      if (items.length < 2) { res.textContent = items.length ? `남은 항목: ${items[0]}` : ''; toast('남은 항목이 1개 이하라 더 돌릴 수 없습니다'); return; }
+      if (items.length < 2) { res.textContent = items.length ? L('남은 항목: ', 'Left: ') + items[0] : ''; toast(L('남은 항목이 1개 이하라 더 돌릴 수 없습니다', 'Only one item left, nothing to spin')); return; }
     }
     const n = items.length; if (n < 2) return;
     busy = true; btn.disabled = true; box.readOnly = true; $$('[data-set]').forEach(b => b.disabled = true);
-    res.classList.remove('pop'); res.textContent = '돌아가는 중…';
+    res.classList.remove('pop'); res.textContent = L('돌아가는 중…', 'Spinning…');
     $$('path', g).forEach(p => p.style.opacity = '');
     const win = rnd(n), slice = 360 / n;
     const off = (rnd(1000) / 1000 - .5) * slice * .7;                    // 칸 안쪽 아무 곳에서 멈춤 (경계는 피함)
@@ -102,18 +109,18 @@
     res.textContent = '🎉 ' + v; res.classList.add('pop');
     try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate([30, 40, 30]); } catch (e) {}
     const li = document.createElement('li');
-    li.append(Object.assign(document.createElement('span'), {textContent: `${count}번째`}), Object.assign(document.createElement('b'), {textContent: v}));
+    li.append(Object.assign(document.createElement('span'), {textContent: L(`${count}번째`, `#${count}`)}), Object.assign(document.createElement('b'), {textContent: v}));
     hist.prepend(li);
-    $('#share').dataset.share = `룰렛 결과: ${v} (${items.join(', ')} 중에서)`; $('#share-box').hidden = false;
-    btn.textContent = drop.checked ? '다음 판 돌리기' : '한 번 더 돌리기';
+    $('#share').dataset.share = L(`룰렛 결과: ${v} (${items.join(', ')} 중에서)`, `The wheel picked: ${v} (from ${items.join(', ')})`); $('#share-box').hidden = false;
+    btn.textContent = drop.checked ? L('다음 판 돌리기', 'Next spin') : L('한 번 더 돌리기', 'Spin again');
     const r = res.getBoundingClientRect(); if (r.bottom > innerHeight - 60 || r.top < 60) res.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
   btn.addEventListener('click', spin);
   svg.addEventListener('click', spin);
   box.addEventListener('input', () => { last = null; render(); save(); });
-  drop.addEventListener('change', () => { save(); btn.textContent = last !== null && drop.checked ? '다음 판 돌리기' : last !== null ? '한 번 더 돌리기' : '돌리기'; });
+  drop.addEventListener('change', () => { save(); btn.textContent = last !== null && drop.checked ? L('다음 판 돌리기', 'Next spin') : last !== null ? L('한 번 더 돌리기', 'Spin again') : L('돌리기', 'Spin'); });
   $$('[data-set]').forEach(b => b.addEventListener('click', () => {
-    box.value = PRESET[b.dataset.set].join('\n'); last = null; hist.replaceChildren(); count = 0; res.textContent = ''; btn.textContent = '돌리기';
+    box.value = PRESET[b.dataset.set].join('\n'); last = null; hist.replaceChildren(); count = 0; res.textContent = ''; btn.textContent = L('돌리기', 'Spin');
     render(); save();
   }));
   render();
