@@ -735,6 +735,13 @@ dialog.ask .btns{margin-top:16px}
 .dc-ok{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);display:none;place-items:center;font-style:normal;font-size:13px;font-weight:800}
 .dc-list a.done .dc-ok{display:grid;background:var(--good);border-color:var(--good);color:#fff}
 .dc-list a.done b{color:var(--sub)}
+.dc-next{display:flex;align-items:center;gap:10px;text-align:left;margin-top:14px;padding:10px 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:15px;line-height:1.35;word-break:keep-all}
+.dc-next:hover{border-color:var(--pri);text-decoration:none}
+.dc-next .ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--hb);color:var(--hf)}
+.dc-next .ic[data-p]{background:var(--lf);color:var(--lf)}
+.dc-next .ic svg{width:24px;height:24px}
+.dc-next span{flex:1}
+.dc-next i{font-style:normal;color:var(--pri-text);font-weight:800}
 .dc-msg{margin:10px 0 0;font-size:14px;color:var(--muted)}
 .dc-stamps{display:flex;gap:6px;margin:12px 0 0}
 .dc-stamps .dc-d{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--line-strong);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}

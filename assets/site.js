@@ -95,7 +95,7 @@
     const all = sRead(), r = all[name] || {last: '', n: 0, best: 0};
     if (r.last !== day) { r.n = /^\d{8}$/.test(r.last) && dnum(day) - dnum(r.last) === 1 ? r.n + 1 : 1; r.last = day; r.best = Math.max(r.best || 0, r.n); }
     all[name] = r; try { localStorage.setItem(SK, JSON.stringify(all)); } catch (e) {}
-    if (day === W.kday() && W.dcRefresh) W.dcRefresh(true);   // 오늘의 도전 표시를 바로 고치고, 3개를 다 끝냈으면 도장
+    if (day === W.kday() && W.dcRefresh) { W.dcRefresh(true); setTimeout(W.dcNext, 0); }   // 오늘의 도전 표시를 바로 고치고, 3개를 다 끝냈으면 도장. 남았으면 결과 아래에 다음 게임
     return {n: r.n, best: r.best, today: true};
   };
   W.streakText = n => n >= 2 ? W.L(`🔥 ${n}일 연속`, `🔥 ${n}-day streak`) : '';
@@ -693,6 +693,19 @@
     box.hidden = false;
   });
   W.dcRefresh(false);
+  // 오늘의 판을 끝낸 결과 상자 아래에 '오늘의 도전'에서 아직 안 한 다음 게임을 한 줄로 이어 줌 (다 끝냈으면 넣지 않음)
+  W.dcNext = () => {
+    const box = document.querySelector('.dc'), res = document.querySelector('.page.gp .result:not([hidden])');
+    if (!box || !res) return;
+    const old = res.querySelector('.dc-next'); if (old) old.remove();
+    const picks = W.$$('li:not([hidden]) a', box), left = picks.filter(a => !a.classList.contains('done') && a.getAttribute('aria-current') !== 'page');
+    if (!left.length) return;
+    const a = left[0], done = picks.filter(x => x.classList.contains('done')).length, go = el('a', 'dc-next'), ic = a.querySelector('.ic');
+    go.href = a.getAttribute('href');
+    if (ic) go.append(ic.cloneNode(true));
+    go.append(el('span', '', `오늘의 도전 ${done}/3 · 다음은 ${a.querySelector('b').textContent}`), el('i', '', '→'));
+    res.append(go);
+  };
 
   // ---- 칭호와 보상, 이어받기 코드 (한 창에서) ----
   const weekRow = st => {   // 최근 7일 도장 (칭호표 안에만)
