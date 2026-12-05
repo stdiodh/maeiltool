@@ -6,6 +6,7 @@
   const board = $('#mk'), cellsBox = $('#mk-cells'), box = $('#mk-sel'), sumEl = $('#mk-sum');
   const scoreEl = $('#mk-score'), timeEl = $('#mk-time'), bar = $('#mk-bar'), cover = $('#mk-cover'), live = $('#mk-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shuf = 0, shufSeed = '';
   let g = [], cells = [], score = 0, left = TIME, running = false, last = 0, raf = 0, hints = HINTS, best = 0;
   let a = null, b = null, dragging = false, cur = {r: 0, c: 0}, anchor = null;
   // 화면 방향: 넓은 화면(PC·가로로 든 폰)은 판을 눕혀 가로로 길게. 판 자체(서버 검증)는 8×12 그대로, 보이는 것만 뒤집음
@@ -93,6 +94,22 @@
     });
     return [s, n];
   }
+  // 더 지울 네모가 없으면 남은 숫자를 빈칸은 그대로 둔 채 섞음. 오늘의 판은 날짜·몇 번째인지로 정해진 순서라
+  // 서버(server.py m10_reshuffle)가 같은 결과로 점수를 다시 계산함. 20번 섞어도 안 되면(합으로 10이 안 나오는 숫자만 남음) 끝
+  const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  function reshuffle() {
+    shuf++;
+    const r = prng(hash(`make10|${shufSeed}|${shuf}`)), left1 = [];
+    g.forEach((v, i) => { if (v) left1.push(i); });
+    for (let k = 0; k < 20; k++) {
+      const vals = left1.map(i => g[i]);
+      for (let i = vals.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [vals[i], vals[j]] = [vals[j], vals[i]]; }
+      left1.forEach((i, n) => g[i] = vals[n]);
+      if (findMove()) return true;
+    }
+    return false;
+  }
   function commit() {
     const R = a && b ? rect(a, b) : null;
     a = b = anchor = null;
@@ -108,7 +125,11 @@
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
       live.textContent = L(`${n}칸 지움, ${score}점`, `Cleared ${n}, score ${score}`);
       paint();
-      if (!findMove()) setTimeout(() => end(g.every(v => !v) ? 'clear' : 'stuck'), calm ? 0 : 350);
+      if (!findMove()) {
+        if (g.every(v => !v)) setTimeout(() => end('clear'), calm ? 0 : 350);
+        else if (reshuffle()) setTimeout(() => { if (!running) return; draw(); waveIn(); toast(L('더 만들 10이 없어 남은 숫자를 섞었습니다', 'No tens left, so the numbers were shuffled')); live.textContent = L('남은 숫자를 섞었습니다', 'Numbers shuffled'); }, calm ? 0 : 350);
+        else setTimeout(() => end('stuck'), calm ? 0 : 350);
+      }
     } else {
       paint();
       // 틀린 네모는 손을 뗀 뒤에도 잠깐 합을 빨갛게 남겨 왜 안 됐는지 보이게
@@ -215,6 +236,7 @@
       go.disabled = false;
     } else deal();
     score = 0; left = TIME; hints = HINTS; a = b = anchor = null; cur = {r: 0, c: 0};
+    shuf = 0; shufSeed = tok ? dday : String(Math.random());
     if (!tok && !findMove()) deal();
     $('#mk-mode-field').hidden = true;
     scoreEl.textContent = 0; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = false;
@@ -222,9 +244,8 @@
     running = true; last = performance.now(); combo = 0; showTime(); paint(); waveIn();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     board.focus({preventScroll: true});
-    // 점수·시간 줄이 위 메뉴 바로 아래에 오게 (판 전체와 버튼이 한 화면에)
-    const head = document.querySelector('.top'), y = $('.mk-top').getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 10;
-    if (Math.abs(y) > 8) scrollBy({top: y, behavior: calm ? 'auto' : 'smooth'});
+    // 점수·판·버튼이 한 화면에 들어오게
+    T.fitGame();
   }
   function end(why) {
     if (!running) return;

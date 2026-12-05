@@ -675,7 +675,8 @@ dialog.ask .btns{margin-top:16px}
   .page.gp{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"gb card" "side guide";column-gap:28px}
   .page.gp>.col{display:contents}
   .page.gp>.col>.card{grid-area:card}
-  .page.gp>.col>.gb{grid-area:gb;margin:0;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+  /* 랭킹 칸은 따라 내려오지 않게: 붙어 다니면 아래 '함께 쓰면 좋은 도구' 칸 위를 덮음 */
+  .page.gp>.col>.gb{grid-area:gb;margin:0;align-self:start}
   .page.gp>.col>.guide{grid-area:guide}
   .page.gp>.side{grid-area:side;margin-top:48px}
 }

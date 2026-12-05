@@ -190,7 +190,7 @@ def m10_board(day):
 def m10_replay(day, moves):
     g = m10_board(day)
     if not isinstance(moves, list) or len(moves) > 96: return None
-    score = 0
+    score = shuf = 0
     for m in moves:
         if not (isinstance(m, list) and len(m) == 4 and all(type(x) is int for x in m)): return None
         r0, c0, r1, c1 = m
@@ -199,7 +199,33 @@ def m10_replay(day, moves):
         if sum(g[i] for i in idx) != 10: return None
         n = sum(1 for i in idx if g[i]); score += n
         for i in idx: g[i] = 0
+        if any(g) and not m10_has_move(g): shuf += 1; m10_reshuffle(g, day, shuf)
     return score
+
+def m10_has_move(g):
+    C, R = M10_COLS, M10_ROWS
+    P = [[0] * (C + 1) for _ in range(R + 1)]
+    for r in range(R):
+        for c in range(C): P[r + 1][c + 1] = g[r * C + c] + P[r][c + 1] + P[r + 1][c] - P[r][c]
+    for r0 in range(R):
+        for c0 in range(C):
+            for r1 in range(r0, R):
+                for c1 in range(c0, C):
+                    t = P[r1 + 1][c1 + 1] - P[r0][c1 + 1] - P[r1 + 1][c0] + P[r0][c0]
+                    if t == 10: return True
+                    if t > 10: break
+    return False
+
+def m10_reshuffle(g, day, k):
+    # make10.js reshuffle()와 같은 순서: 남은 숫자만 섞고 빈칸은 그대로, 지울 네모가 생길 때까지 최대 20번
+    r, live = sd_prng(sd_hash(f"make10|{day}|{k}")), [i for i, v in enumerate(g) if v]
+    for _ in range(20):
+        vals = [g[i] for i in live]
+        for i in range(len(vals) - 1, 0, -1):
+            j = int(r() * (i + 1)); vals[i], vals[j] = vals[j], vals[i]
+        for i, v in zip(live, vals): g[i] = v
+        if m10_has_move(g): return True
+    return False
 
 # ---- 오늘의 스도쿠: 브라우저(sudoku.js)와 똑같은 방법으로 답을 만들어, 낸 답이 오늘 퍼즐의 답인지 확인 ----
 SD_DIFFS = {"easy": 45, "normal": 75, "hard": 105}   # 난이도별로 사람이 풀 수 있는 가장 짧은 시간(초)
