@@ -683,19 +683,9 @@
     }
     const got = st.d.includes(kd), streak = stStreak(st.d);
     box.classList.toggle('all', got);
-    const row = box.querySelector('.dc-stamps');
-    row.replaceChildren(...[6, 5, 4, 3, 2, 1, 0].map(b => {
-      const d = dk(today - b), on = st.d.includes(d), e = document.createElement('span');
-      e.className = 'dc-d' + (on ? ' on' : '') + (b ? '' : ' now');
-      e.textContent = on ? '✓' : String(+d.slice(6));
-      e.title = `${+d.slice(4, 6)}월 ${+d.slice(6)}일` + (on ? ' 도장' : '');
-      return e;
-    }));
-    row.setAttribute('aria-label', `최근 7일 중 도장 ${[6, 5, 4, 3, 2, 1, 0].filter(b => st.d.includes(dk(today - b))).length}개`);
     const msg = box.querySelector('[data-dc-msg]');
-    msg.textContent = got ? `오늘의 도장을 받았습니다. 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '')
-      : st.n ? `오늘 ${n}/3 · 3개를 다 끝내면 도장을 받습니다. 모은 도장 ${st.n}개`
-      : `오늘 ${n}/3 · 3개를 다 끝내면 오늘의 도장을 받습니다. 도장을 모으면 칭호와 보상이 열립니다.`;
+    msg.textContent = got ? `오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '')
+      : `오늘 ${n}/3 · 3개를 다 끝내면 도장 1개` + (st.n ? ` · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '') : '');
     const more = box.querySelector('[data-dc-open]');
     if (more) { const t = titleAt(st.n), nx = TITLES.find(x => x.m > st.n);
       more.replaceChildren(...(t ? [W.bdg(t, 22), el('span', '', `${t.ko} · 칭호 보기`)] : [el('span', '', '칭호와 보상 보기')]),
@@ -705,6 +695,17 @@
   W.dcRefresh(false);
 
   // ---- 칭호와 보상, 이어받기 코드 (한 창에서) ----
+  const weekRow = st => {   // 최근 7일 도장 (칭호표 안에만)
+    const today = dnum(W.kday()), row = el('div', 'dc-stamps');
+    row.replaceChildren(...[6, 5, 4, 3, 2, 1, 0].map(b => {
+      const d = dk(today - b), on = st.d.includes(d), e = el('span', 'dc-d' + (on ? ' on' : '') + (b ? '' : ' now'), on ? '✓' : String(+d.slice(6)));
+      e.title = `${+d.slice(4, 6)}월 ${+d.slice(6)}일` + (on ? ' 도장' : '');
+      return e;
+    }));
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', `최근 7일 중 도장 ${[6, 5, 4, 3, 2, 1, 0].filter(b => st.d.includes(dk(today - b))).length}개`);
+    return row;
+  };
   async function openStamps() {
     const st = stRead(), cur = titleAt(st.n), d = el('dialog', 'ask dc-dlg');
     d.setAttribute('aria-labelledby', 'dc-dlg-h');
@@ -745,6 +746,7 @@
       btn.append(b, tx); btn.onclick = () => { showPv(t); if (pv.getBoundingClientRect().top < 0) pv.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
       li.append(btn); return li;
     };
+    const wk = el('div', 'dc-week'); wk.append(el('small', '', '최근 7일'), weekRow(st));
     const lead = el('p', 'dc-dlg-lead', '오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다. 칭호를 누르면 실제 배지와 랭킹에 붙은 모습을 볼 수 있습니다.');
     const list = el('ol', 'dc-titles');
     TITLES.forEach(t => list.append(item(t, got => got ? `도장 ${t.m}개 · 받음` : `도장 ${t.m}개 · ${t.m - st.n}개 남음`)));
@@ -754,7 +756,7 @@
     const drawRare = have => { rh = have; rlist.replaceChildren(...Object.values(RARE).map(r => item(r, got => got ? '받음' : r.how))); if (sel) showPv(sel); };
     drawRare(rh);
     showPv(cur || TITLES[0]);
-    const lad = el('div', 'dc-lad'); lad.append(pv, prog, lead, list, rh3, rnote, rlist);
+    const lad = el('div', 'dc-lad'); lad.append(pv, prog, wk, lead, list, rh3, rnote, rlist);
     // 완성 효과 고르기 (열린 것만)
     const fxh = el('h3', '', '게임을 끝냈을 때 효과');
     const fxBox = el('div', 'seg dc-fx'); fxBox.setAttribute('role', 'group'); fxBox.setAttribute('aria-label', '완성 효과');

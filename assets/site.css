@@ -925,7 +925,7 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .dc-open{display:block;margin:10px 0 0;padding:8px 0;min-height:40px;background:none;border:0;color:var(--pri-text);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:left}
 .dc-open:hover{text-decoration:underline}
 dialog.dc-dlg{width:min(94vw,460px);max-height:88svh;overflow:auto;text-align:left}
-.dc-dlg h2{margin:0 0 6px;font-size:19px}
+.dc-dlg h2{margin:0 0 18px;font-size:19px}
 .dc-dlg h3{margin:18px 0 8px;font-size:16px}
 .dc-dlg-lead{margin:0 0 10px;font-size:14.5px;color:var(--sub);line-height:1.55}
 .dc-fx{display:grid;grid-template-columns:repeat(3,1fr)}
@@ -977,7 +977,7 @@ dialog.dc-unl .dc-unl-r{margin:0 0 16px;font-size:14.5px;font-weight:400;color:v
 .fx-conf.fx-peak{width:12px;height:9px;clip-path:polygon(0 0,100% 50%,0 100%)}
 /* 칭호표: 고른 칭호 미리 보기(실제 배지와 랭킹 줄 모습). 사다리를 내리는 동안 위에 붙어 있음 */
 .dc-lad{position:relative}
-.dc-pv{position:sticky;top:-1px;z-index:1;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line-strong);box-shadow:0 -24px 0 0 var(--card)}
+.dc-pv{position:sticky;top:-1px;z-index:1;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line-strong);box-shadow:0 -14px 0 0 var(--card)}
 .dc-pv-top{display:flex;gap:14px;align-items:center}
 .dc-pv-art{flex:none;display:grid;place-items:center;width:96px;height:96px}
 .dc-pv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1024,3 +1024,7 @@ dialog.dc-dlg p.dc-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;bac
 @media (display-mode:standalone) and (max-width:1039px){.jump{display:flex}}
 .sec-h h2[id]{scroll-margin-top:72px}
 @media (min-width:720px){.dc-list{grid-template-columns:repeat(3,minmax(0,168px))}}
+.dc-week{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.dc-week small{flex:none;font-size:13px;font-weight:700;color:var(--sub)}
+.dc-week .dc-stamps{margin:0;gap:5px;flex-wrap:wrap}
+.dc-week .dc-d{width:28px;height:28px}
