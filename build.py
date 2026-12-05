@@ -73,7 +73,7 @@ def layout(p):
         ko_p, en_p = (p["alt"], p["path"]) if en else (p["path"], p["alt"])
         alts = (f'<link rel="alternate" hreflang="ko" href="{SITE_URL}{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}{en_p}">'
                 f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_p}">')
-    og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d}'
+    og_img = f'{SITE_URL}/og/{p.get("og", "default")}.png?v={NOW:%Y%m%d%H}'
     # 애드센스 사이트 확인: 공식 확인 방법인 메타 태그도 함께 둠 (광고 코드만으로도 되지만 확인이 더 확실해짐)
     head_ads = "" if p.get("noindex") else (f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>' + AD_JS
                 if ADSENSE_CLIENT else "")
@@ -243,7 +243,7 @@ def home(rates):
     return dict(path="/", h1="매일 쓰는 계산기·도구·게임", title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음",
                 desc="연봉 실수령액·대출 이자 계산기, 글자수 세기·D-day·만 나이 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 스도쿠·단어 찾기까지. 설치·가입 없이 무료로 바로 씁니다.",
                 lead="자주 찾는 계산기와 도구, 머리 식히는 게임을 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
-                og_big="매일 쓰는 계산기·도구·게임", og_small="실수령액 · 글자수 · D-day · PDF · QR · 스도쿠", og_title=f"{SITE_NAME} – 매일 쓰는 계산기·도구·게임", alt="/en/")
+                og_big="무료 계산기·생활 도구\n파일 도구·두뇌 게임 모음", og_small="실수령액 · 글자수 · D-day · PDF · QR · 스도쿠", og_title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음", alt="/en/")
 
 # ---------- 공유 미리보기 이미지 ----------
 def og_images(pages):
@@ -265,13 +265,14 @@ def og_images(pages):
         en = p.get("lang") == "en"
         d.text((172, 116), SITE_NAME_EN if en else SITE_NAME, font=F(40), fill="white", anchor="lm")
         lines, cur = [], ""
-        for w in p["og_big"].split(" "):
+        for w in ([] if "\n" in p["og_big"] else p["og_big"].split(" ")):   # 줄을 직접 나눈 제목(\n)은 그대로
             t = (cur + " " + w).strip()
             if d.textlength(t, font=F(76)) > 1000 and cur:
                 lines.append(cur); cur = w
             else:
                 cur = t
         lines.append(cur)
+        if "\n" in p["og_big"]: lines = p["og_big"].split("\n")
         y = 250 if len(lines) == 1 else 210
         for ln in lines[:2]:
             d.text((80, y), ln, font=F(76), fill="white"); y += 96
