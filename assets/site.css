@@ -239,6 +239,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   background:var(--muted-bg);color:var(--text);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:24px}
 .rx b{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .rx span{font-size:16px;opacity:.85}
+@media (min-width:900px){.rx{min-height:clamp(380px,58vh,600px)}.rx b{font-size:clamp(44px,4.4vw,64px)}.rx span{font-size:19px}}
 .rx[data-s=wait]{background:#1E293B;color:#F1F5F9}
 .rx[data-s=go]{background:#16A34A;color:#fff}
 .rx[data-s=early]{background:var(--bad-weak);color:var(--bad-text)}
@@ -255,6 +256,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .ty-src .cur{color:var(--text);text-decoration:underline}
 .ty-src .next{color:var(--muted);box-shadow:inset 0 -3px 0 var(--pri)}
 .ty-in{width:100%;font:inherit;font-size:20px;min-height:56px;padding:0 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);color:var(--text)}
+.ty-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ty-modes .field{margin:0}
+@media (max-width:420px){.ty-modes{grid-template-columns:1fr;gap:0}}
+.ty-next{font-size:16px;line-height:1.5;color:var(--muted);margin:-6px 0 12px;word-break:keep-all;opacity:.8}
 .ty-in:focus{outline:2px solid var(--pri);outline-offset:1px;border-color:var(--pri)}
 /* 밈 만들기 */
 .meme-box{background:var(--muted-bg);border-radius:16px;padding:12px;margin:4px 0 8px;display:grid;place-items:center}

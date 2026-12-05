@@ -48,21 +48,23 @@ TYPING = dict(
     lead="문장을 따라 치면 <b>타수와 정확도</b>를 바로 알려 줍니다. 최고 기록을 깨 보세요.",
     og_big="타자 연습", og_small="한글 타수 · 영문 WPM · 정확도",
     scripts=["typing.js"],
-    ui=(seg("tlang", [("ko", "한글"), ("en", "영문")])
-        + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p>'
+    ui=('<div class="ty-modes">' + seg("tlang", [("ko", "한글"), ("en", "영문")]) + seg("tmode", [("short", "짧은 글"), ("long", "긴 글")]) + '</div>'
+        + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">따라 칠 문장 입력</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="여기에 따라 치세요"></div>'
-        + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">타수 (타/분)</small><b id="s-speed">0</b></div><div class="stat"><small>정확도</small><b id="s-acc">-</b></div><div class="stat"><small>완료 문장</small><b id="s-cnt">0</b></div></div>'
+        + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">타수 (타/분)</small><b id="s-speed">0</b></div><div class="stat"><small>정확도</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">완료 문장</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">다른 문장</button><button class="btn ghost" id="reset">기록 새로 시작</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">방금 문장</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
         + '<div class="btns"><button class="btn ghost" id="share" data-share="" hidden>결과 공유</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>이렇게 씁니다</h2>
-<ol><li>한글이나 영문을 고르고, 위에 보이는 문장을 아래 칸에 그대로 칩니다. 첫 글자를 치는 순간 시간이 시작됩니다.</li>
+<ol><li>한글이나 영문, <b>짧은 글</b>(한 문장)이나 <b>긴 글</b>(여섯 줄 안팎의 글)을 고릅니다. 첫 자판을 누르는 순간 시간이 시작됩니다.</li>
 <li>맞게 친 글자는 진하게, 틀린 글자는 빨간색으로 표시됩니다.</li>
-<li>마침표까지 치면 다음 문장으로 넘어가고, 방금 문장의 타수와 정확도, 지금까지의 평균을 보여 줍니다.</li></ol>
+<li>짧은 글은 마침표까지 치면 다음 문장으로 넘어가고, 방금 문장의 타수와 정확도, 지금까지의 평균을 보여 줍니다.</li>
+<li>긴 글은 한 줄을 다 치면(줄 끝이 글자면 Enter) 다음 줄로 넘어가고, 글 전체를 마치면 결과가 나옵니다. 긴 글 기록은 짧은 글과 따로 저장됩니다.</li></ol>
 <h2>한글 타수는 어떻게 세나요?</h2>
 <p>한글 타수는 1분 동안 누른 <b>자판 횟수</b>입니다. '한'은 ㅎ·ㅏ·ㄴ 세 번, '과'는 ㄱ·ㅗ·ㅏ 세 번을 누르므로 글자 수보다 큽니다. 매일툴은 맞게 친 글자를 두벌식 자판 기준 자모로 나눠 세고, 걸린 시간으로 나눕니다. 쌍자음(ㄲ, ㅆ 등)은 Shift와 함께 한 번으로 셉니다.</p>
+<p>시간은 첫 자판을 누른 순간부터 마지막 자판을 누른 순간까지 잽니다. 자판을 n번 누르면 그 사이 간격은 n-1개이므로 첫 자판은 빼고 셉니다. 짧은 문장은 몇 초 만에 끝나 한두 글자 차이에도 타수가 크게 흔들리니, <b>실력을 재려면 긴 글 기록</b>을 보세요. 자동 완성으로 여러 글자가 한 번에 들어간 판은 최고 기록에서 뺍니다.</p>
 <h2>영문 WPM이란?</h2>
 <p>WPM(Words Per Minute)은 1분에 친 단어 수입니다. 단어 길이가 제각각이라 띄어쓰기를 포함한 <b>5글자를 1단어</b>로 세는 것이 국제적인 관례입니다. 40WPM이면 일상 업무에 충분하고, 60WPM 이상이면 빠른 편입니다.</p>
 <h2>타수 기준표 (참고)</h2>

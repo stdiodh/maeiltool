@@ -252,21 +252,21 @@ EN_TYPING = dict(
     lead="Type the sentence and see your <b>WPM and accuracy</b> instantly. Then try to beat your best.",
     og_big="Typing test", og_small="WPM · accuracy · best score",
     scripts=["typing.js"],
-    ui=(seg("tlang", [("en", "English"), ("ko", "Korean")])
-        + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p>'
+    ui=('<div class="ty-modes">' + seg("tlang", [("en", "English"), ("ko", "Korean")]) + seg("tmode", [("short", "Sentence"), ("long", "Passage")]) + '</div>'
+        + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">Type the sentence</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Type here"></div>'
-        + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small>Sentences</small><b id="s-cnt">0</b></div></div>'
+        + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">Sentences</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">New sentence</button><button class="btn ghost" id="reset">Start over</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">Last sentence</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
         + '<div class="btns"><button class="btn ghost" id="share" data-share="" hidden>Share result</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>How it works</h2>
-<ol><li>Type the sentence shown above the box. The timer starts with your first key.</li>
+<ol><li>Pick <b>Sentence</b> for one line or <b>Passage</b> for a five-line text, then type what is shown above the box. The timer starts with your first key.</li>
 <li>Correct letters turn dark and mistakes turn red, so you can see where you slipped.</li>
-<li>When you reach the full stop, you get your speed and accuracy and a new sentence appears.</li></ol>
+<li>In Sentence mode, you get your speed and accuracy when you reach the full stop. In Passage mode, each finished line moves you to the next, and the result comes at the end. Passage bests are kept separately.</li></ol>
 <h2>How WPM is calculated</h2>
-<p>Words differ in length, so typing tests count <b>every five characters, spaces included, as one word</b>. Only correctly typed characters count toward your speed. Your best score is kept only when accuracy is 90% or higher, so speed without care does not win.</p>
+<p>Words differ in length, so typing tests count <b>every five characters, spaces included, as one word</b>. Only correctly typed characters count toward your speed. The clock runs from your first key to your last, and the first key is not counted, since n keys have n-1 gaps between them. A single sentence takes only a few seconds, so your <b>passage score</b> is the better measure. Rounds where autocomplete inserted several letters at once are not saved as a best. Your best score is kept only when accuracy is 90% or higher, so speed without care does not win.</p>
 <h2>What is a good typing speed?</h2>
 <ul><li><b>Under 30 WPM</b>: still learning where the keys are</li>
 <li><b>30–40 WPM</b>: fine for messages and everyday work</li>

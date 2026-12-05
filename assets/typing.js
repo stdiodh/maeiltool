@@ -1,4 +1,4 @@
-// 타자 연습: 한글 타수(두벌식 자모 기준)와 영문 WPM, 정확도
+// 타자 연습: 한글 타수(두벌식 자모 기준)와 영문 WPM, 정확도. 짧은 글(한 문장)과 긴 글(여러 줄) 모드
 (function(){
   const {$, seg, L} = T;
   const KO = ['가는 말이 고와야 오는 말이 곱다.', '낮말은 새가 듣고 밤말은 쥐가 듣는다.', '천 리 길도 한 걸음부터.', '티끌 모아 태산.',
@@ -18,25 +18,64 @@
     'The rain stopped just before the concert began.', 'Write the plan down before you start the work.', 'My phone battery always dies at the worst time.',
     'He forgot the umbrella again on a rainy Monday.', 'Fresh bread from the corner bakery smells amazing.', 'Typing without looking feels slow at first.',
     'The cat slept in a sunny spot all afternoon.', 'Every expert was once a beginner who kept going.'];
-  const src = $('#src'), inp = $('#ty'), out = $('#out');
-  const lang = seg($('#tlang'), () => { session = []; newSentence(); });
-  let text = '', t0 = 0, composing = false, session = [], last = -1, best = {};
+  // 긴 글: 매일툴이 직접 쓴 글. 한 줄씩 치고, 줄 끝에서 다음 줄로 넘어감
+  const KO_LONG = [
+    ['봄이 오면 동네 하천을 따라 벚꽃이 핀다.', '퇴근길에 일부러 한 정거장 먼저 내려서', '꽃잎이 날리는 길을 천천히 걸어 본다.', '바쁜 하루였어도 그 십 분 동안은', '마음이 조금 느긋해지는 것을 느낀다.', '내일도 이 길로 걸어가야겠다고 생각했다.'],
+    ['처음 자취를 시작했을 때는 요리가 막막했다.', '계란 프라이 하나에도 기름이 사방으로 튀었고', '밥은 늘 질거나 설익었다.', '그래도 매일 한 가지씩 해 보다 보니', '이제는 된장찌개 정도는 눈대중으로 끓인다.', '서툰 것도 반복하면 결국 손에 익는다.'],
+    ['회의 시간을 줄이려면 목적부터 정해야 한다.', '무엇을 결정할 자리인지 미리 알리고', '필요한 자료는 하루 전에 나눠 두면 좋다.', '회의가 끝나면 누가 무엇을 언제까지 할지', '한 줄로 정리해서 모두에게 보낸다.', '이것만 지켜도 다음 회의가 훨씬 짧아진다.'],
+    ['주말 아침에는 휴대폰을 잠시 내려놓는다.', '창문을 열고 물을 한 잔 마신 뒤', '읽다 만 책을 몇 쪽이라도 펼쳐 본다.', '알림 없이 보내는 한 시간이 생각보다 길어서', '머릿속이 정리되는 기분이 든다.', '작은 쉼이 한 주를 버티는 힘이 된다.'],
+    ['여행 가방은 전날 밤에 미리 싸 두는 편이다.', '갈아입을 옷과 세면도구를 먼저 넣고', '충전기와 상비약은 작은 주머니에 따로 담는다.', '여권이나 신분증은 마지막에 한 번 더 확인한다.', '이렇게 해 두면 아침에 허둥대지 않고', '가벼운 마음으로 집을 나설 수 있다.'],
+    ['운동을 꾸준히 하는 비결은 거창하지 않다.', '처음부터 한 시간을 하려고 하면 금방 지친다.', '하루 십 분이라도 정해 둔 시간에 몸을 움직이고', '그날 한 것을 달력에 작게 표시해 둔다.', '빈칸 없이 이어지는 표시를 보면', '내일도 쉬지 말아야겠다는 마음이 생긴다.']];
+  const EN_LONG = [
+    ['Every morning I make a cup of tea before I open my laptop.', 'It takes about five minutes, and I use that time to think', 'about the one thing I want to finish before lunch.', 'Some days I get it done, and some days I do not,', 'but starting with a clear goal always helps me focus.'],
+    ['Our team moved to a new office on the fourth floor last month.', 'The windows are bigger, and the afternoon light is lovely.', 'We still get lost looking for the meeting rooms,', 'and the coffee machine takes a while to warm up,', 'but most of us agree that the change was worth it.'],
+    ['Learning to cook is mostly about making the same dish again.', 'The first try is rarely good, and that is perfectly fine.', 'You notice what went wrong and adjust a little each time.', 'After a few weeks, you stop checking the recipe at all,', 'and the kitchen starts to feel like a place to relax.'],
+    ['When I travel, I like to walk around a city without a plan.', 'I pick a direction, follow the small streets, and stop', 'whenever something looks interesting, like a bakery or a park.', 'Getting a little lost is part of the fun for me,', 'and the best memories usually come from those surprises.'],
+    ['A good email is short, clear, and easy to answer.', 'Put the main question in the first line so it is not missed.', 'Add only the details the reader needs to decide,', 'and say when you need a reply if there is a deadline.', 'People will thank you for saving them time.']];
+  const src = $('#src'), inp = $('#ty'), out = $('#out'), nextEl = $('#src-next');
+  let prevLen = 0, enterLater = false, text = '', composing = false, session = [], last = -1, lastLong = -1, best = {}, bulk = false;
+  // 시간: 첫 자판을 누른 순간(t0)부터 마지막 자판을 누른 순간(tLast)까지. 타수 = (자판 수 - 1) ÷ 그 사이 시간
+  let t0 = 0, tLast = 0;
+  // 긴 글 진행 상황
+  let passage = null, lineNo = 0, acc = {keys: 0, ok: 0, chars: 0};
   try { best = JSON.parse(localStorage.getItem('maeiltool.typing')) || {}; } catch (e) {}
-  const isKo = () => lang.get() === 'ko';
+  const lang = seg($('#tlang'), () => { session = []; start(); });
+  const mode = seg($('#tmode'), () => { session = []; out.hidden = true; $('#share').hidden = true; start(); inp.focus({preventScroll: true}); });
+  const isKo = () => lang.get() === 'ko', isLong = () => mode.get() === 'long';
+  const recKey = () => lang.get() + (isLong() ? '-long' : '');
   // 두벌식 기준 자판 횟수: 겹모음(ㅘ 등)·겹받침(ㄳ 등)은 2번, 쌍자음은 Shift와 함께 1번
   const V2 = new Set([9, 10, 11, 14, 15, 16, 19]), J2 = new Set([3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18]);
   const keys = s => { let n = 0; for (const ch of s) { const c = ch.charCodeAt(0) - 0xAC00; if (c >= 0 && c < 11172) { const v = Math.floor(c % 588 / 28), j = c % 28; n += 1 + (V2.has(v) ? 2 : 1) + (j ? (J2.has(j) ? 2 : 1) : 0); } else n++; } return n; };
-  const speed = (ok, ms) => { if (ms < 500) return 0; const min = ms / 60000; return Math.round(isKo() ? keys(ok) / min : ok.length / 5 / min); };
+  // 한글은 자판 수, 영문은 5글자 = 1단어. 자판 n번 사이의 간격은 n-1개라 첫 자판은 빼고 셈
+  const rate = (k, chars, ms) => { if (ms < 1000 || k < 3) return 0; return Math.round((isKo() ? k - 1 : (chars - 1) / 5) / (ms / 60000)); };
   const unit = () => isKo() ? L('타', ' CPM') : ' WPM';
   function correctPart(v) { let s = ''; for (let i = 0; i < v.length && i < text.length; i++) if (v[i] === text[i]) s += text[i]; return s; }
-  function newSentence() {
-    const list = isKo() ? KO : EN;
-    let i; do { i = Math.floor(Math.random() * list.length); } while (i === last && list.length > 1);
-    last = i; text = list[i]; inp.value = ''; t0 = 0; composing = false;
-    inp.maxLength = text.length + 2;
+
+  function start() {
+    composing = false; t0 = tLast = 0; bulk = false;
+    if (isLong()) {
+      const list = isKo() ? KO_LONG : EN_LONG;
+      let i; do { i = Math.floor(Math.random() * list.length); } while (i === lastLong && list.length > 1);
+      lastLong = i; passage = list[i]; lineNo = 0; acc = {keys: 0, ok: 0, chars: 0};
+      setLine(passage[0]);
+    } else {
+      passage = null;
+      const list = isKo() ? KO : EN;
+      let i; do { i = Math.floor(Math.random() * list.length); } while (i === last && list.length > 1);
+      last = i; setLine(list[i]);
+    }
+    $('#skip').textContent = isLong() ? L('다른 글', 'New passage') : L('다른 문장', 'New sentence');
+    $('#s-cnt-l').textContent = isLong() ? L('진행', 'Progress') : L('완료 문장', 'Sentences');
     inp.placeholder = isKo() ? L('여기에 따라 치세요', 'Type here') : 'Type here';
     inp.lang = isKo() ? 'ko' : 'en';
     $('#s-unit').textContent = isKo() ? L('타수 (타/분)', 'Keys/min') : L('속도 (WPM)', 'WPM');
+    showBest();
+  }
+  function setLine(s) {
+    text = s; inp.value = ''; composing = false; prevLen = 0;
+    inp.maxLength = text.length + 2;
+    const nx = passage && passage[lineNo + 1];
+    nextEl.hidden = !nx; nextEl.textContent = nx || '';
     paint(); stats();
   }
   function paint() {
@@ -51,47 +90,89 @@
   }
   function stats() {
     const v = inp.value, done = composing ? v.slice(0, -1) : v, ok = correctPart(done);
-    $('#s-speed').textContent = t0 ? speed(ok, performance.now() - t0) : 0;
-    $('#s-acc').textContent = done.length ? Math.round(ok.length / done.length * 100) + '%' : '-';
-    $('#s-cnt').textContent = session.length;
+    const k = acc.keys + keys(ok), chars = acc.ok + ok.length, typed = acc.chars + done.length;
+    $('#s-speed').textContent = t0 ? rate(k, chars, performance.now() - t0) : 0;
+    $('#s-acc').textContent = typed ? Math.round(chars / typed * 100) + '%' : '-';
+    $('#s-cnt').textContent = isLong() ? `${lineNo + (done.length >= text.length ? 1 : 0)}/${passage.length}` : session.length;
+  }
+  // 한 줄(또는 한 문장)을 끝냄
+  function lineDone() {
+    const v = inp.value.slice(0, text.length), ok = correctPart(v);
+    acc.keys += keys(ok); acc.ok += ok.length; acc.chars += text.length;
+    if (isLong() && lineNo < passage.length - 1) {
+      lineNo++; setLine(passage[lineNo]);
+      $('#s-cnt').textContent = `${lineNo}/${passage.length}`;
+      return;
+    }
+    finish();
   }
   function finish() {
-    const ms = performance.now() - (t0 || performance.now()), v = inp.value.slice(0, text.length), ok = correctPart(v);
-    const sp = speed(ok, ms), acc = Math.round(ok.length / text.length * 100);
-    session.push({sp, acc});
-    const avg = Math.round(session.reduce((a, b) => a + b.sp, 0) / session.length);
-    const avgAcc = Math.round(session.reduce((a, b) => a + b.acc, 0) / session.length);
-    const k = lang.get(), isBest = acc >= 90 && sp > (best[k] || 0);   // 정확도 90% 이상일 때만 최고 기록으로 인정
+    const ms = (tLast || performance.now()) - (t0 || performance.now());
+    const sp = rate(acc.keys, acc.ok, ms), ac = Math.round(acc.ok / acc.chars * 100);
+    const k = recKey(), fair = !bulk && ac >= 90 && sp > 0;
+    session.push({sp, acc: ac});
+    const isBest = fair && sp > (best[k] || 0);   // 정확도 90% 이상, 자동 완성 없이 친 판만 최고 기록으로 인정
     if (isBest) { best[k] = sp; try { localStorage.setItem('maeiltool.typing', JSON.stringify(best)); } catch (e) {} }
     out.hidden = false;
+    $('#k').textContent = isLong() ? L(`긴 글 ${passage.length}줄`, `Passage, ${passage.length} lines`) : L('방금 문장', 'Last sentence');
     $('#big').textContent = sp + unit();
-    $('#sub').textContent = L(`정확도 ${acc}% · ${(ms / 1000).toFixed(1)}초`, `Accuracy ${acc}% · ${(ms / 1000).toFixed(1)}s`) + (isBest ? L(' · 새 최고 기록!', ' · New best!') : '');
-    const rows = [[L(`평균 (${session.length}문장)`, `Average (${session.length})`), avg + unit()], [L('평균 정확도', 'Average accuracy'), avgAcc + '%'], [L('최고 기록', 'Best'), (best[k] || 0) + unit()]];
+    $('#sub').textContent = L(`정확도 ${ac}% · ${(ms / 1000).toFixed(1)}초`, `Accuracy ${ac}% · ${(ms / 1000).toFixed(1)}s`)
+      + (isBest ? L(' · 새 최고 기록!', ' · New best!') : '')
+      + (bulk ? L(' · 자동 완성으로 들어간 글자가 있어 기록에서 뺐습니다', ' · Autocomplete was used, so this was not saved as a best') : '');
+    const rows = [];
+    if (!isLong()) {
+      const avg = Math.round(session.reduce((a, b) => a + b.sp, 0) / session.length);
+      const avgAcc = Math.round(session.reduce((a, b) => a + b.acc, 0) / session.length);
+      rows.push([L(`평균 (${session.length}문장)`, `Average (${session.length})`), avg + unit()], [L('평균 정확도', 'Average accuracy'), avgAcc + '%']);
+    }
+    rows.push([isLong() ? L('긴 글 최고 기록', 'Best (passage)') : L('최고 기록', 'Best'), (best[k] || 0) + unit()]);
     $('#lines').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: a}), Object.assign(document.createElement('b'), {textContent: b})); return d; }));
     $('#share').hidden = false;
-    $('#share').dataset.share = isKo() ? L(`한글 타자 ${sp}타, 정확도 ${acc}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test: ${sp} WPM, ${acc}% accuracy!`;
-    showBest(); newSentence();
+    $('#share').dataset.share = isKo() ? L(`한글 타자 ${isLong() ? '긴 글 ' : ''}${sp}타, 정확도 ${ac}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test${isLong() ? ' (passage)' : ''}: ${sp} WPM, ${ac}% accuracy!`;
+    if (isLong()) out.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    acc = {keys: 0, ok: 0, chars: 0};
+    start();
   }
   function showBest() {
-    const b = best[lang.get()];
-    $('#best').textContent = b ? L(`이 기기 최고 기록: ${b}${unit()} (정확도 90% 이상)`, `Best on this device: ${b}${unit()} (90%+ accuracy)`) : '';
+    const s = best[lang.get()], l = best[lang.get() + '-long'], u = unit(), parts = [];
+    if (s) parts.push(L(`짧은 글 ${s}${u}`, `sentence ${s}${u}`));
+    if (l) parts.push(L(`긴 글 ${l}${u}`, `passage ${l}${u}`));
+    $('#best').textContent = parts.length ? L('이 기기 최고 기록: ', 'Best on this device: ') + parts.join(' · ') + L(' (정확도 90% 이상)', ' (90%+ accuracy)') : '';
   }
-  inp.addEventListener('compositionstart', () => { composing = true; });
-  inp.addEventListener('compositionend', () => { composing = false; paint(); stats(); check(); });
+  // 시간은 첫 자판을 누른 순간부터 (입력 이벤트보다 먼저 오는 keydown 기준)
+  const typingKey = e => !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Process' || e.key.length === 1 || e.keyCode === 229);
+  inp.addEventListener('keydown', e => {
+    if (typingKey(e)) { const now = performance.now(); if (!t0) t0 = now; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    // 한글을 조합하는 중에 Enter를 누르면 조합이 끝난 뒤에 줄을 넘김
+    if (e.isComposing || composing) { enterLater = true; return; }
+    if (inp.value.length >= text.length - 1) { tLast = performance.now(); lineDone(); }
+  });
+  inp.addEventListener('compositionstart', () => { composing = true; enterLater = false; });
+  inp.addEventListener('compositionend', () => {
+    composing = false; paint(); stats();
+    if (enterLater) { enterLater = false; setTimeout(() => { if (!composing && inp.value.length >= text.length - 1) { tLast = performance.now(); lineDone(); } }); return; }
+    check();
+  });
   inp.addEventListener('input', e => {
     composing = e.isComposing || composing;
-    if (!t0 && inp.value) t0 = performance.now();
+    // 줄 끝에서 친 띄어쓰기가 다음 줄 맨 앞에 들어가면 지움
+    if (!text.startsWith(' ') && /^\s/.test(inp.value)) inp.value = inp.value.replace(/^\s+/, '');
+    const now = performance.now();
+    if (!t0 && inp.value) t0 = now;   // keydown이 오지 않는 휴대폰 자판 대비
+    if (inp.value) tLast = now;
+    // 자동 완성·추천 단어로 한 번에 여러 글자가 들어오면 그 판은 기록에서 뺌
+    if (inp.value.length - prevLen > 2 && e.inputType !== 'deleteContentBackward') bulk = true;
+    prevLen = inp.value.length;
     paint(); stats(); check();
   });
-  function check() { if (!composing && inp.value.length >= text.length) finish(); }
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (inp.value.length >= text.length - 1) { composing = false; finish(); } }
-  });
+  function check() { if (!composing && inp.value.length >= text.length) lineDone(); }
   inp.addEventListener('paste', e => e.preventDefault());   // 붙여넣기로 기록 내기 방지
   src.addEventListener('click', () => inp.focus());
-  $('#skip').addEventListener('click', () => { newSentence(); inp.focus(); });
-  $('#reset').addEventListener('click', () => { session = []; out.hidden = true; $('#share').hidden = true; newSentence(); inp.focus(); });
-  newSentence(); showBest();
+  $('#skip').addEventListener('click', () => { acc = {keys: 0, ok: 0, chars: 0}; start(); inp.focus(); });
+  $('#reset').addEventListener('click', () => { session = []; acc = {keys: 0, ok: 0, chars: 0}; out.hidden = true; $('#share').hidden = true; start(); inp.focus(); });
+  start();
   if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
   setInterval(() => { if (t0 && document.activeElement === inp) stats(); }, 500);
 })();
