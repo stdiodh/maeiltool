@@ -517,7 +517,7 @@ def STATIC_PAGES(email):
 <h2>이런 내용을 적어 주시면 빨리 확인할 수 있습니다</h2>
 <ul><li>문제가 생긴 페이지 주소</li><li>넣은 값과 나온 결과, 기대한 결과</li><li>쓰신 기기와 브라우저 (예: 아이폰 사파리, 갤럭시 삼성 인터넷)</li></ul>
 <p>계산기에 넣은 개인 금액이나 파일은 보내지 않으셔도 됩니다. 개인정보 처리에 관한 내용은 <a href="/privacy/">개인정보처리방침</a>을 참고하세요.</p></div>"""
-    return [dict(path="/about/", alt="/en/about/", h1="매일툴 소개", title="매일툴 소개", desc="매일툴은 글자수 세기, D-day, 만 나이 같은 매일 쓰는 도구와 생활 돈 계산기, 파일 도구를 설치·가입 없이 무료로 제공하는 사이트입니다.", body=about),
+    return [dict(path="/about/", alt="/en/about/", h1="매일툴 소개", title="매일툴 소개", desc="매일툴은 글자수 세기, D-day, 만 나이 같은 매일 쓰는 도구와 생활 돈 계산기, 파일 도구, 두뇌 게임을 설치·가입 없이 무료로 제공하는 사이트입니다.", body=about),
             dict(path="/privacy/", alt="/en/privacy/", h1="개인정보처리방침", title="개인정보처리방침", desc="매일툴이 어떤 정보를 처리하는지, 입력값이 서버로 가는지, 광고 쿠키를 어떻게 쓰는지와 거부 방법을 안내합니다.", body=privacy),
             dict(path="/contact/", h1="문의하기", title="문의하기", desc="매일툴 문의, 계산 오류 제보, 새 도구 제안을 받는 이메일 주소입니다.", body=contact_body)]
 

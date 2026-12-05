@@ -237,13 +237,13 @@ def home(rates):
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
             '</div>' + tick + ad("top") +   # 도구 타일·오늘의 도전 사이가 아니라 목록이 다 끝난 뒤에 (잘못 누름 방지)
-            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 글자수 세기, 날짜 계산, 타이머처럼 매일 찾게 되는 도구와 돈 계산기, 파일 도구를 한곳에 모은 무료 사이트입니다. '
+            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 연봉 실수령액·대출 이자 같은 돈 계산기, 글자수 세기·D-day·타이머 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 두뇌 게임을 한곳에 모은 무료 사이트입니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
             '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')
-    return dict(path="/", h1="매일 쓰는 계산기와 도구", title=f"{SITE_NAME} – 글자수 세기·D-day·만 나이·실수령액 계산기 모음",
-                desc="글자수 세기, D-day, 만 나이, 주휴수당, 더치페이, 사다리타기, QR 코드, 타이머부터 연봉 실수령액·대출 이자 계산기까지. 설치·가입 없이 무료로 바로 씁니다.",
-                lead="자주 찾는 계산기와 도구를 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
-                og_big="매일 쓰는 계산기와 도구", og_small="글자수 · D-day · 만 나이 · 실수령액 · QR · 타이머", og_title=f"{SITE_NAME} – 매일 쓰는 계산기와 도구", alt="/en/")
+    return dict(path="/", h1="매일 쓰는 계산기·도구·게임", title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음",
+                desc="연봉 실수령액·대출 이자 계산기, 글자수 세기·D-day·만 나이 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 스도쿠·단어 찾기까지. 설치·가입 없이 무료로 바로 씁니다.",
+                lead="자주 찾는 계산기와 도구, 머리 식히는 게임을 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
+                og_big="매일 쓰는 계산기·도구·게임", og_small="실수령액 · 글자수 · D-day · PDF · QR · 스도쿠", og_title=f"{SITE_NAME} – 매일 쓰는 계산기·도구·게임", alt="/en/")
 
 # ---------- 공유 미리보기 이미지 ----------
 def og_images(pages):
@@ -358,7 +358,7 @@ def main():
         shutil.copy(f, DIST / f.name)
     shutil.copy(ROOT / "sw.js", DIST / "sw.js")
     (DIST / "manifest.webmanifest").write_text(json.dumps({
-        "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기와 도구", "lang": "ko",
+        "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기·도구·게임", "lang": "ko",
         "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
@@ -389,7 +389,7 @@ def main():
     rfc = lambda d: datetime.datetime.fromisoformat(d).strftime("%a, %d %b %Y 09:00:00 +0900")
     items = sorted([p for p in pages if p.get("app") and p.get("lang") != "en" and not p.get("noindex")], key=lambda p: lm(p["path"]), reverse=True)
     (DIST / "rss.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
-        f"<title>{esc(SITE_NAME)}</title><link>{SITE_URL}/</link><description>매일 쓰는 계산기와 도구</description><language>ko</language>"
+        f"<title>{esc(SITE_NAME)}</title><link>{SITE_URL}/</link><description>매일 쓰는 계산기·도구·게임</description><language>ko</language>"
         f"<lastBuildDate>{rfc(max(lm(p['path']) for p in items))}</lastBuildDate>" + "".join(
         f"<item><title>{esc(p['title'])}</title><link>{SITE_URL}{p['path']}</link><guid>{SITE_URL}{p['path']}</guid>"
         f"<description>{esc(p['desc'])}</description><pubDate>{rfc(lm(p['path']))}</pubDate></item>" for p in items) + "</channel></rss>\n")
