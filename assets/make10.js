@@ -27,7 +27,7 @@
   }
   addEventListener('resize', () => { if (!dragging) layout(); });
   // 오늘의 판: 모두 같은 판, 끝나면 '어디를 묶었는지'를 보내 서버가 점수를 다시 계산해 랭킹에 올림
-  let mode = 'daily', tok = '', moves = [], dev = '', myName = '';
+  let mode = 'daily', tok = '', dday = '', moves = [], dev = '', myName = '';
   try {
     dev = localStorage.getItem('maeiltool.dev') || '';
     if (!/^[0-9a-f]{16}$/.test(dev)) { dev = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', dev); }
@@ -198,14 +198,14 @@
 
   async function start() {
     const go = $('#mk-go');
-    moves = []; tok = '';
+    moves = []; tok = ''; dday = '';
     if (mode === 'daily') {
       go.disabled = true; go.textContent = L('판 받는 중…', 'Loading…');
       try {
         const r = await fetch('/api/daily', {method: 'POST', body: '{}'});
         const d = r.ok ? await r.json() : null;
         if (!d || !Array.isArray(d.board) || d.board.length !== ROWS * COLS) throw 0;
-        deal(d.board); tok = d.tok;
+        deal(d.board); tok = d.tok; dday = d.day;
       } catch (e) {
         toast(L('오늘의 판을 받지 못해 연습 판으로 합니다', "Couldn't load today's board. Playing practice instead"));
         mode = 'practice'; modeSeg.set('practice'); deal();
@@ -235,6 +235,7 @@
     if ((isBest && score) || why === 'clear') setTimeout(() => T.confetti(), 250);
     const pct = Math.round(score / (ROWS * COLS) * 100);
     $('#sub').textContent = L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
+    if (tok && moves.length) { const st = T.streakText(T.streak('make10', dday).n); if (st) $('#sub').textContent += ' · ' + st; }
     $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
     if (tok && moves.length) { if (myName) submit(myName); else askName(); }
     $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 다시 하기', "Replay today's board") : L('새 연습 판', 'New practice board');
@@ -289,7 +290,8 @@
       return li;
     }));
     $('#mk-rank-more').hidden = !!rankBox.dataset.all || d.top.length <= 10;
-    $('#mk-rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 최고 ${me.score}점`, `You: #${me.rank} · today's best ${me.score}`) : '';
+    $('#mk-rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 최고 ${me.score}점`, `You: #${me.rank} · today's best ${me.score}`) + T.rankMove('make10', d) : '';
+    T.rankStrip($('#mk-rank-y'), d, v => L(`${v}점`, `${v}`), 'make10');
     rankBox._d = d;
     if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
   }

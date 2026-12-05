@@ -87,7 +87,7 @@
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function render() {
     const D = {easy: L('쉬움', 'Easy'), normal: L('보통', 'Medium'), hard: L('어려움', 'Hard')};
-    T.rec([...Object.keys(D).map(k => [L(`${D[k]} 최고 기록`, `${D[k]} best`), store.best[k] ? fmt(store.best[k]) : '-']), [L('오늘의 퍼즐', "Today's puzzles"), L(`${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 완료`, `${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 solved`)]]);
+    T.rec([...Object.keys(D).map(k => [L(`${D[k]} 최고 기록`, `${D[k]} best`), store.best[k] ? fmt(store.best[k]) : '-']), [L('연속 참여', 'Streak'), (k => k.n ? L(`${k.n}일 (최고 ${k.best}일)`, `${k.n} days (best ${k.best})`) : '-')(T.streakOf('sudoku'))], [L('오늘의 퍼즐', "Today's puzzles"), L(`${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 완료`, `${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 solved`)]]);
     const sv = g.v[sel], sr = sel / 9 | 0, sc = sel % 9, sb = (sr - sr % 3) * 9 + sc - sc % 3;
     cells.forEach((b, i) => {
       const r = i / 9 | 0, c = i % 9, v = g.v[i], given = !!g.q[i];
@@ -136,6 +136,7 @@
     g.done = true; persist(); setTimeout(() => T.confetti(), 150);
     const b = store.best[g.diff], isBest = !b || g.t < b;
     if (isBest) { store.best[g.diff] = Math.floor(g.t); persist(); }
+    if (!g.key.startsWith('p-')) T.streak('sudoku', g.key.slice(0, 8));
     showDone(isBest); render(); submit();
     if (!calm) gridEl.classList.add('win');
     setTimeout(() => $('#sd-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
@@ -143,7 +144,8 @@
   function showDone(isBest) {
     $('#sd-k').textContent = g.key.startsWith('p-') ? L('연습 퍼즐 완성!', 'Puzzle solved!') : L('오늘의 스도쿠 완성!', "Today's sudoku solved!");
     $('#sd-big').textContent = fmt(g.t);
-    $('#sd-sub').textContent = L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '');
+    $('#sd-sub').textContent = L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '')
+      + (!g.key.startsWith('p-') && T.streakText(T.streakOf('sudoku').n) ? ' · ' + T.streakText(T.streakOf('sudoku').n) : '');
     $('#sd-out').hidden = false;
   }
   // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
@@ -215,7 +217,7 @@
   // ---- 오늘의 스도쿠 랭킹: 시작하기를 누를 때 서버에서 시작 표를 받고, 다 풀면 답과 걸린 시간을 보냄 ----
   const isDaily = () => g && !g.key.startsWith('p-');
   const rank = T.rankBoard('sd', {
-    g: () => 'sudoku-' + diff, fmt: v => fmt(v),
+    g: () => 'sudoku-' + diff, fmt: v => fmt(v), streak: 'sudoku',
     title: d => L(`오늘의 랭킹 · ${NAME[diff]}${d ? ` (${d})` : ''}`, `Today's ranking · ${NAME[diff]}${d ? ` (${d})` : ''}`),
     empty: () => L('아직 아무도 없습니다. 오늘의 퍼즐을 풀면 1위로 올라갑니다', "No times yet. Solve today's puzzle to take #1"),
     onName: () => { if (isDaily() && g.done && g.pend) submit(); else rank.load(); }});

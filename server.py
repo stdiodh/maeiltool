@@ -267,7 +267,9 @@ def ranking(g, day, dev=None):
             if row:
                 ahead = c.execute(f"SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score{'<' if asc else '>'}? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
                 me = {"rank": ahead + 1, "score": row[0], "name": row[2]}
-    return {"day": day, "top": [{"n": n, "s": s} for n, s in top], "total": total, "me": me}
+        prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
+        y = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 1", (g, prev)).fetchone()
+    return {"day": day, "top": [{"n": n, "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": y[0], "s": y[1]} if y else None}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 

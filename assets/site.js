@@ -64,6 +64,36 @@
   // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
   W.dev = () => { let d = ''; try { d = localStorage.getItem('maeiltool.dev') || ''; if (!/^[0-9a-f]{16}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', d); } } catch (e) {} return d; };
   W.nick = () => { try { return localStorage.getItem('maeiltool.name') || ''; } catch (e) { return ''; } };
+  // 연속 참여: 오늘의 판을 하루라도 거르지 않고 한 날 수 (이 기기에만 저장)
+  const SK = 'maeiltool.streak', dnum = d => Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 864e5;
+  const sRead = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } };
+  W.kday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');   // 한국 시간 날짜
+  W.streakOf = name => { const r = sRead()[name]; if (!r || !/^\d{8}$/.test(r.last)) return {n: 0, best: 0}; const gap = dnum(W.kday()) - dnum(r.last); return {n: gap <= 1 ? r.n : 0, best: r.best || r.n, today: gap === 0}; };
+  W.streak = (name, day) => {
+    if (!/^\d{8}$/.test(day || '')) return W.streakOf(name);
+    const all = sRead(), r = all[name] || {last: '', n: 0, best: 0};
+    if (r.last !== day) { r.n = /^\d{8}$/.test(r.last) && dnum(day) - dnum(r.last) === 1 ? r.n + 1 : 1; r.last = day; r.best = Math.max(r.best || 0, r.n); }
+    all[name] = r; try { localStorage.setItem(SK, JSON.stringify(all)); } catch (e) {}
+    return {n: r.n, best: r.best, today: true};
+  };
+  W.streakText = n => n >= 2 ? W.L(`🔥 ${n}일 연속`, `🔥 ${n}-day streak`) : '';
+  // 랭킹 위 한 줄: 어제 1등과 내 연속 참여. 내 순위가 지난번에 본 것보다 오르내렸으면 화살표로 알려 줌
+  W.rankStrip = (el, d, fmt, sname) => {
+    if (!el) return;
+    const bits = [];
+    if (d.yday) bits.push(W.L(`어제 1등 ${d.yday.n} · ${fmt(d.yday.s)}`, `Yesterday's #1: ${d.yday.n} · ${fmt(d.yday.s)}`));
+    const k = W.streakOf(sname);   // 아직 오늘 안 했으면 '오늘 하면 n일째'로 이어 가기를 권함
+    if (k.n && !k.today) bits.push(W.L(`🔥 오늘 하면 ${k.n + 1}일 연속`, `🔥 Play today for a ${k.n + 1}-day streak`));
+    else if (k.n >= 2) bits.push(W.streakText(k.n));
+    el.textContent = bits.join('  ·  '); el.hidden = !bits.length;
+  };
+  W.rankMove = (g, d) => {   // 같은 날 지난번에 본 내 순위와 비교: '↑2' 같은 글자, 처음이면 ''
+    if (!d || !d.me) return '';
+    let all = {}; try { all = JSON.parse(localStorage.getItem('maeiltool.rk')) || {}; } catch (e) {}
+    const was = all[g] && all[g].day === d.day ? all[g].rank : 0;
+    all[g] = {day: d.day, rank: d.me.rank}; try { localStorage.setItem('maeiltool.rk', JSON.stringify(all)); } catch (e) {}
+    return !was || was === d.me.rank ? '' : was > d.me.rank ? W.L(` (${was - d.me.rank}계단 올라감 ↑)`, ` (up ${was - d.me.rank} ↑)`) : W.L(` (${d.me.rank - was}계단 내려감 ↓)`, ` (down ${d.me.rank - was} ↓)`);
+  };
   W.rankBoard = (p, o) => {
     const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
     let data = null, all = false;
@@ -82,7 +112,8 @@
         return li;
       }));
       $('rank-more').hidden = all || d.top.length <= 10;
-      $('rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 기록 ${o.fmt(me.score)}`, `You: #${me.rank} · today ${o.fmt(me.score)}`) : '';
+      $('rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 기록 ${o.fmt(me.score)}`, `You: #${me.rank} · today ${o.fmt(me.score)}`) + W.rankMove(o.g(), d) : '';
+      W.rankStrip($('rank-y'), d, o.fmt, o.streak || o.g());
     };
     const load = () => fetch(`/api/rank?g=${o.g()}&d=${W.dev()}`).then(r => r.ok ? r.json() : null).then(d => d ? show(d) : 0)
       .catch(() => { $('rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); });

@@ -5,7 +5,7 @@ from content import seg
 def _rank_board(t, p="mk"):
     """10 만들기: 오늘의 랭킹과 내 닉네임 (넓은 화면에서는 판 왼쪽, 휴대폰에서는 판 아래)"""
     return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
-            f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><ol id="{p}-rank-list"></ol>'
+            f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><p class="gb-strip" id="{p}-rank-y" hidden></p><ol id="{p}-rank-list"></ol>'
             f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
             f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="{p}-nick"></b>'
             f'<button type="button" class="btn ghost" id="{p}-rename"></button></div><p class="gb-me" id="{p}-rank-me"></p>'
