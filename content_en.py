@@ -421,6 +421,9 @@ from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN
 from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
 EN_TYPING["board"] = _rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
 from game import _EN_YR
+EN_REACTION["board"] = _rank_board(dict(rankh="Today's reaction ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "rx")
+EN_REACTION["content"] += ("<h2>Daily ranking</h2><p>After all 5 rounds your average goes on today's ranking, and only your fastest average of the day is kept. The server checks that every round is between 100 and 1500 ms "
+                           "and that enough real time passed for the waits and reactions, which filters out impossible results. Screen and touch delay differ between devices, so the same person may score a little differently on a phone and a computer.</p>" + _EN_YR)
 EN_TYPING["content"] += "<h2>Yearly best</h2>" + _EN_YR
 from icons import svg, hue, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,

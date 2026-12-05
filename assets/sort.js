@@ -123,16 +123,60 @@
     save.cur = done ? null : {lv: save.level, t: tubes, m: moves, x: extra, log: flog}; persist();
   }
   // 쓸모 있는 수(색을 옮기거나 다른 병에 쌓는 수)가 하나도 없으면 되돌리기·빈 병을 권함
+  // 풀 수 있는지 끝까지 찾아봄: 'yes' 풀림, 'no' 모든 수를 다 봐도 안 풀림(막힌 판), '?' 너무 커서 다 못 봄
+  function search(T0, limit = 60000) {
+    const seen = new Set(); let nodes = 0, cut = false;
+    const key = T_ => T_.map(t => t.join(',')).sort().join('|');
+    const dfs = T_ => {
+      if (T_.every(solvedTube)) return true;
+      if (++nodes > limit) { cut = true; return false; }
+      const k = key(T_); if (seen.has(k)) return false; seen.add(k);
+      for (let a = 0; a < T_.length; a++) {
+        if (!T_[a].length || solvedTube(T_[a])) continue;
+        const r = run(T_[a]);
+        for (let b = 0; b < T_.length; b++) {
+          if (!can(T_, a, b) || (!T_[b].length && r === T_[a].length)) continue;
+          const n = Math.min(r, CAP - T_[b].length), nx = T_.map(t => t.slice());
+          nx[b].push(...nx[a].splice(nx[a].length - n, n));
+          if (dfs(nx)) return true;
+          if (cut) return false;
+        }
+      }
+      return false;
+    };
+    return dfs(T0.map(t => t.slice())) ? 'yes' : cut ? '?' : 'no';
+  }
+  // 옮길 때마다 '이대로 더 풀 수 있는지' 확인. 막혔으면 그 자리에서 알려 주고, 빈 병을 놓거나 풀 수 있던 곳으로 한 번에 돌아가게 함
+  let deadEl = null, checkId = 0;
+  function banner(msg, label, act) {
+    if (!deadEl) { deadEl = document.createElement('div'); deadEl.className = 'st-dead'; deadEl.setAttribute('role', 'status'); $('#st-reset').closest('.g-tools').after(deadEl); }
+    if (!msg) { deadEl.hidden = true; return; }
+    const b = Object.assign(document.createElement('button'), {type: 'button', className: 'btn', textContent: label});
+    b.addEventListener('click', act);
+    deadEl.replaceChildren(Object.assign(document.createElement('p'), {textContent: msg}), b); deadEl.hidden = false;
+    live.textContent = msg;
+  }
+  function rewind(k) {
+    for (let x = 0; x < k && hist.length; x++) { tubes = hist.pop(); moves++; lg('Z'); }
+    sel = -1; render(); keep(); stuckCheck();
+    toast(L(`${k}수 전으로 돌아갔습니다`, `Went back ${k} move${k > 1 ? 's' : ''}`));
+  }
   function stuckCheck() {
-    const useful = (a, b) => can(tubes, a, b) && !(!tubes[b].length && run(tubes[a]) === tubes[a].length);
-    let any = false;
-    for (let a = 0; a < tubes.length && !any; a++) for (let b = 0; b < tubes.length; b++) if (useful(a, b)) { any = true; break; }
-    const ex = $('#st-extra'), un = $('#st-undo');
-    ex.classList.toggle('pulse', !any && !extra); un.classList.toggle('pulse', !any && extra && hist.length > 0);
-    if (any || done) return;
-    const m = !extra ? L('더 옮길 곳이 없습니다. 빈 병 추가나 되돌리기를 써 보세요', 'No useful moves left. Try Add tube or Undo')
-                     : L('더 옮길 곳이 없습니다. 되돌리기나 처음부터를 써 보세요', 'No useful moves left. Try Undo or Restart');
-    live.textContent = m; toast(m);
+    banner(null); $('#st-extra').classList.remove('pulse');
+    if (done) return;
+    const id = ++checkId;
+    setTimeout(() => {
+      if (id !== checkId || done || search(tubes) !== 'no') return;
+      const cost = daily() ? L(' (오늘의 판에서는 되돌린 수만큼 옮긴 횟수에 더해집니다)', ' (on the daily board each step back counts as a move)') : '';
+      if (!extra && search(tubes.concat([[]])) === 'yes') {
+        $('#st-extra').classList.add('pulse');
+        return banner(L('이대로는 더 풀 수 없습니다. 빈 병을 하나 더 놓으면 풀 수 있습니다', "This can't be solved as it is, but one more empty tube will do it"), L('빈 병 놓기', 'Add a tube'), () => $('#st-extra').click());
+      }
+      let k = 0;
+      for (let x = hist.length - 1; x >= 0; x--) { const h = hist[x]; if (search(h) !== 'no') { k = hist.length - x; break; } }
+      if (k) banner(L(`이대로는 더 풀 수 없습니다. ${k}수 전으로 돌아가면 다시 풀 수 있습니다`, `This can't be solved from here. Going back ${k} move${k > 1 ? 's' : ''} makes it solvable again`) + cost, L(`${k}수 전으로 돌아가기`, `Go back ${k}`), () => rewind(k));
+      else banner(L('이대로는 더 풀 수 없습니다. 처음부터 다시 해 보세요', "This can't be solved from here. Try restarting"), L('처음부터', 'Restart'), () => $('#st-reset').click());
+    }, 60);
   }
 
   function tap(i) {

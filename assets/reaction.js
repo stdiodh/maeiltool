@@ -45,11 +45,12 @@
     $('#lines').replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: k}), Object.assign(document.createElement('b'), {textContent: v})); return d; }));
     $('#again').hidden = $('#share').hidden = false;
     if (avg >= 80 && avg <= 2000) sign(avg);
+    if (tok) { pend = {tok, times: times.slice()}; tok = ''; submit(); }
     showBest();
   }
   function press() {
     if (performance.now() < lockUntil) return;
-    if (state === 'idle' || state === 'done') { if (state === 'done') { times = []; paintDots(); out.hidden = true; } arm(); }
+    if (state === 'idle' || state === 'done') { if (state === 'done') { times = []; paintDots(); out.hidden = true; } getTok(); arm(); }
     else if (state === 'wait') { clearTimeout(timer); set('early', L('너무 빨랐습니다', 'Too soon!'), L('눌러서 이 판 다시 하기', 'Tap to retry this round')); }
     else if (state === 'early') arm();
     else if (state === 'go') {
@@ -74,6 +75,27 @@
     T.share(L(`반응속도 평균 ${avg}ms 나왔어요. 저를 이길 수 있나요?`, `My reaction time is ${avg}ms. Can you beat me?`));
   });
   showBest();
+  // ---- 오늘의 랭킹: 첫 판을 시작할 때 시작 표를 받고, 5판을 마치면 판마다의 ms를 보냄 (평균은 서버가 계산) ----
+  let tok = '', pend = null;
+  const getTok = () => { tok = ''; fetch('/api/rx', {method: 'POST', body: '{}'}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.tok) tok = d.tok; }).catch(() => {}); };
+  const rank = T.rankBoard('rx', {g: () => 'reaction', fmt: v => `${v}ms`, streak: 'reaction',
+    title: d => L(`오늘의 반응속도 랭킹${d ? ` (${d})` : ''}`, `Today's reaction ranking${d ? ` (${d})` : ''}`),
+    empty: () => L('아직 아무도 없습니다. 5번을 다 재면 1위로 올라갑니다', 'No times yet. Finish all 5 rounds to take #1'),
+    onName: () => pend ? submit() : rank.load()});
+  rank.load();
+  async function submit() {
+    if (!pend) return;
+    const name = T.nick();
+    if (!name) { rank.openNick(); toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
+    try {
+      const r = await fetch('/api/rx', {method: 'POST', body: JSON.stringify({...pend, name, d: T.dev()})});
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.top) { pend = null; rank.show(d); T.streak('reaction', d.day); if (d.me) toast(L(`오늘의 랭킹 ${d.me.rank}위입니다`, `You're #${d.me.rank} today`)); }
+      else if (r.status === 400 && d.e === 'name') rank.openNick(T.nameErr(d.why));
+      else if (r.status === 400 || d.old) pend = null;
+      else throw 0;
+    } catch (e) { toast(L('랭킹에 올리지 못했습니다. 닉네임 저장을 다시 누르면 다시 올립니다', "Couldn't submit. Save your name again to retry")); }
+  }
   // 결과 이미지: 5번 평균과 등급
   $('#card').addEventListener('click', () => { const avg = parseInt($('#big').textContent);
     T.card({icon: 'reaction', color: '#B91C1C', file: 'reaction', title: L('반응속도 테스트', 'Reaction time test'), when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()),

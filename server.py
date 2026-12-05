@@ -323,6 +323,16 @@ def pl_moves(moves):
     # 한 수에 몇 글자인지 게임마다 다르므로, 시간 검사에 쓸 대략의 수 개수
     return len(re.findall(r"[a-l]{2}|[0-2][0-7][0-7]|[A-Za-z]", moves))
 
+# ---- 반응속도 오늘의 랭킹: 시작 표를 받은 뒤 5판의 ms를 보내면 서버가 평균을 계산 ----
+RX_MIN, RX_MAX = 100, 1500   # 한 판에 받는 범위 (100ms 미만은 신호를 보기 전에 누른 것으로 봄)
+
+def rx_check(times, elapsed):
+    """5판이 모두 사람이 낼 수 있는 범위이고, 시작 뒤 흐른 시간이 (판마다 최소 1초 기다림 + 반응 시간)보다 길어야 평균을 돌려줌"""
+    if not isinstance(times, list) or len(times) != 5 or not all(type(x) is int and RX_MIN <= x <= RX_MAX for x in times): return None
+    if elapsed + 2 < 5 * 1.0 + sum(times) / 1000: return None
+    if len(set(times)) == 1: return None   # 다섯 판이 모두 같은 ms는 사람이 내기 어려움
+    return round(sum(times) / 5)
+
 def ty_lines(lang, day):
     # 날짜와 비밀 키로 고른 오늘의 글 (언어마다 하나, 모두에게 같음)
     pool = typing_texts.POOL[lang]
@@ -330,7 +340,7 @@ def ty_lines(lang, day):
 
 def save_score(g, day, dev, name, score, now):
     """기기당 하루 한 줄: 더 좋은 기록일 때만 바꾸고, 이름은 늘 새 것으로. 하루 상한을 넘으면 꼴찌보다 좋은 기록만 받음"""
-    asc = g.startswith("sudoku") or g == "sort"
+    asc = is_asc(g)
     better = (lambda a, b: a < b) if asc else (lambda a, b: a > b)
     GAMES_DB.parent.mkdir(exist_ok=True)
     with _db_lock, db() as c:
@@ -349,10 +359,33 @@ def save_score(g, day, dev, name, score, now):
             c.execute("INSERT OR REPLACE INTO yearly VALUES (?,?,?,?,?,?)", (g, day[:4], dev, name, score, int(now * 1000)))
         else:
             c.execute("UPDATE yearly SET name=? WHERE g=? AND year=? AND dev=?", (name, g, day[:4], dev))
+    _dist_cache.pop((g, day), None)
     return ranking(g, day, dev)
 
+def is_asc(g):
+    # 스도쿠는 시간, 색 정렬은 옮긴 횟수, 반응속도는 ms가 적을수록 위
+    return g.startswith("sudoku") or g in ("sort", "reaction")
+
+_dist_cache = {}
+def score_dist(c, g, day):
+    """오늘 기록이 어떻게 퍼져 있는지: 아래위 2%를 뺀 범위를 8칸으로 나눈 사람 수. 5명 미만이면 None. 1분 동안 재사용"""
+    k, now = (g, day), time.time()
+    hit = _dist_cache.get(k)
+    if hit and now - hit[0] < 60: return hit[1]
+    v = sorted(r[0] for r in c.execute("SELECT score FROM scores WHERE g=? AND day=?", (g, day)))
+    out = None
+    if len(v) >= 5:
+        lo, hi = v[int(len(v) * 0.02)], v[min(len(v) - 1, int(len(v) * 0.98))]
+        if hi <= lo: hi = lo + 1
+        n = [0] * 8
+        for x in v: n[min(7, max(0, int((x - lo) / (hi - lo) * 8)))] += 1
+        out = {"lo": lo, "hi": hi, "n": n}
+    if len(_dist_cache) > 500: _dist_cache.clear()
+    _dist_cache[k] = (now, out)
+    return out
+
 def ranking(g, day, dev=None):
-    asc = g.startswith("sudoku") or g == "sort"   # 스도쿠는 시간, 색 정렬은 옮긴 횟수가 적을수록 위
+    asc = is_asc(g)
     with _db_lock, db() as c:
         top = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 50", (g, day)).fetchall()
         total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
@@ -362,6 +395,7 @@ def ranking(g, day, dev=None):
             if row:
                 ahead = c.execute(f"SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score{'<' if asc else '>'}? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
                 me = {"rank": ahead + 1, "score": row[0], "name": namefilter.shown(row[2])}
+        dist = score_dist(c, g, day)
         prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
         y = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 1", (g, prev)).fetchone()
         # 올해 최고 기록. 색 정렬은 판이 사람마다 다른 자유 플레이에서 가장 높이 깬 단계 (확인된 것만)
@@ -377,7 +411,7 @@ def ranking(g, day, dev=None):
     # 지금 기준(운영자가 나중에 막은 말 포함)에 걸리는 예전 이름은 '숨긴 이름'으로 보여 줌
     sh = namefilter.shown
     return {"day": day, "top": [{"n": sh(n), "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
-            "year": {"y": yr, "top": [{"n": sh(n), "s": s} for n, s in ytop], "me": yme, "lv": g == "sort"}}
+            "year": {"y": yr, "top": [{"n": sh(n), "s": s} for n, s in ytop], "me": yme, "lv": g == "sort"}, "dist": dist, "asc": asc}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 
@@ -462,7 +496,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
-            if g not in ("make10", "typing-ko", "typing-en", *PL_GAMES) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            if g not in ("make10", "typing-ko", "typing-en", "reaction", *PL_GAMES) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
             return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
@@ -517,6 +551,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(200, {"day": day, "board": m10_board(day), "tok": start_token("make10", day)})
         if path == "/api/ty" and "tok" not in d: return self.typing_post(d, time.time())   # 글·시작 표 받기는 횟수 제한 없이
         if path == "/api/pl" and "tok" not in d and d.get("g") != "stage": return self.play_post(d, time.time())
+        if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -542,6 +577,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.typing_post(d, now)
         if path == "/api/pl":
             return self.play_post(d, now)
+        if path == "/api/rx":
+            st, dev = read_start("reaction", d.get("tok")), d.get("d")
+            if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+            day, t0 = st
+            avg = rx_check(d.get("times"), now - t0)
+            if avg is None or now - t0 > 3600: return self.send_json(400, {"e": "bad"})
+            name, why = namefilter.check(d.get("name"))
+            if not name: return self.send_json(400, {"e": "name", "why": why})
+            if day != kst_day(): return self.send_json(200, {"old": True})
+            return self.send_json(200, save_score("reaction", day, dev, name, avg, now) | {"avg": avg})
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -645,7 +690,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

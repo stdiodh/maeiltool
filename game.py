@@ -7,6 +7,7 @@ def _rank_board(t, p="mk"):
     return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
             f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><p class="gb-strip" id="{p}-rank-y" hidden></p><ol id="{p}-rank-list"></ol>'
             f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
+            f'<div class="gb-dist" id="{p}-dist" hidden></div>'   # 오늘 기록 분포와 내 위치
             # 올해 최고 기록 (기기마다 올해 가장 좋은 기록 하나, 1월 1일에 새로 시작)
             f'<div class="gb-year" id="{p}-yr" hidden><h3 id="{p}-yr-h"></h3><ol id="{p}-yr-list"></ol><p class="gb-sub" id="{p}-yr-me"></p>'
             f'<p class="gb-note">{"Yearly records reset on January 1 (KST)." if t["save"] == "Save" else "올해 기록은 1월 1일에 새로 시작합니다."}</p></div>'
@@ -415,7 +416,7 @@ GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]
 
 # 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 play.py·content_en.py
-from play import TYPING
+from play import TYPING, REACTION
 TYPING["board"] = _rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")
 
 # 오늘의 판·올해 기록 안내 (블록 채우기·숫자 합치기·색 정렬)
@@ -445,3 +446,15 @@ SUDOKU["content"] += ("<h2>오늘의 퍼즐 랭킹 규칙</h2><p>2026년 12월 6
 EN_SUDOKU["content"] += ("<h2>Daily ranking rules</h2><p>From the December 6, 2026 puzzle, the <b>daily puzzle</b> shows no red mistake marks and has no hints, "
                          "so nobody can find answers by trying numbers, and the ranking compares solving time fairly. If the grid is full but something is off, we tell you. "
                          "<b>Practice puzzles</b> keep mistake marks and hints.</p>")
+
+# 반응속도 테스트: 오늘의 랭킹 (5판 평균, 빠를수록 위)
+REACTION["board"] = _rank_board(dict(rankh="오늘의 반응속도 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "rx")
+REACTION["content"] += ("<h2>오늘의 랭킹</h2><p>5번을 다 재면 평균이 오늘의 랭킹에 올라가고, 하루 동안 가장 빠른 평균만 남습니다. 서버는 다섯 판이 모두 100~1500ms 안인지, "
+                        "시작한 뒤 실제로 흐른 시간이 기다림과 반응 시간을 더한 것보다 긴지를 확인해 사람이 낼 수 없는 기록을 거릅니다. 다만 화면과 터치의 지연은 기기마다 달라 "
+                        "같은 사람도 휴대폰과 컴퓨터에서 기록이 조금 다를 수 있습니다.</p>" + _YR)
+
+SORT["content"] += ("<h2>막히지 않게 도와 드립니다</h2><p>모든 판은 처음에 풀리는 것을 확인하고 냅니다. 그래도 옮기다 보면 더는 풀 수 없는 상태가 될 수 있어서, "
+                    "한 번 옮길 때마다 컴퓨터가 끝까지 풀어 봅니다. 막히면 바로 알려 드리고, 빈 병 하나로 풀리면 <b>빈 병 놓기</b>를, 아니면 <b>풀 수 있던 곳으로 돌아가기</b>를 한 번에 누를 수 있습니다. "
+                    "오늘의 판에서는 돌아간 수만큼 옮긴 횟수에 더해집니다.</p>")
+EN_SORT["content"] += ("<h2>No dead ends</h2><p>Every board is checked to be solvable before you get it. After each move the game also checks whether it can still be solved. "
+                       "If not, it tells you right away and offers one tap: <b>Add a tube</b> when one more tube fixes it, or <b>Go back</b> to the last solvable position. On the daily board each step back counts as a move.</p>")
