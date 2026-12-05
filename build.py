@@ -90,7 +90,7 @@ def layout(p):
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD" if en else "KRW"}})
     if p["path"] in ("/", "/en/"):   # 검색 결과에 사이트 이름을 정확히 보여 주도록 (홈은 빵부스러기 대신)
         ld = []
-        ld.append({"@context": "https://schema.org", "@type": "WebSite", "name": name, "alternateName": [SITE_NAME_EN if not en else SITE_NAME, "maeiltool"],
+        ld.append({"@context": "https://schema.org", "@type": "WebSite", "name": name, "alternateName": [SITE_NAME_EN if not en else SITE_NAME, "maeiltool", "메일툴"],
                    "url": SITE_URL + p["path"], "inLanguage": "en" if en else "ko"})
         ld.append({"@context": "https://schema.org", "@type": "Organization", "name": SITE_NAME, "alternateName": SITE_NAME_EN, "url": SITE_URL + "/",
                    "logo": SITE_URL + "/icon-512.png", "email": CONTACT_EMAIL})
