@@ -359,7 +359,16 @@
     u.searchParams.set('utm_source', where); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', camp());
     return u.toString();
   };
+  // 오늘의 판 결과 글에 한 줄을 더함: 몇 번째 날인지와 오늘의 도전 3개 중 끝낸 것 (🟩 끝냄, ⬜ 아직). 글로 붙여 넣어도 한눈에 보임
+  W.shareTag = text => {
+    if (!text || !document.querySelector('.page.gp') || !/오늘의|today/i.test(text)) return text;
+    const n = Math.round(dnum(W.kday()) - dnum('20261204')) + 1, box = document.querySelector('.dc');
+    const picks = box ? W.$$('li:not([hidden]) a', box) : [];
+    if (!picks.length) return text + '\n' + W.L(`매일툴 #${n}`, `MaeilTool daily #${n}`);
+    return text + '\n' + `매일툴 오늘의 도전 #${n} ` + picks.map(a => a.classList.contains('done') ? '🟩' : '⬜').join('');
+  };
   W.share = async (text) => {
+    text = W.shareTag(text);
     const data = {title: document.title, text: text || '', url: W.shareUrl('native')};
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const link = W.shareUrl('copy'), all = text ? text + '\n' + link : link;   // 공유 창이 없으면 결과 글과 링크를 함께 복사

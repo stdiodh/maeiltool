@@ -279,7 +279,8 @@
   if (store.daily && store.daily.done && store.daily.pend && T.nick()) submit();
   $('#mt-share').addEventListener('click', () => {
     const daily = mode === 'daily', s = daily && store.daily && store.daily.ranked && store.today ? store.today.s : -1;
-    ch.share(L(`짝 맞추기 ${g.n}장을 ${g.moves}번 만에 ${fmt(g.t)}에 끝냈어요!`, `I cleared ${g.n} cards in ${g.moves} tries, ${fmt(g.t)}!`), s);
+    ch.share(daily ? L(`오늘의 짝 맞추기를 ${g.moves}번 만에 ${fmt(g.t)}에 끝냈어요!`, `I cleared today's Memory Match in ${g.moves} tries, ${fmt(g.t)}!`)
+      : L(`짝 맞추기 ${g.n}장을 ${g.moves}번 만에 ${fmt(g.t)}에 끝냈어요!`, `I cleared ${g.n} cards in ${g.moves} tries, ${fmt(g.t)}!`), s);
   });
   $('#mt-card').addEventListener('click', () => {
     const daily = mode === 'daily', d = rank.get(), me = daily && d && d.me, st = daily ? T.streakText(T.streakOf('match').n) : '';
