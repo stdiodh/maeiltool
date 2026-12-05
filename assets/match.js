@@ -115,12 +115,14 @@
       try {
         if (g.tok && !g.blank) {   // 이어서: 서버에 남은 판 상태를 받아 맞춘 카드를 다시 보여 줌
           const s = await api({tok: g.tok});
+          if (mode !== 'daily') return;   // 기다리는 사이 자유 플레이로 바꿨으면 그만둠
           if (s.gone) { toast(L('판이 오래되어 새 랭킹 판을 시작합니다', 'That game expired. Starting a new ranked game')); g.blank = true; }
           else { g.got = {}; g.face = {}; Object.entries(s.got).forEach(([k, f]) => { g.got[k] = f; g.face[k] = f; }); g.moves = s.moves; shown = s.open !== null ? [s.open] : []; if (s.open !== null) g.face[s.open] = s.of; }
         }
         if (g.blank || !g.tok) {
           const r = await fetch('/api/pz', {method: 'POST', body: JSON.stringify({g: 'match'})});
           const d = r.ok ? await r.json() : null;
+          if (mode !== 'daily') return;
           if (!d || !d.tok) throw 0;
           g = store.daily = fresh(DAILY_N, {day: d.day, tok: d.tok});
           build();
@@ -141,7 +143,7 @@
     if (shown.length === 2) { clearTimeout(hideT); hideNow(); }   // 틀린 두 장이 보이는 중에 다른 카드를 누르면 바로 덮고 넘어감
     if (shown.includes(i)) return;
     busy = true;
-    let res;
+    let res; const was = g;
     try {
       if (mode === 'daily') res = await api({tok: g.tok, i});
       else {
@@ -150,6 +152,7 @@
         else { const a = shown[0], hit = g.all[a] === f; g.moves++; res = {f, m: +hit, moves: g.moves}; }
       }
     } catch (e) { busy = false; toast(L('연결이 잠시 끊겼습니다. 다시 눌러 주세요', 'Connection hiccup. Please tap again')); return; }
+    if (g !== was) return;   // 답을 기다리는 사이 크기·모드를 바꿨으면 예전 판의 답은 버림
     busy = false;
     if (res.gone || res.e) { toast(L('판이 오래되어 새 랭킹 판을 시작합니다', 'That game expired. Starting a new ranked game')); g.blank = true; g.tok = null; running = false; show(); return; }
     g.face[i] = res.f; shown.push(i);
