@@ -9,7 +9,7 @@
   let store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   store.games = store.games || {}; store.best = store.best || {};
-  let diff = store.diff || 'easy', g = null, sel = 40, memo = false, hist = [], tick = 0, last = 0, running = false;
+  let ch = null, diff = store.diff || 'easy', g = null, sel = 40, memo = false, hist = [], tick = 0, last = 0, running = false;
   // 시작하기를 눌러야 시간이 흐름. 이어서 풀 판이면 '이어서 풀기'
   const coverEl = $('#sd-cover');
   function cover() {
@@ -136,7 +136,7 @@
     g.done = true; persist(); setTimeout(() => T.confetti(), 150);
     const b = store.best[g.diff], isBest = !b || g.t < b;
     if (isBest) { store.best[g.diff] = Math.floor(g.t); persist(); }
-    if (!g.key.startsWith('p-')) T.streak('sudoku', g.key.slice(0, 8));
+    if (!g.key.startsWith('p-')) { T.streak('sudoku', g.key.slice(0, 8)); if (ch) ch.sign(Math.floor(g.t)); }
     showDone(isBest); render(); submit();
     if (!calm) gridEl.classList.add('win');
     setTimeout(() => $('#sd-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
@@ -145,7 +145,8 @@
     $('#sd-k').textContent = g.key.startsWith('p-') ? L('연습 퍼즐 완성!', 'Puzzle solved!') : L('오늘의 스도쿠 완성!', "Today's sudoku solved!");
     $('#sd-big').textContent = fmt(g.t);
     $('#sd-sub').textContent = L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '')
-      + (!g.key.startsWith('p-') && T.streakText(T.streakOf('sudoku').n) ? ' · ' + T.streakText(T.streakOf('sudoku').n) : '');
+      + (!g.key.startsWith('p-') && T.streakText(T.streakOf('sudoku').n) ? ' · ' + T.streakText(T.streakOf('sudoku').n) : '')
+      + (!g.key.startsWith('p-') && ch && ch.vs(Math.floor(g.t)) ? ' · ' + ch.vs(Math.floor(g.t)) : '');
     $('#sd-out').hidden = false;
   }
   // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
@@ -202,7 +203,7 @@
     Object.assign(g, {v: g.q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3, tok: undefined, pend: false});
     hist = []; gridEl.classList.remove('win'); $('#sd-out').hidden = true; cover(); render(); persist();
   });
-  $('#sd-share').addEventListener('click', () => T.share(L(`오늘의 스도쿠(${({easy: '쉬움', normal: '보통', hard: '어려움'})[g.diff]})를 ${fmt(g.t)}에 풀었어요!`, `I solved today's ${g.diff} sudoku in ${fmt(g.t)}!`)));
+  $('#sd-share').addEventListener('click', () => ch.share(L(`오늘의 스도쿠(${({easy: '쉬움', normal: '보통', hard: '어려움'})[g.diff]})를 ${fmt(g.t)}에 풀었어요!`, `I solved today's ${g.diff} sudoku in ${fmt(g.t)}!`), isDaily() ? Math.floor(g.t) : -1));
 
   // 시간: 화면을 보고 있을 때만 흐름
   setInterval(() => {
@@ -240,6 +241,10 @@
       else throw 0;
     } catch (e) { g.pend = true; persist(); }
   }
+  // 친구 도전장: 친구 링크로 오면 친구 시간을 먼저 보여 주고, 아직 손대지 않았으면 친구와 같은 난이도의 오늘 퍼즐로 맞춤
+  ch = T.challenge({kind: () => 'sudoku-' + diff, fmt, low: true, box: $('#sd-vs'),
+    banner: (v, k) => L(`친구가 오늘의 스도쿠(${NAME[k.slice(7)] || ''})를 ${fmt(v)}에 풀었습니다. 이겨 보세요!`, `Your friend solved today's ${NAME[k.slice(7)] || ''} sudoku in ${fmt(v)}. Can you beat it?`),
+    onRival: (v, k) => { const d = k.slice(7); if (CLUES[d] && d !== diff && !changed() && !(g && g.t > 0)) { diff = d; diffSeg.set(d); startDaily(); } }});
   startDaily();
   if (isDaily() && g.done && g.tok && !g.ranked && T.nick()) submit();
 })();

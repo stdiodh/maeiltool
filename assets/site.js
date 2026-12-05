@@ -94,6 +94,42 @@
     all[g] = {day: d.day, rank: d.me.rank}; try { localStorage.setItem('maeiltool.rk', JSON.stringify(all)); } catch (e) {}
     return !was || was === d.me.rank ? '' : was > d.me.rank ? W.L(` (${was - d.me.rank}계단 올라감 ↑)`, ` (up ${was - d.me.rank} ↑)`) : W.L(` (${d.me.rank - was}계단 내려감 ↓)`, ` (down ${d.me.rank - was} ↓)`);
   };
+  // 친구 도전장: 결과에 서버 서명을 받아 링크(?c=서명&ck=종류)로 보내면, 받은 사람은 먼저 친구 기록을 보고 시작함.
+  // 주소의 숫자를 고치면 서명이 맞지 않아 기록을 보여 주지 않음 (반응속도 테스트와 같은 방식)
+  // o: {kind(): 지금 종류, fmt(v), low: 작을수록 좋은 기록, box: 안내 줄, banner(v, k): 안내 글, onRival(v, k)}
+  W.challenge = o => {
+    const L = W.L, qs = new URLSearchParams(location.search), c = qs.get('c'), ck = qs.get('ck');
+    let rival = null, token = null;
+    if (c && ck && /^[a-z0-9-]{2,20}$/.test(ck)) {
+      fetch(`/api/challenge?k=${ck}&c=${encodeURIComponent(c.slice(0, 64))}`).then(r => r.ok ? r.json() : null).then(d => {
+        if (!o.box) return;
+        o.box.hidden = false;
+        if (!d || !d.v) { o.box.textContent = L('기록을 확인할 수 없는 도전 링크입니다. 직접 해 보세요!', "This challenge link can't be verified. Give it a try yourself!"); return; }
+        rival = {v: d.v, k: ck}; o.box.textContent = o.banner(d.v, ck);
+        if (o.onRival) o.onRival(d.v, ck);
+      }).catch(() => {});
+    }
+    return {
+      get rival() { return rival; },
+      sign(v) {   // 결과가 나오면 바로 서명을 받아 둠 (공유를 누르는 순간 공유 창이 뜨게)
+        token = null; const k = o.kind();
+        fetch('/api/challenge', {method: 'POST', body: JSON.stringify({k, v})}).then(r => r.ok ? r.json() : null)
+          .then(d => { if (d && d.c && parseInt(d.c) === v) token = {c: d.c, k, v}; }).catch(() => {});
+      },
+      vs(v) {   // 친구 기록과 비교한 한 줄 ('' = 친구 링크로 오지 않았거나 종류가 다름)
+        if (!rival || rival.k !== o.kind()) return '';
+        const d = o.low ? rival.v - v : v - rival.v;
+        return d > 0 ? L(`친구를 이겼습니다! 🎉 (친구 ${o.fmt(rival.v)})`, `You beat your friend! 🎉 (friend: ${o.fmt(rival.v)})`)
+          : d === 0 ? L(`친구와 똑같습니다 (${o.fmt(rival.v)})`, `Tied with your friend (${o.fmt(rival.v)})`)
+          : L(`친구 기록 ${o.fmt(rival.v)}까지 조금 더!`, `So close to your friend's ${o.fmt(rival.v)}!`);
+      },
+      share(text, v) {   // 서명이 있으면 도전 링크, 없으면 페이지 주소만
+        const ok = token && token.v === v && token.k === o.kind();
+        history.replaceState(null, '', location.pathname + (ok ? `?c=${token.c}&ck=${token.k}` : ''));
+        W.share(text);
+      },
+    };
+  };
   W.rankBoard = (p, o) => {
     const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
     let data = null, all = false;

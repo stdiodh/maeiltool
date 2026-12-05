@@ -48,13 +48,13 @@ TYPING = dict(
     lead="문장을 따라 치면 <b>타수와 정확도</b>를 바로 알려 줍니다. 최고 기록을 깨 보세요.",
     og_big="타자 연습", og_small="한글 타수 · 영문 WPM · 정확도",
     scripts=["typing.js"],
-    ui=('<div class="ty-modes">' + seg("tlang", [("ko", "한글"), ("en", "영문")]) + seg("tmode", [("short", "짧은 글"), ("long", "긴 글")]) + '</div>'
+    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("ko", "한글"), ("en", "영문")]) + seg("tmode", [("short", "짧은 글"), ("long", "긴 글")]) + '</div>'
         + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">따라 칠 문장 입력</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="여기에 따라 치세요"></div>'
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">타수 (타/분)</small><b id="s-speed">0</b></div><div class="stat"><small>정확도</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">완료 문장</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">다른 문장</button><button class="btn ghost" id="reset">기록 새로 시작</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">방금 문장</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        + '<div class="btns"><button class="btn ghost" id="share" data-share="" hidden>결과 공유</button></div>'
+        + '<div class="btns"><button class="btn ghost" id="share" hidden>친구에게 도전장 보내기</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>이렇게 씁니다</h2>

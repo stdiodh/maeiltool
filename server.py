@@ -99,7 +99,9 @@ UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 
 # 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
 CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
-CHALLENGE_KINDS = {"reaction": (80, 2000)}   # 도구별로 사람이 낼 수 있는 기록 범위
+CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 96),   # 도구별로 사람이 낼 수 있는 기록 범위
+                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400),   # 스도쿠는 초
+                   "typing-ko": (10, 2500), "typing-ko-long": (10, 2500), "typing-en": (3, 300), "typing-en-long": (3, 300)}
 CHALLENGE_HOURLY = 60
 _ch_ips, _ch_key = collections.defaultdict(list), []
 

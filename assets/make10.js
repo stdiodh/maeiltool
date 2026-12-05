@@ -236,6 +236,7 @@
     const pct = Math.round(score / (ROWS * COLS) * 100);
     $('#sub').textContent = L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
     if (tok && moves.length) { const st = T.streakText(T.streak('make10', dday).n); if (st) $('#sub').textContent += ' · ' + st; }
+    if (score) { ch.sign(score); const vs = ch.vs(score); if (vs) $('#sub').textContent += ' · ' + vs; }
     $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
     if (tok && moves.length) { if (myName) submit(myName); else askName(); }
     $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 다시 하기', "Replay today's board") : L('새 연습 판', 'New practice board');
@@ -251,6 +252,9 @@
   }
   function showBest() { $('#best').textContent = best ? L(`이 기기 최고 기록: ${best}점`, `Best on this device: ${best} points`) : ''; }
 
+  // 친구 도전장: 친구 링크로 왔으면 친구 점수를 먼저 보여 줌
+  const ch = T.challenge({kind: () => 'make10', fmt: v => L(`${v}점`, `${v} pts`), box: $('#vs'),
+    banner: v => L(`친구가 ${v}점을 냈습니다. 이겨 보세요!`, `Your friend scored ${v}. Can you beat it?`)});
   // ---- 랭킹 ----
   const rankBox = $('#mk-rank'), nameBox = $('#mk-namebox'), nameIn = $('#mk-name');
   function idle() {
@@ -341,6 +345,6 @@
     setTimeout(() => { if (!dragging && !anchor) { a = b = null; paint(); } }, 1400);
     board.focus({preventScroll: true});
   });
-  $('#share').addEventListener('click', () => T.share(L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`)));
+  $('#share').addEventListener('click', () => ch.share(L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`), score));
   layout(); deal(); showTime(); showBest();
 })();

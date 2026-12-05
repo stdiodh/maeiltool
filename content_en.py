@@ -252,13 +252,13 @@ EN_TYPING = dict(
     lead="Type the sentence and see your <b>WPM and accuracy</b> instantly. Then try to beat your best.",
     og_big="Typing test", og_small="WPM · accuracy · best score",
     scripts=["typing.js"],
-    ui=('<div class="ty-modes">' + seg("tlang", [("en", "English"), ("ko", "Korean")]) + seg("tmode", [("short", "Sentence"), ("long", "Passage")]) + '</div>'
+    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("en", "English"), ("ko", "Korean")]) + seg("tmode", [("short", "Sentence"), ("long", "Passage")]) + '</div>'
         + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">Type the sentence</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Type here"></div>'
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">Sentences</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">New sentence</button><button class="btn ghost" id="reset">Start over</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">Last sentence</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        + '<div class="btns"><button class="btn ghost" id="share" data-share="" hidden>Share result</button></div>'
+        + '<div class="btns"><button class="btn ghost" id="share" hidden>Challenge a friend</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>How it works</h2>

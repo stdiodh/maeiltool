@@ -43,6 +43,10 @@
   const mode = seg($('#tmode'), () => { session = []; out.hidden = true; $('#share').hidden = true; start(); inp.focus({preventScroll: true}); });
   const isKo = () => lang.get() === 'ko', isLong = () => mode.get() === 'long';
   const recKey = () => lang.get() + (isLong() ? '-long' : '');
+  // 친구 도전장: 친구 링크로 오면 친구 타수를 먼저 보여 주고, 같은 언어·길이로 맞춤 (정확도 90% 이상 친 판만 서명)
+  const ch = T.challenge({kind: () => 'typing-' + recKey(), fmt: v => v + unit(), box: $('#vs'),
+    banner: (v, k) => { const ko = k.startsWith('typing-ko'), lg = k.endsWith('-long'); return L(`친구가 ${ko ? '한글' : '영문'} ${lg ? '긴 글' : '짧은 글'}에서 ${v}${ko ? '타' : ' WPM'} 기록을 냈습니다. 이겨 보세요!`, `Your friend typed ${v}${ko ? ' CPM' : ' WPM'} (${ko ? 'Korean' : 'English'}, ${lg ? 'passage' : 'short'}). Can you beat it?`); },
+    onRival: (v, k) => { const m = k.match(/^typing-(ko|en)(-long)?$/); if (!m || t0) return; lang.set(m[1]); mode.set(m[2] ? 'long' : 'short'); session = []; start(); }});
   // 두벌식 기준 자판 횟수: 겹모음(ㅘ 등)·겹받침(ㄳ 등)은 2번, 쌍자음은 Shift와 함께 1번
   const V2 = new Set([9, 10, 11, 14, 15, 16, 19]), J2 = new Set([3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18]);
   const keys = s => { let n = 0; for (const ch of s) { const c = ch.charCodeAt(0) - 0xAC00; if (c >= 0 && c < 11172) { const v = Math.floor(c % 588 / 28), j = c % 28; n += 1 + (V2.has(v) ? 2 : 1) + (j ? (J2.has(j) ? 2 : 1) : 0); } else n++; } return n; };
@@ -127,8 +131,10 @@
     }
     rows.push([isLong() ? L('긴 글 최고 기록', 'Best (passage)') : L('최고 기록', 'Best'), (best[k] || 0) + unit()]);
     $('#lines').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: a}), Object.assign(document.createElement('b'), {textContent: b})); return d; }));
+    if (fair) ch.sign(sp);
+    { const vs = ch.vs(sp); if (vs) $('#sub').textContent += ' · ' + vs; }
     $('#share').hidden = false;
-    $('#share').dataset.share = isKo() ? L(`한글 타자 ${isLong() ? '긴 글 ' : ''}${sp}타, 정확도 ${ac}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test${isLong() ? ' (passage)' : ''}: ${sp} WPM, ${ac}% accuracy!`;
+    $('#share').dataset.msg = isKo() ? L(`한글 타자 ${isLong() ? '긴 글 ' : ''}${sp}타, 정확도 ${ac}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test${isLong() ? ' (passage)' : ''}: ${sp} WPM, ${ac}% accuracy!`;
     if (isLong()) out.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     acc = {keys: 0, ok: 0, chars: 0};
     start();
@@ -175,4 +181,5 @@
   start();
   if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
   setInterval(() => { if (t0 && document.activeElement === inp) stats(); }, 500);
+  $('#share').addEventListener('click', () => ch.share($('#share').dataset.msg, parseInt($('#big').textContent)));
 })();

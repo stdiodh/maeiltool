@@ -21,7 +21,7 @@ def _rec_board(h, note):
 
 
 def _ui(t):
-    return (seg("mk-mode", [("daily", t["daily"]), ("practice", t["practice"])])
+    return ('<p class="challenge" id="vs" hidden></p>' + seg("mk-mode", [("daily", t["daily"]), ("practice", t["practice"])])
             + f'<div class="mk-top"><div><small>{t["score"]}</small><b id="mk-score">0</b></div>'
             '<div class="mk-sum" id="mk-sum" aria-hidden="true"></div>'
             f'<div class="r"><small>{t["time"]}</small><b id="mk-time">2:00</b></div></div>'
@@ -53,7 +53,7 @@ MAKE10 = dict(
     ui=_ui(dict(score="점수", time="남은 시간", aria="숫자판. 화살표로 움직이고 스페이스로 네모를 시작하고 확정합니다",
                 start="오늘의 판 시작", cover="모두 같은 판으로 겨룹니다. 자정에 새 판이 나옵니다",
                 daily="오늘의 판 (랭킹)", practice="연습", nameq="랭킹에 나올 닉네임을 정해 주세요 (한 번만 정하면 다음부터 자동으로 올라갑니다)", nameph="2~10자", namego="랭킹에 올리기",
-                nameskip="올리지 않기", rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", nickl="랭킹에 나오는 내 닉네임", save="저장", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 점수 보내기")),
+                nameskip="올리지 않기", rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", nickl="랭킹에 나오는 내 닉네임", save="저장", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 도전장 보내기")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li><b>시작하기</b>를 누르면 1~9 숫자가 적힌 96칸이 나오고 2분이 흐르기 시작합니다.</li>
@@ -308,7 +308,7 @@ EN_MERGE = dict(
 
 def _sd_ui(t):
     pad = "".join(f'<button type="button" data-n="{n}"><b>{n}</b><small></small></button>' for n in range(1, 10))
-    return (seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
+    return ('<p class="challenge" id="sd-vs" hidden></p>' + seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
             + f'<div class="g-top"><div><small id="sd-kind"></small><b id="sd-time">0:00</b></div><div class="r"><small>{t["miss"]}</small><b id="sd-miss">0</b></div></div>'
             f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div>'
             f'<div class="mk-cover sd-cover" id="sd-cover"><button type="button" class="btn" id="sd-start">{t["start"]}</button><p id="sd-cover-p"></p></div></div>'
@@ -331,7 +331,7 @@ SUDOKU = dict(
     og_big="오늘의 스도쿠", og_small="매일 새 퍼즐 · 쉬움 · 보통 · 어려움",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
-                   memo="메모", pad="숫자 넣기", share="친구에게 기록 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
+                   memo="메모", pad="숫자 넣기", share="친구에게 도전장 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
     content="""
 <h2>이렇게 풉니다</h2>
 <ol><li><b>시작하기</b>를 누르면 시간이 흐르기 시작합니다. 페이지만 열어 둔 동안은 시간이 가지 않습니다.</li>
@@ -364,7 +364,7 @@ EN_SUDOKU = dict(
     og_big="Daily sudoku", og_small="New puzzle every day · easy · medium · hard",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
-                   memo="Notes", pad="Numbers", share="Share my time", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
+                   memo="Notes", pad="Numbers", share="Challenge a friend", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
     content="""
 <h2>How to play</h2>
 <ol><li>Tap an empty cell, then a number below. On a computer, type numbers and move with the arrow keys.</li>
