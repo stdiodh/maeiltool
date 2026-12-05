@@ -418,10 +418,11 @@ EN_RANDOM = dict(
 )
 
 from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
+from game import EN_MAKE10, EN_GAME_NEXT
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
-            EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT]
+            EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT, EN_MAKE10]
 EN_GROUPS = [("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),
-             ("Decide & play", [EN_ROULETTE, EN_LADDER, EN_RANDOM, EN_REACTION, EN_TYPING, EN_MEME]),
+             ("Decide & play", [EN_MAKE10, EN_ROULETTE, EN_LADDER, EN_RANDOM, EN_REACTION, EN_TYPING, EN_MEME]),
              ("Money & health", [EN_VAT, EN_COMPOUND, EN_LOAN, EN_SPLIT, EN_BMI]),
              ("File tools", [EN_IMAGE, EN_PDF, EN_GIF])]
 _by = {t["slug"]: t for t in EN_TOOLS}
@@ -433,7 +434,7 @@ for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en
                "en-bmi": ["en-age", "en-unit", "en-percent"], "en-vat": ["en-percent", "en-split", "en-loan"],
                "en-compound": ["en-loan", "en-percent", "en-vat"], "en-loan": ["en-compound", "en-percent", "en-vat"],
                "en-age": ["en-days", "en-bmi", "en-timer"], "en-days": ["en-age", "en-timer", "en-counter"],
-               "en-split": ["en-percent", "en-vat", "en-roulette"]}.items():
+               "en-split": ["en-percent", "en-vat", "en-roulette"], **EN_GAME_NEXT}.items():
     _by[_s]["next"] = [_by[x] for x in _n]
 
 def en_home():

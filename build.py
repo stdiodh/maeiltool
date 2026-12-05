@@ -21,6 +21,11 @@ DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
 LIFE += [BMI, LEAVE]
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
+# 미니게임은 '기록 깨기·만들기' 맨 앞에 (가장 오래 머무는 페이지)
+from game import MAKE10, GAME_NEXT
+PLAY.insert(0, MAKE10)
+NEXT.update(GAME_NEXT)
+NEXT["reaction"] = ["make10", "typing", "ladder"]
 
 ROOT = pathlib.Path(__file__).parent
 LIVE = ROOT / "dist"
@@ -166,7 +171,7 @@ def tool_page(t, group, crumbs, app):
     hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
     A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
-    game = t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing", "en-ladder")
+    game = t["slug"] in ("reaction", "typing", "ladder", "make10", "en-reaction", "en-typing", "en-ladder", "en-make10")
     top = "" if game else A("top", en)
     body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
@@ -179,7 +184,8 @@ KW = {"leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계�
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품",
       "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
       "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
-      "unit": "단위 인치 센치 파운드", "pyeong": "제곱미터 평수 아파트", "percent": "할인 퍼센트 비율 증가율"}
+      "unit": "단위 인치 센치 파운드", "pyeong": "제곱미터 평수 아파트", "percent": "할인 퍼센트 비율 증가율",
+      "make10": "게임 미니게임 숫자 퍼즐 덧셈 두뇌 심심풀이"}
 
 def tiles(items):
     return '<div class="grid">' + "".join(
