@@ -296,14 +296,16 @@ def _sd_ui(t):
     pad = "".join(f'<button type="button" data-n="{n}"><b>{n}</b><small></small></button>' for n in range(1, 10))
     return (seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
             + f'<div class="g-top"><div><small id="sd-kind"></small><b id="sd-time">0:00</b></div><div class="r"><small>{t["miss"]}</small><b id="sd-miss">0</b></div></div>'
-            f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div></div>'
+            f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div>'
+            f'<div class="mk-cover sd-cover" id="sd-cover"><button type="button" class="btn" id="sd-start">{t["start"]}</button><p id="sd-cover-p"></p></div></div>'
             '<p class="sr" id="sd-live" aria-live="polite"></p>'
             f'<div class="sd-tools"><button type="button" class="btn ghost" id="sd-undo">{t["undo"]}</button><button type="button" class="btn ghost" id="sd-erase">{t["erase"]}</button>'
             f'<button type="button" class="btn ghost" id="sd-memo" aria-pressed="false">{t["memo"]}</button><button type="button" class="btn ghost" id="sd-hint"></button></div>'
             f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
             f'<div class="result g-win" id="sd-out" hidden><div class="k" id="sd-k"></div><div class="big" id="sd-big"></div><div class="sub" id="sd-sub"></div>'
             f'<div class="btns"><button type="button" class="btn ghost" id="sd-share">{t["share"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="sd-today">{t["today"]}</button><button type="button" class="btn ghost" id="sd-new">＋ {t["new"]}</button></div>')
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="sd-today">{t["today"]}</button><button type="button" class="btn ghost" id="sd-new">{t["new"]}</button>'
+            f'<button type="button" class="btn ghost" id="sd-reset">{t["reset"]}</button></div>')
 
 
 SUDOKU = dict(
@@ -315,10 +317,11 @@ SUDOKU = dict(
     og_big="오늘의 스도쿠", og_small="매일 새 퍼즐 · 쉬움 · 보통 · 어려움",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
-                   memo="메모", pad="숫자 넣기", share="친구에게 기록 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐")),
+                   memo="메모", pad="숫자 넣기", share="친구에게 기록 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
     content="""
 <h2>이렇게 풉니다</h2>
-<ol><li>빈칸을 누르고 아래 숫자 버튼을 누르면 숫자가 들어갑니다. 컴퓨터는 숫자 키로 넣고 화살표로 칸을 옮깁니다.</li>
+<ol><li><b>시작하기</b>를 누르면 시간이 흐르기 시작합니다. 페이지만 열어 둔 동안은 시간이 가지 않습니다.</li>
+<li>빈칸을 누르고 아래 숫자 버튼을 누르면 숫자가 들어갑니다. 컴퓨터는 숫자 키로 넣고 화살표로 칸을 옮깁니다.</li>
 <li>가로 한 줄, 세로 한 줄, 굵은 선으로 나뉜 3×3 칸 안에 <b>1부터 9까지가 한 번씩</b> 들어가야 합니다.</li>
 <li>모든 칸을 맞게 채우면 완성입니다. 걸린 시간과 틀린 횟수를 알려 줍니다.</li></ol>
 <h2>편하게 푸는 기능</h2>
@@ -347,7 +350,7 @@ EN_SUDOKU = dict(
     og_big="Daily sudoku", og_small="New puzzle every day · easy · medium · hard",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
-                   memo="Notes", pad="Numbers", share="Share my time", today="Today's puzzle", new="New practice")),
+                   memo="Notes", pad="Numbers", share="Share my time", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
     content="""
 <h2>How to play</h2>
 <ol><li>Tap an empty cell, then a number below. On a computer, type numbers and move with the arrow keys.</li>

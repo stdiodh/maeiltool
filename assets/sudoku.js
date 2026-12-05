@@ -9,7 +9,16 @@
   let store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   store.games = store.games || {}; store.best = store.best || {};
-  let diff = store.diff || 'easy', g = null, sel = 40, memo = false, hist = [], tick = 0, last = 0;
+  let diff = store.diff || 'easy', g = null, sel = 40, memo = false, hist = [], tick = 0, last = 0, running = false;
+  // 시작하기를 눌러야 시간이 흐름. 이어서 풀 판이면 '이어서 풀기'
+  const coverEl = $('#sd-cover');
+  function cover() {
+    const show = !running && !g.done;
+    coverEl.hidden = !show; gridEl.parentElement.classList.toggle('wait', show);
+    $('#sd-start').textContent = g.t > 0 ? L('이어서 풀기', 'Continue') : L('시작하기', 'Start');
+    $('#sd-cover-p').textContent = g.t > 0 ? L(`지금까지 ${fmt(g.t)} 풀었습니다`, `${fmt(g.t)} so far`) : L('누르면 시간이 흐르기 시작합니다', 'The timer starts when you press Start');
+  }
+  const changed = () => g && !g.done && g.v.some((x, i) => x !== g.q[i]);
 
   const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
@@ -56,6 +65,7 @@
       g = {key, diff, q, sol, v: q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3};
     }
     hist = []; sel = g.q.findIndex(x => !x); if (sel < 0) sel = 0;
+    running = false; cover();
     $('#sd-out').hidden = !g.done;
     if (g.done) showDone(false);
     render(); persist();
@@ -99,7 +109,7 @@
 
   // ---- 입력 ----
   function put(n) {
-    if (g.done || g.q[sel]) return;
+    if (!running || g.done || g.q[sel]) return;
     hist.push([sel, g.v[sel], g.n[sel]]);
     if (memo && n) { if (g.v[sel]) return; g.n[sel] ^= 1 << n; }
     else {
@@ -129,7 +139,8 @@
   // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
   let fitted = false;
   const fit = () => { if (fitted) return; fitted = true; const pad = padEl.getBoundingClientRect(); if (pad.bottom > innerHeight) { const head = document.querySelector('.top'); scrollBy({top: Math.min(pad.bottom - innerHeight + 12, $('.g-top').getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 8), behavior: calm ? 'auto' : 'smooth'}); } };
-  gridEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; render(); cells[sel].focus({preventScroll: true}); fit(); });
+  $('#sd-start').addEventListener('click', () => { running = true; last = performance.now(); cover(); render(); cells[sel].focus({preventScroll: true}); fit(); });
+  gridEl.addEventListener('click', e => { if (!running) return; const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; render(); cells[sel].focus({preventScroll: true}); fit(); });
   gridEl.addEventListener('keydown', e => {
     const d = {ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1}[e.key];
     if (d) { e.preventDefault(); const r = sel / 9 | 0, c = sel % 9; if ((d === -1 && c === 0) || (d === 1 && c === 8) || sel + d < 0 || sel + d > 80) return; sel += d; render(); cells[sel].focus(); return; }
@@ -138,14 +149,14 @@
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); memo = !memo; render(); live.textContent = memo ? L('메모 켬', 'Notes on') : L('메모 끔', 'Notes off'); return; }
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
   });
-  function erase() { if (g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n[sel]]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
+  function erase() { if (!running || g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n[sel]]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
   function undo() { const h = hist.pop(); if (!h) return; [sel, g.v[h[0]], g.n[h[0]]] = [h[0], h[1], h[2]]; render(); persist(); }
   padEl.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { put(+b.dataset.n); } });
   $('#sd-erase').addEventListener('click', erase);
   $('#sd-undo').addEventListener('click', undo);
   $('#sd-memo').addEventListener('click', () => { memo = !memo; render(); });
   $('#sd-hint').addEventListener('click', () => {
-    if (!g.hints || g.done) return;
+    if (!running || !g.hints || g.done) return;
     let i = !g.q[sel] && g.v[sel] !== g.sol[sel] ? sel : -1;
     if (i < 0) { const cand = [...Array(81).keys()].filter(k => g.v[k] !== g.sol[k]); i = cand.sort((a, b) => peers[b].filter(j => g.v[j]).length - peers[a].filter(j => g.v[j]).length)[0]; }
     if (i === undefined || i < 0) return;
@@ -154,16 +165,37 @@
     render(); persist();
     if (g.v.every((x, k) => x === g.sol[k])) win();
   });
-  const diffSeg = T.seg($('#sd-diff'), v => { diff = v; gridEl.classList.remove('win'); startDaily(); });
+  const NAME = {easy: L('쉬움', 'easy'), normal: L('보통', 'medium'), hard: L('어려움', 'hard')};
+  // 다른 퍼즐로 넘어가기 전에 확인. 오늘의 퍼즐은 저장돼 돌아오면 이어서 풀 수 있고, 연습 퍼즐은 사라짐
+  async function leave(msg, ok) {
+    if (!changed()) return true;
+    const was = running; running = false;
+    const keep = g.key.startsWith('p-') ? L(' 지금 풀던 연습 퍼즐은 사라집니다.', ' Your current practice puzzle will be lost.') : L(' 지금 퍼즐은 저장되어 나중에 이어서 풀 수 있습니다.', ' This puzzle is saved, so you can come back to it.');
+    const yes = await T.ask(msg + keep, ok, L('계속 풀기', 'Keep solving'));
+    if (!yes) { running = was; last = performance.now(); }
+    return yes;
+  }
+  const diffSeg = T.seg($('#sd-diff'), async v => {
+    if (v === diff) return;
+    if (!await leave(L(`${NAME[v]} 퍼즐로 바꿀까요?`, `Switch to the ${NAME[v]} puzzle?`), L('바꾸기', 'Switch'))) { diffSeg.set(diff); return; }
+    diff = v; gridEl.classList.remove('win'); startDaily();
+  });
   diffSeg.set(diff);
-  $('#sd-new').addEventListener('click', () => { gridEl.classList.remove('win'); startPractice(); toast(L('새 연습 퍼즐입니다', 'New practice puzzle')); });
-  $('#sd-today').addEventListener('click', () => { gridEl.classList.remove('win'); startDaily(); });
+  $('#sd-new').addEventListener('click', async () => { if (!await leave(L('새 연습 퍼즐을 시작할까요?', 'Start a new practice puzzle?'), L('새 퍼즐', 'New puzzle'))) return; gridEl.classList.remove('win'); startPractice(); toast(L('새 연습 퍼즐입니다', 'New practice puzzle')); });
+  $('#sd-today').addEventListener('click', async () => { if (!g.key.startsWith('p-')) { toast(L('지금 오늘의 퍼즐을 풀고 있습니다', "You're already on today's puzzle")); return; } if (!await leave(L('오늘의 퍼즐로 돌아갈까요?', "Go back to today's puzzle?"), L('돌아가기', 'Go back'))) return; gridEl.classList.remove('win'); startDaily(); });
+  $('#sd-reset').addEventListener('click', async () => {
+    if (!g.done && !changed() && !g.t) return toast(L('아직 넣은 숫자가 없습니다', 'Nothing to reset yet'));
+    const was = running; running = false;
+    if (!await T.ask(L('이 퍼즐을 처음부터 다시 풀까요? 넣은 숫자와 메모, 시간이 모두 지워집니다.', 'Restart this puzzle? Your numbers, notes and time will be cleared.'), L('처음부터', 'Restart'), L('계속 풀기', 'Keep solving'))) { running = was; last = performance.now(); return; }
+    Object.assign(g, {v: g.q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3});
+    hist = []; gridEl.classList.remove('win'); $('#sd-out').hidden = true; cover(); render(); persist();
+  });
   $('#sd-share').addEventListener('click', () => T.share(L(`오늘의 스도쿠(${({easy: '쉬움', normal: '보통', hard: '어려움'})[g.diff]})를 ${fmt(g.t)}에 풀었어요!`, `I solved today's ${g.diff} sudoku in ${fmt(g.t)}!`)));
 
   // 시간: 화면을 보고 있을 때만 흐름
   setInterval(() => {
     const now = performance.now(), dt = (now - last) / 1000; last = now;
-    if (!g || g.done || document.hidden || dt > 5) return;
+    if (!g || g.done || !running || document.hidden || dt > 5) return;
     g.t += dt; timeEl.textContent = fmt(g.t);
     if ((tick = (tick + 1) % 10) === 0) persist();
   }, 1000);

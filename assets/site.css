@@ -568,3 +568,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .sd-pad button:active:not(:disabled){background:var(--pri-weak)}
 .mk.wide{width:min(100%,max(360px,calc((100svh - 210px) * 1.5)),760px)}
 .mk.wide .mk-cells span{font-size:clamp(14px,2.4vw,22px);line-height:1}
+
+/* 확인 창 */
+dialog.ask{border:0;border-radius:16px;padding:22px 20px 18px;width:min(92vw,380px);background:var(--card);color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,.28)}
+dialog.ask::backdrop{background:rgba(15,23,42,.45)}
+dialog.ask p{margin:0 0 4px;font-size:17px;font-weight:600;line-height:1.55}
+dialog.ask .btns{margin-top:16px}
+
+.sd-wrap .sd-cover{border-radius:10px}
+.sd-wrap.wait .sd{filter:blur(3px);opacity:.6}

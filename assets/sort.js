@@ -138,7 +138,7 @@
     else if (e.key === 'Escape' && sel >= 0) { sel = -1; render(); box.children[+b.dataset.i].focus(); }
   });
   $('#st-undo').addEventListener('click', () => { if (!hist.length) return; tubes = hist.pop(); sel = -1; moves++; render(); live.textContent = L('한 수 되돌렸습니다', 'Undid one move'); });
-  $('#st-reset').addEventListener('click', () => { tubes = start.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false; $('#st-win').hidden = true; render(); live.textContent = L('처음부터 다시 합니다', 'Restarted'); });
+  $('#st-reset').addEventListener('click', async () => { if (moves > 0 && !done && !await T.ask(L('이 단계를 처음부터 다시 할까요? 지금까지 옮긴 것은 사라집니다.', 'Restart this level? Your moves so far will be lost.'), L('처음부터', 'Restart'), L('계속하기', 'Keep playing'))) return; tubes = start.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false; $('#st-win').hidden = true; render(); live.textContent = L('처음부터 다시 합니다', 'Restarted'); });
   $('#st-extra').addEventListener('click', () => { if (extra) return; extra = true; tubes.push([]); hist = []; render(); live.textContent = L('빈 병을 하나 더 놓았습니다', 'Added an empty tube'); toast(L('빈 병을 하나 더 놓았습니다', 'Added an empty tube')); });
   $('#st-next').addEventListener('click', () => { load(save.level, true); box.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); const f = box.querySelector('.st-tube'); f && f.focus({preventScroll: true}); });
   const sh = $('#st-shapes');
