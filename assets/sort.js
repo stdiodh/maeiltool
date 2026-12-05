@@ -47,10 +47,11 @@
     };
     return dfs(T0);
   }
-  function make(lv) {
+  // 판은 단계마다 새로 무작위로 섞음 (예전엔 단계 번호로만 섞어 모두 같은 판). 섞은 값은 저장해 두어 새로 고침해도 같은 판이 이어짐
+  function make(lv, seed) {
     const k = colorsFor(lv);
     for (let v = 0; v < 50; v++) {
-      const r = prng(lv * 7919 + v * 104729);
+      const r = prng(seed + v * 104729);
       const balls = []; for (let c = 0; c < k; c++) for (let i = 0; i < CAP; i++) balls.push(c);
       for (let i = balls.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [balls[i], balls[j]] = [balls[j], balls[i]]; }
       const T_ = []; for (let c = 0; c < k; c++) T_.push(balls.slice(c * CAP, c * CAP + CAP));
@@ -99,7 +100,8 @@
     T.rec([[L('지금 단계', 'Current level'), L(`${save.level}단계`, `Level ${save.level}`)], [L('깬 단계', 'Levels cleared'), L(`${save.level - 1}개`, `${save.level - 1}`)], [L('이번 단계 옮긴 횟수', 'Moves this level'), L(`${moves}번`, `${moves}`)]]);
   }
   function load(lv, fresh) {
-    tubes = make(lv); start = tubes.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false;
+    if (save.seedLv !== lv || !Number.isInteger(save.seed)) { const u = new Uint32Array(1); crypto.getRandomValues(u); save.seed = u[0] | 0; save.seedLv = lv; persist(); }
+    tubes = make(lv, save.seed); start = tubes.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false;
     $('#st-win').hidden = true; render();
     if (fresh) live.textContent = L(`${lv}단계, 색 ${colorsFor(lv)}가지`, `Level ${lv}, ${colorsFor(lv)} colors`);
   }

@@ -145,7 +145,7 @@ SORT = dict(
 <li>한 병을 한 가지 색으로 먼저 채우겠다고 정하고, 그 색을 위로 꺼내는 순서를 거꾸로 생각해 보세요.</li>
 <li>같은 색이 위에 두세 개 겹친 병은 한꺼번에 옮길 수 있어 수를 아낍니다.</li></ul>
 <h2>모든 단계는 풀 수 있습니다</h2>
-<p>판을 만들 때마다 컴퓨터가 끝까지 풀어 보고, 풀리는 판만 냅니다. 같은 단계는 누구에게나 같은 판이라 친구와 몇 번 만에 풀었는지 견줄 수 있습니다. 진행한 단계는 이 기기에 저장되어 다음에 와도 이어서 합니다.</p>
+<p>판을 만들 때마다 컴퓨터가 끝까지 풀어 보고, 풀리는 판만 냅니다. 단계마다 공을 새로 무작위로 섞어서 할 때마다 다른 판이 나오고, ‘처음부터’를 누르면 같은 판을 처음 모양으로 다시 합니다. 진행한 단계는 이 기기에 저장되어 다음에 와도 이어서 합니다.</p>
 <h2>색을 구분하기 어렵다면</h2>
 <p>판 아래 <b>모양도 표시</b>를 누르면 공마다 ●, ■, ▲ 같은 모양이 함께 나와 색이 비슷해 보여도 쉽게 가릴 수 있습니다.</p>
 """,
@@ -172,7 +172,7 @@ EN_SORT = dict(
 <li>When every tube holds a single color (or is empty), the level is done. More colors appear as you go.</li></ol>
 <p>Made a mistake? Press <b>Undo</b> as often as you like. Stuck? Add one extra empty <b>tube</b> per level. On a computer, use Tab or the arrow keys and Enter.</p>
 <h2>Every level can be solved</h2>
-<p>Each board is checked by a solver before you see it. Everyone gets the same board for the same level, and your progress is saved on this device.</p>
+<p>Each board is checked by a solver before you see it. Every level is freshly shuffled, so each player gets a different board. Restart replays the same board from the start, and your progress is saved on this device.</p>
 """,
     faq=[("Is there a time limit?", "No. Only your moves are counted."),
          ("Where is my progress saved?", "In this browser on this device. Nothing is sent to a server.")],
