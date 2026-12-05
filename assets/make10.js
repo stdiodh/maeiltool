@@ -3,7 +3,6 @@
   const {$, L, toast} = T;
   const COLS = 8, ROWS = 12, TIME = 120, HINTS = 3;
   const KEY = 'maeiltool.make10' + (document.documentElement.lang === 'en' ? '.en' : '');
-  const TONES = 6;
   const board = $('#mk'), cellsBox = $('#mk-cells'), box = $('#mk-sel'), sumEl = $('#mk-sum');
   const scoreEl = $('#mk-score'), timeEl = $('#mk-time'), bar = $('#mk-bar'), cover = $('#mk-cover'), live = $('#mk-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +22,7 @@
     if (g.length) draw();
   }
   function draw() {
-    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'), v = g[idx(Math.floor(i / DC), i % DC)]; s.textContent = v; s.dataset.v = v; s.dataset.c = Math.random() * TONES | 0; return s; })));
+    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'), v = g[idx(Math.floor(i / DC), i % DC)]; s.textContent = v; s.dataset.v = v; s.dataset.c = v - 1; return s; })));
     paint();
   }
   addEventListener('resize', () => { if (!dragging) layout(); });
@@ -122,8 +121,8 @@
   }
 
   // 지울 때: 칸마다 같은 색 점이 튀고, 네모 가운데에 +점수, 이어서 지우면 콤보
-  // 칸 색은 비슷한 파스텔 몇 가지를 무작위로 칠함 (색으로 짝이 드러나지 않게). 지울 때 튀는 점도 그 칸 색 계열
-  const TINT = ['#F472B6', '#FB923C', '#FACC15', '#4ADE80', '#60A5FA', '#A78BFA'];
+  // 칸 색은 숫자마다 정해진 파스텔(1~9). 지울 때 튀는 점도 그 숫자 색 계열
+  const TINT = ['#F472B6', '#FB923C', '#FACC15', '#A3E635', '#4ADE80', '#2DD4BF', '#60A5FA', '#818CF8', '#C084FC'];
   let combo = 0, lastClear = 0;
   function fxClear(R, n) {
     const now = performance.now(), D = R;   // R은 화면 좌표

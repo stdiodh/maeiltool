@@ -3,7 +3,8 @@
   const {$, L, toast} = T;
   const N = 8, en = document.documentElement.lang === 'en';
   const KEY = 'maeiltool.blocks' + (en ? '.en' : ''), BEST = KEY + '.best';
-  const COLORS = ['#3B82F6', '#22C55E', '#F59E0B', '#EF4444', '#A855F7', '#14B8A6', '#EC4899', '#F97316'];
+  // 비슷한 밝기의 파스텔 여덟 가지. 모양과 상관없이 조각마다 무작위 (한 번에 나오는 세 조각은 서로 다른 색)
+  const COLORS = ['#F7A8C4', '#FDB89A', '#FCD38D', '#EFE38A', '#9EDDB8', '#93D6E0', '#A8C8F8', '#C7B5F5'];
   // 조각 모양 [행, 열] 과 나오는 비율
   const rot = p => p.map(([r, c]) => [c, -r]);
   const norm = p => { const r0 = Math.min(...p.map(x => x[0])), c0 = Math.min(...p.map(x => x[1])); return p.map(([r, c]) => [r - r0, c - c0]); };
@@ -21,7 +22,24 @@
   add(rots([[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]], 2), 1);
   const TOTAL = SHAPES.reduce((s, x) => s + x.w, 0);
   const rnd = () => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; };
-  function pick() { let x = rnd() * TOTAL; for (let i = 0; i < SHAPES.length; i++) { x -= SHAPES[i].w; if (x < 0) return {s: i, c: Math.floor(rnd() * COLORS.length)}; } return {s: 0, c: 0}; }
+  const pickShape = () => { let x = rnd() * TOTAL; for (let i = 0; i < SHAPES.length; i++) { x -= SHAPES[i].w; if (x < 0) return i; } return 0; };
+  // 같은 묶음에 이미 나온 모양·색은 피함
+  function pick(have) {
+    have = have.filter(Boolean);
+    let s = pickShape(); for (let k = 0; k < 8 && have.some(t => t.s === s); k++) s = pickShape();
+    const free = COLORS.map((_, i) => i).filter(i => !have.some(t => t.c === i));
+    return {s, c: free[Math.floor(rnd() * free.length)]};
+  }
+  // 새 조각 묶음(want: 채울 칸). 판에 자리가 있으면 적어도 한 조각은 놓을 수 있게 다시 뽑음
+  function deal(want = [true, true, true]) {
+    let out;
+    for (let k = 0; k < 30; k++) {
+      out = [null, null, null];
+      want.forEach((w, i) => { if (w) out[i] = pick(out); });
+      if (out.some(t => t && anyFit(t))) break;
+    }
+    return out;
+  }
 
   const boardEl = $('#bl'), cellsEl = $('#bl-cells'), trayEl = $('#bl-tray'), live = $('#bl-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +55,7 @@
   const anyFit = t => { const p = shapeOf(t); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (fits(p, r, c)) return true; return false; };
 
   function newGame() {
-    st = {g: new Array(N * N).fill(0), tray: [pick(), pick(), pick()], score: 0, swaps: 2, over: false};
+    st = {g: new Array(N * N).fill(0), tray: [], score: 0, swaps: 2, over: false}; st.tray = deal();
     sel = -1; preview = null; $('#bl-out').hidden = true; save(); render();
     live.textContent = L('새 판을 시작합니다', 'New game');
   }
@@ -101,7 +119,7 @@
         live.textContent = L(`${lines}줄 지움, ${bonus}점 추가`, `Cleared ${lines} line${lines > 1 ? 's' : ''}, +${bonus}`);
         if (lines > 1) toast(L(`${lines}줄 한꺼번에! +${bonus}`, `${lines} lines at once! +${bonus}`));
       } else live.textContent = L(`놓았습니다. ${st.score}점`, `Placed. Score ${st.score}`);
-      if (st.tray.every(x => !x)) st.tray = [pick(), pick(), pick()];
+      if (st.tray.every(x => !x)) st.tray = deal();
       if (stuck()) return;
       save(); render();
     };
@@ -210,8 +228,7 @@
 
   $('#bl-swap').addEventListener('click', () => {
     if (!st.swaps || st.over) return;
-    st.swaps--; st.tray = st.tray.map(t => t ? pick() : null);
-    if (st.tray.every(x => !x)) st.tray = [pick(), pick(), pick()];
+    st.swaps--; st.tray = st.tray.some(Boolean) ? deal(st.tray.map(Boolean)) : deal();
     sel = -1; preview = null; save(); render(); live.textContent = L('조각을 새로 받았습니다', 'Got new pieces');
     stuck();
   });
