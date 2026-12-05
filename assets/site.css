@@ -724,23 +724,24 @@ dialog.ask .btns{margin-top:16px}
 .gb .dc{margin:12px 0 0}
 .dc-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .dc-head h2{margin:0;font-size:17px}
-.dc-n{font-weight:700;color:var(--pri-text);font-variant-numeric:tabular-nums;font-size:15px}
-.dc-bar{height:6px;border-radius:99px;background:var(--muted-bg);margin:10px 0 12px;overflow:hidden}
-.dc-bar i{display:block;height:100%;width:0;background:var(--good);border-radius:inherit;transition:width .5s ease-out}
-.dc-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.dc-sub{font-size:14px;color:var(--muted)}
+.dc-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .dc-list a{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px 6px 7px;white-space:nowrap;border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:600;font-size:15px;line-height:1.3}
 .dc-list a:hover{border-color:var(--pri);text-decoration:none}
 .dc-list a[aria-current=page]{border-color:var(--line-strong);background:var(--muted-bg)}
 .dc-list .ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--hb);color:var(--hf)}
 .dc-list .ic[data-p]{background:var(--lf);color:var(--lf)}
 .dc-list .ic svg{width:22px;height:22px}
-.dc-ok{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
-.dc-list a.done .dc-ok{background:var(--good);border-color:var(--good);color:#fff}
+.dc-ok{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);display:none;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.dc-list a.done .dc-ok{display:grid;background:var(--good);border-color:var(--good);color:#fff}
 .dc-list a.done b{color:var(--sub)}
-.dc-list a.next{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
 .dc-msg{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.dc-stamps{display:flex;gap:6px;margin:12px 0 0}
+.dc-stamps .dc-d{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--line-strong);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.dc-stamps .dc-d.now{border-style:solid;border-color:var(--pri);color:var(--pri-text)}
+.dc-stamps .dc-d.on{border:0;background:var(--good);color:#fff;font-size:15px}
+.dc-msg{line-height:1.5}
 .dc.all .dc-msg{color:var(--good-text);font-weight:600}
-@media (prefers-reduced-motion:reduce){.dc-bar i{transition:none}}
 /* 연말정산 계산기: 펼침 입력 묶음, 결과 색, 알아 두면 좋은 점 */
 details.ye-g{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:10px 0;background:var(--card)}
 details.ye-g>summary{min-height:52px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;cursor:pointer;padding:0 28px 0 0}

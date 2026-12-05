@@ -89,6 +89,7 @@
     const all = sRead(), r = all[name] || {last: '', n: 0, best: 0};
     if (r.last !== day) { r.n = /^\d{8}$/.test(r.last) && dnum(day) - dnum(r.last) === 1 ? r.n + 1 : 1; r.last = day; r.best = Math.max(r.best || 0, r.n); }
     all[name] = r; try { localStorage.setItem(SK, JSON.stringify(all)); } catch (e) {}
+    if (day === W.kday() && W.dcRefresh) W.dcRefresh(true);   // 오늘의 도전 표시를 바로 고치고, 3개를 다 끝냈으면 도장
     return {n: r.n, best: r.best, today: true};
   };
   W.streakText = n => n >= 2 ? W.L(`🔥 ${n}일 연속`, `🔥 ${n}-day streak`) : '';
@@ -590,20 +591,50 @@
       if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
     });
   }
-  // 오늘의 도전: 오늘 끝낸 게임에 표시하고 몇 개 했는지 셈. 안 한 첫 게임을 '다음 도전'으로 권함
-  W.$$('.dc').forEach(box => {
-    const as = W.$$('a[data-dk]', box), done = as.filter(a => W.streakOf(a.dataset.dk).today), n = done.length, all = as.length;
-    as.forEach(a => {
-      const ok = done.includes(a);
-      a.classList.toggle('done', ok); a.querySelector('.dc-ok').textContent = ok ? '✓' : '';
-      a.setAttribute('aria-label', a.querySelector('b').textContent + (ok ? ' · 오늘 완료' : ' · 아직 안 함'));
+  // 오늘의 도전: 매일 새 판이 나오는 게임 가운데 오늘의 3개만 보여 줌 (한국 날짜로 돌아가며, 모든 사람이 같은 3개).
+  // 3개를 다 끝내면 그날의 도장을 줌. 로그인이 없으므로 도장·연속 기록·칭호는 이 기기(localStorage)에만 남음
+  const STK = 'maeiltool.dcStamp';
+  const stRead = () => { try { const v = JSON.parse(localStorage.getItem(STK) || 'null'); if (v && Array.isArray(v.d)) return v; } catch (e) {} return {d: [], n: 0}; };
+  const TITLES = [[100, '전설의 도전자'], [30, '도전 달인'], [14, '꾸준왕'], [7, '일주일 개근'], [3, '새싹 도전자'], [1, '첫 도장']];
+  const titleOf = n => (TITLES.find(([m]) => n >= m) || [0, ''])[1];
+  const stStreak = d => { let n = 0, t = dnum(W.kday()); if (!d.includes(dk(t))) t--; while (d.includes(dk(t))) { n++; t--; } return n; };
+  const dk = t => new Date(t * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  W.dcRefresh = live => W.$$('.dc').forEach(box => {
+    const lis = W.$$('li', box), N = lis.length, today = dnum(W.kday());
+    const pick = [0, 1, 2].map(i => lis[(today * 3 + i) % N]);
+    lis.forEach(li => li.hidden = !pick.includes(li));
+    let n = 0;
+    pick.forEach(li => {
+      const a = li.querySelector('a'), ok = !!W.streakOf(a.dataset.dk).today;
+      if (ok) n++;
+      a.classList.toggle('done', ok);
+      a.setAttribute('aria-label', a.querySelector('b').textContent + (ok ? ' · 오늘 완료' : ''));
     });
-    const next = as.find(a => !done.includes(a) && a.getAttribute('aria-current') !== 'page');
-    as.forEach(a => a.classList.toggle('next', a === next && n > 0));
-    box.querySelector('.dc-bar i').style.width = (n / all * 100) + '%';
-    box.querySelector('[data-dc-n]').textContent = `${n} / ${all}`;
+    const st = stRead(), kd = W.kday();
+    if (n === pick.length && !st.d.includes(kd)) {   // 오늘 처음으로 3개를 다 끝냄 → 도장
+      st.d = st.d.concat(kd).slice(-60); st.n = (st.n || 0) + 1;
+      try { localStorage.setItem(STK, JSON.stringify(st)); } catch (e) {}
+      if (live) {
+        const k = stStreak(st.d), was = titleOf(st.n - 1), now = titleOf(st.n);
+        setTimeout(() => { W.toast(`오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (k >= 2 ? ` · 🔥 ${k}일 연속` : '') + (now !== was ? ` · 새 칭호 '${now}'` : '')); if (W.confetti && W.fxOn && W.fxOn()) W.confetti(90); }, 900);
+      }
+    }
+    const got = st.d.includes(kd), streak = stStreak(st.d);
+    box.classList.toggle('all', got);
+    const row = box.querySelector('.dc-stamps');
+    row.replaceChildren(...[6, 5, 4, 3, 2, 1, 0].map(b => {
+      const d = dk(today - b), on = st.d.includes(d), e = document.createElement('span');
+      e.className = 'dc-d' + (on ? ' on' : '') + (b ? '' : ' now');
+      e.textContent = on ? '✓' : String(+d.slice(6));
+      e.title = `${+d.slice(4, 6)}월 ${+d.slice(6)}일` + (on ? ' 도장' : '');
+      return e;
+    }));
+    row.setAttribute('aria-label', `최근 7일 중 도장 ${[6, 5, 4, 3, 2, 1, 0].filter(b => st.d.includes(dk(today - b))).length}개`);
     const msg = box.querySelector('[data-dc-msg]');
-    if (n === all) { msg.textContent = '오늘의 도전을 모두 마쳤습니다. 내일 자정에 새 판이 나옵니다 🎉'; box.classList.add('all'); }
-    else if (n && next) msg.textContent = `다음 도전은 ${next.querySelector('b').textContent}입니다. 오늘 ${all - n}개 남았습니다.`;
+    msg.textContent = got ? `오늘의 도장을 받았습니다 🎉 모은 도장 ${st.n}개` + (streak >= 2 ? ` · 🔥 ${streak}일 연속` : '') + ` · 칭호 '${titleOf(st.n)}'`
+      : st.n ? `오늘 ${n}/3 · 3개를 다 끝내면 도장을 받습니다. 모은 도장 ${st.n}개 · 칭호 '${titleOf(st.n)}'`
+      : `오늘 ${n}/3 · 3개를 다 끝내면 오늘의 도장을 받습니다. 도장을 모으면 칭호가 올라갑니다.`;
+    box.hidden = false;
   });
+  W.dcRefresh(false);
 })();

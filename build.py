@@ -197,13 +197,12 @@ def tiles(items):
         for i in items) + "</div>"
 
 def daily_strip(here=""):
-    """오늘의 도전: 매일 새 판이 나오는 게임 목록. 끝낸 것은 site.js가 표시하고 몇 개 했는지 셈"""
-    items = "".join(f'<li><a href="{esc(href)}" data-dk="{k}"{' aria-current="page"' if p["path"] == here else ""}>'
-                    f'<span class="ic" {attrs(p)}>{svg(p, "")}</span><b>{esc(p["short"])}</b><i class="dc-ok" aria-hidden="true"></i></a></li>'
+    """오늘의 도전: 매일 새 판이 나오는 게임 가운데 하루 3개만 보여 줌. 어느 3개인지는 site.js가 한국 날짜로 고르고, 그 전에는 숨김"""
+    items = "".join(f'<li hidden><a href="{esc(href)}" data-dk="{k}"{' aria-current="page"' if p["path"] == here else ""}>'
+                    f'<span class="ic" {attrs(p)}>{svg(p, "")}</span><b>{esc(p["short"])}</b><i class="dc-ok" aria-hidden="true">✓</i></a></li>'
                     for p, k, href in DAILY_SET)
-    return (f'<section class="dc" aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-n" data-dc-n>{len(DAILY_SET)}개</span></div>'
-            f'<div class="dc-bar" aria-hidden="true"><i></i></div><ul class="dc-list">{items}</ul>'
-            '<p class="dc-msg" data-dc-msg>매일 자정(한국 시간)에 모든 게임의 오늘의 판이 새로 나옵니다.</p></section>')
+    return (f'<section class="dc" hidden aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-sub">매일 3개 · 자정에 바뀜</span></div>'
+            f'<ul class="dc-list">{items}</ul><div class="dc-stamps" role="img"></div><p class="dc-msg" data-dc-msg></p></section>')
 
 def hub_page(path, h1, title, desc, lead, sections, section, og, top=""):
     body = top + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)
