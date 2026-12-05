@@ -438,3 +438,10 @@ EN_SUDOKU["content"] += "<h2>Yearly best</h2>" + _EN_YR
 MAKE10["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_MAKE10["content"] += "<h2>Yearly best</h2>" + _EN_YR
 TYPING["content"] += "<h2>올해 최고 기록</h2>" + _YR
+
+SUDOKU["content"] += ("<h2>오늘의 퍼즐 랭킹 규칙</h2><p>2026년 12월 6일 퍼즐부터 <b>오늘의 퍼즐</b>은 틀린 칸을 빨갛게 표시하지 않고 힌트도 없이 풉니다. "
+                      "숫자를 하나씩 넣어 보며 맞는 것을 찾는 방법을 막아, 걸린 시간으로만 공정하게 겨루기 위해서입니다. 다 채웠는데 맞지 않는 칸이 있으면 알려 드립니다. "
+                      "<b>연습 퍼즐</b>은 지금처럼 틀린 칸 표시와 힌트를 쓸 수 있습니다.</p>")
+EN_SUDOKU["content"] += ("<h2>Daily ranking rules</h2><p>From the December 6, 2026 puzzle, the <b>daily puzzle</b> shows no red mistake marks and has no hints, "
+                         "so nobody can find answers by trying numbers, and the ranking compares solving time fairly. If the grid is full but something is off, we tell you. "
+                         "<b>Practice puzzles</b> keep mistake marks and hints.</p>")

@@ -16,9 +16,13 @@
     const show = !running && !g.done;
     coverEl.hidden = !show; gridEl.parentElement.classList.toggle('wait', show);
     $('#sd-start').textContent = g.t > 0 ? L('이어서 풀기', 'Continue') : L('시작하기', 'Start');
-    $('#sd-cover-p').textContent = g.t > 0 ? L(`지금까지 ${fmt(g.t)} 풀었습니다`, `${fmt(g.t)} so far`) : L('누르면 시간이 흐르기 시작합니다', 'The timer starts when you press Start');
+    $('#sd-cover-p').textContent = (g.t > 0 ? L(`지금까지 ${fmt(g.t)} 풀었습니다`, `${fmt(g.t)} so far`) : L('누르면 시간이 흐르기 시작합니다', 'The timer starts when you press Start'))
+      + (strict() ? L('. 랭킹 판이라 틀린 칸 표시와 힌트 없이 풉니다', '. Ranked puzzle: no mistake marks or hints') : '');
   }
   const changed = () => g && !g.done && g.v.some((x, i) => x !== g.q[i]);
+  // 2026-12-06 오늘의 퍼즐부터 랭킹 판은 틀린 칸 표시·힌트 없이 풂 (찍어서 맞히는 길을 막아 시간으로만 공정하게 겨룸). 연습 퍼즐은 그대로
+  const STRICT_FROM = '20261206';
+  const strict = () => g && !g.key.startsWith('p-') && g.key.slice(0, 8) >= STRICT_FROM;
 
   const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
@@ -92,7 +96,7 @@
     cells.forEach((b, i) => {
       const r = i / 9 | 0, c = i % 9, v = g.v[i], given = !!g.q[i];
       const same = sv && v === sv, rel = r === sr || c === sc || ((r - r % 3) * 9 + c - c % 3) === sb;
-      const wrong = v && !given && v !== g.sol[i];
+      const wrong = v && !given && v !== g.sol[i] && !strict();
       b.className = (given ? 'g' : '') + (i === sel ? ' sel' : same ? ' same' : rel ? ' rel' : '') + (wrong ? ' bad' : '') + '';
       b.tabIndex = i === sel ? 0 : -1;
       if (v) { b.textContent = v; }
@@ -101,11 +105,11 @@
       b.setAttribute('aria-label', L(`${r + 1}행 ${c + 1}열, `, `Row ${r + 1} column ${c + 1}, `) + (v ? v + (given ? L(' (처음 숫자)', ' (given)') : wrong ? L(' (틀림)', ' (wrong)') : '') : L('빈칸', 'empty')));
     });
     // 숫자 버튼에 남은 개수
-    $$('button[data-n]', padEl).forEach(b => { const n = +b.dataset.n, used = g.v.filter((x, i) => x === n && x === g.sol[i]).length; b.querySelector('small').textContent = 9 - used || ''; b.disabled = used >= 9 || g.done; });
+    $$('button[data-n]', padEl).forEach(b => { const n = +b.dataset.n, used = g.v.filter((x, i) => x === n && (strict() || x === g.sol[i])).length; b.querySelector('small').textContent = 9 - used || ''; b.disabled = used >= 9 || g.done; });
     $('#sd-memo').setAttribute('aria-pressed', memo); $('#sd-memo').classList.toggle('on', memo);
-    $('#sd-hint').textContent = L(`힌트 ${g.hints}`, `Hint ${g.hints}`); $('#sd-hint').disabled = !g.hints || g.done;
+    $('#sd-hint').textContent = strict() ? L('힌트 없음', 'No hints') : L(`힌트 ${g.hints}`, `Hint ${g.hints}`); $('#sd-hint').disabled = !g.hints || g.done || strict();
     $('#sd-undo').disabled = !hist.length || g.done; $('#sd-erase').disabled = g.done;
-    $('#sd-miss').textContent = g.miss; timeEl.textContent = fmt(g.t);
+    $('#sd-miss').textContent = strict() ? '–' : g.miss; timeEl.textContent = fmt(g.t);
     $$('#sd-diff button').forEach(b => b.classList.toggle('done', !!(store.games[dailyKey(b.dataset.v)] || {}).done));
   }
 
@@ -117,17 +121,19 @@
     else {
       g.v[sel] = g.v[sel] === n ? 0 : n; g.n[sel] = 0;
       if (n && g.v[sel] === n) {
-        if (n !== g.sol[sel]) { g.miss++; live.textContent = L(`${n}은 여기 맞지 않습니다`, `${n} doesn't go here`); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} }
+        if (strict()) { peers[sel].forEach(j => g.n[j] &= ~(1 << n)); live.textContent = L(`${n} 넣음`, `Placed ${n}`); const at = sel; setTimeout(() => wave(at)); }   // 맞는지 알려 주지 않음
+        else if (n !== g.sol[sel]) { g.miss++; live.textContent = L(`${n}은 여기 맞지 않습니다`, `${n} doesn't go here`); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} }
         else { peers[sel].forEach(j => g.n[j] &= ~(1 << n)); live.textContent = L(`${n} 넣음`, `Placed ${n}`); const at = sel; setTimeout(() => wave(at)); }   // 맞게 넣으면 같은 줄·칸의 메모에서 그 숫자를 지움
       }
     }
     render(); persist();
     if (g.v.every((x, i) => x === g.sol[i])) win();
+    else if (strict() && n && g.v.every(x => x)) toast(L('모두 채웠지만 맞지 않는 칸이 있습니다. 다시 살펴보세요', 'The grid is full but something is off. Take another look'));
   }
   // 가로줄·세로줄·3×3 상자를 맞게 다 채우면 그 칸들이 차례로 반짝임
   function wave(i) {
     if (calm || !T.fxOn()) return;
-    const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3, ok = j => g.v[j] === g.sol[j];
+    const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3, ok = strict() ? j => !!g.v[j] : j => g.v[j] === g.sol[j];   // 랭킹 판은 다 채운 줄이면 반짝임 (맞는지는 알려 주지 않음)
     const groups = [[...Array(9).keys()].map(k => r * 9 + k), [...Array(9).keys()].map(k => k * 9 + c), [...Array(9).keys()].map(k => (br + Math.floor(k / 3)) * 9 + bc + k % 3)];
     const btns = gridEl.children;
     groups.filter(gr => gr.every(ok)).forEach(gr => gr.forEach((j, k) => btns[j] && btns[j].animate([{transform: 'scale(1)'}, {transform: 'scale(1.14)', backgroundColor: 'var(--good-weak)', offset: .4}, {transform: 'scale(1)'}], {duration: 460, delay: k * 35, easing: 'ease-out'})));
@@ -144,7 +150,7 @@
   function showDone(isBest) {
     $('#sd-k').textContent = g.key.startsWith('p-') ? L('연습 퍼즐 완성!', 'Puzzle solved!') : L('오늘의 스도쿠 완성!', "Today's sudoku solved!");
     $('#sd-big').textContent = fmt(g.t);
-    $('#sd-sub').textContent = L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '')
+    $('#sd-sub').textContent = (strict() ? L('틀린 칸 표시·힌트 없이 완성', 'Solved with no marks or hints') : L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`)) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '')
       + (!g.key.startsWith('p-') && T.streakText(T.streakOf('sudoku').n) ? ' · ' + T.streakText(T.streakOf('sudoku').n) : '')
       + (!g.key.startsWith('p-') && ch && ch.vs(Math.floor(g.t)) ? ' · ' + ch.vs(Math.floor(g.t)) : '');
     $('#sd-out').hidden = false;
@@ -169,7 +175,7 @@
   $('#sd-undo').addEventListener('click', undo);
   $('#sd-memo').addEventListener('click', () => { memo = !memo; render(); });
   $('#sd-hint').addEventListener('click', () => {
-    if (!running || !g.hints || g.done) return;
+    if (!running || !g.hints || g.done || strict()) return;
     let i = !g.q[sel] && g.v[sel] !== g.sol[sel] ? sel : -1;
     if (i < 0) { const cand = [...Array(81).keys()].filter(k => g.v[k] !== g.sol[k]); i = cand.sort((a, b) => peers[b].filter(j => g.v[j]).length - peers[a].filter(j => g.v[j]).length)[0]; }
     if (i === undefined || i < 0) return;
@@ -253,6 +259,6 @@
     T.card({icon: 'sudoku', color: '#4338CA', file: 'sudoku', title: (daily ? L('오늘의 스도쿠', "Today's sudoku") : L('스도쿠 연습', 'Sudoku practice')) + ' · ' + NAME[g.diff],
       when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()), big: fmt(g.t),
       sub: [me ? L(`오늘의 랭킹 ${me.rank}위`, `#${me.rank} today`) : '', st].filter(Boolean).join(' · '),
-      line: L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`), text: L(`스도쿠를 ${fmt(g.t)}에 풀었어요!`, `I solved a sudoku in ${fmt(g.t)}!`)});
+      line: strict() ? L('틀린 칸 표시·힌트 없이 완성', 'No marks or hints') : L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`), text: L(`스도쿠를 ${fmt(g.t)}에 풀었어요!`, `I solved a sudoku in ${fmt(g.t)}!`)});
   });
 })();
