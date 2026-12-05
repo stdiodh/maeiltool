@@ -118,7 +118,10 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--text);transition:border-color .12s}
-.tile:hover{text-decoration:none;border-color:var(--pri)}
+.tile:hover{text-decoration:none}
+/* 마우스가 있는 기기에서만: 휴대폰은 누른 뒤 돌아와도 강조가 남는 문제(눌린 채 멈춘 hover)가 있어 뺌 */
+@media (hover:hover) and (pointer:fine){.tile:hover{border-color:var(--pri)}}
+.tile:focus-visible{border-color:var(--pri)}
 /* 도구 아이콘 색: 도구마다 다른 색 (라이트 바탕·선, 다크 바탕·선) */
 [data-c=blue]{--lb:#DBEAFE;--lf:#1D4ED8;--db:#172554;--df:#93C5FD}
 [data-c=sky]{--lb:#E0F2FE;--lf:#0369A1;--db:#082F49;--df:#7DD3FC}
@@ -137,11 +140,12 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) [data-c]{--hb:var(--db);--hf:var(--df)}}
 .tile .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--hb,var(--pri-weak));color:var(--hf,var(--pri-text));margin-bottom:10px;transition:background .15s,color .15s}
 .tile .ic svg{width:22px;height:22px}
-.tile:hover .ic{background:var(--hf,var(--pri));color:var(--card)}
+@media (hover:hover) and (pointer:fine){.tile:hover .ic{background:var(--hf,var(--pri));color:var(--card)}}
+.tile:focus-visible .ic{background:var(--hf,var(--pri));color:var(--card)}
 /* 게임·놀이 아이콘: 진한 색 바탕의 앱 아이콘 모양, 올리면 살짝 기울며 커짐 */
-.tile .ic[data-p],.tile:hover .ic[data-p]{background:var(--lf);color:var(--lf)}
-.tile .ic[data-p] svg{width:28px;height:28px;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
-@media (prefers-reduced-motion:no-preference){.tile:hover .ic[data-p] svg{transform:rotate(-8deg) scale(1.12)}}
+.tile .ic[data-p],.tile:hover .ic[data-p],.tile:focus-visible .ic[data-p]{background:var(--lf);color:var(--lf)}
+.tile .ic[data-p] svg{width:28px;height:28px;transition:transform .18s ease-out;backface-visibility:hidden}
+@media (prefers-reduced-motion:no-preference){@media (hover:hover) and (pointer:fine){.tile:hover .ic[data-p] svg{transform:rotate(-8deg) scale(1.1);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}}.tile:focus-visible .ic[data-p] svg{transform:rotate(-8deg) scale(1.1)}}
 .ci[data-p]{width:22px;height:22px;padding:2px;border-radius:6px;background:var(--lf);color:var(--lf)}
 /* 칩 속 작은 도구 아이콘 */
 .ci{width:18px;height:18px;flex:none;color:var(--hf,var(--pri-text))}
