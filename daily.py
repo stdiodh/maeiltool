@@ -5,6 +5,7 @@ def date_field(id_, label):
     return f'<div class="field" id="f-{id_}"><label for="{id_}" id="{id_}-lbl">{label}</label><div class="inp"><input type="date" id="{id_}"></div></div>'
 
 SHARE = '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button></div>'
+SHARE_LATER = SHARE.replace('<div class="btns">', '<div class="btns" id="share-box" hidden>')   # 결과가 나온 뒤에만 보임
 
 # =================== 생활 계산 ===================
 AGE = dict(
@@ -296,7 +297,7 @@ LADDER = dict(
           '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">결과</span><div class="names" id="results" data-label="결과"></div></div></div>'
         + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>옆으로 밀면 나머지 줄이 보입니다</p>'
         + '<ul class="list" id="maps"></ul>'
-        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>'),
+        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>' + SHARE_LATER),
     content="""
 <h2>이렇게 씁니다</h2>
 <ol>
@@ -326,7 +327,7 @@ RANDOM = dict(
           '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> 작은 수부터 정렬</label>'
           '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,45,6">로또 (1~45, 6개)</button><button class="chip" data-preset="num,1,6,1">주사위</button><button class="chip" data-preset="num,1,100,1">1~100</button></div></div>'
         + stepper("cnt", "뽑을 개수", 1)
-        + '<div class="btns"><button class="btn" id="go">뽑기</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>'),
+        + '<div class="btns"><button class="btn" id="go">뽑기</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>' + SHARE_LATER),
     content="""
 <h2>이렇게 씁니다</h2>
 <ul>

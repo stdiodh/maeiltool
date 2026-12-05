@@ -51,6 +51,8 @@
       try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate([30, 40, 60]); } catch (e) {}
       go.disabled = false;
       go.textContent = L('다시 뽑기', 'Draw again');
+      if ($('#share-box')) $('#share').dataset.share = L('랜덤 뽑기 결과: ', 'Random pick: ') + sorted.join(', ') + L(` (${pool.length}개 중)`, ` (out of ${pool.length})`);
+      if ($('#share-box')) $('#share-box').hidden = false;
     };
     stop = finish;
     if (k > 20) { finish(); return; }

@@ -29,7 +29,7 @@
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < n - 1; c++)
       if (!(c > 0 && rungs[r][c - 1]) && rnd(100) < 45) rungs[r][c] = true;
     for (let c = 0; c < n - 1; c++) if (!rungs.some(row => row[c])) { const r = rnd(ROWS); rungs[r][c] = true; if (c > 0) rungs[r][c - 1] = false; if (c < n - 2) rungs[r][c + 1] = false; }
-    done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; draw();
+    done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; if ($('#share-box')) $('#share-box').hidden = true; draw();
   }
   const X = i => 32 + i * GAP, Y = r => TOP + (r + 1) * (H / (ROWS + 1));
   function trace(c) {
@@ -97,6 +97,8 @@
     fresh = true;
     try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate(35); } catch (e) {}
     say.textContent = list.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
+    if ($('#share-box')) $('#share').dataset.share = L('사다리타기 결과: ', 'Ladder result: ') + order.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
+    if ($('#share-box')) $('#share-box').hidden = false;
     draw();
   }
   function place(now) {   // 말과 색 선을 지금 시각에 맞는 위치로. 도착한 사람 목록을 돌려줌

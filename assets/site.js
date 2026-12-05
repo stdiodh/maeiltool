@@ -53,8 +53,9 @@
   W.share = async (text) => {
     const data = {title: document.title, text: text || '', url: location.href};
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(location.href); W.toast(W.L('결과 링크를 복사했습니다', 'Link copied')); }
-    catch (e) { prompt(W.L('아래 링크를 복사하세요', 'Copy this link'), location.href); }
+    const all = text ? text + '\n' + location.href : location.href;   // 공유 창이 없으면 결과 글과 링크를 함께 복사
+    try { await navigator.clipboard.writeText(all); W.toast(text ? W.L('결과와 링크를 복사했습니다', 'Result and link copied') : W.L('링크를 복사했습니다', 'Link copied')); }
+    catch (e) { prompt(W.L('아래 내용을 복사하세요', 'Copy this'), all); }
   };
   // 세그먼트 버튼
   W.seg = (box, onChange) => {
