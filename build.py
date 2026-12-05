@@ -230,11 +230,11 @@ def home(rates):
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
-            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
+            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) +
             sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
-            '</div>' + tick +
+            '</div>' + tick + ad("top") +   # 도구 타일·오늘의 도전 사이가 아니라 목록이 다 끝난 뒤에 (잘못 누름 방지)
             '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 글자수 세기, 날짜 계산, 타이머처럼 매일 찾게 되는 도구와 돈 계산기, 파일 도구를 한곳에 모은 무료 사이트입니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
             '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')

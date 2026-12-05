@@ -154,9 +154,15 @@ def db():
     c.execute("CREATE TABLE IF NOT EXISTS stamps (dev TEXT PRIMARY KEY, n INTEGER, last TEXT, run INTEGER)")
     # 이어받기 코드: 코드 하나에 기기 번호 하나와 이 기기에 쌓인 도장 날짜. 개인정보는 없음
     c.execute("CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, dev TEXT UNIQUE, days TEXT, t INTEGER)")
+    if not _pruned[0]:   # 희귀 칭호용 칸 (best: 가장 길게 이어 간 날 수, wins: 하루를 1위로 마친 날 수, wlast: 마지막으로 센 날)
+        have = {r[1] for r in c.execute("PRAGMA table_info(stamps)")}
+        for col, typ in (("best", "INTEGER DEFAULT 0"), ("wins", "INTEGER DEFAULT 0"), ("wlast", "TEXT DEFAULT ''")):
+            if col not in have: c.execute(f"ALTER TABLE stamps ADD COLUMN {col} {typ}")
+        c.execute("UPDATE stamps SET best = run WHERE IFNULL(best, 0) < run")
     today = kst_day()
-    if _pruned[0] != today:   # 하루 한 번 오래된 기록 정리
+    if _pruned[0] != today:   # 하루 한 번 오래된 기록 정리, 어제 1위 세기
         _pruned[0] = today
+        crown(c, (datetime.datetime.now(KST) - datetime.timedelta(days=1)).strftime("%Y%m%d"))
         cut = (datetime.datetime.now(KST) - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
         n = c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount + c.execute("DELETE FROM yearly WHERE year < ?", (today[:4],)).rowcount
         if n: c.commit(); c.execute("VACUUM")
@@ -439,6 +445,24 @@ def save_score(g, day, dev, name, score, now):
     _dist_cache.pop((g, day), None)
     return ranking(g, day, dev)
 
+CROWN_MIN = 3   # 참가자가 이보다 적은 판의 1위는 '그날의 정상'으로 세지 않음
+
+def crown(c, day):
+    """지난 날(자정에 마감된 판)의 게임마다 1위 기기에 '1위로 마친 날'을 하루 한 번 더함. 여러 번 불려도 wlast로 한 번만 셈"""
+    wins = set()
+    for (g,) in c.execute("SELECT DISTINCT g FROM scores WHERE day=?", (day,)).fetchall():
+        if c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] < CROWN_MIN: continue
+        top = c.execute(f"SELECT dev FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if is_asc(g) else 'DESC'}, t ASC LIMIT 1", (g, day)).fetchone()
+        if top: wins.add(top[0])
+    for dev in wins:
+        c.execute("INSERT INTO stamps (dev, n, last, run, best, wins, wlast) VALUES (?, 0, '', 0, 0, 1, ?) "
+                  "ON CONFLICT(dev) DO UPDATE SET wins = wins + 1, wlast = excluded.wlast WHERE wlast < excluded.wlast", (dev, day))
+    if wins: c.commit()
+
+def rare(best, wins):
+    """희귀 칭호 표시 글자: f = 14일 연속 도장(꺼지지 않는 불꽃), c = 하루를 1위로 마침(그날의 정상)"""
+    return ("f" if (best or 0) >= dailyset.FLAME else "") + ("c" if (wins or 0) >= 1 else "")
+
 def stamp_check(c, day, dev):
     """오늘의 도전 3개가 모두 이 기기의 오늘 랭킹에 있으면 오늘 도장 (하루 한 번)"""
     if day != kst_day(): return
@@ -448,7 +472,8 @@ def stamp_check(c, day, dev):
     if row and row[1] == day: return
     prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
     n, run = (row[0] + 1, row[2] + 1 if row[1] == prev else 1) if row else (1, 1)
-    c.execute("INSERT OR REPLACE INTO stamps VALUES (?,?,?,?)", (dev, n, day, run))
+    c.execute("INSERT INTO stamps (dev, n, last, run, best) VALUES (?,?,?,?,?) "
+              "ON CONFLICT(dev) DO UPDATE SET n=excluded.n, last=excluded.last, run=excluded.run, best=max(IFNULL(best, 0), excluded.run)", (dev, n, day, run, run))
 
 STAMP_FROM = "20261205"   # 도장이 생긴 날. 이보다 앞선 날짜는 받지 않음
 CODE_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"   # 헷갈리는 0·O·1·I·L 뺌. 8자리 = 약 8,500억 가지
@@ -490,7 +515,7 @@ def score_dist(c, g, day):
 def ranking(g, day, dev=None):
     asc = is_asc(g)
     with _db_lock, db() as c:
-        top = c.execute(f"SELECT s.name, s.score, st.n FROM scores s LEFT JOIN stamps st ON st.dev = s.dev WHERE s.g=? AND s.day=? ORDER BY s.score {'ASC' if asc else 'DESC'}, s.t ASC LIMIT 50", (g, day)).fetchall()
+        top = c.execute(f"SELECT s.name, s.score, st.n, st.best, st.wins FROM scores s LEFT JOIN stamps st ON st.dev = s.dev WHERE s.g=? AND s.day=? ORDER BY s.score {'ASC' if asc else 'DESC'}, s.t ASC LIMIT 50", (g, day)).fetchall()
         total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
         me = None
         if dev:
@@ -504,7 +529,7 @@ def ranking(g, day, dev=None):
         # 올해 최고 기록. 색 정렬은 판이 사람마다 다른 자유 플레이에서 가장 높이 깬 단계 (확인된 것만)
         yg, yasc = ("sort-stage", False) if g == "sort" else (g, asc)
         yr, order = day[:4], f"score {'ASC' if yasc else 'DESC'}, t ASC"
-        ytop = c.execute(f"SELECT y.name, y.score, st.n FROM yearly y LEFT JOIN stamps st ON st.dev = y.dev WHERE y.g=? AND y.year=? ORDER BY y.{order.replace(', t', ', y.t')} LIMIT 10", (yg, yr)).fetchall()
+        ytop = c.execute(f"SELECT y.name, y.score, st.n, st.best, st.wins FROM yearly y LEFT JOIN stamps st ON st.dev = y.dev WHERE y.g=? AND y.year=? ORDER BY y.{order.replace(', t', ', y.t')} LIMIT 10", (yg, yr)).fetchall()
         yme = None
         if dev:
             row = c.execute("SELECT score, t FROM yearly WHERE g=? AND year=? AND dev=?", (yg, yr, dev)).fetchone()
@@ -513,7 +538,7 @@ def ranking(g, day, dev=None):
                 yme = {"rank": ahead + 1, "score": row[0]}
     # 지금 기준(운영자가 나중에 막은 말 포함)에 걸리는 예전 이름은 '숨긴 이름'으로 보여 줌
     sh = namefilter.shown
-    bt = lambda n, s, k: {"n": sh(n), "s": s} | ({"b": dailyset.tier(k)} if dailyset.tier(k) else {})
+    bt = lambda n, s, k, bs, w: {"n": sh(n), "s": s} | ({"b": dailyset.tier(k)} if dailyset.tier(k) else {}) | ({"r": rare(bs, w)} if rare(bs, w) else {})
     return {"day": day, "top": [bt(*x) for x in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
             "year": {"y": yr, "top": [bt(*x) for x in ytop], "me": yme, "lv": g == "sort"}, "dist": dist, "asc": asc}
 
@@ -829,11 +854,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if op == "get":
             if not GAMES_DB.exists(): return self.send_json(200, {"n": 0, "run": 0, "tier": 0})
             with _db_lock, db() as c:
-                st = c.execute("SELECT n, run, last FROM stamps WHERE dev=?", (dev,)).fetchone()
+                st = c.execute("SELECT n, run, last, best, wins FROM stamps WHERE dev=?", (dev,)).fetchone()
                 code = c.execute("SELECT code FROM codes WHERE dev=?", (dev,)).fetchone()
             n = st[0] if st else 0
             prev = (datetime.datetime.strptime(today, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
-            return self.send_json(200, {"n": n, "run": st[1] if st and st[2] in (today, prev) else 0, "tier": dailyset.tier(n), "code": code[0] if code else ""})
+            return self.send_json(200, {"n": n, "run": st[1] if st and st[2] in (today, prev) else 0, "tier": dailyset.tier(n), "code": code[0] if code else "",
+                                        "best": (st[3] or 0) if st else 0, "wins": (st[4] or 0) if st else 0, "rare": rare(st[3], st[4]) if st else ""})
         if op not in ("code", "sync"): return self.send_json(400, {})
         days = clean_days(d.get("days", ""), today)
         if days is None: return self.send_json(400, {})

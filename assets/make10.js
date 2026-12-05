@@ -339,7 +339,7 @@
     list.replaceChildren(...shown.map((x, i) => {
       const li = document.createElement('li');
       if (me && me.rank === i + 1 && me.name === x.n) li.className = 'me';
-      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: x.s}));
+      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), T.rkName(x), Object.assign(document.createElement('b'), {textContent: x.s}));
       return li;
     }));
     $('#mk-rank-more').hidden = !!rankBox.dataset.all || d.top.length <= 10;

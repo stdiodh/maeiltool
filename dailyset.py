@@ -6,6 +6,7 @@ KEYS = ["make10", "sudoku", "sort", "blocks", "merge", "nono", "stroke", "match"
 
 # 도장 수에 따른 칭호 (site.js TITLES와 같게). 배지 단계 = 이 목록에서 몇 번째인지 (첫 도장은 배지 없음)
 TIERS = [3, 7, 14, 30, 100]
+FLAME = 14   # 희귀 칭호 '꺼지지 않는 불꽃': 하루도 빠짐없이 이어 받은 도장 날 수
 
 def picks(day):
     """YYYYMMDD(한국 날짜) → 그날의 3개. site.js: (dnum(kday) * 3 + i) % N"""

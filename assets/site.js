@@ -60,8 +60,11 @@
   });
   // 게임 기록판(왼쪽)에 내 기록을 채움: T.rec([['최고 점수', '1,240점'], ...])
   // 랭킹 이름 칸: 닉네임 + (도장 3개부터) 칭호 배지 하나. 배지는 서버가 센 도장으로만 붙음
-  W.rkName = x => { const s = document.createElement('span'); s.textContent = x.n; const t = x.b && W.badge && W.badge(x.b);
-    if (t) { const b = document.createElement('em'); b.className = 'rk-b'; b.textContent = t.b; b.title = W.L(t.ko, t.en); b.setAttribute('aria-label', W.L(`칭호 ${t.ko}`, `Title: ${t.en}`)); s.append(b); } return s; };
+  W.rkName = x => { const s = document.createElement('span'); s.textContent = x.n;
+    const ts = [x.b && W.badge && W.badge(x.b), ...String(x.r || '').split('').map(k => W.rareOf && W.rareOf(k))].filter(Boolean);
+    if (ts.length) { const em = document.createElement('em'); em.className = 'rk-b';
+      ts.forEach(t => em.append(W.bdg(t, 18, W.L(`칭호 ${t.ko}`, `Title: ${t.en}`)))); s.append(em); }
+    return s; };
   W.rec = rows => { const box = document.getElementById('gb-rec'); if (!box) return;
     box.replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})])); };
   // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
@@ -327,7 +330,8 @@
     if (fxCalm || !W.fxOn()) return;
     const sty = W.fxStyle ? W.fxStyle() : 'basic';
     const C = {basic: ['#2563EB', '#60A5FA', '#F59E0B', '#22C55E', '#F43F5E', '#A855F7'], petal: ['#F9A8D4', '#F472B6', '#86EFAC', '#FBCFE8'], star: ['#FACC15', '#FDE047', '#F59E0B'],
-               heart: ['#F43F5E', '#FB7185', '#EC4899'], gem: ['#22D3EE', '#818CF8', '#A78BFA', '#38BDF8'], gold: ['#F59E0B', '#FBBF24', '#FDE68A', '#D97706']}[sty] || ['#2563EB'];
+               heart: ['#F43F5E', '#FB7185', '#EC4899'], gem: ['#22D3EE', '#818CF8', '#A78BFA', '#38BDF8'], gold: ['#F59E0B', '#FBBF24', '#FDE68A', '#D97706'],
+               flame: ['#F97316', '#FDE047', '#EF4444', '#FDBA74'], peak: ['#FB7185', '#818CF8', '#A5B4FC', '#FFFFFF']}[sty] || ['#2563EB'];
     if (sty === 'gold') n = Math.round(n * 1.4);
     for (let i = 0; i < n; i++) {
       const e = fxEl('fx-conf' + (sty === 'basic' ? '' : ' fx-' + sty), Math.random() * innerWidth, -16); e.style.background = C[i % C.length];
@@ -604,21 +608,56 @@
   const stRead = () => { try { const v = JSON.parse(localStorage.getItem(STK) || 'null'); if (v && Array.isArray(v.d)) { v.d = [...new Set(v.d.filter(x => /^\d{8}$/.test(x)))].sort(); v.n = v.d.length; return v; } } catch (e) {} return {d: [], n: 0}; };
   const stWrite = st => { st.d = [...new Set(st.d)].sort().slice(-400); st.n = st.d.length; try { localStorage.setItem(STK, JSON.stringify(st)); } catch (e) {} };
   // 칭호: 도장 수, 이름, 랭킹 배지, 열리는 완성 효과 (dailyset.TIERS와 같은 기준)
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // 배지 그림: assets/badges/*.svg (scripts/make_badges.py로 만듦). 그림을 바꾸면 BV를 올림 (서비스 워커가 주소로 저장해 둠)
+  const BV = 1;
   const TITLES = [
-    {m: 1, ko: '첫 도장', en: 'First stamp', b: '', fx: 'basic'},
-    {m: 3, ko: '새싹 도전자', en: 'Sprout', b: '🌱', fx: 'petal'},
-    {m: 7, ko: '일주일 개근', en: 'Full week', b: '🍀', fx: 'star'},
-    {m: 14, ko: '꾸준왕', en: 'Steady', b: '⭐', fx: 'heart'},
-    {m: 30, ko: '도전 달인', en: 'Master', b: '💎', fx: 'gem'},
-    {m: 100, ko: '전설의 도전자', en: 'Legend', b: '👑', fx: 'gold'}];
-  const FX = {basic: ['색종이', 'Confetti'], petal: ['꽃잎', 'Petals'], star: ['별', 'Stars'], heart: ['하트', 'Hearts'], gem: ['보석', 'Gems'], gold: ['금빛', 'Gold']};
+    {m: 1, ko: '첫 도장', en: 'First Stamp', k: 't0', rank: false, fx: 'basic'},
+    {m: 3, ko: '청동 도전자', en: 'Bronze Seeker', k: 't1', fx: 'petal'},
+    {m: 7, ko: '은빛 개근자', en: 'Silver Regular', k: 't2', fx: 'star'},
+    {m: 14, ko: '황금 집념가', en: 'Golden Devotee', k: 't3', fx: 'heart'},
+    {m: 30, ko: '비취 달인', en: 'Jade Master', k: 't4', fx: 'gem'},
+    {m: 100, ko: '백일의 전설', en: 'Hundred-Day Legend', k: 't5', fx: 'gold'}];
+  // 희귀 칭호: 시간만으로는 못 얻음. 서버가 확인한 것만 (dailyset.FLAME, server.crown)
+  const RARE = {f: {ko: '꺼지지 않는 불꽃', en: 'Undying Flame', k: 'f', fx: 'flame', how: '도장을 14일 동안 하루도 빠짐없이 이어 받기'},
+                c: {ko: '그날의 정상', en: 'Peak of the Day', k: 'c', fx: 'peak', how: '3명 이상 겨룬 오늘의 판을 1위로 마치기 (자정에 확정)'}};
+  const FX = {basic: ['색종이', 'Confetti'], petal: ['꽃잎', 'Petals'], star: ['별', 'Stars'], heart: ['하트', 'Hearts'], gem: ['보석', 'Gems'], gold: ['금빛', 'Gold'],
+              flame: ['불씨', 'Embers'], peak: ['깃발', 'Pennants']};
+  const RAREK = 'maeiltool.rare';
+  const rareHave = () => { try { return (localStorage.getItem(RAREK) || '').replace(/[^fc]/g, ''); } catch (e) { return ''; } };
+  W.rareOf = k => RARE[k] || null;
+  // 배지 하나: 그림 + (높은 등급·희귀 칭호는) 가끔 지나가는 빛
+  W.bdg = (t, size, label) => {
+    const b = document.createElement('span'), src = `/assets/badges/${t.k}.svg?v=${BV}`;
+    b.className = 'bdg' + (['t4', 't5', 'f', 'c'].includes(t.k) ? ' shine' : '');
+    b.style.setProperty('--m', `url("${src}")`); b.style.width = b.style.height = size + 'px';
+    const i = new Image(size, size); i.src = src; i.alt = ''; i.decoding = 'async'; b.append(i);
+    if (label) { b.setAttribute('role', 'img'); b.setAttribute('aria-label', label); b.title = label.replace(/^칭호 |^Title: /, ''); } else b.setAttribute('aria-hidden', 'true');
+    return b;
+  };
   const titleAt = n => [...TITLES].reverse().find(t => n >= t.m);
-  const titleOf = n => (t => t ? W.L(t.ko, t.en) : '')(titleAt(n));
-  W.badge = tier => { const t = TITLES[tier]; return t && t.b ? t : null; };   // 랭킹 배지 단계(1~5) → 칭호
-  W.fxStyle = () => { let v = ''; try { v = localStorage.getItem(FXK) || ''; } catch (e) {} const n = stRead().n; return TITLES.some(t => t.fx === v && n >= t.m) ? v : 'basic'; };
+  W.badge = tier => { const t = TITLES[tier]; return t && tier > 0 ? t : null; };   // 랭킹 배지 단계(1~5) → 칭호
+  const fxOpen = (fx, n, rh) => TITLES.some(t => t.fx === fx && n >= t.m) || Object.entries(RARE).some(([k, r]) => r.fx === fx && rh.includes(k));
+  W.fxStyle = () => { let v = ''; try { v = localStorage.getItem(FXK) || ''; } catch (e) {} return v && fxOpen(v, stRead().n, rareHave()) ? v : 'basic'; };
   const stStreak = d => { let n = 0, t = dnum(W.kday()); if (!d.includes(dk(t))) t--; while (d.includes(dk(t))) { n++; t--; } return n; };
   const dk = t => new Date(t * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
   const post = (o) => fetch('/api/stamp', {method: 'POST', body: JSON.stringify(o)}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  function unlock(t, rareOne, after) {
+    const d = el('dialog', 'ask dc-unl'); d.setAttribute('aria-labelledby', 'dc-unl-h');
+    const art = el('div', 'dc-unl-art'); art.append(W.bdg(t, 112));
+    const h = el('h2', '', t.ko); h.id = 'dc-unl-h';
+    const ok = el('button', 'btn block', '좋아요'); ok.type = 'button';
+    d.append(el('p', 'dc-unl-k', rareOne ? '희귀 칭호 획득' : '새 칭호 획득'), art, h,
+      el('p', 'dc-unl-r', (t.k !== 't0' ? '랭킹 닉네임 옆에 이 배지가 붙습니다. ' : '') + `게임을 끝냈을 때 ‘${FX[t.fx][0]}’ 효과를 쓸 수 있습니다.`), ok);
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; d.remove(); if (after) after(); };
+    ok.onclick = () => d.close(); d.addEventListener('close', end);
+    document.body.append(d); d.showModal(); ok.focus();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && W.fxOn && W.fxOn()) {
+      art.animate([{transform: 'scale(.4) rotate(-12deg)', opacity: 0}, {transform: 'scale(1.08) rotate(3deg)', opacity: 1, offset: .6}, {transform: 'scale(1) rotate(0)', opacity: 1}], {duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)'});
+      setTimeout(() => { try { localStorage.setItem(FXK, t.fx); } catch (e) {} W.confetti && W.confetti(80); }, 350);
+    } else try { localStorage.setItem(FXK, t.fx); } catch (e) {}
+  }
   const sync = () => { try { if (localStorage.getItem(CK)) post({op: 'sync', d: W.dev(), days: stRead().d.join('')}).catch(() => {}); } catch (e) {} };
   W.dcRefresh = live => W.$$('.dc').forEach(box => {
     const lis = W.$$('li', box), N = lis.length, today = dnum(W.kday());
@@ -635,8 +674,11 @@
     if (n === pick.length && !st.d.includes(kd)) {   // 오늘 처음으로 3개를 다 끝냄 → 도장
       st.d.push(kd); stWrite(st); sync();
       if (live) {
-        const k = stStreak(st.d), was = titleOf(st.n - 1), now = titleOf(st.n);
-        setTimeout(() => { W.toast(`오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (k >= 2 ? ` · 🔥 ${k}일 연속` : '') + (now !== was ? ` · 새 칭호 '${now}'` : '')); if (W.confetti && W.fxOn && W.fxOn()) W.confetti(90); }, 900);
+        const k = stStreak(st.d), was = titleAt(st.n - 1), now = titleAt(st.n);
+        setTimeout(() => {
+          if (now && now !== was) return unlock(now);   // 새 칭호: 획득 화면 (효과도 새 것으로)
+          W.toast(`오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (k >= 2 ? ` · ${k}일 연속` : '')); if (W.confetti && W.fxOn && W.fxOn()) W.confetti(90);
+        }, 900);
       }
     }
     const got = st.d.includes(kd), streak = stStreak(st.d);
@@ -651,42 +693,65 @@
     }));
     row.setAttribute('aria-label', `최근 7일 중 도장 ${[6, 5, 4, 3, 2, 1, 0].filter(b => st.d.includes(dk(today - b))).length}개`);
     const msg = box.querySelector('[data-dc-msg]');
-    msg.textContent = got ? `오늘의 도장을 받았습니다 🎉 모은 도장 ${st.n}개` + (streak >= 2 ? ` · 🔥 ${streak}일 연속` : '')
+    msg.textContent = got ? `오늘의 도장을 받았습니다. 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '')
       : st.n ? `오늘 ${n}/3 · 3개를 다 끝내면 도장을 받습니다. 모은 도장 ${st.n}개`
       : `오늘 ${n}/3 · 3개를 다 끝내면 오늘의 도장을 받습니다. 도장을 모으면 칭호와 보상이 열립니다.`;
     const more = box.querySelector('[data-dc-open]');
-    if (more) { const t = titleAt(st.n); more.textContent = t ? `${t.b ? t.b + ' ' : ''}${t.ko} · 칭호와 보상 보기` : '칭호와 보상 보기'; }
+    if (more) { const t = titleAt(st.n), nx = TITLES.find(x => x.m > st.n);
+      more.replaceChildren(...(t ? [W.bdg(t, 22), el('span', '', `${t.ko} · 칭호 보기`)] : [el('span', '', '칭호와 보상 보기')]),
+        ...(nx && st.n ? [el('small', '', `다음 ‘${nx.ko}’까지 도장 ${nx.m - st.n}개`)] : [])); }
     box.hidden = false;
   });
   W.dcRefresh(false);
 
   // ---- 칭호와 보상, 이어받기 코드 (한 창에서) ----
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   async function openStamps() {
     const st = stRead(), cur = titleAt(st.n), d = el('dialog', 'ask dc-dlg');
     d.setAttribute('aria-labelledby', 'dc-dlg-h');
     const h = el('h2', '', '내 도장과 칭호'); h.id = 'dc-dlg-h';
-    const lead = el('p', 'dc-dlg-lead', `이 기기에 모은 도장 ${st.n}개` + (cur ? ` · 지금 칭호 ‘${cur.ko}’` : '') + '. 오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다.');
-    // 칭호 목록: 받은 것 / 남은 도장 수, 열리는 보상
+    const nx = TITLES.find(x => x.m > st.n), prevM = cur ? cur.m : 0;
+    const hero = el('div', 'dc-hero');
+    const hb = cur ? W.bdg(cur, 76) : W.bdg(TITLES[0], 76); if (!cur) hb.classList.add('lock');
+    const ht = el('div', 'dc-hero-t');
+    ht.append(el('small', '', cur ? '지금 칭호' : '아직 칭호가 없습니다'), el('b', '', cur ? cur.ko : '첫 도장을 받아 보세요'), el('span', '', `모은 도장 ${st.n}개`));
+    if (nx) {
+      const bar = el('div', 'dc-bar'), fill = el('i'); fill.style.width = Math.round((st.n - prevM) / (nx.m - prevM) * 100) + '%'; bar.append(fill);
+      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', prevM); bar.setAttribute('aria-valuemax', nx.m); bar.setAttribute('aria-valuenow', st.n);
+      bar.setAttribute('aria-label', `다음 칭호까지`);
+      ht.append(bar, el('small', 'dc-next', `다음 ‘${nx.ko}’까지 도장 ${nx.m - st.n}개`));
+    } else ht.append(el('small', 'dc-next', '모든 등급 칭호를 모았습니다'));
+    hero.append(hb, ht);
+    const lead = el('p', 'dc-dlg-lead', '오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다. 도장이 쌓이면 칭호가 오르고, 랭킹 배지와 완성 효과가 열립니다.');
+    // 칭호 사다리: 받은 것은 밝게, 못 받은 것은 실루엣과 남은 도장 수
     const list = el('ol', 'dc-titles');
     TITLES.forEach(t => {
-      const li = el('li', st.n >= t.m ? 'got' : '');
-      li.append(el('span', 'dc-tb', t.b || '🎫'), el('b', '', t.ko), el('small', '', st.n >= t.m ? '받음' : `도장 ${t.m}개 (${t.m - st.n}개 남음)`),
-        el('em', '', (t.b ? `랭킹 배지 ${t.b} · ` : '') + `완성 효과 ‘${FX[t.fx][0]}’`));
-      list.append(li);
+      const got = st.n >= t.m, li = el('li', got ? 'got' : '');
+      const b = W.bdg(t, 44); if (!got) b.classList.add('lock');
+      const tx = el('div', 'dc-tx');
+      tx.append(el('b', '', got ? t.ko : t.ko), el('small', '', got ? `도장 ${t.m}개 · 받음` : `도장 ${t.m}개 · ${t.m - st.n}개 남음`),
+        el('em', '', (t.k !== 't0' ? '랭킹 배지 · ' : '') + `완성 효과 ‘${FX[t.fx][0]}’`));
+      li.append(b, tx); list.append(li);
     });
+    const rh3 = el('h3', '', '희귀 칭호');
+    const rnote = el('p', 'hint', '도장 수만으로는 얻을 수 없는 칭호입니다. 랭킹 기록으로 서버가 확인한 것만 붙습니다.');
+    const rlist = el('ol', 'dc-titles dc-rare');
+    const drawRare = have => rlist.replaceChildren(...Object.entries(RARE).map(([k, r]) => {
+      const got = have.includes(k), li = el('li', got ? 'got' : ''), b = W.bdg(r, 44); if (!got) b.classList.add('lock');
+      const tx = el('div', 'dc-tx'); tx.append(el('b', '', r.ko), el('small', '', got ? '받음' : r.how), el('em', '', `랭킹 배지 · 완성 효과 ‘${FX[r.fx][0]}’`));
+      li.append(b, tx); return li; }));
+    drawRare(rareHave());
     // 완성 효과 고르기 (열린 것만)
     const fxh = el('h3', '', '게임을 끝냈을 때 효과');
     const fxBox = el('div', 'seg dc-fx'); fxBox.setAttribute('role', 'group'); fxBox.setAttribute('aria-label', '완성 효과');
-    const curFx = W.fxStyle();
-    TITLES.forEach(t => {
-      const b = el('button', '', FX[t.fx][0]); b.type = 'button';
-      const open = st.n >= t.m || t.fx === 'basic';
-      b.disabled = !open; if (!open) b.title = `‘${t.ko}’ 칭호에서 열립니다`;
-      b.setAttribute('aria-pressed', t.fx === curFx);
-      b.onclick = () => { try { localStorage.setItem(FXK, t.fx); } catch (e) {} fxBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); W.confetti(50); };
-      fxBox.append(b);
-    });
+    const drawFx = () => { const curFx = W.fxStyle(), rh = rareHave();
+      fxBox.replaceChildren(...[...TITLES, ...Object.values(RARE)].map(t => {
+        const b = el('button', '', FX[t.fx][0]); b.type = 'button';
+        const open = t.fx === 'basic' || fxOpen(t.fx, st.n, rh);
+        if (!open) { b.disabled = true; b.title = `‘${t.ko}’ 칭호에서 열립니다`; b.hidden = !!RARE[t.k]; }   // 못 얻은 희귀 효과는 이름도 숨김
+        b.setAttribute('aria-pressed', t.fx === curFx);
+        b.onclick = () => { try { localStorage.setItem(FXK, t.fx); } catch (e) {} fxBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); W.confetti(50); };
+        return b; })); };
+    drawFx();
     const fxNote = el('p', 'hint', '효과는 보기만 바뀌고 점수와 랭킹에는 영향이 없습니다. 칭호가 오르면 새 효과가 열립니다.');
     // 랭킹 배지 (서버가 센 도장)
     const rb = el('p', 'dc-dlg-rb', '랭킹 배지를 확인하는 중입니다');
@@ -698,7 +763,7 @@
     inp.placeholder = '받아 둔 코드 8자리'; inp.maxLength = 12; inp.autocomplete = 'off'; inp.setAttribute('aria-label', '이어받기 코드'); inp.spellcheck = false;
     inRow.append(inp, useB);
     const close = el('button', 'btn ghost block', '닫기'); close.type = 'button';
-    d.append(h, lead, list, fxh, fxBox, fxNote, rb, ch, cp, codeOut, getB, el('p', 'dc-dlg-or', '다른 기기에서 받은 코드가 있나요?'), inRow, close);
+    d.append(h, hero, lead, list, rh3, rnote, rlist, fxh, fxBox, fxNote, rb, ch, cp, codeOut, getB, el('p', 'dc-dlg-or', '다른 기기에서 받은 코드가 있나요?'), inRow, close);
     const showCode = c => { codeOut.replaceChildren(el('b', '', c.replace(/(....)(....)/, '$1-$2')), Object.assign(el('button', 'btn ghost', '복사'), {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(c); W.toast('코드를 복사했습니다. 메모장 등에 적어 두세요'); } catch (e) { W.toast('복사하지 못했습니다. 코드를 직접 적어 두세요'); } }})); getB.hidden = true; };
     try { const c = localStorage.getItem(CK); if (c) showCode(c); } catch (e) {}
     getB.onclick = async () => {
@@ -726,7 +791,12 @@
     document.body.append(d); d.showModal(); h.tabIndex = -1; h.focus(); d.scrollTop = 0;
     try {
       const r = await post({op: 'get', d: W.dev()}), b = W.badge(r.tier);
-      rb.textContent = r.n ? `랭킹에서 센 도장 ${r.n}개` + (b ? ` · 내 닉네임 옆에 ${b.b} 배지가 붙습니다` : ' · 도장 3개부터 닉네임 옆에 배지가 붙습니다') : '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.';
+      rb.replaceChildren(...(r.n ? [el('span', '', `랭킹에서 센 도장 ${r.n}개`), ...(b ? [el('span', '', ' · 내 닉네임 옆 배지 '), W.bdg(b, 20, b.ko)] : [el('span', '', ' · 도장 3개부터 닉네임 옆에 배지가 붙습니다')])]
+        : [el('span', '', '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.')]));
+      const had = rareHave(), now = String(r.rare || '').replace(/[^fc]/g, ''), fresh = [...now].find(k => !had.includes(k));
+      try { localStorage.setItem(RAREK, fresh ? had + fresh : now); } catch (e) {}   // 새로 얻은 희귀 칭호는 하나씩 획득 화면을 보여 줌
+      drawRare(now); drawFx();
+      if (fresh) { d.close(); d.remove(); unlock(RARE[fresh], true, openStamps); }   // 확인하면 칭호표로 돌아감 (다른 희귀 칭호가 있으면 이어서)   // 희귀 칭호를 처음 확인한 순간
       if (r.code && !localStorage.getItem(CK)) { localStorage.setItem(CK, r.code); showCode(r.code); }
       sync();   // 코드가 있으면 이 기기 도장 날짜를 서버에 맞춰 둠
     } catch (e) { rb.textContent = '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.'; }
