@@ -15,7 +15,7 @@ def ikey(t):
 
 # 도구마다 어울리는 색 (site.css의 [data-c=...]에 라이트·다크 색 짝이 있음)
 HUE = {
-    "salary": "green", "loan": "indigo", "savings": "amber", "severance": "orange", "rent": "teal", "vat": "slate",
+    "salary": "green", "loan": "indigo", "savings": "amber", "severance": "orange", "yearend": "blue", "rent": "teal", "vat": "slate",
     "age": "pink", "dday": "rose", "wage": "sky", "percent": "violet", "dutch": "orange", "unit": "amber",
     "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "sky",
     "roulette": "violet", "qr": "slate", "timer": "red", "reaction": "red", "typing": "blue", "meme": "pink",

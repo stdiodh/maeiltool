@@ -741,3 +741,28 @@ dialog.ask .btns{margin-top:16px}
 .dc-msg{margin:10px 0 0;font-size:14px;color:var(--muted)}
 .dc.all .dc-msg{color:var(--good-text);font-weight:600}
 @media (prefers-reduced-motion:reduce){.dc-bar i{transition:none}}
+/* 연말정산 계산기: 펼침 입력 묶음, 결과 색, 알아 두면 좋은 점 */
+details.ye-g{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:10px 0;background:var(--card)}
+details.ye-g>summary{min-height:52px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;cursor:pointer;padding:0 28px 0 0}
+details.ye-g>summary::after{top:50%;transform:translateY(-50%)}
+details.ye-g>summary em{font-style:normal;font-weight:600;font-size:14px;color:var(--pri-text);margin-left:auto;margin-right:8px}
+details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.ye-in{padding-bottom:6px}
+.ye-in .hint{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+.result .big.good{color:var(--good-text)}
+.result .big.bad{color:var(--bad-text)}
+.line.sub{font-size:14px;color:var(--muted);padding-left:10px}
+.ye-tips{margin-top:12px;background:var(--pri-weak);border-radius:14px;padding:14px 16px}
+.ye-tips b{display:block;margin-bottom:6px;color:var(--pri-text)}
+.ye-tips ul{margin:0;padding-left:18px}
+.ye-tips li{margin:4px 0;font-size:15px;line-height:1.55}
+.ye-chk{align-items:flex-start;margin:8px 0 10px}
+.ye-chk input{margin-top:2px}
+.ye-chk span{color:var(--text)}
+.ye-chk small{display:block;font-weight:400;font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
+.ye-in .field:has(>.stepper){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ye-in .field:has(>.stepper) .lbl{margin:0;flex:1;min-width:0}
+.ye-in .row2:has(.stepper){display:block}
+.ye-in .stepper{gap:6px}
+.ye-in .stepper button{width:42px;height:42px}
+.ye-in .stepper output{min-width:34px}

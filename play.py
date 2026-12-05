@@ -128,7 +128,7 @@ PLAY = [REACTION, TYPING, MEME]
 
 # 결과를 본 뒤 이어서 쓰기 좋은 도구 (slug → slug 목록)
 NEXT = {
-    "salary": ["loan", "severance", "wage"], "loan": ["rent", "salary", "percent"], "severance": ["salary", "dday", "wage"],
+    "salary": ["yearend", "loan", "severance"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"], "severance": ["salary", "dday", "wage"],
     "rent": ["pyeong", "loan", "percent"], "image": ["pdf", "meme", "qr"], "pdf": ["image", "counter", "qr"], "gif": ["meme", "image", "timer"],
     "age": ["dday", "reaction", "unit"], "dday": ["age", "timer", "counter"], "wage": ["salary", "severance", "percent"],
     "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"],

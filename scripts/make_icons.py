@@ -13,6 +13,7 @@ line = {
 "salary": f'<rect x="2.5" y="6" width="19" height="12" rx="2.5" {T}/><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8" {S}/><path d="M6 12h.01M18 12h.01" stroke-width="2.6"/>',
 "loan": f'<path d="M3.5 9 12 4l8.5 5z" {T}/><path d="M3.5 9 12 4l8.5 5z"/><path d="M4 20.5h16M6.5 11.5v6M10.2 11.5v6M13.8 11.5v6M17.5 11.5v6"/><circle cx="12" cy="7.2" r="1" {S}/>',
 "savings": f'<path d="M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4z" {T}/><ellipse cx="12" cy="6" rx="7" ry="2.6" {S} fill-opacity=".45"/><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 10v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4"/>',
+"yearend": f'<path d="M6 3h9l4 4v14H6z" {T}/><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 9h4M9 12.5h6"/><circle cx="14.5" cy="17" r="2.6" {S}/><path d="M8.6 16.6h2.2"/>',
 "severance": f'<rect x="3" y="7" width="18" height="13" rx="2.5" {T}/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/><rect x="10.3" y="10.8" width="3.4" height="3.4" rx=".8" {S}/>',
 "rent": f'<path d="M5.5 9.3 12 4.2l6.5 5.1V20h-13z" {T}/><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20z" {S}/>',
 "vat": f'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z" {T}/><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
