@@ -203,7 +203,15 @@
     const box = document.getElementById(p + '-dist'), L = W.L;
     if (!box) return;
     const x = d && d.dist, me = d && d.me;
-    if (!x) { box.hidden = !(d && d.total); box.replaceChildren(Object.assign(document.createElement('p'), {className: 'gb-sub', textContent: L('참여한 사람이 5명이 넘으면 기록 분포와 내 위치를 보여 드립니다', 'The score spread and your position appear once 5 or more people play')})); return; }
+    if (!x) {   // 5명이 안 되면 흐린 빈 그래프와 함께 언제 보이는지 알려 줌
+      if (!d) return;
+      box.hidden = false;
+      const n = d.total || 0, head = Object.assign(document.createElement('p'), {className: 'gb-pct', textContent: L('기록 분포와 내 위치', 'Score spread and your position')});
+      const bars = document.createElement('div'); bars.className = 'gb-bars wait'; bars.setAttribute('aria-hidden', 'true');
+      [30, 55, 80, 100, 75, 50, 30, 15].forEach(h => { const b = document.createElement('i'); b.style.height = h + '%'; bars.append(b); });
+      const note = Object.assign(document.createElement('p'), {className: 'gb-sub', textContent: L(`5명부터 분포가 보입니다 (지금 ${n}명)`, `Shown from 5 players (now ${n})`)});
+      box.replaceChildren(head, bars, note); return;
+    }
     box.hidden = false;
     const max = Math.max(...x.n), at = me ? Math.min(7, Math.max(0, Math.floor((me.score - x.lo) / (x.hi - x.lo) * 8))) : -1;
     const pct = me ? Math.max(1, Math.ceil(me.rank / d.total * 100)) : 0;
