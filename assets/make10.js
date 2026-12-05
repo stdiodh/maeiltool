@@ -3,6 +3,7 @@
   const {$, L, toast} = T;
   const COLS = 8, ROWS = 12, TIME = 120, HINTS = 3;
   const KEY = 'maeiltool.make10' + (document.documentElement.lang === 'en' ? '.en' : '');
+  const TONES = 6;
   const board = $('#mk'), cellsBox = $('#mk-cells'), box = $('#mk-sel'), sumEl = $('#mk-sum');
   const scoreEl = $('#mk-score'), timeEl = $('#mk-time'), bar = $('#mk-bar'), cover = $('#mk-cover'), live = $('#mk-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +23,7 @@
     if (g.length) draw();
   }
   function draw() {
-    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'), v = g[idx(Math.floor(i / DC), i % DC)]; s.textContent = v; s.dataset.v = v; return s; })));
+    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'), v = g[idx(Math.floor(i / DC), i % DC)]; s.textContent = v; s.dataset.v = v; s.dataset.c = Math.random() * TONES | 0; return s; })));
     paint();
   }
   addEventListener('resize', () => { if (!dragging) layout(); });
@@ -82,7 +83,8 @@
     box.hidden = !R;
     if (R) {
       box.style.cssText = `grid-area:${R.r0 + 1}/${R.c0 + 1}/${R.r1 + 2}/${R.c1 + 2}`;
-      box.className = 'mk-sel' + (s === 10 ? ' ok' : s > 10 ? ' over' : '');
+      box.className = 'mk-sel' + (s === 10 ? ' ok' : s > 10 ? ' over' : '') + (R.r0 === 0 ? ' edge' : '');
+      box.dataset.s = n ? s : '';   // 네모 바로 옆에 지금 합을 보여 줌 (10이면 초록)
     }
     sumEl.textContent = R && n ? L(`합 ${s}`, `Sum ${s}`) : '';
     sumEl.className = 'mk-sum' + (s === 10 ? ' ok' : s > 10 ? ' over' : '');
@@ -120,16 +122,17 @@
   }
 
   // 지울 때: 칸마다 같은 색 점이 튀고, 네모 가운데에 +점수, 이어서 지우면 콤보
-  const TINT = {1: '#F43F5E', 9: '#F43F5E', 2: '#F59E0B', 8: '#F59E0B', 3: '#10B981', 7: '#10B981', 4: '#3B82F6', 6: '#3B82F6', 5: '#8B5CF6'};
+  // 칸 색은 비슷한 파스텔 몇 가지를 무작위로 칠함 (색으로 짝이 드러나지 않게). 지울 때 튀는 점도 그 칸 색 계열
+  const TINT = ['#F472B6', '#FB923C', '#FACC15', '#4ADE80', '#60A5FA', '#A78BFA'];
   let combo = 0, lastClear = 0;
   function fxClear(R, n) {
     const now = performance.now(), D = R;   // R은 화면 좌표
     combo = now - lastClear < 3000 ? combo + 1 : 1; lastClear = now;
     let sx = 0, sy = 0, k = 0;
     for (let r = D.r0; r <= D.r1; r++) for (let c = D.c0; c <= D.c1; c++) {
-      const el = cells[r * DC + c]; if (!el || el.classList.contains('gone')) continue; const v = +el.dataset.v;
+      const el = cells[r * DC + c]; if (!el || el.classList.contains('gone')) continue; const v = +el.dataset.c;
       const [x, y] = T.center(el); sx += x; sy += y; k++;
-      T.burst(x, y, TINT[v] || '#3B82F6', n > 6 ? 5 : 8);
+      T.burst(x, y, TINT[v] || '#60A5FA', n > 6 ? 5 : 8);
     }
     if (!k) return;
     const words = n >= 8 ? L('엄청나요!', 'Amazing!') : n >= 5 ? L('멋져요!', 'Great!') : '';

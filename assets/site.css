@@ -457,26 +457,23 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .mk:focus-visible{box-shadow:0 0 0 3px var(--pri-weak)}
 .mk-cells,.mk-layer{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(12,1fr);gap:4px;aspect-ratio:8/12}
 .mk-layer{position:absolute;inset:6px;pointer-events:none}
-.mk-cells span{display:grid;place-items:center;border-radius:9px;background:var(--t-bg,var(--pri-weak));color:var(--t-fg,var(--pri-text));font-weight:800;font-size:clamp(16px,4.8vw,22px);font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 var(--t-sh,rgba(15,23,42,.08));transition:transform .26s cubic-bezier(.3,1.4,.5,1),opacity .24s,background .1s,box-shadow .1s;cursor:pointer}
-/* 더해서 10이 되는 짝(1·9, 2·8, 3·7, 4·6, 5)은 같은 색 계열: 짝을 찾기 쉽게 */
-.mk-cells span[data-v="1"],.mk-cells span[data-v="9"]{--t-bg:#FFE4E6;--t-fg:#BE123C;--t-sh:#FECDD3}
-.mk-cells span[data-v="9"]{--t-bg:#FECDD3;--t-sh:#FDA4AF}
-.mk-cells span[data-v="2"],.mk-cells span[data-v="8"]{--t-bg:#FEF3C7;--t-fg:#B45309;--t-sh:#FDE68A}
-.mk-cells span[data-v="8"]{--t-bg:#FDE68A;--t-sh:#FCD34D}
-.mk-cells span[data-v="3"],.mk-cells span[data-v="7"]{--t-bg:#D1FAE5;--t-fg:#047857;--t-sh:#A7F3D0}
-.mk-cells span[data-v="7"]{--t-bg:#A7F3D0;--t-sh:#6EE7B7}
-.mk-cells span[data-v="4"],.mk-cells span[data-v="6"]{--t-bg:#DBEAFE;--t-fg:#1D4ED8;--t-sh:#BFDBFE}
-.mk-cells span[data-v="6"]{--t-bg:#BFDBFE;--t-sh:#93C5FD}
-.mk-cells span[data-v="5"]{--t-bg:#EDE9FE;--t-fg:#6D28D9;--t-sh:#DDD6FE}
-:root[data-theme=dark] .mk-cells span[data-v="1"],:root[data-theme=dark] .mk-cells span[data-v="9"]{--t-bg:#4C1D2B;--t-fg:#FDA4AF;--t-sh:#3A1520}
-:root[data-theme=dark] .mk-cells span[data-v="9"]{--t-bg:#5F2235}
-:root[data-theme=dark] .mk-cells span[data-v="2"],:root[data-theme=dark] .mk-cells span[data-v="8"]{--t-bg:#45300E;--t-fg:#FCD34D;--t-sh:#33230A}
-:root[data-theme=dark] .mk-cells span[data-v="8"]{--t-bg:#573D12}
-:root[data-theme=dark] .mk-cells span[data-v="3"],:root[data-theme=dark] .mk-cells span[data-v="7"]{--t-bg:#0F3D30;--t-fg:#6EE7B7;--t-sh:#0A2C23}
-:root[data-theme=dark] .mk-cells span[data-v="7"]{--t-bg:#134E3D}
-:root[data-theme=dark] .mk-cells span[data-v="4"],:root[data-theme=dark] .mk-cells span[data-v="6"]{--t-bg:#1E3A5F;--t-fg:#93C5FD;--t-sh:#152A46}
-:root[data-theme=dark] .mk-cells span[data-v="6"]{--t-bg:#1E4677}
-:root[data-theme=dark] .mk-cells span[data-v="5"]{--t-bg:#33245E;--t-fg:#C4B5FD;--t-sh:#251A45}
+.mk-cells span{display:grid;place-items:center;border-radius:9px;background:var(--t-bg,var(--pri-weak));color:var(--t-fg,var(--pri-text));font-weight:900;font-size:clamp(19px,5.8vw,27px);line-height:1;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 var(--t-sh,rgba(15,23,42,.08));transition:transform .26s cubic-bezier(.3,1.4,.5,1),opacity .24s,background .1s,box-shadow .1s;cursor:pointer}
+/* 칸 색: 비슷한 밝기의 파스텔 여섯 가지를 무작위로(data-c). 숫자는 모두 진한 한 색이라 어느 칸이든 또렷하게 읽힘 */
+.mk-cells span{--t-fg:#1E293B}
+.mk-cells span[data-c="0"]{--t-bg:#FFE1EC;--t-sh:#F9C6D8}
+.mk-cells span[data-c="1"]{--t-bg:#FFE6D5;--t-sh:#F9CFB2}
+.mk-cells span[data-c="2"]{--t-bg:#FFF2C7;--t-sh:#F5DF98}
+.mk-cells span[data-c="3"]{--t-bg:#DDF5E4;--t-sh:#BCE6C9}
+.mk-cells span[data-c="4"]{--t-bg:#DCEBFF;--t-sh:#BBD5F7}
+.mk-cells span[data-c="5"]{--t-bg:#EAE3FF;--t-sh:#D3C8F7}
+:root[data-theme=dark] .mk-cells span{--t-fg:#F8FAFC}
+:root[data-theme=dark] .mk-cells span[data-c="0"]{--t-bg:#4A2E3B;--t-sh:#3A222E}
+:root[data-theme=dark] .mk-cells span[data-c="1"]{--t-bg:#4A3528;--t-sh:#3A281E}
+:root[data-theme=dark] .mk-cells span[data-c="2"]{--t-bg:#454024;--t-sh:#35311B}
+:root[data-theme=dark] .mk-cells span[data-c="3"]{--t-bg:#26443A;--t-sh:#1C342C}
+:root[data-theme=dark] .mk-cells span[data-c="4"]{--t-bg:#283C58;--t-sh:#1E2E44}
+:root[data-theme=dark] .mk-cells span[data-c="5"]{--t-bg:#3A3158;--t-sh:#2C2544}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mk-cells span{--t-fg:#F8FAFC}:root:not([data-theme=light]) .mk-cells span[data-c="0"]{--t-bg:#4A2E3B;--t-sh:#3A222E}:root:not([data-theme=light]) .mk-cells span[data-c="1"]{--t-bg:#4A3528;--t-sh:#3A281E}:root:not([data-theme=light]) .mk-cells span[data-c="2"]{--t-bg:#454024;--t-sh:#35311B}:root:not([data-theme=light]) .mk-cells span[data-c="3"]{--t-bg:#26443A;--t-sh:#1C342C}:root:not([data-theme=light]) .mk-cells span[data-c="4"]{--t-bg:#283C58;--t-sh:#1E2E44}:root:not([data-theme=light]) .mk-cells span[data-c="5"]{--t-bg:#3A3158;--t-sh:#2C2544}}
 .mk-cells span.in{background:var(--pri);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transform:translateY(-2px)}
 .mk-cells span.in.ok{background:var(--good);color:#fff}
 .mk-cells span.cur{outline:2.5px solid var(--text);outline-offset:1px}
@@ -485,6 +482,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .mk-sel.ok{border-color:var(--good);box-shadow:0 0 0 3px var(--good-weak)}
 .mk-sel.over{border-color:var(--bad-text)}
 .mk-sel.hint{border-style:dashed}
+/* 끄는 네모 바로 위(맨 윗줄이면 안쪽)에 지금 합: 10이면 초록 */
+.mk-sel{position:relative}
+.mk-sel::after{content:attr(data-s);position:absolute;left:-3px;bottom:calc(100% + 5px);min-width:30px;padding:3px 9px;border-radius:99px;background:var(--pri);color:#fff;font-weight:900;font-size:16px;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(15,23,42,.25)}
+.mk-sel[data-s=""]::after,.mk-sel.hint::after{display:none}
+.mk-sel.edge::after{bottom:auto;top:3px;left:3px}
+.mk-sel.ok::after{background:var(--good);content:attr(data-s) " ✓"}
+.mk-sel.over::after{background:#DC2626}
 .mk-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;border-radius:14px;background:color-mix(in srgb,var(--card) 82%,transparent)}
 .mk-cover[hidden]{display:none}
 .mk-cover .btn{min-width:180px}
@@ -619,7 +623,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .sd-pad button:disabled{opacity:.35;cursor:default}
 .sd-pad button:active:not(:disabled){background:var(--pri-weak)}
 .mk.wide{width:min(100%,max(360px,calc((100svh - 210px) * 1.5)),920px)}
-.mk.wide .mk-cells span{font-size:clamp(14px,2.4vw,22px);line-height:1}
+.mk.wide .mk-cells span{font-size:clamp(16px,2.7vw,25px);line-height:1}
 
 /* 확인 창 */
 dialog.ask{border:0;border-radius:16px;padding:22px 20px 18px;width:min(92vw,380px);background:var(--card);color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,.28)}
