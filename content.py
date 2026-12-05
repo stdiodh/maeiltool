@@ -24,6 +24,13 @@ def stepper(id_, label, value):
     return (f'<div class="field"><span class="lbl">{label}</span><div class="stepper" id="{id_}" data-value="{value}">'
             f'<button type="button" aria-label="줄이기">−</button><output>{value}</output><button type="button" aria-label="늘리기">+</button></div></div>')
 
+def versus_box(what):
+    """결과 비교 상자 (assets/site.js T.versus). what: '연봉', '대출' 등"""
+    return (f'<section class="vs" id="vs" hidden aria-label="{what} 비교"><div class="vs-h"><h3>A와 지금(B) 비교</h3>'
+            '<button type="button" class="btn ghost sm" id="vs-x">비교 끝내기</button></div>'
+            '<div class="tscroll"><table class="vs-t"><thead><tr><th></th><th scope="col">A (고정)</th><th scope="col">B (지금)</th></tr></thead>'
+            '<tbody id="vs-body"></tbody></table></div><p class="hint" id="vs-note"></p></section>')
+
 def result(extra=""):
     return (f'<div class="result" id="out" hidden><div class="k" id="k">{extra}</div><div class="big" id="big"></div>'
             '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
@@ -32,11 +39,11 @@ def result(extra=""):
 # =================== 계산기 ===================
 SALARY = dict(
     slug="salary", path="/calc/salary/", short="연봉 실수령액", icon="💵", blurb="4대보험·세금 빼고 매달 받는 돈",
-    title="2026 연봉 실수령액 계산기 – 4대보험·소득세 자동 계산",
+    title="2026·2027 연봉 실수령액 계산기 – 4대보험·소득세 자동 계산",
     h1="연봉 실수령액 계산기",
-    desc="2026년 4대보험 요율(국민연금 4.75%, 건강보험 3.595%)과 근로소득 간이세액표 기준으로 연봉·월급의 실수령액을 바로 계산합니다. 공제 항목별 금액까지 확인하세요.",
+    desc="2026년과 2027년 4대보험 요율(국민연금 4.75%→5%, 건강보험 3.595%)과 근로소득 간이세액표로 연봉·월급의 실수령액을 바로 계산합니다. 두 연봉을 나란히 비교할 수도 있습니다.",
     lead="연봉이나 월급을 넣으면 국민연금·건강보험·고용보험·소득세를 빼고 <b>매달 통장에 들어오는 돈</b>을 보여 줍니다.",
-    og_big="연봉 실수령액 계산기", og_small="2026년 4대보험·간이세액표 기준",
+    og_big="연봉 실수령액 계산기", og_small="2026·2027년 4대보험·간이세액표 기준",
     scripts=["taxtable.js", "salary.js"],
     ui=(seg("mode", [("y", "연봉"), ("m", "월급")])
         + money_field("amt", "연봉 (세전)", value="40000000",
@@ -46,23 +53,29 @@ SALARY = dict(
         + seg("sev", [("out", "퇴직금 별도"), ("in", "퇴직금 포함")], "연봉에 퇴직금이 포함돼 있나요?")
         + money_field("nontax", "비과세액 (월) · 식대 등", value="200000")
         + '<div class="row2">' + stepper("fam", "부양가족 수 (본인 포함)", 1) + stepper("kids", "8~20세 자녀 수", 0) + "</div>"
+        + seg("yr", [("2026", "2026년 요율"), ("2027", "2027년 요율")], "기준 연도") + '<p class="hint yr-note" id="yr-note"></p>'
         + '<div class="result" id="out" hidden><div class="k">월 예상 실수령액</div><div class="big" id="net"></div>'
           '<div class="sub" id="net-sub"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div>'
           '<div class="lines" id="lines"></div></div>'
-          '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button><a class="btn ghost" href="/calc/salary-table/">연봉별 표 보기</a></div>'),
+          '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button><a class="btn ghost" href="/calc/salary-table/">연봉별 표 보기</a></div>'
+          '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("연봉")),
     content="""
 <h2>실수령액은 이렇게 계산합니다</h2>
 <p>실수령액은 세전 월급에서 <b>4대보험 근로자 부담분</b>과 <b>소득세·지방소득세</b>를 뺀 금액입니다. 연봉을 넣으면 12로 나눠 월급을 구하고, '퇴직금 포함'을 고르면 13으로 나눕니다. 퇴직금이 포함된 연봉은 1/13이 퇴직금으로 따로 쌓이기 때문에 매달 받는 돈이 그만큼 줄어듭니다.</p>
 <div class="tscroll"><table>
-<tr><th>항목</th><th>근로자 부담 요율 (2026년)</th><th>계산 기준</th></tr>
-<tr><td>국민연금</td><td>4.75%</td><td>기준소득월액 41만~659만 원 (2026.7~2027.6)</td></tr>
-<tr><td>건강보험</td><td>3.595%</td><td>보수월액 (비과세 제외)</td></tr>
-<tr><td>장기요양보험</td><td>건강보험료 × 13.14%</td><td>소득 대비 0.9448%의 절반</td></tr>
-<tr><td>고용보험</td><td>0.9%</td><td>보수월액</td></tr>
-<tr><td>소득세</td><td>근로소득 간이세액표</td><td>부양가족 수·자녀 수 반영</td></tr>
-<tr><td>지방소득세</td><td>소득세의 10%</td><td></td></tr>
+<tr><th>항목</th><th>2026년 근로자 부담</th><th>2027년 근로자 부담</th><th>계산 기준</th></tr>
+<tr><td>국민연금</td><td>4.75%</td><td>5%</td><td>기준소득월액 41만~659만 원 (2026.7~2027.6)</td></tr>
+<tr><td>건강보험</td><td>3.595%</td><td>3.595% (동결)</td><td>보수월액 (비과세 제외)</td></tr>
+<tr><td>장기요양보험</td><td>건강보험료 × 13.14%</td><td>건강보험료 × 13.90%</td><td>소득 대비 0.9448% → 0.9994%의 절반</td></tr>
+<tr><td>고용보험</td><td>0.9%</td><td>0.9% (인상안 확정 전)</td><td>보수월액</td></tr>
+<tr><td>소득세</td><td colspan="2">근로소득 간이세액표</td><td>부양가족 수·자녀 수 반영</td></tr>
+<tr><td>지방소득세</td><td colspan="2">소득세의 10%</td><td></td></tr>
 </table></div>
-<p>국민연금 보험료율은 연금개혁에 따라 2025년 9%에서 2026년 9.5%로 올랐고, 2033년 13%가 될 때까지 해마다 0.5%포인트씩 오릅니다. 회사와 근로자가 절반씩 내므로 근로자 몫은 4.75%입니다. 건강보험료율은 7.19%로 0.1%포인트 올랐고 고용보험은 그대로입니다.</p>
+<p>국민연금 보험료율은 연금개혁에 따라 2025년 9%에서 2026년 9.5%로 올랐고, 2033년 13%가 될 때까지 해마다 0.5%포인트씩 오릅니다. 회사와 근로자가 절반씩 내므로 근로자 몫은 2026년 4.75%, 2027년 5%입니다. 건강보험료율은 2027년에도 7.19%로 동결됐고, 장기요양보험료율은 0.9448%에서 0.9994%로 오릅니다.</p>
+<h2>2027년에는 무엇이 바뀌나요?</h2>
+<p>계산기의 기준 연도에서 <b>2027년 요율</b>을 누르면 2027년 1월부터 적용되는 요율로 계산합니다. 연봉 4,000만 원(부양가족 1명, 식대 20만 원)이면 국민연금이 월 약 7,840원, 장기요양보험이 월 약 850원 늘어 실수령액이 월 8,690원쯤 줄어듭니다. 실업급여 보험료율을 1.8%에서 2.0%로 올리는 정부안(근로자 0.9%→1.0%)도 나와 있지만 아직 법령 개정이 끝나지 않아 0.9%로 계산합니다. 확정되면 바로 반영합니다.</p>
+<h2>두 연봉을 비교하려면</h2>
+<p>결과 아래 <b>이 결과 고정하고 비교</b>를 누르면 지금 결과가 A로 고정됩니다. 그다음 연봉이나 조건을 바꾸면 A와 지금 결과(B)의 월 실수령액·4대보험·세금 차이를 표로 보여 줍니다. 이직 제안을 받았을 때나 2026년과 2027년을 비교할 때 써 보세요.</p>
 <h2>비과세액이 왜 중요할까요?</h2>
 <p>식대(월 20만 원까지), 자가운전보조금(월 20만 원까지), 출산·보육수당 같은 비과세 소득은 4대보험과 소득세 계산에서 빠집니다. 같은 연봉이라도 비과세 항목이 많으면 실수령액이 늘어납니다. 급여명세서에서 '식대'나 '차량유지비' 항목을 확인해 넣어 보세요.</p>
 <h2>부양가족 수는 어떻게 세나요?</h2>
@@ -73,7 +86,7 @@ SALARY = dict(
 <li>건강보험은 전년도 보수로 정산하기 때문에 4월에 정산분이 더해지거나 빠질 수 있습니다.</li>
 <li>매달 떼는 소득세는 미리 내는 세금이고, 실제 세금은 연말정산에서 확정됩니다.</li>
 </ul>
-<p class="note">기준: 국민연금·건강보험 2026년 보험료율, 국민연금 기준소득월액 상·하한(2026.7.1 적용), 소득세법 시행령 별표2 근로소득 간이세액표(월급여액·공제대상가족 수별 세액, 2026.3.1 시행 자녀 공제 금액 반영). 결과는 참고용입니다.</p>
+<p class="note">기준: 국민연금·건강보험·장기요양보험 2026년·2027년 보험료율(2027년 장기요양 0.9994%는 2026.10.30 장기요양위원회 의결, 건강보험 7.19% 동결은 2026.9 건정심 의결), 국민연금 기준소득월액 상·하한(2026.7.1 적용), 소득세법 시행령 별표2 근로소득 간이세액표(월급여액·공제대상가족 수별 세액, 2026.3.1 시행 자녀 공제 금액 반영). 결과는 참고용입니다.</p>
 """,
     faq=[("연봉 4,000만 원이면 실수령액은 얼마인가요?", "부양가족 1명, 비과세 식대 20만 원, 퇴직금 별도 기준으로 위 계산기에 연봉 4,000만 원이 기본값으로 들어가 있습니다. 결과를 바로 확인하세요. 연봉별로 한눈에 보려면 <a href=\"/calc/salary-table/\">연봉별 실수령액 표</a>를 보세요."),
          ("퇴직금 포함 연봉은 무엇인가요?", "연봉 총액에 퇴직금이 들어 있는 계약입니다. 연봉을 13으로 나눈 금액을 매달 받고, 남은 1/13이 퇴직금으로 쌓입니다. 퇴직금 별도인 회사보다 월 실수령액이 적습니다."),
@@ -96,6 +109,7 @@ LOAN = dict(
         + seg("method", [("eq", "원리금균등"), ("prin", "원금균등"), ("bullet", "만기일시")], "상환 방식")
         + num_field("grace", "거치 기간 (이자만 내는 기간)", "개월", "0", mode="numeric")
         + result()
+        + '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("대출")
         + '<h3>상환 방식별 비교</h3><div class="tscroll"><table><thead><tr><th>방식</th><th>첫 달 납입</th><th>총 이자</th></tr></thead><tbody id="cmp"></tbody></table></div>'
         + '<h3>회차별 상환 스케줄</h3><div class="tscroll"><table><thead><tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody id="sched"></tbody></table></div>'
         + '<button class="btn ghost block" id="more" style="margin-top:10px"></button>'),
@@ -115,6 +129,8 @@ LOAN = dict(
 <li><b>금리인하요구권</b>: 연봉이 오르거나 신용점수가 좋아졌다면 은행에 금리 인하를 요청할 수 있습니다.</li>
 <li><b>대환대출</b>: 더 낮은 금리 상품으로 갈아타면 남은 기간의 이자가 줄어듭니다. 이 계산기로 두 금리의 총 이자를 비교해 보세요.</li>
 </ul>
+<h2>두 대출을 나란히 비교하려면</h2>
+<p>결과 아래 <b>이 결과 고정하고 비교</b>를 누르면 지금 조건이 A로 고정됩니다. 그다음 금리나 기간, 상환 방식을 바꾸면 A와 지금 조건(B)의 첫 달 납입액·총 이자·총 상환액 차이를 표로 보여 줍니다. 대환대출을 고민하거나 20년과 30년을 비교할 때 편합니다.</p>
 <p class="note">실제 대출은 은행마다 이자 계산 일수(실제 일수/365 등)와 수수료가 달라 몇천 원씩 차이 날 수 있습니다. 결과는 참고용입니다.</p>
 """,
     faq=[("1억을 4.5%로 30년 빌리면 매달 얼마인가요?", "원리금균등 기준 매달 약 50만 7천 원이고, 30년 동안 낸 이자는 약 8,240만 원입니다. 위 계산기에 기본값으로 들어가 있습니다."),

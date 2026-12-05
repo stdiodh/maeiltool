@@ -885,3 +885,23 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .ws-type input{flex:1;min-width:0}
 @media (max-width:420px){html[lang=en] .nav a{padding:8px 5px;font-size:14.5px}html[lang=en] .top .wrap{gap:4px}}
 @media (max-width:350px){html[lang=en] .nav a[href="/en/online-timer/"]{display:none}}
+
+/* 결과 비교 (A 고정 vs 지금 B) */
+.vs-pin{margin-top:10px}
+.vs{margin-top:14px;border-top:1.5px solid var(--line-strong);padding-top:12px}
+.vs[hidden]{display:none}
+.vs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vs-h h3{margin:0;font-size:17px}
+.vs-h .btn{width:auto;min-height:38px;padding:6px 12px;font-size:14.5px;flex:none}
+.vs-t{width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+.vs-t th,.vs-t td{padding:8px 4px}
+.vs-t th:first-child{padding-left:0}.vs-t td:last-child,.vs-t th:last-child{padding-right:0}
+.vs-t th,.vs-t td{text-align:right;vertical-align:top;white-space:nowrap}
+.vs-t th[scope=row]{text-align:left;font-weight:700;color:var(--sub);white-space:normal;word-break:keep-all}
+@media (max-width:400px){.vs-t{font-size:14px;letter-spacing:-.2px}.vs-d{font-size:13px}}
+.vs-t tbody tr:first-child td{white-space:normal;font-size:13.5px;color:var(--sub);word-break:keep-all}
+.vs-d{display:block;font-size:13.5px;font-weight:700;color:var(--sub)}
+.vs-d.up{color:var(--good-text)}
+.vs-d.down{color:var(--bad-text)}
+.vs .hint:empty{display:none}
+.yr-note{margin:-4px 0 12px}

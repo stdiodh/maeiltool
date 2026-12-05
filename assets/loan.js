@@ -32,7 +32,7 @@ function schedule(P, ratePct, n, method, grace) {
     const p = num(P), r = num(rate), n = Math.round(num(term) * (unit.get() === 'y' ? 12 : 1));
     const g = Math.min(Math.max(0, Math.round(num(grace))), Math.max(0, n - 1));
     const out = $('#out');
-    if (!p || !n || r < 0) { out.hidden = true; return; }
+    if (!p || !n || r < 0) { out.hidden = true; last = null; vs(); return; }
     out.hidden = false;
     const mt = method.get(), res = schedule(p, r, n, mt, g);
     const first = res.rows[g] || res.rows[0];
@@ -51,6 +51,11 @@ function schedule(P, ratePct, n, method, grace) {
     $('#more').textContent = showAll ? '접기' : `전체 ${res.rows.length}회차 보기`;
     saveState({p, r, t: num(term), u: unit.get(), mt, g: g || ''});
     $('#share').dataset.share = `${names[mt]} 월 ${won(first.pay)}, 총 이자 ${won(res.interest)}`;
+    last = {t: `${kor(p).replace(/원$/, '')} · ${r}% · ${unit.get() === 'y' && n % 12 === 0 ? n / 12 + '년' : n + '개월'} · ${names[mt]}${g ? ` · 거치 ${g}개월` : ''}`,
+      v: [{k: '첫 달 납입액', n: mt === 'bullet' ? res.rows[0].int : first.pay, up: false}, {k: '총 이자', n: res.interest, up: false}, {k: '총 상환액', n: res.total, up: false}]};
+    vs();
   }
+  let last = null;
+  const vs = T.versus('loan', () => last);
   run();
 })();

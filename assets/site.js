@@ -374,6 +374,35 @@
     set(+box.dataset.value || min);
     return {get: () => +box.dataset.value, set};
   };
+  // 결과 비교: 지금 결과를 A로 고정해 두고 입력을 바꾸면 A와 지금(B)을 나란히 보여 줌.
+  // now()는 {t: '연봉 4,000만 원', v: [{k: '월 실수령액', n: 3012340, up: true}]} 또는 null. up: 클수록 좋은 값
+  W.versus = (key, now) => {
+    const btn = W.$('#vs-pin'), box = W.$('#vs'); if (!btn || !box) return () => {};
+    const sk = 'maeiltool.vs.' + key;
+    let A = null; try { A = JSON.parse(sessionStorage.getItem(sk) || 'null'); } catch (e) {}
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const draw = () => {
+      const B = now();
+      btn.hidden = !B;
+      btn.textContent = A ? '지금 결과를 A로 다시 고정' : '이 결과 고정하고 비교';
+      if (!A || !B) { box.hidden = true; return; }
+      box.hidden = false;
+      const same = A.t === B.t && A.v.every((x, i) => B.v[i] && x.n === B.v[i].n);
+      W.$('#vs-note').textContent = same ? '입력을 바꾸면 A와 지금 결과(B)의 차이를 보여 줍니다' : '';
+      W.$('#vs-body').innerHTML = `<tr><th scope="row">조건</th><td>${esc(A.t)}</td><td>${esc(B.t)}</td></tr>` + A.v.map((a, i) => {
+        const b = B.v[i]; if (!b) return '';
+        const d = Math.round(b.n) - Math.round(a.n), good = d === 0 ? '' : (d > 0) === a.up ? 'up' : 'down';
+        return `<tr><th scope="row">${esc(a.k)}</th><td>${W.won(a.n)}</td><td>${W.won(b.n)}${d ? `<small class="vs-d ${good}">${d > 0 ? '+' : '−'}${W.won(Math.abs(d))}</small>` : '<small class="vs-d">같음</small>'}</td></tr>`;
+      }).join('');
+    };
+    btn.addEventListener('click', () => {
+      const B = now(); if (!B) return;
+      A = B; try { sessionStorage.setItem(sk, JSON.stringify(A)); } catch (e) {}
+      draw(); W.toast('A로 고정했습니다. 입력을 바꿔 B와 비교해 보세요');
+    });
+    W.$('#vs-x').addEventListener('click', () => { A = null; try { sessionStorage.removeItem(sk); } catch (e) {} draw(); btn.focus(); });
+    return draw;
+  };
   W.bytes = b => b < 1024 ? b + 'B' : b < 1048576 ? (b / 1024).toFixed(0) + 'KB' : (b / 1048576).toFixed(1) + 'MB';
   W.download = (blob, name) => {
     const a = document.createElement('a');
