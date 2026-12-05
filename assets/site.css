@@ -94,7 +94,7 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line-strong)}
 .btn.ghost:hover{background:var(--muted-bg)}
 .btn.block{width:100%}
-.btns{display:flex;gap:8px;margin-top:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btns .btn{flex:1 1 auto;padding:0 12px}
 /* results */
 .result{background:var(--muted-bg);border-radius:16px;padding:20px;margin-top:4px}
