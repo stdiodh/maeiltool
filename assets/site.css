@@ -646,3 +646,4 @@ dialog.ask .btns{margin-top:16px}
 #mk-time.low{color:var(--bad-text);animation:mk-tick 1s infinite}
 @keyframes mk-tick{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}}
 @media (prefers-reduced-motion: reduce){#mk-time.low{animation:none}}
+.gb-box+.gb-box{margin-top:12px}

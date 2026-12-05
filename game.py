@@ -2,16 +2,16 @@
 from content import seg
 
 
-def _rank_board(t):
+def _rank_board(t, p="mk"):
     """10 만들기: 오늘의 랭킹과 내 닉네임 (넓은 화면에서는 판 왼쪽, 휴대폰에서는 판 아래)"""
-    return (f'<section class="gb-box mk-rank" id="mk-rank" aria-labelledby="mk-rank-h"><h2 id="mk-rank-h">{t["rankh"]}</h2>'
-            f'<p class="gb-sub" id="mk-rank-n">{t["loading"]}</p><ol id="mk-rank-list"></ol>'
-            f'<button type="button" class="btn ghost" id="mk-rank-more" hidden>{t["more"]}</button>'
-            f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="mk-nick"></b>'
-            f'<button type="button" class="btn ghost" id="mk-rename"></button></div><p class="gb-me" id="mk-rank-me"></p>'
-            f'<form id="mk-nick-form" hidden><label class="sr" for="mk-nick-in">{t["nickl"]}</label><div class="mk-namerow">'
-            f'<input id="mk-nick-in" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
-            f'<button class="btn">{t["save"]}</button></div><p class="hint" id="mk-nick-err" role="alert"></p></form></div></section>')
+    return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
+            f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><ol id="{p}-rank-list"></ol>'
+            f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
+            f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="{p}-nick"></b>'
+            f'<button type="button" class="btn ghost" id="{p}-rename"></button></div><p class="gb-me" id="{p}-rank-me"></p>'
+            f'<form id="{p}-nick-form" hidden><label class="sr" for="{p}-nick-in">{t["nickl"]}</label><div class="mk-namerow">'
+            f'<input id="{p}-nick-in" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
+            f'<button class="btn">{t["save"]}</button></div><p class="hint" id="{p}-nick-err" role="alert"></p></form></div></section>')
 
 
 def _rec_board(h, note):
@@ -388,8 +388,11 @@ MAKE10["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 
 EN_MAKE10["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
 _KO_NOTE = '기록은 이 기기에만 저장됩니다. 다른 사람과 겨루려면 <a href="/games/make-10/">10 만들기 오늘의 랭킹</a>에 도전해 보세요.'
 _EN_NOTE = 'Records are kept on this device only. To compete with others, try the <a href="/en/make-10/">Make 10 daily ranking</a>.'
-for _g in (SORT, BLOCKS, MERGE, SUDOKU): _g["board"] = _rec_board("내 기록", _KO_NOTE)
-for _g in (EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU): _g["board"] = _rec_board("My records", _EN_NOTE)
+for _g in (SORT, BLOCKS, MERGE): _g["board"] = _rec_board("내 기록", _KO_NOTE)
+for _g in (EN_SORT, EN_BLOCKS, EN_MERGE): _g["board"] = _rec_board("My records", _EN_NOTE)
+# 스도쿠: 오늘의 퍼즐(고른 난이도) 완료 시간 랭킹 + 내 기록
+SUDOKU["board"] = _rank_board(dict(rankh="오늘의 스도쿠 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "sd") + _rec_board("내 기록", "오늘의 퍼즐을 풀면 걸린 시간으로 순위가 매겨집니다. 연습 퍼즐은 랭킹에 올라가지 않습니다.")
+EN_SUDOKU["board"] = _rank_board(dict(rankh="Today's sudoku ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "sd") + _rec_board("My records", "Solve today's puzzle to be ranked by time. Practice puzzles are not ranked.")
 
 GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]

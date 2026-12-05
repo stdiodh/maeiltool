@@ -78,7 +78,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
   }
   const dailyKey = d => today() + '-' + d;
-  function startDaily() { load(dailyKey(diff), hash(today() + diff + 'maeiltool')); $('#sd-kind').textContent = L(`오늘의 스도쿠 · ${({easy: '쉬움', normal: '보통', hard: '어려움'})[diff]}`, `Daily sudoku · ${diff}`); }
+  function startDaily() { load(dailyKey(diff), hash(today() + diff + 'maeiltool')); rank.load(); $('#sd-kind').textContent = L(`오늘의 스도쿠 · ${({easy: '쉬움', normal: '보통', hard: '어려움'})[diff]}`, `Daily sudoku · ${diff}`); }
   function startPractice() { const s = crypto.getRandomValues(new Uint32Array(1))[0]; load('p-' + diff + '-' + s, s); $('#sd-kind').textContent = L('연습 퍼즐', 'Practice puzzle'); }
 
   // ---- 그리기 ----
@@ -136,7 +136,7 @@
     g.done = true; persist(); setTimeout(() => T.confetti(), 150);
     const b = store.best[g.diff], isBest = !b || g.t < b;
     if (isBest) { store.best[g.diff] = Math.floor(g.t); persist(); }
-    showDone(isBest); render();
+    showDone(isBest); render(); submit();
     if (!calm) gridEl.classList.add('win');
     setTimeout(() => $('#sd-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
   }
@@ -149,7 +149,7 @@
   // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
   let fitted = false;
   const fit = () => { if (fitted) return; fitted = true; const pad = padEl.getBoundingClientRect(); if (pad.bottom > innerHeight) { const head = document.querySelector('.top'); scrollBy({top: Math.min(pad.bottom - innerHeight + 12, $('.g-top').getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 8), behavior: calm ? 'auto' : 'smooth'}); } };
-  $('#sd-start').addEventListener('click', () => { running = true; last = performance.now(); cover(); render(); cells[sel].focus({preventScroll: true}); fit(); });
+  $('#sd-start').addEventListener('click', () => { getTok(); running = true; last = performance.now(); cover(); render(); cells[sel].focus({preventScroll: true}); fit(); });
   gridEl.addEventListener('click', e => { if (!running) return; const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; render(); cells[sel].focus({preventScroll: true}); fit(); });
   gridEl.addEventListener('keydown', e => {
     const d = {ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1}[e.key];
@@ -197,7 +197,7 @@
     if (!g.done && !changed() && !g.t) return toast(L('아직 넣은 숫자가 없습니다', 'Nothing to reset yet'));
     const was = running; running = false;
     if (!await T.ask(L('이 퍼즐을 처음부터 다시 풀까요? 넣은 숫자와 메모, 시간이 모두 지워집니다.', 'Restart this puzzle? Your numbers, notes and time will be cleared.'), L('처음부터', 'Restart'), L('계속 풀기', 'Keep solving'))) { running = was; last = performance.now(); return; }
-    Object.assign(g, {v: g.q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3});
+    Object.assign(g, {v: g.q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3, tok: undefined, pend: false});
     hist = []; gridEl.classList.remove('win'); $('#sd-out').hidden = true; cover(); render(); persist();
   });
   $('#sd-share').addEventListener('click', () => T.share(L(`오늘의 스도쿠(${({easy: '쉬움', normal: '보통', hard: '어려움'})[g.diff]})를 ${fmt(g.t)}에 풀었어요!`, `I solved today's ${g.diff} sudoku in ${fmt(g.t)}!`)));
@@ -211,5 +211,33 @@
   }, 1000);
   last = performance.now();
   addEventListener('pagehide', () => g && persist());
+
+  // ---- 오늘의 스도쿠 랭킹: 시작하기를 누를 때 서버에서 시작 표를 받고, 다 풀면 답과 걸린 시간을 보냄 ----
+  const isDaily = () => g && !g.key.startsWith('p-');
+  const rank = T.rankBoard('sd', {
+    g: () => 'sudoku-' + diff, fmt: v => fmt(v),
+    title: d => L(`오늘의 랭킹 · ${NAME[diff]}${d ? ` (${d})` : ''}`, `Today's ranking · ${NAME[diff]}${d ? ` (${d})` : ''}`),
+    empty: () => L('아직 아무도 없습니다. 오늘의 퍼즐을 풀면 1위로 올라갑니다', "No times yet. Solve today's puzzle to take #1"),
+    onName: () => { if (isDaily() && g.done && g.pend) submit(); else rank.load(); }});
+  async function getTok() {
+    if (!isDaily() || g.tok || g.done) return;
+    try { const r = await fetch('/api/sd', {method: 'POST', body: JSON.stringify({diff: g.diff})}); const d = r.ok ? await r.json() : null; if (d && d.tok && !g.tok) { g.tok = d.tok; persist(); } } catch (e) {}
+  }
+  async function submit() {
+    if (!isDaily() || !g.done || !g.tok || g.ranked) return;
+    const name = T.nick();
+    if (!name) { g.pend = true; persist(); rank.openNick(); toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
+    g.pend = false;
+    try {
+      const r = await fetch('/api/sd', {method: 'POST', body: JSON.stringify({tok: g.tok, diff: g.diff, grid: g.v, t: Math.floor(g.t), name, d: T.dev()})});
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.top) { g.ranked = true; persist(); rank.show(d); if (d.me) toast(L(`오늘의 랭킹 ${d.me.rank}위입니다`, `You're #${d.me.rank} today`)); }
+      else if (d.old) toast(L('자정이 지나 어제 퍼즐은 랭킹에 넣지 않았습니다', "Past midnight, so yesterday's puzzle was not ranked"));
+      else if (r.status === 400 && d.e === 'name') { g.pend = true; persist(); rank.openNick(); }
+      else if (r.status === 400) toast(L('풀이 시간을 확인하지 못해 랭킹에 올리지 못했습니다', "We couldn't verify the time, so this was not ranked"));
+      else throw 0;
+    } catch (e) { g.pend = true; persist(); }
+  }
   startDaily();
+  if (isDaily() && g.done && g.tok && !g.ranked && T.nick()) submit();
 })();

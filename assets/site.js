@@ -61,6 +61,52 @@
   // 게임 기록판(왼쪽)에 내 기록을 채움: T.rec([['최고 점수', '1,240점'], ...])
   W.rec = rows => { const box = document.getElementById('gb-rec'); if (!box) return;
     box.replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})])); };
+  // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
+  W.dev = () => { let d = ''; try { d = localStorage.getItem('maeiltool.dev') || ''; if (!/^[0-9a-f]{16}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', d); } } catch (e) {} return d; };
+  W.nick = () => { try { return localStorage.getItem('maeiltool.name') || ''; } catch (e) { return ''; } };
+  W.rankBoard = (p, o) => {
+    const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
+    let data = null, all = false;
+    const setNick = n => {
+      try { n ? localStorage.setItem('maeiltool.name', n) : localStorage.removeItem('maeiltool.name'); } catch (e) {}
+      const b = $('nick'); b.textContent = n || L('아직 정하지 않았습니다', 'Not set yet'); b.classList.toggle('none', !n);
+      $('rename').textContent = n ? L('바꾸기', 'Change') : L('정하기', 'Set name');
+    };
+    const show = d => {
+      data = d; const me = d.me, day = d.day ? `${+d.day.slice(4, 6)}/${+d.day.slice(6)}` : '';
+      $('rank-h').textContent = o.title(d.day ? L(`${+d.day.slice(4, 6)}월 ${+d.day.slice(6)}일`, day) : '');
+      $('rank-n').textContent = d.total ? L(`${d.total}명 참여 · 자정에 새로 시작합니다`, `${d.total} players · resets at midnight KST`) : o.empty();
+      list.replaceChildren(...d.top.slice(0, all ? 50 : 10).map((x, i) => {
+        const li = document.createElement('li'); if (me && me.rank === i + 1 && me.name === x.n) li.className = 'me';
+        li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: o.fmt(x.s)}));
+        return li;
+      }));
+      $('rank-more').hidden = all || d.top.length <= 10;
+      $('rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 기록 ${o.fmt(me.score)}`, `You: #${me.rank} · today ${o.fmt(me.score)}`) : '';
+    };
+    const load = () => fetch(`/api/rank?g=${o.g()}&d=${W.dev()}`).then(r => r.ok ? r.json() : null).then(d => d ? show(d) : 0)
+      .catch(() => { $('rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); });
+    const openNick = () => { form.hidden = false; err.textContent = ''; inp.value = W.nick(); inp.focus(); inp.select(); };
+    $('rank-more').addEventListener('click', () => { all = true; if (data) show(data); });
+    $('rename').addEventListener('click', () => form.hidden ? openNick() : (form.hidden = true));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = inp.value.trim().replace(/\s+/g, ' ');
+      if (v.length < 2) { err.textContent = L('두 글자 이상 써 주세요', 'At least 2 characters'); return; }
+      const btn = form.querySelector('button'); btn.disabled = true;
+      try {
+        const r = await fetch('/api/name', {method: 'POST', body: JSON.stringify({name: v, d: W.dev()})});
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 400 && d.e === 'name') { err.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); return; }
+        if (!r.ok) throw 0;
+        setNick(v); form.hidden = true; W.toast(L(`닉네임을 '${v}'(으)로 정했습니다`, `Your name is now ${v}`));
+        if (o.onName) o.onName(v); else load();
+      } catch (er) { err.textContent = L('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요', 'Could not save. Please try again'); }
+      finally { btn.disabled = false; }
+    });
+    setNick(W.nick());
+    return {load, show, openNick};
+  };
   // 게임 효과: 지울 때 튀는 점, 떠오르는 점수, 축하 종이 조각. '동작 줄이기' 설정이면 하지 않음
   const fxCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let fxBox = null;

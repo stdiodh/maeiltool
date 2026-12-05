@@ -1,4 +1,5 @@
 """정적 페이지(dist/)를 내보내고 /api/gif 변환만 처리하는 작은 서버. python3 server.py"""
+import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
@@ -177,6 +178,44 @@ def m10_replay(day, moves):
         for i in idx: g[i] = 0
     return score
 
+# ---- 오늘의 스도쿠: 브라우저(sudoku.js)와 똑같은 방법으로 답을 만들어, 낸 답이 오늘 퍼즐의 답인지 확인 ----
+SD_DIFFS = {"easy": 45, "normal": 75, "hard": 105}   # 난이도별로 사람이 풀 수 있는 가장 짧은 시간(초)
+SD_MAX = 4 * 3600                                       # 시작 표는 4시간까지 (이어서 풀기 포함)
+def _u32(x): return x & 0xFFFFFFFF
+def _imul(a, b): return _u32(_u32(a) * _u32(b))
+def sd_hash(s):
+    h = 2166136261
+    for ch in s: h = _imul(h ^ ord(ch), 16777619)
+    return h
+def sd_prng(seed):
+    st = [_u32(seed)]
+    def r():
+        st[0] = _u32(st[0] + 0x6D2B79F5); x = st[0]
+        t = _imul(x ^ (x >> 15), 1 | x)
+        t = _u32(t + _imul(t ^ (t >> 7), 61 | t)) ^ t
+        return _u32(t ^ (t >> 14)) / 4294967296
+    return r
+_SD_PEERS = []
+for _i in range(81):
+    _r, _c = divmod(_i, 9); _s = {_r * 9 + k for k in range(9)} | {k * 9 + _c for k in range(9)}
+    _s |= {(_r - _r % 3 + a) * 9 + _c - _c % 3 + b for a in range(3) for b in range(3)}; _s.discard(_i); _SD_PEERS.append(tuple(_s))
+@functools.lru_cache(maxsize=16)
+def sd_solution(day, diff):
+    r, a = sd_prng(sd_hash(day + diff + "maeiltool")), [0] * 81
+    def fill(i):
+        if i == 81: return True
+        vs = list(range(1, 10))
+        for k in range(8, 0, -1):
+            j = int(r() * (k + 1)); vs[k], vs[j] = vs[j], vs[k]
+        for v in vs:
+            if all(a[j] != v for j in _SD_PEERS[i]):
+                a[i] = v
+                if fill(i + 1): return True
+                a[i] = 0
+        return False
+    fill(0)
+    return tuple(a)
+
 def clean_name(n):
     if not isinstance(n, str): return None
     n = re.sub(r"\s+", " ", n).strip()
@@ -196,14 +235,15 @@ def read_start(g, tok):
     return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
 
 def ranking(g, day, dev=None):
+    asc = g.startswith("sudoku")   # 스도쿠는 시간이 짧을수록 위
     with _db_lock, db() as c:
-        top = c.execute("SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score DESC, t ASC LIMIT 50", (g, day)).fetchall()
+        top = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 50", (g, day)).fetchall()
         total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
         me = None
         if dev:
             row = c.execute("SELECT score, t, name FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
             if row:
-                ahead = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score>? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
+                ahead = c.execute(f"SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score{'<' if asc else '>'}? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
                 me = {"rank": ahead + 1, "score": row[0], "name": row[2]}
     return {"day": day, "top": [{"n": n, "s": s} for n, s in top], "total": total, "me": me}
 
@@ -289,7 +329,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if u.path == "/api/rank":
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
-            return self.send_json(200, ranking("make10", kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
+            g = (q.get("g") or ["make10"])[0]
+            if g != "make10" and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
     def send_json(self, code, obj):
@@ -356,9 +398,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             day = kst_day()
             if GAMES_DB.exists():
                 with _db_lock, db() as c:
-                    c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
+                    c.execute("UPDATE scores SET name=? WHERE day=? AND dev=?", (name, day, dev))
                 return self.send_json(200, ranking("make10", day, dev) | {"name": name})
             return self.send_json(200, {"name": name})
+        if path == "/api/sd":
+            return self.sudoku_post(d, now)
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -383,13 +427,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
         return self.send_json(200, ranking("make10", day, dev) | {"score": score})
 
+    def sudoku_post(self, d, now):
+        # {diff} → 시작 표 (시작하기를 누를 때). {tok, diff, grid, t, name, d} → 답·시간을 확인해 랭킹에 올림
+        diff = d.get("diff")
+        if diff not in SD_DIFFS: return self.send_json(400, {"e": "bad"})
+        g = "sudoku-" + diff
+        if "tok" not in d:
+            return self.send_json(200, {"tok": start_token(g, kst_day())})
+        st, dev, grid, t = read_start(g, d.get("tok")), d.get("d"), d.get("grid"), d.get("t")
+        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        if day != kst_day(): return self.send_json(200, {"old": True})      # 자정을 넘긴 판은 랭킹에 넣지 않음
+        # 낸 답이 오늘 퍼즐의 답이어야 하고, 시간은 시작 표 이후 실제로 흐른 시간 이하·사람이 풀 수 있는 시간 이상
+        if not isinstance(grid, list) or tuple(grid) != sd_solution(day, diff): return self.send_json(400, {"e": "bad"})
+        if not (SD_DIFFS[diff] <= t <= now - t0 + 5) or now - t0 > SD_MAX: return self.send_json(400, {"e": "time"})
+        name = clean_name(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name"})
+        GAMES_DB.parent.mkdir(exist_ok=True)
+        with _db_lock, db() as c:
+            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
+            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] >= DAY_CAP:
+                return self.send_json(200, ranking(g, day, None) | {"full": True})
+            if not row or t < row[0]:
+                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", (g, day, dev, name, t, int(now * 1000)))
+            else:
+                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, g, day, dev))
+        return self.send_json(200, ranking(g, day, dev) | {"t": t})
+
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/hit":
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
