@@ -153,9 +153,31 @@ def db():
         if c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount: c.commit(); c.execute("VACUUM")
     return c
 
+M10_PAIRS_FROM = "20261206"   # 이날 판부터 짝 심기 (그 전 날의 판·랭킹 검증은 예전 방식 그대로)
+M10_PAIR_P = 0.4
+
+def m10_pairs(rng):
+    # 1~9 무작위에, 칸 몇 군데는 옆 칸과 합이 10인 짝(3과 7 등)으로 심어 찾을 거리를 늘림 (assets/make10.js deal과 같은 방식)
+    n = M10_COLS * M10_ROWS; g = [0] * n; free = [True] * n; order = list(range(n)); rng.shuffle(order)
+    for i in order:
+        if not free[i]: continue
+        r, c = divmod(i, M10_COLS)
+        nb = [j for j, ok in ((i + 1, c + 1 < M10_COLS), (i + M10_COLS, r + 1 < M10_ROWS), (i - 1, c > 0), (i - M10_COLS, r > 0)) if ok and free[j]]
+        if nb and rng.random() < M10_PAIR_P:
+            j = rng.choice(nb); a = rng.randint(1, 9); g[i], g[j] = a, 10 - a; free[j] = False
+        else:
+            g[i] = rng.randint(1, 9)
+        free[i] = False
+    while sum(g) % 10:   # 전체 합을 10의 배수로 ('전부 지우기'가 가능할 수도 있게)
+        i, r = rng.randrange(n), sum(g) % 10
+        if g[i] > r: g[i] -= r
+        elif g[i] < r: g[i] += 10 - r
+    return g
+
 def m10_board(day):
     # 날짜와 비밀 키로 섞은 판: 키를 모르면 내일 판을 미리 알 수 없음
     rng = random.Random(hmac.new(challenge_key(), f"make10|{day}".encode(), hashlib.sha256).digest())
+    if day >= M10_PAIRS_FROM: return m10_pairs(rng)
     while True:
         g = [rng.randint(1, 9) for _ in range(M10_COLS * M10_ROWS)]
         r = sum(g) % 10

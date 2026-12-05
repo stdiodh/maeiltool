@@ -37,14 +37,26 @@
   try { best = +localStorage.getItem(KEY) || 0; } catch (e) {}
   const rnd = n => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; };
 
-  // 판 만들기: 1~9 무작위, 전체 합을 10의 배수로 맞춰 '전부 지우기'가 가능할 수도 있게
+  // 판 만들기: 1~9 무작위에, 칸 몇 군데는 옆 칸과 합이 10인 짝(3과 7 등)으로 심어 찾을 거리를 늘림.
+  // 전체 합은 10의 배수로 맞춰 '전부 지우기'가 가능할 수도 있게 (server.py m10_pairs와 같은 방식)
+  const PAIR_P = 0.4;
   function deal(given) {
     if (given) g = given.slice();
-    else do {
-      g = Array.from({length: ROWS * COLS}, () => 1 + rnd(9));
-      const r = g.reduce((s, v) => s + v, 0) % 10;
-      if (r) { const i = rnd(g.length); g[i] = (g[i] - r - 1 + 18) % 9 + 1; }
-    } while (g.reduce((s, v) => s + v, 0) % 10);
+    else {
+      const n = ROWS * COLS, free = new Array(n).fill(true), order = [...Array(n).keys()];
+      g = new Array(n).fill(0);
+      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+      for (const i of order) {
+        if (!free[i]) continue;
+        const r = Math.floor(i / COLS), c = i % COLS;
+        const nb = [[i + 1, c + 1 < COLS], [i + COLS, r + 1 < ROWS], [i - 1, c > 0], [i - COLS, r > 0]].filter(([j, ok]) => ok && free[j]).map(([j]) => j);
+        if (nb.length && rnd(1000) < PAIR_P * 1000) { const j = nb[rnd(nb.length)], v = 1 + rnd(9); g[i] = v; g[j] = 10 - v; free[j] = false; }
+        else g[i] = 1 + rnd(9);
+        free[i] = false;
+      }
+      let s;
+      while ((s = g.reduce((a, v) => a + v, 0) % 10)) { const i = rnd(n); if (g[i] > s) g[i] -= s; else if (g[i] < s) g[i] += 10 - s; }
+    }
     draw();
   }
   const rect = (p, q) => ({r0: Math.min(p.r, q.r), r1: Math.max(p.r, q.r), c0: Math.min(p.c, q.c), c1: Math.max(p.c, q.c)});
