@@ -420,6 +420,8 @@ EN_RANDOM = dict(
 from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
 from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
 EN_TYPING["board"] = _rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
+from game import _EN_YR
+EN_TYPING["content"] += "<h2>Yearly best</h2>" + _EN_YR
 from icons import svg, hue, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES

@@ -7,6 +7,9 @@ def _rank_board(t, p="mk"):
     return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
             f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><p class="gb-strip" id="{p}-rank-y" hidden></p><ol id="{p}-rank-list"></ol>'
             f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
+            # 올해 최고 기록 (기기마다 올해 가장 좋은 기록 하나, 1월 1일에 새로 시작)
+            f'<div class="gb-year" id="{p}-yr" hidden><h3 id="{p}-yr-h"></h3><ol id="{p}-yr-list"></ol><p class="gb-sub" id="{p}-yr-me"></p>'
+            f'<p class="gb-note">{"Yearly records reset on January 1 (KST)." if t["save"] == "Save" else "올해 기록은 1월 1일에 새로 시작합니다."}</p></div>'
             f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="{p}-nick"></b>'
             f'<button type="button" class="btn ghost" id="{p}-rename"></button></div><p class="gb-me" id="{p}-rank-me"></p>'
             f'<form id="{p}-nick-form" hidden><label class="sr" for="{p}-nick-in">{t["nickl"]}</label><div class="mk-namerow">'
@@ -112,8 +115,13 @@ EN_MAKE10 = dict(
 )
 
 
+def _mode(p, t):
+    """오늘의 판(모두 같은 판, 랭킹) / 자유 플레이(내 기록만)"""
+    return seg(f"{p}-mode", [("daily", t["daily"]), ("free", t["free"])])
+
+
 def _sort_ui(t):
-    return (f'<div class="g-top"><div><small>{t["lv"]}</small><b id="st-level">1</b></div><div class="r"><small>{t["mv"]}</small><b id="st-moves">0</b></div></div>'
+    return (_mode("st", t) + f'<div class="g-top"><div><small>{t["lv"]}</small><b id="st-level">1</b></div><div class="r"><small>{t["mv"]}</small><b id="st-moves">0</b></div></div>'
             f'<div class="st" id="st" role="group" aria-label="{t["aria"]}"></div>'
             '<p class="sr" id="st-live" aria-live="polite"></p>'
             f'<div class="g-tools"><button type="button" class="btn ghost" id="st-undo">↶ {t["undo"]}</button><button type="button" class="btn ghost" id="st-extra">＋ {t["extra"]}</button>'
@@ -131,7 +139,7 @@ SORT = dict(
     lead="병을 눌러 공을 옮기고 <b>병마다 한 가지 색</b>만 남기면 다음 단계로 갑니다. 시간 제한은 없습니다.",
     og_big="색 정렬", og_small="같은 색 공을 병마다 모으는 퍼즐 · 시간 제한 없음",
     scripts=["sort.js"], game=True,
-    ui=_sort_ui(dict(lv="단계", mv="옮긴 횟수", aria="병 목록. 병을 눌러 공을 집고, 넣을 병을 누르세요", undo="되돌리기", extra="빈 병", reset="처음부터",
+    ui=_sort_ui(dict(daily="오늘의 판", free="자유 플레이", lv="단계", mv="옮긴 횟수", aria="병 목록. 병을 눌러 공을 집고, 넣을 병을 누르세요", undo="되돌리기", extra="빈 병", reset="처음부터",
                      next="다음 단계", share="친구에게 보내기", shapes="색 구분이 어려우면 모양도 표시")),
     content="""
 <h2>이렇게 합니다</h2>
@@ -162,7 +170,7 @@ EN_SORT = dict(
     lead="Tap tubes to move balls until <b>each tube holds one color</b>. No timer, unlimited undo.",
     og_big="Color sort", og_small="Sort the balls by color · no timer",
     scripts=["sort.js"], game=True,
-    ui=_sort_ui(dict(lv="Level", mv="Moves", aria="Tubes. Tap a tube to pick up, then tap where to pour", undo="Undo", extra="Tube", reset="Restart",
+    ui=_sort_ui(dict(daily="Daily board", free="Free play", lv="Level", mv="Moves", aria="Tubes. Tap a tube to pick up, then tap where to pour", undo="Undo", extra="Tube", reset="Restart",
                      next="Next level", share="Share", shapes="Hard to tell colors apart? Show shapes too")),
     content="""
 <h2>How to play</h2>
@@ -180,7 +188,7 @@ EN_SORT = dict(
 
 
 def _bl_ui(t):
-    return (f'<div class="g-top"><div><small>{t["score"]}</small><b id="bl-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="bl-best">0</b></div></div>'
+    return (_mode("bl", t) + f'<div class="g-top"><div><small>{t["score"]}</small><b id="bl-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="bl-best">0</b></div></div>'
             f'<div class="bl" id="bl" tabindex="0" role="application" aria-label="{t["aria"]}"><div class="bl-cells" id="bl-cells"></div></div>'
             f'<div class="bl-tray" id="bl-tray" role="group" aria-label="{t["tray"]}"></div>'
             '<p class="sr" id="bl-live" aria-live="polite"></p>'
@@ -197,7 +205,7 @@ BLOCKS = dict(
     lead="조각을 판에 끌어다 놓아 <b>가로·세로 한 줄</b>을 채우면 지워집니다. 시간 제한은 없습니다.",
     og_big="블록 채우기", og_small="줄을 채워 지우는 블록 퍼즐 · 시간 제한 없음",
     scripts=["blocks.js"], game=True,
-    ui=_bl_ui(dict(score="점수", best="최고", aria="블록 판. 조각을 고른 뒤 화살표로 옮기고 Enter로 놓습니다", tray="놓을 조각",
+    ui=_bl_ui(dict(daily="오늘의 판", free="자유 플레이", score="점수", best="최고", aria="블록 판. 조각을 고른 뒤 화살표로 옮기고 Enter로 놓습니다", tray="놓을 조각",
                    new="새 판", again="다시 하기", share="친구에게 점수 보내기")),
     content="""
 <h2>이렇게 합니다</h2>
@@ -230,7 +238,7 @@ EN_BLOCKS = dict(
     lead="Drag pieces onto the board. Fill a <b>row or column</b> to clear it. No timer.",
     og_big="Block fill", og_small="Fill rows and columns to clear them · no timer",
     scripts=["blocks.js"], game=True,
-    ui=_bl_ui(dict(score="Score", best="Best", aria="Block board. Choose a piece, move it with the arrow keys and press Enter to place", tray="Pieces",
+    ui=_bl_ui(dict(daily="Daily board", free="Free play", score="Score", best="Best", aria="Block board. Choose a piece, move it with the arrow keys and press Enter to place", tray="Pieces",
                    new="New game", again="Play again", share="Share score")),
     content="""
 <h2>How to play</h2>
@@ -248,7 +256,7 @@ EN_BLOCKS = dict(
 
 
 def _mg_ui(t):
-    return (f'<div class="g-top"><div><small>{t["score"]}</small><b id="mg-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="mg-best">0</b></div></div>'
+    return (_mode("mg", t) + f'<div class="g-top"><div><small>{t["score"]}</small><b id="mg-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="mg-best">0</b></div></div>'
             '<div class="mg" id="mg" tabindex="0" role="img"><div class="mg-bg" aria-hidden="true">' + '<span></span>' * 16 + '</div><div class="mg-tiles" id="mg-tiles" aria-hidden="true"></div></div>'
             '<p class="sr" id="mg-live" aria-live="polite"></p>'
             f'<p class="note center">{t["how"]}</p>'
@@ -265,7 +273,7 @@ MERGE = dict(
     lead="판을 밀어 <b>같은 숫자끼리 합치세요</b>. 2048을 만들 수 있을까요? 시간 제한은 없습니다.",
     og_big="숫자 합치기", og_small="밀어서 같은 숫자를 합치는 퍼즐 · 시간 제한 없음",
     scripts=["merge.js"], game=True,
-    ui=_mg_ui(dict(score="점수", best="최고", how="휴대폰은 판을 손가락으로 밀고, 컴퓨터는 화살표 키를 누르세요", new="새 판", again="다시 하기", share="친구에게 점수 보내기")),
+    ui=_mg_ui(dict(daily="오늘의 판", free="자유 플레이", score="점수", best="최고", how="휴대폰은 판을 손가락으로 밀고, 컴퓨터는 화살표 키를 누르세요", new="새 판", again="다시 하기", share="친구에게 점수 보내기")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li>판을 위·아래·왼쪽·오른쪽으로 밉니다. 휴대폰은 손가락으로 판을 쓸고, 컴퓨터는 화살표 키(또는 W·A·S·D)를 누릅니다.</li>
@@ -292,7 +300,7 @@ EN_MERGE = dict(
     lead="Slide the board to <b>merge matching numbers</b>. Can you reach 2048? No timer.",
     og_big="Number merge", og_small="Slide and merge matching numbers · no timer",
     scripts=["merge.js"], game=True,
-    ui=_mg_ui(dict(score="Score", best="Best", how="Swipe the board on a phone, or use the arrow keys", new="New game", again="Play again", share="Share score")),
+    ui=_mg_ui(dict(daily="Daily board", free="Free play", score="Score", best="Best", how="Swipe the board on a phone, or use the arrow keys", new="New game", again="Play again", share="Share score")),
     content="""
 <h2>How to play</h2>
 <ol><li>Swipe the board (or press the arrow keys / W A S D). Every tile slides as far as it can.</li>
@@ -388,8 +396,17 @@ MAKE10["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 
 EN_MAKE10["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
 _KO_NOTE = '기록은 이 기기에만 저장됩니다. 다른 사람과 겨루려면 <a href="/games/make-10/">10 만들기 오늘의 랭킹</a>에 도전해 보세요.'
 _EN_NOTE = 'Records are kept on this device only. To compete with others, try the <a href="/en/make-10/">Make 10 daily ranking</a>.'
-for _g in (SORT, BLOCKS, MERGE): _g["board"] = _rec_board("내 기록", _KO_NOTE)
-for _g in (EN_SORT, EN_BLOCKS, EN_MERGE): _g["board"] = _rec_board("My records", _EN_NOTE)
+# 블록 채우기·숫자 합치기·색 정렬: 오늘의 판 랭킹(모두 같은 판) + 내 기록
+_RK = dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장")
+_EN_RK = dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save")
+for _g, _p, _n in ((SORT, "st", "오늘의 판은 모두에게 같은 병 배치가 나오고, 적게 옮겨 다 모을수록 위입니다. 빈 병을 더 놓으면 5번 옮긴 것으로 셉니다."),
+                   (BLOCKS, "bl", "오늘의 판은 모두에게 같은 순서로 조각이 나오고, 끝났을 때의 점수로 순위를 매깁니다."),
+                   (MERGE, "mg", "오늘의 판은 모두에게 같은 자리에 같은 숫자가 나오고, 끝났을 때의 점수로 순위를 매깁니다.")):
+    _g["board"] = _rank_board(_RK, _p) + _rec_board("내 기록", _n + " 자유 플레이 기록은 이 기기에만 저장됩니다.")
+for _g, _p, _n in ((EN_SORT, "st", "Everyone gets the same tubes on the daily board. Fewer moves rank higher. Adding a tube counts as 5 moves."),
+                   (EN_BLOCKS, "bl", "Everyone gets the same pieces in the same order on the daily board. Ranked by final score."),
+                   (EN_MERGE, "mg", "Everyone gets the same new tiles on the daily board. Ranked by final score.")):
+    _g["board"] = _rank_board(_EN_RK, _p) + _rec_board("My records", _n + " Free play records stay on this device.")
 # 스도쿠: 오늘의 퍼즐(고른 난이도) 완료 시간 랭킹 + 내 기록
 SUDOKU["board"] = _rank_board(dict(rankh="오늘의 스도쿠 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "sd") + _rec_board("내 기록", "오늘의 퍼즐을 풀면 걸린 시간으로 순위가 매겨집니다. 연습 퍼즐은 랭킹에 올라가지 않습니다.")
 EN_SUDOKU["board"] = _rank_board(dict(rankh="Today's sudoku ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "sd") + _rec_board("My records", "Solve today's puzzle to be ranked by time. Practice puzzles are not ranked.")
@@ -400,3 +417,24 @@ EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]
 # 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 play.py·content_en.py
 from play import TYPING
 TYPING["board"] = _rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")
+
+# 오늘의 판·올해 기록 안내 (블록 채우기·숫자 합치기·색 정렬)
+_YR = "<p>랭킹 옆의 <b>올해 최고 기록</b>은 한 해 동안 가장 좋았던 기록을 모으고, 매년 1월 1일(한국 시간)에 새로 시작합니다. 이 기기에 저장되는 내 기록은 그대로 남습니다.</p>"
+_EN_YR = "<p>The <b>yearly best</b> list next to the ranking keeps everyone's best result of the year and resets every January 1 (KST). Records saved on your device are kept.</p>"
+SORT["content"] += ("<h2>오늘의 판과 단계 랭킹</h2><p><b>오늘의 판</b>은 하루 동안 모두에게 같은 병 배치가 나오고, 적게 옮겨 다 모을수록 위에 오릅니다. 되돌리기도 한 번 옮긴 것으로 세고, 빈 병을 더 놓으면 5번 옮긴 것으로 셉니다. "
+                    "다시 도전하면 그날 가장 좋은 기록만 남습니다.</p><p><b>자유 플레이</b>는 사람마다 판이 달라서 횟수로 겨루지 않고, 올해 가장 높이 깬 단계로 순위를 매깁니다. 단계를 깨면 그 단계까지 온 사람이 몇 명인지 알려 드립니다.</p>" + _YR)
+EN_SORT["content"] += ("<h2>Daily board and level ranking</h2><p>On the <b>daily board</b> everyone gets the same tubes for the day, and fewer moves rank higher. Undo counts as a move and adding a tube counts as 5. "
+                       "Replay as often as you like; your best of the day is kept.</p><p><b>Free play</b> boards differ per player, so they are ranked by the highest level you clear this year. When you clear a level you see how many players reached it.</p>" + _EN_YR)
+BLOCKS["content"] += ("<h2>오늘의 판과 점수</h2><p><b>오늘의 판</b>은 하루 동안 모두에게 같은 순서로 조각이 나와 같은 조건으로 겨룹니다. 놓은 칸마다 1점, 줄을 지우면 지운 줄 수의 제곱 × 10점, "
+                      "<b>연달아 지우면</b> 연속 횟수마다 20점이 더 붙습니다. 끝나면 서버가 놓은 순서를 그대로 다시 놓아 점수를 확인한 뒤 랭킹에 올립니다.</p>" + _YR)
+EN_BLOCKS["content"] += ("<h2>Daily board and scoring</h2><p>On the <b>daily board</b> everyone gets the same pieces in the same order. Each block placed is 1 point, clearing lines gives lines² × 10, "
+                         "and <b>clearing on consecutive moves</b> adds 20 for each move in the streak. When the game ends, the server replays your moves to check the score.</p>" + _EN_YR)
+MERGE["content"] += ("<h2>오늘의 판</h2><p><b>오늘의 판</b>은 하루 동안 모두에게 같은 자리에 같은 숫자가 나옵니다. 같은 수를 두면 같은 판이 되므로 실력으로 겨룰 수 있습니다. "
+                     "되돌리기도 세 번까지 그대로 쓸 수 있고, 끝나면 서버가 밀어 본 순서를 다시 두어 점수를 확인합니다.</p>" + _YR)
+EN_MERGE["content"] += ("<h2>Daily board</h2><p>On the <b>daily board</b> new tiles appear in the same places for everyone, so the same moves give the same board. "
+                        "Undo works as usual (3 times), and when the game ends the server replays your moves to check the score.</p>" + _EN_YR)
+SUDOKU["content"] += "<h2>올해 최고 기록</h2>" + _YR
+EN_SUDOKU["content"] += "<h2>Yearly best</h2>" + _EN_YR
+MAKE10["content"] += "<h2>올해 최고 기록</h2>" + _YR
+EN_MAKE10["content"] += "<h2>Yearly best</h2>" + _EN_YR
+TYPING["content"] += "<h2>올해 최고 기록</h2>" + _YR

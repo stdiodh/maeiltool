@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-import namefilter, typing_texts
+import namefilter, typing_texts, daily_games
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -147,11 +147,15 @@ def db():
     c = sqlite3.connect(GAMES_DB, timeout=5)
     c.execute("CREATE TABLE IF NOT EXISTS scores (g TEXT, day TEXT, dev TEXT, name TEXT, score INTEGER, t INTEGER, PRIMARY KEY (g, day, dev))")
     c.execute("CREATE INDEX IF NOT EXISTS by_rank ON scores (g, day, score DESC, t)")
+    # 올해 최고 기록: 게임·해·기기마다 한 줄 (가장 좋은 기록만). 1월 1일(한국 시간)에 지난해 것을 지움
+    c.execute("CREATE TABLE IF NOT EXISTS yearly (g TEXT, year TEXT, dev TEXT, name TEXT, score INTEGER, t INTEGER, PRIMARY KEY (g, year, dev))")
+    c.execute("CREATE INDEX IF NOT EXISTS by_year ON yearly (g, year, score, t)")
     today = kst_day()
     if _pruned[0] != today:   # 하루 한 번 오래된 기록 정리
         _pruned[0] = today
         cut = (datetime.datetime.now(KST) - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
-        if c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount: c.commit(); c.execute("VACUUM")
+        n = c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount + c.execute("DELETE FROM yearly WHERE year < ?", (today[:4],)).rowcount
+        if n: c.commit(); c.execute("VACUUM")
     return c
 
 M10_V2_FROM = "20261206"   # 이날 판부터 '겹쳐 쌓은 판'과 다 지웠을 때 남은 시간 보너스 (그 전 날의 판·랭킹 검증은 예전 방식 그대로)
@@ -302,13 +306,53 @@ def read_start(g, tok):
     ok = base64.urlsafe_b64encode(hmac.new(challenge_key(), f"{g}|{day}|{t}".encode(), hashlib.sha256).digest()[:12]).decode().rstrip("=")
     return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
 
+# ---- 오늘의 판 (블록 채우기·숫자 합치기·색 정렬): 판은 날짜와 비밀 키로 정하고, 낸 수를 daily_games로 다시 두어 확인 ----
+PL_GAMES = {"merge": 0.05, "blocks": 0.2, "sort": 0.12}   # 게임별로 사람이 둘 수 있는 한 수당 가장 짧은 시간(초)
+PL_MAX = 6 * 3600                                         # 시작 표는 6시간까지 (이어서 하기 포함)
+
+def pl_seed(g, day):
+    return int.from_bytes(hmac.new(challenge_key(), f"{g}|{day}".encode(), hashlib.sha256).digest()[:4], "big")
+
+def pl_score(g, day, moves):
+    seed = pl_seed(g, day)
+    if g == "merge": return daily_games.mg_replay(seed, moves)
+    if g == "blocks": return daily_games.bl_replay(seed, moves)
+    return daily_games.st_replay(daily_games.st_board(seed), moves)
+
+def pl_moves(moves):
+    # 한 수에 몇 글자인지 게임마다 다르므로, 시간 검사에 쓸 대략의 수 개수
+    return len(re.findall(r"[a-l]{2}|[0-2][0-7][0-7]|[A-Za-z]", moves))
+
 def ty_lines(lang, day):
     # 날짜와 비밀 키로 고른 오늘의 글 (언어마다 하나, 모두에게 같음)
     pool = typing_texts.POOL[lang]
     return pool[int.from_bytes(hmac.new(challenge_key(), f"typing|{lang}|{day}".encode(), hashlib.sha256).digest()[:4], "big") % len(pool)]
 
+def save_score(g, day, dev, name, score, now):
+    """기기당 하루 한 줄: 더 좋은 기록일 때만 바꾸고, 이름은 늘 새 것으로. 하루 상한을 넘으면 꼴찌보다 좋은 기록만 받음"""
+    asc = g.startswith("sudoku") or g == "sort"
+    better = (lambda a, b: a < b) if asc else (lambda a, b: a > b)
+    GAMES_DB.parent.mkdir(exist_ok=True)
+    with _db_lock, db() as c:
+        row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
+        if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] >= DAY_CAP:
+            worst = c.execute(f"SELECT {'MAX' if asc else 'MIN'}(score) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
+            if not better(score, worst): return ranking(g, day, None) | {"full": True}
+            c.execute(f"DELETE FROM scores WHERE rowid = (SELECT rowid FROM scores WHERE g=? AND day=? ORDER BY score {'DESC' if asc else 'ASC'}, t DESC LIMIT 1)", (g, day))
+        if not row or better(score, row[0]):
+            c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", (g, day, dev, name, score, int(now * 1000)))
+        else:
+            c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, g, day, dev))
+        y = c.execute("SELECT score FROM yearly WHERE g=? AND year=? AND dev=?", (g, day[:4], dev)).fetchone()
+        if g == "sort": pass   # 색 정렬의 올해 기록은 최고 단계 (stage_post)
+        elif not y or better(score, y[0]):
+            c.execute("INSERT OR REPLACE INTO yearly VALUES (?,?,?,?,?,?)", (g, day[:4], dev, name, score, int(now * 1000)))
+        else:
+            c.execute("UPDATE yearly SET name=? WHERE g=? AND year=? AND dev=?", (name, g, day[:4], dev))
+    return ranking(g, day, dev)
+
 def ranking(g, day, dev=None):
-    asc = g.startswith("sudoku")   # 스도쿠는 시간이 짧을수록 위
+    asc = g.startswith("sudoku") or g == "sort"   # 스도쿠는 시간, 색 정렬은 옮긴 횟수가 적을수록 위
     with _db_lock, db() as c:
         top = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 50", (g, day)).fetchall()
         total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
@@ -320,9 +364,20 @@ def ranking(g, day, dev=None):
                 me = {"rank": ahead + 1, "score": row[0], "name": namefilter.shown(row[2])}
         prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
         y = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 1", (g, prev)).fetchone()
+        # 올해 최고 기록. 색 정렬은 판이 사람마다 다른 자유 플레이에서 가장 높이 깬 단계 (확인된 것만)
+        yg, yasc = ("sort-stage", False) if g == "sort" else (g, asc)
+        yr, order = day[:4], f"score {'ASC' if yasc else 'DESC'}, t ASC"
+        ytop = c.execute(f"SELECT name, score FROM yearly WHERE g=? AND year=? ORDER BY {order} LIMIT 10", (yg, yr)).fetchall()
+        yme = None
+        if dev:
+            row = c.execute("SELECT score, t FROM yearly WHERE g=? AND year=? AND dev=?", (yg, yr, dev)).fetchone()
+            if row:
+                ahead = c.execute(f"SELECT COUNT(*) FROM yearly WHERE g=? AND year=? AND (score{'<' if yasc else '>'}? OR (score=? AND t<?))", (yg, yr, row[0], row[0], row[1])).fetchone()[0]
+                yme = {"rank": ahead + 1, "score": row[0]}
     # 지금 기준(운영자가 나중에 막은 말 포함)에 걸리는 예전 이름은 '숨긴 이름'으로 보여 줌
     sh = namefilter.shown
-    return {"day": day, "top": [{"n": sh(n), "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None}
+    return {"day": day, "top": [{"n": sh(n), "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
+            "year": {"y": yr, "top": [{"n": sh(n), "s": s} for n, s in ytop], "me": yme, "lv": g == "sort"}}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 
@@ -407,7 +462,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
-            if g not in ("make10", "typing-ko", "typing-en") and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            if g not in ("make10", "typing-ko", "typing-en", *PL_GAMES) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
             return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
         return super().do_GET()
 
@@ -453,7 +508,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # /api/daily {} → 오늘의 판과 시작 표. /api/score {tok, moves, name, d} → 다시 계산한 점수를 저장하고 순위를 돌려줌
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = -1
-        if self.headers.get("Origin") not in ORIGINS or not 0 < n <= 8192: return self.send_json(403, {})
+        if self.headers.get("Origin") not in ORIGINS or not 0 < n <= (24576 if path == "/api/pl" else 8192): return self.send_json(403, {})
         try: d = json.loads(self.rfile.read(n))
         except ValueError: return self.send_json(400, {})
         if not isinstance(d, dict): return self.send_json(400, {})
@@ -461,6 +516,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             day = kst_day()
             return self.send_json(200, {"day": day, "board": m10_board(day), "tok": start_token("make10", day)})
         if path == "/api/ty" and "tok" not in d: return self.typing_post(d, time.time())   # 글·시작 표 받기는 횟수 제한 없이
+        if path == "/api/pl" and "tok" not in d and d.get("g") != "stage": return self.play_post(d, time.time())
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -477,12 +533,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if GAMES_DB.exists():
                 with _db_lock, db() as c:
                     c.execute("UPDATE scores SET name=? WHERE day=? AND dev=?", (name, day, dev))
+                    c.execute("UPDATE yearly SET name=? WHERE year=? AND dev=?", (name, day[:4], dev))
                 return self.send_json(200, ranking("make10", day, dev) | {"name": name})
             return self.send_json(200, {"name": name})
         if path == "/api/sd":
             return self.sudoku_post(d, now)
         if path == "/api/ty":
             return self.typing_post(d, now)
+        if path == "/api/pl":
+            return self.play_post(d, now)
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -498,18 +557,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
         if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음
-        GAMES_DB.parent.mkdir(exist_ok=True)
-        with _db_lock, db() as c:
-            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", ("make10", day, dev)).fetchone()
-            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", ("make10", day)).fetchone()[0] >= DAY_CAP:
-                low = c.execute("SELECT MIN(score) FROM scores WHERE g=? AND day=?", ("make10", day)).fetchone()[0]
-                if score <= low: return self.send_json(200, ranking("make10", day, None) | {"score": score, "full": True})
-                c.execute("DELETE FROM scores WHERE rowid = (SELECT rowid FROM scores WHERE g=? AND day=? ORDER BY score ASC, t DESC LIMIT 1)", ("make10", day))
-            if not row or score > row[0]:
-                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", ("make10", day, dev, name, score, int(now * 1000)))
-            elif name != "":
-                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
-        return self.send_json(200, ranking("make10", day, dev) | {"score": score})
+        return self.send_json(200, save_score("make10", day, dev, name, score, now) | {"score": score})
 
     def typing_post(self, d, now):
         # {lang} → 오늘의 글과 시작 표. {tok, lang, typed, ms, name, d} → 친 글·시간으로 속도를 다시 계산해 랭킹에 올림
@@ -531,16 +579,47 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if sp > typing_texts.CAP[lang] or sp <= 0: return self.send_json(400, {"e": "fast"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
+        return self.send_json(200, save_score(g, day, dev, name, sp, now) | {"sp": sp, "acc": acc})
+
+    def play_post(self, d, now):
+        # {g} → 오늘의 판(씨앗 또는 병 배치)과 시작 표. {g, tok, moves, name, d} → 다시 두어 계산한 점수를 랭킹에 올림
+        g = d.get("g")
+        if g == "stage": return self.stage_post(d, now)
+        if g not in PL_GAMES: return self.send_json(400, {"e": "bad"})
+        if "tok" not in d:
+            day = kst_day(); seed = pl_seed(g, day)
+            out = {"day": day, "tok": start_token(g, day)}
+            if g == "sort": out["board"] = daily_games.st_board(seed)
+            else: out["seed"] = seed
+            return self.send_json(200, out)
+        st, dev, moves = read_start(g, d.get("tok")), d.get("d"), d.get("moves")
+        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or not isinstance(moves, str) or not moves: return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        score = pl_score(g, day, moves)
+        if score is None: return self.send_json(400, {"e": "bad"})
+        if now - t0 > PL_MAX or now - t0 + 5 < pl_moves(moves) * PL_GAMES[g]: return self.send_json(400, {"e": "time"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음
+        return self.send_json(200, save_score(g, day, dev, name, score, now) | {"score": score})
+
+    def stage_post(self, d, now):
+        # 색 정렬 자유 플레이 단계를 깼을 때 {lv, seed, moves, name, d}: 같은 단계·씨앗으로 판을 다시 만들어 낸 수로 다 모았는지 확인.
+        # 올해 가장 높이 깬 단계만 기기당 한 줄로 남기고, 이 단계까지 온 사람 수를 돌려줌
+        lv, seed, moves, dev = d.get("lv"), d.get("seed"), d.get("moves"), d.get("d")
+        if type(lv) is not int or not 1 <= lv <= 999 or type(seed) is not int or not -2**31 <= seed < 2**32 or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev):
+            return self.send_json(400, {"e": "bad"})
+        if daily_games.st_replay(daily_games.st_make(lv, seed), moves) is None: return self.send_json(400, {"e": "bad"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        yr = kst_day()[:4]
         GAMES_DB.parent.mkdir(exist_ok=True)
         with _db_lock, db() as c:
-            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
-            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] >= DAY_CAP:
-                return self.send_json(200, ranking(g, day, None) | {"full": True, "sp": sp})
-            if not row or sp > row[0]:
-                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", (g, day, dev, name, sp, int(now * 1000)))
-            else:
-                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, g, day, dev))
-        return self.send_json(200, ranking(g, day, dev) | {"sp": sp, "acc": acc})
+            row = c.execute("SELECT score FROM yearly WHERE g='sort-stage' AND year=? AND dev=?", (yr, dev)).fetchone()
+            if not row or lv > row[0]: c.execute("INSERT OR REPLACE INTO yearly VALUES ('sort-stage',?,?,?,?,?)", (yr, dev, name, lv, int(now * 1000)))
+            else: c.execute("UPDATE yearly SET name=? WHERE g='sort-stage' AND year=? AND dev=?", (name, yr, dev))
+            reached = c.execute("SELECT COUNT(*) FROM yearly WHERE g='sort-stage' AND year=? AND score>=?", (yr, lv)).fetchone()[0]
+        return self.send_json(200, ranking("sort", kst_day(), dev) | {"lv": lv, "reached": reached})
 
     def sudoku_post(self, d, now):
         # {diff} → 시작 표 (시작하기를 누를 때). {tok, diff, grid, t, name, d} → 답·시간을 확인해 랭킹에 올림
@@ -558,16 +637,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not (SD_DIFFS[diff] <= t <= now - t0 + 5) or now - t0 > SD_MAX: return self.send_json(400, {"e": "time"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
-        GAMES_DB.parent.mkdir(exist_ok=True)
-        with _db_lock, db() as c:
-            row = c.execute("SELECT score FROM scores WHERE g=? AND day=? AND dev=?", (g, day, dev)).fetchone()
-            if not row and c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0] >= DAY_CAP:
-                return self.send_json(200, ranking(g, day, None) | {"full": True})
-            if not row or t < row[0]:
-                c.execute("INSERT OR REPLACE INTO scores VALUES (?,?,?,?,?,?)", (g, day, dev, name, t, int(now * 1000)))
-            else:
-                c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, g, day, dev))
-        return self.send_json(200, ranking(g, day, dev) | {"t": t})
+        return self.send_json(200, save_score(g, day, dev, name, t, now) | {"t": t})
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
@@ -575,7 +645,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

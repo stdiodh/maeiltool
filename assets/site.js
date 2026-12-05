@@ -186,6 +186,18 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     W.toast(L('결과 이미지를 저장했습니다', 'Result image saved'));
   };
+  // 올해 최고 기록 (상위 5명과 내 순위). p: 랭킹판 id 앞글자
+  W.yearBoard = (p, d, fmt) => {
+    const $ = s => document.getElementById(p + '-' + s), L = W.L, y = d && d.year, yb = $('yr');
+    if (!yb) return;
+    yb.hidden = !y || !y.top.length;
+    if (!y || !y.top.length) return;
+    if (y.lv) fmt = v => L(`${v}단계`, `Level ${v}`);   // 색 정렬: 올해 가장 높이 깬 단계
+    $('yr-h').textContent = y.lv ? L(`${y.y}년 최고 단계`, `${y.y} highest level`) : L(`${y.y}년 최고 기록`, `${y.y} best`);
+    $('yr-list').replaceChildren(...y.top.slice(0, 5).map((x, i) => { const li = document.createElement('li');
+      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: fmt(x.s)})); return li; }));
+    $('yr-me').textContent = y.me ? L(`올해 내 순위 ${y.me.rank}위 · ${fmt(y.me.score)}`, `Your rank this year: #${y.me.rank} · ${fmt(y.me.score)}`) : '';
+  };
   W.rankBoard = (p, o) => {
     const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
     let data = null, all = false;
@@ -206,6 +218,7 @@
       $('rank-more').hidden = all || d.top.length <= 10;
       $('rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 기록 ${o.fmt(me.score)}`, `You: #${me.rank} · today ${o.fmt(me.score)}`) + W.rankMove(o.g(), d) : '';
       W.rankStrip($('rank-y'), d, o.fmt, o.streak || o.g());
+      W.yearBoard(p, d, o.fmt);
     };
     const load = () => fetch(`/api/rank?g=${o.g()}&d=${W.dev()}`).then(r => r.ok ? r.json() : null).then(d => d ? show(d) : 0)
       .catch(() => { $('rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); });
@@ -229,6 +242,34 @@
     });
     setNick(W.nick());
     return {load, show, openNick, get: () => data};
+  };
+  // 오늘의 판 랭킹 (블록 채우기·숫자 합치기·색 정렬): 판 받기, 끝난 판 올리기, 닉네임이 없으면 정한 뒤 이어서 올리기
+  W.playDaily = (p, g, o) => {
+    const L = W.L; let pend = null;
+    const rank = W.rankBoard(p, {g: () => g, fmt: o.fmt, streak: g, title: o.title, empty: o.empty, onName: () => pend ? send() : rank.load()});
+    rank.load();
+    const start = () => fetch('/api/pl', {method: 'POST', body: JSON.stringify({g})}).then(r => r.ok ? r.json() : Promise.reject(0));
+    async function send(x) {
+      if (x) pend = x;
+      if (!pend) return;
+      const name = W.nick();
+      if (!name) { rank.openNick(); W.toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
+      try {
+        const r = await fetch('/api/pl', {method: 'POST', body: JSON.stringify({g, tok: pend.tok, moves: pend.moves, name, d: W.dev()})});
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.top) {
+          pend = null; rank.show(d);
+          const k = W.streak(g, d.day);
+          if (d.me) W.toast(L(`오늘의 랭킹 ${d.me.rank}위입니다`, `You're #${d.me.rank} today`) + (W.streakText(k.n) ? ' · ' + W.streakText(k.n) : ''));
+          o.ranked && o.ranked(d);
+        }
+        else if (d.old) { pend = null; W.toast(L('자정이 지나 어제 판은 랭킹에 넣지 않았습니다', "Past midnight, so yesterday's board was not ranked")); }
+        else if (r.status === 400 && d.e === 'name') rank.openNick(W.nameErr(d.why));
+        else if (r.status === 400) { pend = null; W.toast(L('기록을 확인하지 못해 랭킹에 올리지 못했습니다', "We couldn't verify this game, so it was not ranked")); }
+        else throw 0;
+      } catch (e) { W.toast(L('랭킹에 올리지 못했습니다. 닉네임 저장을 다시 누르면 다시 올립니다', "Couldn't submit. Save your name again to retry")); }
+    }
+    return {rank, start, send};
   };
   // 게임 효과: 지울 때 튀는 점, 떠오르는 점수, 축하 종이 조각. '동작 줄이기' 설정이면 하지 않음
   const fxCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -287,6 +328,8 @@
     try { await navigator.clipboard.writeText(all); W.toast(text ? W.L('결과와 링크를 복사했습니다', 'Result and link copied') : W.L('링크를 복사했습니다', 'Link copied')); }
     catch (e) { prompt(W.L('아래 내용을 복사하세요', 'Copy this'), all); }
   };
+  // 씨앗으로 정해지는 난수 (서버 daily_games.Rng와 같은 값). r.s를 저장했다 되돌리면 같은 수가 다시 나옴
+  W.rng = seed => { const r = () => { r.s = (r.s + 0x6D2B79F5) >>> 0; let t = Math.imul(r.s ^ r.s >>> 15, 1 | r.s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; r.s = seed >>> 0; return r; };
   // 세그먼트 버튼
   W.seg = (box, onChange) => {
     const bs = W.$$('button', box);
