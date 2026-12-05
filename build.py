@@ -222,16 +222,18 @@ def home(rates):
             cells.append(f'<a href="/rates/{c["code"].lower()}/"><small>{c["flag"]} {c["name"]}{" 100" if c["per"] > 1 else ""}</small><strong>{v:,.2f}</strong>{em}</a>')
         tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
                 f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
-    sec = lambda t, href, items: f'<div class="sec-h"><h2>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
+    sec = lambda t, href, items, sid="": '<div class="sec-h"><h2' + (f' id="{sid}"' if sid else "") + f'>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
     body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
             '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
             '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보세요.</p></div><div id="home-list">'
+            # 휴대폰에서 긴 목록을 내려가지 않고 원하는 묶음으로 바로 (PC는 한 화면에 많이 보여 숨김)
+            '<nav class="jump" aria-label="묶음 바로 가기"><a href="#s-game">게임</a><a href="#s-life">날짜·생활</a><a href="#s-money">돈 계산</a><a href="#s-play">기록 깨기</a><a href="#s-file">파일</a></nav>'
             '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
-            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) +
-            sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
+            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES, "s-game") + sec("기록 깨기·만들기", "/tools/", PLAY, "s-play") + sec("날짜·생활 계산", "/calc/", LIFE, "s-life") +
+            sec("돈 계산", "/calc/", CALCS, "s-money") + sec("파일 도구", "/tools/", TOOLS, "s-file") +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
             '</div>' + tick + ad("top") +   # 도구 타일·오늘의 도전 사이가 아니라 목록이 다 끝난 뒤에 (잘못 누름 방지)

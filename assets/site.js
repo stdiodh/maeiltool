@@ -710,36 +710,51 @@
     d.setAttribute('aria-labelledby', 'dc-dlg-h');
     const h = el('h2', '', '내 도장과 칭호'); h.id = 'dc-dlg-h';
     const nx = TITLES.find(x => x.m > st.n), prevM = cur ? cur.m : 0;
-    const hero = el('div', 'dc-hero');
-    const hb = cur ? W.bdg(cur, 76) : W.bdg(TITLES[0], 76); if (!cur) hb.classList.add('lock');
-    const ht = el('div', 'dc-hero-t');
-    ht.append(el('small', '', cur ? '지금 칭호' : '아직 칭호가 없습니다'), el('b', '', cur ? cur.ko : '첫 도장을 받아 보세요'), el('span', '', `모은 도장 ${st.n}개`));
+    // 미리 보기: 고른 칭호의 실제 배지(크게)와 랭킹에 붙은 모습. 처음에는 지금 칭호(없으면 다음 칭호)
+    const pv = el('div', 'dc-pv'); pv.setAttribute('aria-live', 'polite');
+    const prog = el('div', 'dc-prog');
     if (nx) {
       const bar = el('div', 'dc-bar'), fill = el('i'); fill.style.width = Math.round((st.n - prevM) / (nx.m - prevM) * 100) + '%'; bar.append(fill);
       bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', prevM); bar.setAttribute('aria-valuemax', nx.m); bar.setAttribute('aria-valuenow', st.n);
-      bar.setAttribute('aria-label', `다음 칭호까지`);
-      ht.append(bar, el('small', 'dc-next', `다음 ‘${nx.ko}’까지 도장 ${nx.m - st.n}개`));
-    } else ht.append(el('small', 'dc-next', '모든 등급 칭호를 모았습니다'));
-    hero.append(hb, ht);
-    const lead = el('p', 'dc-dlg-lead', '오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다. 도장이 쌓이면 칭호가 오르고, 랭킹 배지와 완성 효과가 열립니다.');
-    // 칭호 사다리: 받은 것은 밝게, 못 받은 것은 실루엣과 남은 도장 수
-    const list = el('ol', 'dc-titles');
-    TITLES.forEach(t => {
-      const got = st.n >= t.m, li = el('li', got ? 'got' : '');
+      bar.setAttribute('aria-label', '다음 칭호까지');
+      prog.append(el('small', '', `모은 도장 ${st.n}개 · 다음 ‘${nx.ko}’까지 ${nx.m - st.n}개`), bar);
+    } else prog.append(el('small', '', `모은 도장 ${st.n}개 · 모든 등급 칭호를 모았습니다`));
+    let rh = rareHave(), sel = null;
+    const isGot = t => RARE[t.k] ? rh.includes(t.k) : st.n >= t.m;
+    const showPv = t => {
+      sel = t;
+      const got = isGot(t), mine = t === cur && !RARE[t.k];
+      const art = el('div', 'dc-pv-art'); art.append(W.bdg(t, 96));
+      const tx = el('div', 'dc-pv-t');
+      tx.append(el('small', got ? 'ok' : '', mine ? '지금 칭호' : got ? '받은 칭호' : RARE[t.k] ? '희귀 칭호 · 아직 못 얻음' : `미리 보기 · 도장 ${t.m - st.n}개 남음`),
+        el('b', '', t.ko), el('span', '', RARE[t.k] ? t.how : `오늘의 도전 도장 ${t.m}개`));
+      const row = el('div', 'dc-pv-row');   // 랭킹 줄에 이렇게 붙음
+      const nm = el('span'); nm.textContent = W.nick() || '내 닉네임';
+      if (t.k !== 't0') { const em = el('em', 'rk-b'); em.append(W.bdg(t, 18)); nm.append(em); }
+      row.append(el('i', '', '1'), nm, el('b', '', '1,240'));
+      const cap = el('p', 'dc-pv-cap', t.k === 't0' ? '첫 도장은 랭킹 배지가 없습니다. 도장 3개부터 닉네임 옆에 붙습니다.' : '랭킹에서는 닉네임 옆에 이렇게 붙습니다');
+      pv.replaceChildren(el('div', 'dc-pv-top'), row, cap);
+      pv.firstChild.append(art, tx);
+      list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t.k));
+      rlist.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t.k));
+    };
+    const item = (t, sub) => {   // 사다리 한 칸: 눌러서 미리 보기
+      const got = isGot(t), li = el('li', got ? 'got' : ''), btn = el('button', 'dc-it'); btn.type = 'button'; btn.dataset.k = t.k;
       const b = W.bdg(t, 44); if (!got) b.classList.add('lock');
-      const tx = el('div', 'dc-tx');
-      tx.append(el('b', '', got ? t.ko : t.ko), el('small', '', got ? `도장 ${t.m}개 · 받음` : `도장 ${t.m}개 · ${t.m - st.n}개 남음`),
-        el('em', '', (t.k !== 't0' ? '랭킹 배지 · ' : '') + `완성 효과 ‘${FX[t.fx][0]}’`));
-      li.append(b, tx); list.append(li);
-    });
+      const tx = el('div', 'dc-tx'); tx.append(el('b', '', t.ko), el('small', '', sub(got)), el('em', '', (t.k !== 't0' ? '랭킹 배지 · ' : '') + `완성 효과 ‘${FX[t.fx][0]}’`));
+      btn.append(b, tx); btn.onclick = () => { showPv(t); if (pv.getBoundingClientRect().top < 0) pv.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+      li.append(btn); return li;
+    };
+    const lead = el('p', 'dc-dlg-lead', '오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다. 칭호를 누르면 실제 배지와 랭킹에 붙은 모습을 볼 수 있습니다.');
+    const list = el('ol', 'dc-titles');
+    TITLES.forEach(t => list.append(item(t, got => got ? `도장 ${t.m}개 · 받음` : `도장 ${t.m}개 · ${t.m - st.n}개 남음`)));
     const rh3 = el('h3', '', '희귀 칭호');
     const rnote = el('p', 'hint', '도장 수만으로는 얻을 수 없는 칭호입니다. 랭킹 기록으로 서버가 확인한 것만 붙습니다.');
     const rlist = el('ol', 'dc-titles dc-rare');
-    const drawRare = have => rlist.replaceChildren(...Object.entries(RARE).map(([k, r]) => {
-      const got = have.includes(k), li = el('li', got ? 'got' : ''), b = W.bdg(r, 44); if (!got) b.classList.add('lock');
-      const tx = el('div', 'dc-tx'); tx.append(el('b', '', r.ko), el('small', '', got ? '받음' : r.how), el('em', '', `랭킹 배지 · 완성 효과 ‘${FX[r.fx][0]}’`));
-      li.append(b, tx); return li; }));
-    drawRare(rareHave());
+    const drawRare = have => { rh = have; rlist.replaceChildren(...Object.values(RARE).map(r => item(r, got => got ? '받음' : r.how))); if (sel) showPv(sel); };
+    drawRare(rh);
+    showPv(cur || TITLES[0]);
+    const lad = el('div', 'dc-lad'); lad.append(pv, prog, lead, list, rh3, rnote, rlist);
     // 완성 효과 고르기 (열린 것만)
     const fxh = el('h3', '', '게임을 끝냈을 때 효과');
     const fxBox = el('div', 'seg dc-fx'); fxBox.setAttribute('role', 'group'); fxBox.setAttribute('aria-label', '완성 효과');
@@ -755,35 +770,74 @@
     const fxNote = el('p', 'hint', '효과는 보기만 바뀌고 점수와 랭킹에는 영향이 없습니다. 칭호가 오르면 새 효과가 열립니다.');
     // 랭킹 배지 (서버가 센 도장)
     const rb = el('p', 'dc-dlg-rb', '랭킹 배지를 확인하는 중입니다');
-    // 이어받기 코드
+    // 이어받기 코드: 코드 + 비밀번호 4자리가 둘 다 있어야 되살림. 코드는 눌러야 보임 (어깨 너머·화면 캡처로 새지 않게)
     const ch = el('h3', '', '이어받기 코드');
-    const cp = el('p', 'hint', '도장과 칭호는 이 기기의 브라우저에만 저장되어, 방문 기록을 지우거나 기기를 바꾸면 사라질 수 있습니다. 코드를 받아 적어 두면 언제든 다른 기기에서 되살릴 수 있습니다. 이름이나 연락처는 받지 않습니다.');
-    const codeOut = el('div', 'dc-code'), getB = el('button', 'btn', '내 코드 받기'); getB.type = 'button';
-    const inRow = el('div', 'dc-code-in'), inp = el('input'), useB = el('button', 'btn ghost', '되살리기'); useB.type = 'button';
-    inp.placeholder = '받아 둔 코드 8자리'; inp.maxLength = 12; inp.autocomplete = 'off'; inp.setAttribute('aria-label', '이어받기 코드'); inp.spellcheck = false;
-    inRow.append(inp, useB);
-    const close = el('button', 'btn ghost block', '닫기'); close.type = 'button';
-    d.append(h, hero, lead, list, rh3, rnote, rlist, fxh, fxBox, fxNote, rb, ch, cp, codeOut, getB, el('p', 'dc-dlg-or', '다른 기기에서 받은 코드가 있나요?'), inRow, close);
-    const showCode = c => { codeOut.replaceChildren(el('b', '', c.replace(/(....)(....)/, '$1-$2')), Object.assign(el('button', 'btn ghost', '복사'), {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(c); W.toast('코드를 복사했습니다. 메모장 등에 적어 두세요'); } catch (e) { W.toast('복사하지 못했습니다. 코드를 직접 적어 두세요'); } }})); getB.hidden = true; };
-    try { const c = localStorage.getItem(CK); if (c) showCode(c); } catch (e) {}
-    getB.onclick = async () => {
-      getB.disabled = true;
-      try { const r = await post({op: 'code', d: W.dev(), days: stRead().d.join('')}); if (!r.code) throw 0; localStorage.setItem(CK, r.code); showCode(r.code); }
-      catch (e) { W.toast('코드를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요'); }
-      finally { getB.disabled = false; }
+    const cp = el('p', 'hint', '도장과 칭호는 이 브라우저에만 저장되어, 방문 기록을 지우거나 기기를 바꾸면 사라질 수 있습니다. 코드와 비밀번호 4자리를 적어 두면 다른 기기에서 되살릴 수 있습니다. 이름이나 연락처는 받지 않습니다.');
+    const warn = el('p', 'dc-warn', '코드와 비밀번호를 아는 사람은 누구나 이 기록을 가져갈 수 있습니다. 다른 사람에게 알려 주거나 화면을 캡처해 올리지 마세요.');
+    const codeBox = el('div', 'dc-codebox');
+    const pinField = (label, id) => { const w = el('div', 'dc-pin'), lb = el('label', '', label), i = el('input', 'plain'); i.id = id; lb.htmlFor = id;
+      Object.assign(i, {type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off', placeholder: '숫자 4자리'}); i.pattern = '[0-9]*';
+      i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 4); }); w.append(lb, i); return [w, i]; };
+    const pinOk = i => { if (/^\d{4}$/.test(i.value)) return i.value; i.focus(); W.toast('비밀번호는 숫자 4자리로 정해 주세요'); return null; };
+    const copy = async c => { try { await navigator.clipboard.writeText(c); W.toast('코드를 복사했습니다. 비밀번호와 함께 안전한 곳에 적어 두세요'); } catch (e) { W.toast('복사하지 못했습니다. 코드를 직접 적어 두세요'); } };
+    const drawCode = (c, mode) => {
+      if (c && mode !== 'rotate') {   // 코드가 있음: 가려 둔 코드, 보기·복사, 새 코드로 바꾸기
+        let shown = false;
+        const v = el('b', 'dc-code-v'), eye = el('button', 'btn ghost', '보기'), cpb = el('button', 'btn ghost', '복사'), rot = el('button', 'dc-link', '새 코드로 바꾸기');
+        eye.type = cpb.type = rot.type = 'button';
+        const paint = () => { v.textContent = shown ? c.replace(/(....)(....)/, '$1-$2') : '••••-••••'; eye.textContent = shown ? '숨기기' : '보기'; eye.setAttribute('aria-pressed', shown); };
+        eye.onclick = () => { shown = !shown; paint(); }; cpb.onclick = () => copy(c); rot.onclick = () => drawCode(c, 'rotate');
+        paint();
+        const row = el('div', 'dc-code'); row.append(v, eye, cpb);
+        codeBox.replaceChildren(row, el('p', 'hint', '비밀번호를 잊었거나 코드가 남에게 알려졌다면 새 코드로 바꾸세요. 예전 코드는 바로 못 쓰게 됩니다.'), rot);
+        return;
+      }
+      const [pw, pi] = pinField(mode === 'rotate' ? '새 비밀번호 4자리' : '비밀번호 4자리 정하기', 'dc-pin-new');
+      const go = el('button', 'btn', mode === 'rotate' ? '새 코드로 바꾸기' : '내 코드 받기'); go.type = 'button';
+      const kids = [pw, go];
+      if (mode === 'rotate') { const back = el('button', 'dc-link', '그만두기'); back.type = 'button'; back.onclick = () => drawCode(c); kids.push(back); }
+      codeBox.replaceChildren(...kids);
+      go.onclick = async () => {
+        const pin = pinOk(pi); if (!pin) return;
+        go.disabled = true;
+        try {
+          const r = await post({op: mode === 'rotate' ? 'rotate' : 'code', d: W.dev(), days: stRead().d.join(''), pin});
+          if (!r.code) throw 0;
+          localStorage.setItem(CK, r.code); drawCode(r.code);
+          codeBox.querySelector('.dc-code .btn').click();   // 막 받은 코드는 한 번 보여 줌
+          W.toast(mode === 'rotate' ? '새 코드로 바꿨습니다. 예전 코드는 이제 쓸 수 없습니다' : '코드를 받았습니다. 코드와 비밀번호를 함께 적어 두세요');
+        } catch (e) { W.toast(e === 429 ? '시도가 너무 많습니다. 한 시간 뒤 다시 해 주세요' : '코드를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요'); }
+        finally { go.disabled = false; }
+      };
     };
+    let myCode = ''; try { myCode = localStorage.getItem(CK) || ''; } catch (e) {}
+    drawCode(myCode);
+    // 다른 기기에서 받은 코드로 되살리기
+    const inRow = el('div', 'dc-code-in'), inp = el('input', 'plain'), useB = el('button', 'btn ghost', '되살리기'); useB.type = 'button';
+    inp.placeholder = '코드 8자리'; inp.maxLength = 12; inp.autocomplete = 'off'; inp.setAttribute('aria-label', '이어받기 코드'); inp.spellcheck = false; inp.autocapitalize = 'characters';
+    const [rpw, rpi] = pinField('비밀번호', 'dc-pin-use');
+    inRow.append(inp, rpw, useB);
+    const close = el('button', 'btn ghost block', '닫기'); close.type = 'button';
+    d.append(h, lad, fxh, fxBox, fxNote, rb, ch, cp, warn, codeBox, el('p', 'dc-dlg-or', '다른 기기에서 받은 코드가 있나요?'), inRow, close);
     useB.onclick = async () => {
       const c = inp.value.replace(/[\s-]/g, '').toUpperCase();
       if (!/^[2-9A-HJKMNP-Z]{8}$/.test(c)) { inp.focus(); return W.toast('코드 8자리를 확인해 주세요 (0, O, 1, I, L은 쓰지 않습니다)'); }
+      const pin = /^\d{4}$/.test(rpi.value) ? rpi.value : null;
+      if (!pin) { rpi.focus(); return W.toast('코드를 받을 때 정한 비밀번호 4자리를 넣어 주세요'); }
       useB.disabled = true;
       try {
-        const r = await post({op: 'restore', code: c});
+        const r = await post({op: 'restore', code: c, pin});
         const mine = stRead(); mine.d = mine.d.concat((r.days || '').match(/\d{8}/g) || []); stWrite(mine);
         localStorage.setItem('maeiltool.dev', r.d); localStorage.setItem(CK, c);
         if (r.name && !W.nick()) localStorage.setItem('maeiltool.name', r.name);
         sync(); W.dcRefresh(false); d.close(); d.remove();
         W.toast(`기록을 되살렸습니다 · 도장 ${stRead().n}개`);
-      } catch (e) { W.toast(e === 429 ? '시도가 너무 많습니다. 한 시간 뒤 다시 해 주세요' : '그런 코드가 없습니다. 다시 확인해 주세요'); }
+      } catch (e) {
+        rpi.value = '';
+        W.toast(e === 429 ? '시도가 너무 많습니다. 한 시간 뒤 다시 해 주세요'
+          : e === 423 ? '비밀번호를 여러 번 틀려 이 코드는 하루 동안 잠겼습니다'
+          : '코드나 비밀번호가 맞지 않습니다. 한 코드에 5번 틀리면 하루 동안 잠깁니다');
+      }
       finally { useB.disabled = false; }
     };
     close.onclick = () => { d.close(); d.remove(); };
@@ -796,8 +850,8 @@
       const had = rareHave(), now = String(r.rare || '').replace(/[^fc]/g, ''), fresh = [...now].find(k => !had.includes(k));
       try { localStorage.setItem(RAREK, fresh ? had + fresh : now); } catch (e) {}   // 새로 얻은 희귀 칭호는 하나씩 획득 화면을 보여 줌
       drawRare(now); drawFx();
-      if (fresh) { d.close(); d.remove(); unlock(RARE[fresh], true, openStamps); }   // 확인하면 칭호표로 돌아감 (다른 희귀 칭호가 있으면 이어서)   // 희귀 칭호를 처음 확인한 순간
-      if (r.code && !localStorage.getItem(CK)) { localStorage.setItem(CK, r.code); showCode(r.code); }
+      if (fresh) { d.close(); d.remove(); unlock(RARE[fresh], true, openStamps); }   // 희귀 칭호를 처음 확인한 순간: 획득 화면, 확인하면 칭호표로 (다른 희귀 칭호가 있으면 이어서)
+      if (r.code && !localStorage.getItem(CK)) { localStorage.setItem(CK, r.code); drawCode(r.code); }
       sync();   // 코드가 있으면 이 기기 도장 날짜를 서버에 맞춰 둠
     } catch (e) { rb.textContent = '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.'; }
   }
