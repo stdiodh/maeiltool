@@ -3,7 +3,7 @@ import json, hashlib, shutil, pathlib, datetime, html, os, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY, VALUE_PAGES
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
-from icons import svg, ikey, hue
+from icons import svg, ikey, hue, attrs
 from content_en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
 from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from content import SALARY
@@ -193,7 +193,7 @@ KW = {"leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계�
 
 def tiles(items):
     return '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic" data-c="{hue(i)}">{svg(i, "")}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
+        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic" {attrs(i)}>{svg(i, "")}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
         for i in items) + "</div>"
 
 def hub_page(path, h1, title, desc, lead, sections, section, og):

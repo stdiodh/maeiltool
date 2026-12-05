@@ -235,7 +235,7 @@
     if (!u1) return null;
     const hc = u1.closest('[data-c]');
     const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), u = document.createElementNS(N, 'use');
-    s.setAttribute('class', 'ci'); if (hc) s.dataset.c = hc.dataset.c; s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', u1.getAttribute('href')); s.append(u); return s;
+    s.setAttribute('class', 'ci'); if (hc) { s.dataset.c = hc.dataset.c; if ('p' in hc.dataset) s.dataset.p = ''; } s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', u1.getAttribute('href')); s.append(u); return s;
   };
   const links = list => list.filter(ok).map(r => {
     const a = document.createElement('a'); a.href = r.p; const s = ico(r);

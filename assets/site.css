@@ -138,6 +138,11 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 .tile .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--hb,var(--pri-weak));color:var(--hf,var(--pri-text));margin-bottom:10px;transition:background .15s,color .15s}
 .tile .ic svg{width:22px;height:22px}
 .tile:hover .ic{background:var(--hf,var(--pri));color:var(--card)}
+/* 게임·놀이 아이콘: 진한 색 바탕의 앱 아이콘 모양, 올리면 살짝 기울며 커짐 */
+.tile .ic[data-p],.tile:hover .ic[data-p]{background:var(--lf);color:var(--lf)}
+.tile .ic[data-p] svg{width:28px;height:28px;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+@media (prefers-reduced-motion:no-preference){.tile:hover .ic[data-p] svg{transform:rotate(-8deg) scale(1.12)}}
+.ci[data-p]{width:22px;height:22px;padding:2px;border-radius:6px;background:var(--lf);color:var(--lf)}
 /* 칩 속 작은 도구 아이콘 */
 .ci{width:18px;height:18px;flex:none;color:var(--hf,var(--pri-text))}
 .tile b{font-size:17px;letter-spacing:-.3px}
@@ -300,8 +305,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 휴대폰에서는 타일을 낮게: 한 화면에 더 많은 도구 */
 @media (max-width:719px){
   .tile{padding:12px 14px}
-  .tile .ic{width:34px;height:34px;border-radius:10px;margin-bottom:6px}
+  .tile .ic{width:38px;height:38px;border-radius:11px;margin-bottom:6px}
   .tile .ic svg{width:19px;height:19px}
+  .tile .ic[data-p] svg{width:27px;height:27px}
   .tile b{font-size:16px}
   .tile span:last-child{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sec-h{margin:24px 0 8px}

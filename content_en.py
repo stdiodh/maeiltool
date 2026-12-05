@@ -419,7 +419,7 @@ EN_RANDOM = dict(
 
 from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
 from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT
-from icons import svg, hue
+from icons import svg, hue, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES
 EN_GROUPS = [("Relaxing games", EN_GAMES), ("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),
@@ -440,7 +440,7 @@ for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en
 
 def en_home():
     tiles = lambda items: '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}"><span class="ic" data-c="{hue(i)}">{svg(i, "")}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
+        f'<a class="tile" href="{i["path"]}"><span class="ic" {attrs(i)}>{svg(i, "")}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
         for i in items) + "</div>"
     body = ("".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS)
             + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '

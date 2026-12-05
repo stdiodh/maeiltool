@@ -17,16 +17,23 @@ def ikey(t):
 HUE = {
     "salary": "green", "loan": "indigo", "savings": "amber", "severance": "orange", "rent": "teal", "vat": "slate",
     "age": "pink", "dday": "rose", "wage": "sky", "percent": "violet", "dutch": "orange", "unit": "amber",
-    "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "violet",
-    "roulette": "rose", "qr": "slate", "timer": "red", "reaction": "amber", "typing": "indigo", "meme": "pink",
+    "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "sky",
+    "roulette": "violet", "qr": "slate", "timer": "red", "reaction": "red", "typing": "blue", "meme": "pink",
     "image": "teal", "pdf": "red", "gif": "violet", "make10": "blue", "sort": "teal", "blocks": "orange",
     "merge": "amber", "sudoku": "indigo", "compound": "green", "rates": "sky", "salary-table": "green",
 }
 assert ICONS <= set(HUE), f"색이 없는 아이콘: {ICONS - set(HUE)}"
 
+# 게임·놀이: 색을 꽉 채운 앱 아이콘 모양 (scripts/make_icons.py의 play)
+PLAY = {"make10", "sort", "blocks", "merge", "sudoku", "reaction", "typing", "ladder", "roulette", "random", "meme"}
+
 def hue(t):
     return HUE[ikey(t)]
 
+def attrs(t):
+    """타일·칩에 붙이는 색 표시: data-c(색), 게임·놀이면 data-p"""
+    return f'data-c="{hue(t)}"' + (' data-p' if ikey(t) in PLAY else "")
+
 def svg(t, cls="ci"):
-    c = f' class="{cls}" data-c="{hue(t)}"' if cls else ""
+    c = f' class="{cls}" {attrs(t)}' if cls else ""
     return f'<svg{c} aria-hidden="true" focusable="false"><use href="{HREF}#i-{ikey(t)}"/></svg>'
