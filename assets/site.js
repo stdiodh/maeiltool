@@ -256,10 +256,19 @@
     t.textContent = msg; t.classList.add('show');
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
   };
+  // 사이트가 만드는 공유 링크에는 어디서 공유됐는지 utm 꼬리표를 붙임 (방문 통계에서 공유로 온 사람을 구분).
+  // 도전장(?c=, ?ck=)·룰렛 항목(?i=) 같은 기존 값은 그대로 두고, 받은 사람이 열면 주소창에서 꼬리표를 바로 지움
+  const camp = () => (location.pathname.split('/').filter(x => x && !['calc', 'tools', 'games'].includes(x)).join('-') || 'home').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40) || 'home';
+  W.shareUrl = where => {
+    const u = new URL(location.href); u.hash = '';
+    [...u.searchParams.keys()].filter(k => k.startsWith('utm_')).forEach(k => u.searchParams.delete(k));
+    u.searchParams.set('utm_source', where); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', camp());
+    return u.toString();
+  };
   W.share = async (text) => {
-    const data = {title: document.title, text: text || '', url: location.href};
+    const data = {title: document.title, text: text || '', url: W.shareUrl('native')};
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const all = text ? text + '\n' + location.href : location.href;   // 공유 창이 없으면 결과 글과 링크를 함께 복사
+    const link = W.shareUrl('copy'), all = text ? text + '\n' + link : link;   // 공유 창이 없으면 결과 글과 링크를 함께 복사
     try { await navigator.clipboard.writeText(all); W.toast(text ? W.L('결과와 링크를 복사했습니다', 'Result and link copied') : W.L('링크를 복사했습니다', 'Link copied')); }
     catch (e) { prompt(W.L('아래 내용을 복사하세요', 'Copy this'), all); }
   };
@@ -412,8 +421,16 @@
       let first = 1; try { first = sessionStorage.getItem('mt_l') ? 0 : 1; sessionStorage.setItem('mt_l', '1'); } catch (e) {}
       d.l = first;
       [['us', 'utm_source'], ['um', 'utm_medium'], ['uc', 'utm_campaign']].forEach(([k, n]) => { const v = q.get(n); if (v) d[k] = v.toLowerCase().slice(0, 40); });
+      // 들어온 방식: n 새로 열기, r 새로 고침, b 뒤로·앞으로 (대시보드는 n만 방문으로 셈)
+      const nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], nt = nv && {navigate: 'n', reload: 'r', back_forward: 'b'}[nv.type];
+      if (nt) d.nt = nt;
       navigator.sendBeacon('/api/hit', JSON.stringify(d));
     }
+  } catch (e) {}
+  // 통계에 넘긴 뒤 utm 꼬리표는 주소창에서 지움 (주소를 복사해 퍼뜨려도 꼬리표가 따라가지 않게)
+  try {
+    const u = new URL(location.href), ks = [...u.searchParams.keys()].filter(k => k.startsWith('utm_'));
+    if (ks.length) { ks.forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
   } catch (e) {}
   // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 완료(엔터)를 누르면 키보드를 내려 결과가 보이게
   const isNum = el => el && el.tagName === 'INPUT' && /^(numeric|decimal)$/.test(el.inputMode);

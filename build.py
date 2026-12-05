@@ -348,7 +348,7 @@ def main():
     shutil.copy(ROOT / "sw.js", DIST / "sw.js")
     (DIST / "manifest.webmanifest").write_text(json.dumps({
         "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기와 도구", "lang": "ko",
-        "start_url": "/?src=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
+        "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n")

@@ -544,6 +544,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             for k in ("us", "um", "uc"):
                 v = d.get(k)
                 if isinstance(v, str) and UTM.fullmatch(v): rec[k] = v
+            if d.get("nt") in ("n", "r", "b"): rec["nt"] = d["nt"]   # 들어온 방식: 새로 열기·새로 고침·뒤로/앞으로
             ia = next((name for name, rx in INAPP if rx.search(ua)), None)
             if ia: rec["ia"] = ia
             log_hit(rec)
