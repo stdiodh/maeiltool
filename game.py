@@ -38,7 +38,7 @@ def _ui(t):
             f'<div class="mk-namerow"><input id="mk-name" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
             f'<button class="btn" id="mk-name-go">{t["namego"]}</button></div><p class="hint" id="mk-name-err" role="alert"></p>'
             f'<button type="button" class="linkbtn" id="mk-name-skip">{t["nameskip"]}</button></div></form>'
-            f'<div class="btns"><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button></div>'
+            f'<div class="btns"><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button><button type="button" class="btn ghost card-btn" id="card">{t["card"]}</button></div>'
             '<p class="note center" id="best"></p>')
 
 
@@ -53,7 +53,7 @@ MAKE10 = dict(
     ui=_ui(dict(score="점수", time="남은 시간", aria="숫자판. 화살표로 움직이고 스페이스로 네모를 시작하고 확정합니다",
                 start="오늘의 판 시작", cover="모두 같은 판으로 겨룹니다. 자정에 새 판이 나옵니다",
                 daily="오늘의 판 (랭킹)", practice="연습", nameq="랭킹에 나올 닉네임을 정해 주세요 (한 번만 정하면 다음부터 자동으로 올라갑니다)", nameph="2~10자", namego="랭킹에 올리기",
-                nameskip="올리지 않기", rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", nickl="랭킹에 나오는 내 닉네임", save="저장", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 도전장 보내기")),
+                nameskip="올리지 않기", rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", nickl="랭킹에 나오는 내 닉네임", save="저장", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 도전장 보내기", card="이미지로 저장")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li><b>시작하기</b>를 누르면 1~9 숫자가 적힌 96칸이 나오고 2분이 흐르기 시작합니다.</li>
@@ -89,7 +89,7 @@ EN_MAKE10 = dict(
     ui=_ui(dict(score="Score", time="Time left", aria="Number board. Move with the arrow keys, press Space to start and confirm a box",
                 start="Play today's board", cover="Everyone plays the same board. A new one comes at midnight (KST)",
                 daily="Daily board (ranked)", practice="Practice", nameq="Name for the ranking (you only set it once)", nameph="2–10 characters", namego="Submit",
-                nameskip="Don't submit", rankh="Today's ranking", loading="Loading the ranking", nickl="Your name on the ranking", save="Save", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend")),
+                nameskip="Don't submit", rankh="Today's ranking", loading="Loading the ranking", nickl="Your name on the ranking", save="Save", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend", card="Save image")),
     content="""
 <h2>How to play</h2>
 <ol><li>Press <b>Start</b>. You get 96 tiles numbered 1 to 9 and a two-minute clock.</li>
@@ -317,7 +317,7 @@ def _sd_ui(t):
             f'<button type="button" class="btn ghost" id="sd-memo" aria-pressed="false">{t["memo"]}</button><button type="button" class="btn ghost" id="sd-hint"></button></div>'
             f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
             f'<div class="result g-win" id="sd-out" hidden><div class="k" id="sd-k"></div><div class="big" id="sd-big"></div><div class="sub" id="sd-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn ghost" id="sd-share">{t["share"]}</button></div></div>'
+            f'<div class="btns"><button type="button" class="btn ghost" id="sd-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="sd-card">{t["card"]}</button></div></div>'
             f'<div class="g-tools"><button type="button" class="btn ghost" id="sd-today">{t["today"]}</button><button type="button" class="btn ghost" id="sd-new">{t["new"]}</button>'
             f'<button type="button" class="btn ghost" id="sd-reset">{t["reset"]}</button></div>')
 
@@ -331,7 +331,7 @@ SUDOKU = dict(
     og_big="오늘의 스도쿠", og_small="매일 새 퍼즐 · 쉬움 · 보통 · 어려움",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
-                   memo="메모", pad="숫자 넣기", share="친구에게 도전장 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
+                   memo="메모", pad="숫자 넣기", share="친구에게 도전장 보내기", card="이미지로 저장", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
     content="""
 <h2>이렇게 풉니다</h2>
 <ol><li><b>시작하기</b>를 누르면 시간이 흐르기 시작합니다. 페이지만 열어 둔 동안은 시간이 가지 않습니다.</li>
@@ -364,7 +364,7 @@ EN_SUDOKU = dict(
     og_big="Daily sudoku", og_small="New puzzle every day · easy · medium · hard",
     scripts=["sudoku.js"], game=True,
     ui=_sd_ui(dict(easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
-                   memo="Notes", pad="Numbers", share="Challenge a friend", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
+                   memo="Notes", pad="Numbers", share="Challenge a friend", card="Save image", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
     content="""
 <h2>How to play</h2>
 <ol><li>Tap an empty cell, then a number below. On a computer, type numbers and move with the arrow keys.</li>

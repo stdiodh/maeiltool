@@ -14,7 +14,7 @@ REACTION = dict(
         '<ol class="dots" id="dots" aria-label="진행"><li></li><li></li><li></li><li></li><li></li></ol>'
         '<div class="result" id="out" hidden><div class="k" id="k">5번 평균</div><div class="big" id="big"></div>'
         '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        '<div class="btns"><button class="btn" id="again" hidden>다시 하기</button><button class="btn ghost" id="share" hidden>친구에게 도전장 보내기</button></div>'
+        '<div class="btns"><button class="btn" id="again" hidden>다시 하기</button><button class="btn ghost" id="share" hidden>친구에게 도전장 보내기</button><button type="button" class="btn ghost card-btn" id="card">이미지로 저장</button></div>'
         '<p class="note center" id="best"></p>'),
     content="""
 <h2>이렇게 합니다</h2>
@@ -54,7 +54,7 @@ TYPING = dict(
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">타수 (타/분)</small><b id="s-speed">0</b></div><div class="stat"><small>정확도</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">완료 문장</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">다른 문장</button><button class="btn ghost" id="reset">기록 새로 시작</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">방금 문장</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        + '<div class="btns"><button class="btn ghost" id="share" hidden>친구에게 도전장 보내기</button></div>'
+        + '<div class="btns"><button class="btn ghost" id="share" hidden>친구에게 도전장 보내기</button><button type="button" class="btn ghost card-btn" id="card">이미지로 저장</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>이렇게 씁니다</h2>

@@ -182,4 +182,8 @@
   if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
   setInterval(() => { if (t0 && document.activeElement === inp) stats(); }, 500);
   $('#share').addEventListener('click', () => ch.share($('#share').dataset.msg, parseInt($('#big').textContent)));
+  // 결과 이미지: 방금 친 타수·정확도
+  $('#card').addEventListener('click', () => T.card({icon: 'typing', color: '#1D4ED8', file: 'typing',
+    title: L('타자 연습', 'Typing test') + ' · ' + (isKo() ? L('한글', 'Korean') : L('영문', 'English')) + ' ' + (isLong() ? L('긴 글', 'passage') : L('짧은 글', 'short')),
+    when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()), big: $('#big').textContent, sub: $('#sub').textContent.split(' · ')[0], line: '', text: $('#share').dataset.msg}));
 })();

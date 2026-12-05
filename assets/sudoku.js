@@ -247,4 +247,12 @@
     onRival: (v, k) => { const d = k.slice(7); if (CLUES[d] && d !== diff && !changed() && !(g && g.t > 0)) { diff = d; diffSeg.set(d); startDaily(); } }});
   startDaily();
   if (isDaily() && g.done && g.tok && !g.ranked && T.nick()) submit();
+  // 결과 이미지: 시간·오늘 순위·연속 참여
+  $('#sd-card').addEventListener('click', () => {
+    const daily = isDaily(), d = rank.get(), me = daily && d && d.me, st = daily ? T.streakText(T.streakOf('sudoku').n) : '';
+    T.card({icon: 'sudoku', color: '#4338CA', file: 'sudoku', title: (daily ? L('오늘의 스도쿠', "Today's sudoku") : L('스도쿠 연습', 'Sudoku practice')) + ' · ' + NAME[g.diff],
+      when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()), big: fmt(g.t),
+      sub: [me ? L(`오늘의 랭킹 ${me.rank}위`, `#${me.rank} today`) : '', st].filter(Boolean).join(' · '),
+      line: L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`), text: L(`스도쿠를 ${fmt(g.t)}에 풀었어요!`, `I solved a sudoku in ${fmt(g.t)}!`)});
+  });
 })();

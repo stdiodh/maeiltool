@@ -74,4 +74,9 @@
     T.share(L(`반응속도 평균 ${avg}ms 나왔어요. 저를 이길 수 있나요?`, `My reaction time is ${avg}ms. Can you beat me?`));
   });
   showBest();
+  // 결과 이미지: 5번 평균과 등급
+  $('#card').addEventListener('click', () => { const avg = parseInt($('#big').textContent);
+    T.card({icon: 'reaction', color: '#B91C1C', file: 'reaction', title: L('반응속도 테스트', 'Reaction time test'), when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()),
+      big: `${avg}ms`, sub: L('5번 평균 · ', 'Average of 5 · ') + grade(avg).replace(/ ?⚡/, ''), line: best ? L(`이 기기 최고 ${best}ms`, `Best on this device: ${best}ms`) : '',
+      text: L(`반응속도 평균 ${avg}ms 나왔어요. 저를 이길 수 있나요?`, `My reaction time is ${avg}ms. Can you beat me?`)}); });
 })();

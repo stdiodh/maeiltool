@@ -347,4 +347,13 @@
   });
   $('#share').addEventListener('click', () => ch.share(L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`), score));
   layout(); deal(); showTime(); showBest();
+  // 결과 이미지: 점수·오늘 순위·연속 참여
+  $('#card').addEventListener('click', () => {
+    const me = rankBox._d && rankBox._d.me, daily = mode === 'daily', st = daily ? T.streakText(T.streakOf('make10').n) : '';
+    T.card({icon: 'make10', color: '#1D4ED8', file: 'make10', title: daily ? L('10 만들기 · 오늘의 판', 'Make 10 · Daily board') : L('10 만들기 · 연습', 'Make 10 · Practice'),
+      when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()), big: L(`${score}점`, `${score} pts`),
+      sub: [daily && me ? L(`오늘의 랭킹 ${me.rank}위`, `#${me.rank} today`) : '', st].filter(Boolean).join(' · '),
+      line: L(`전체 ${ROWS * COLS}칸 중 ${Math.round(score / (ROWS * COLS) * 100)}% 지움`, `Cleared ${Math.round(score / (ROWS * COLS) * 100)}% of the board`),
+      text: L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`)});
+  });
 })();

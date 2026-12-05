@@ -218,7 +218,7 @@ EN_REACTION = dict(
         '<ol class="dots" id="dots" aria-label="Progress"><li></li><li></li><li></li><li></li><li></li></ol>'
         '<div class="result" id="out" hidden><div class="k" id="k">Average of 5</div><div class="big" id="big"></div>'
         '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        '<div class="btns"><button class="btn" id="again" hidden>Play again</button><button class="btn ghost" id="share" hidden>Challenge a friend</button></div>'
+        '<div class="btns"><button class="btn" id="again" hidden>Play again</button><button class="btn ghost" id="share" hidden>Challenge a friend</button><button type="button" class="btn ghost card-btn" id="card">Save image</button></div>'
         '<p class="note center" id="best"></p>'),
     content="""
 <h2>How it works</h2>
@@ -258,7 +258,7 @@ EN_TYPING = dict(
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">WPM</small><b id="s-speed">0</b></div><div class="stat"><small>Accuracy</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">Sentences</small><b id="s-cnt">0</b></div></div>'
         + '<div class="btns"><button class="btn ghost" id="skip">New sentence</button><button class="btn ghost" id="reset">Start over</button></div>'
         + '<div class="result" id="out" hidden><div class="k" id="k">Last sentence</div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-        + '<div class="btns"><button class="btn ghost" id="share" hidden>Challenge a friend</button></div>'
+        + '<div class="btns"><button class="btn ghost" id="share" hidden>Challenge a friend</button><button type="button" class="btn ghost card-btn" id="card">Save image</button></div>'
         + '<p class="note center" id="best"></p>'),
     content="""
 <h2>How it works</h2>

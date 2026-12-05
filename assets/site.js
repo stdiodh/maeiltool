@@ -130,6 +130,47 @@
       },
     };
   };
+  // 결과 이미지 카드: 점수·순위를 정사각형 그림(1080px)으로 그려 휴대폰은 공유 창, 컴퓨터는 파일로 저장
+  // o: {icon: 아이콘 이름, color: 진한 색, title, when, big, sub, line, text: 공유 글, file: 파일 이름 앞부분}
+  W.card = async o => {
+    const L = W.L, S = 1080, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const x = cv.getContext('2d'), F = '-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif';
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+    const fit = (t, size, max, weight) => { let n = size; do { x.font = `${weight} ${n}px ${F}`; n -= 4; } while (x.measureText(t).width > max && n > 20); };
+    x.fillStyle = '#F1F5F9'; x.fillRect(0, 0, S, S);
+    rr(60, 60, S - 120, S - 120, 56); x.fillStyle = '#FFFFFF'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#E2E8F0'; x.stroke();
+    rr(120, 120, 168, 168, 44); x.fillStyle = o.color; x.fill();
+    try {   // 도구 아이콘을 그림으로 (게임 아이콘은 진한 바탕 위 흰 그림이라 바탕색을 currentColor로)
+      const t = await fetch('/assets/icons.svg?d=' + W.kday()).then(r => r.text());
+      const m = t.match(new RegExp(`<symbol id="i-${o.icon}"([^>]*)>([\\s\\S]*?)</symbol>`));
+      if (m) {
+        const line = !/stroke="none"/.test(m[1]);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg"${m[1]} width="120" height="120" color="${line ? '#FFFFFF' : o.color}">${m[2]}</svg>`;
+        const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+        x.drawImage(img, 144, 144, 120, 120);
+      }
+    } catch (e) {}
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.fillStyle = '#0F172A'; fit(o.title, 60, 620, 800); x.fillText(o.title, 324, 196);
+    x.fillStyle = '#5B6B82'; fit(o.when || '', 36, 620, 600); x.fillText(o.when || '', 324, 252);
+    x.textAlign = 'center';
+    x.fillStyle = o.color; fit(o.big, 180, 820, 800); x.fillText(o.big, S / 2, 590);
+    if (o.sub) { x.fillStyle = '#0F172A'; fit(o.sub, 50, 820, 700); x.fillText(o.sub, S / 2, 690); }
+    if (o.line) { x.fillStyle = '#5B6B82'; fit(o.line, 40, 820, 600); x.fillText(o.line, S / 2, 760); }
+    x.fillStyle = '#E2E8F0'; x.fillRect(120, 846, S - 240, 3);
+    x.textAlign = 'left'; x.fillStyle = '#0F172A'; x.font = `800 40px ${F}`; x.fillText(L('매일툴', 'MaeilTool'), 120, 926);
+    x.fillStyle = '#5B6B82'; x.font = `600 32px ${F}`; x.fillText('maeiltool.com', 120, 972);
+    x.textAlign = 'right'; x.fillStyle = o.color; x.font = `800 40px ${F}`; x.fillText(L('나를 이길 수 있나요?', 'Can you beat me?'), S - 120, 950);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    if (!blob) return W.toast(L('이미지를 만들지 못했습니다', 'Could not make the image'));
+    const name = `maeiltool-${o.file || 'result'}-${W.kday()}.png`, file = new File([blob], name, {type: 'image/png'});
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], text: o.text || ''}); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    W.toast(L('결과 이미지를 저장했습니다', 'Result image saved'));
+  };
   W.rankBoard = (p, o) => {
     const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
     let data = null, all = false;
@@ -172,7 +213,7 @@
       finally { btn.disabled = false; }
     });
     setNick(W.nick());
-    return {load, show, openNick};
+    return {load, show, openNick, get: () => data};
   };
   // 게임 효과: 지울 때 튀는 점, 떠오르는 점수, 축하 종이 조각. '동작 줄이기' 설정이면 하지 않음
   const fxCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
