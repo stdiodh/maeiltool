@@ -67,20 +67,32 @@
   }
   function render(changed) {
     box.style.setProperty('--n', Math.ceil(tubes.length / (tubes.length > 7 ? 2 : 1)));
-    box.replaceChildren(...tubes.map((t, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'st-tube' + (sel === i ? ' sel' : '') + (solvedTube(t) && t.length ? ' full' : '');
-      b.dataset.i = i; b.setAttribute('aria-label', label(i));
+    // 병 버튼은 그대로 두고 안의 공만 다시 그림 (누른 병의 포커스·테두리가 튀지 않게)
+    while (box.children.length < tubes.length) { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = box.children.length; box.append(b); }
+    while (box.children.length > tubes.length) box.lastElementChild.remove();
+    tubes.forEach((t, i) => {
+      const b = box.children[i];
+      b.className = 'st-tube' + (sel === i ? ' sel' : '') + (solvedTube(t) && t.length ? ' full' : '');
+      b.setAttribute('aria-label', label(i)); b.style.setProperty('--e', CAP - t.length);
       const lift = sel === i ? run(t) : 0;
-      t.forEach((c, j) => {
+      b.replaceChildren(...t.map((c, j) => {
         const s = document.createElement('span');
-        s.className = 'st-ball' + (j >= t.length - lift ? ' up' : '') + (changed && changed.to === i && j >= t.length - changed.n && !calm ? ' drop' : '');
+        s.className = 'st-ball' + (j >= t.length - lift ? ' up' : '');
         s.style.background = COLORS[c];
         if (save.shapes) s.textContent = SHAPES[c];
-        b.append(s);
+        return s;
+      }));
+    });
+    // 옮긴 공은 집어 들었던 자리에서 포물선을 그리며 날아가 들어감
+    if (changed && changed.from && !calm) {
+      const balls = [...box.children[changed.to].children].slice(-changed.n);
+      balls.forEach((el, k) => {
+        const a = changed.from[k], z = el.getBoundingClientRect(); if (!a) return;
+        const dx = a.left - z.left, dy = a.top - z.top, top = Math.min(dy, 0) - 34;
+        el.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: `translate(${dx * .5}px,${top}px)`, offset: .45}, {transform: 'translate(0,0)'}],
+          {duration: 300 + k * 30, easing: 'cubic-bezier(.35,.1,.3,1)'});
       });
-      return b;
-    }));
+    }
     lvEl.textContent = save.level; movesEl.textContent = moves;
     $('#st-undo').disabled = !hist.length || done;
     $('#st-extra').disabled = extra || done;
@@ -109,12 +121,13 @@
       return;
     }
     const n = Math.min(run(tubes[sel]), CAP - tubes[i].length);
+    const from = [...box.children[sel].children].slice(-n).map(e => e.getBoundingClientRect());
     hist.push(tubes.map(t => t.slice()));
     if (hist.length > 200) hist.shift();
     tubes[i].push(...tubes[sel].splice(tubes[sel].length - n, n));
     sel = -1; moves++;
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
-    render({to: i, n});
+    render({to: i, n, from});
     if (solvedTube(tubes[i]) && tubes[i].length) { const tb = box.children[i]; if (tb) { const r = tb.getBoundingClientRect(); T.burst(r.left + r.width / 2, r.top + 8, COLORS[tubes[i][0]], 10); } }
     if (tubes.every(solvedTube)) win();
   }
@@ -131,7 +144,7 @@
   }
 
   // 다시 그려도 포커스가 같은 병에 남게
-  box.addEventListener('click', e => { const b = e.target.closest('.st-tube'); if (!b) return; const i = +b.dataset.i, had = document.activeElement === b; tap(i); if (had && box.children[i]) box.children[i].focus(); });
+  box.addEventListener('click', e => { const b = e.target.closest('.st-tube'); if (b) tap(+b.dataset.i); });
   // 키보드: 좌우 화살표로 병 사이를 옮겨 다님
   box.addEventListener('keydown', e => {
     const b = e.target.closest('.st-tube'); if (!b) return;
