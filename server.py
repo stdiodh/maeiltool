@@ -101,7 +101,7 @@ UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 # 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
 CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
 CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 216),   # 도구별로 사람이 낼 수 있는 기록 범위
-                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400), "nono": (20, 14400), "stroke": (15, 14400),   # 스도쿠는 초
+                   "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400), "nono": (20, 14400), "stroke": (15, 14400), "match": (10015, 99999),   # 스도쿠는 초
                    "typing-ko": (10, 2500), "typing-ko-long": (10, 2500), "typing-en": (3, 300), "typing-en-long": (3, 300)}
 CHALLENGE_HOURLY = 60
 _ch_ips, _ch_key = collections.defaultdict(list), []
@@ -324,7 +324,7 @@ def pl_moves(moves):
     return len(re.findall(r"[a-l]{2}|[0-2][0-7][0-7]|[A-Za-z]", moves))
 
 # ---- 오늘의 퍼즐 (네모 로직 등): 서버가 오늘의 판을 내려 주고, 다 푼 답과 걸린 시간(초)을 확인. 빠를수록 위 ----
-PZ_MIN = {"nono": 20, "stroke": 15}       # 사람이 풀 수 있는 가장 짧은 시간(초). 한붓그리기는 세 판을 합친 시간
+PZ_MIN = {"nono": 20, "stroke": 15, "match": 15}       # 사람이 풀 수 있는 가장 짧은 시간(초). 한붓그리기는 세 판을 합친 시간
 PZ_MAX = 4 * 3600           # 시작 표는 4시간까지 (이어서 풀기 포함)
 
 @functools.lru_cache(maxsize=8)
@@ -342,6 +342,36 @@ def pz_check(g, b, ans):
     if g == "nono": return isinstance(ans, str) and ans == b["sol"]
     if g == "stroke": return isinstance(ans, list) and len(ans) == len(b) and all(puzzles.st_check(x, a) for x, a in zip(b, ans))
     return False
+
+# ---- 짝 맞추기: 랭킹 판(20장)은 시작할 때마다 서버가 따로 섞고, 카드는 한 장씩 뒤집을 때만 알려 줌.
+# 화면 코드를 들여다봐도 답을 알 수 없고, 뒤집은 횟수는 서버가 셈. 점수 = 맞춘 시도 횟수 × 1000 + 초 (적을수록 위)
+MT_N = 20
+_mt, _mt_lock = {}, threading.Lock()   # 시작 표 → {"f": 카드 그림 번호들, "open": 먼저 뒤집은 칸, "got": 맞춘 칸, "moves": 두 장씩 뒤집은 횟수, "at": 마지막 손댄 시각}
+
+def mt_state(tok, now):
+    # 처음 뒤집을 때 그 시작 표로 판을 섞어 만듦. 4시간 지난 판은 지움 (메모리에만 둠, 서버를 다시 켜면 사라짐)
+    if not read_start("match", tok): return None
+    with _mt_lock:
+        st = _mt.get(tok)
+        if st: st["at"] = now; return st
+        if len(_mt) > 3000:
+            for k in [k for k, v in _mt.items() if now - v["at"] > PZ_MAX]: del _mt[k]
+            if len(_mt) > 3000: return None
+        f = list(range(MT_N // 2)) * 2
+        random.Random(hmac.new(challenge_key(), f"match|{tok}".encode(), hashlib.sha256).digest()).shuffle(f)
+        st = _mt[tok] = {"f": f, "open": None, "got": set(), "moves": 0, "at": now}
+        return st
+
+def mt_flip(st, i):
+    with _mt_lock:
+        f = st["f"]
+        if i in st["got"]: return {"e": "got"}
+        a = st["open"]
+        if a is None or a == i: st["open"] = i; return {"f": f[i]}
+        st["open"] = None; st["moves"] += 1
+        hit = f[a] == f[i]
+        if hit: st["got"] |= {a, i}
+        return {"f": f[i], "m": int(hit), "moves": st["moves"], "done": len(st["got"]) == MT_N}
 
 # ---- 반응속도 오늘의 랭킹: 시작 표를 받은 뒤 5판의 ms를 보내면 서버가 평균을 계산 ----
 RX_MIN, RX_MAX = 100, 1500   # 한 판에 받는 범위 (100ms 미만은 신호를 보기 전에 누른 것으로 봄)
@@ -573,6 +603,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/pl" and "tok" not in d and d.get("g") != "stage": return self.play_post(d, time.time())
         if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
         if path == "/api/pz" and "tok" not in d: return self.puzzle_post(d, time.time())   # 오늘의 판·시작 표 받기는 횟수 제한 없이
+        if path == "/api/mt": return self.match_post(d, time.time())   # 카드 뒤집기 (횟수는 판마다 서버가 셈)
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -695,16 +726,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if g not in PZ_MIN: return self.send_json(400, {"e": "bad"})
         if "tok" not in d:
             day = kst_day()
+            if g == "match": return self.send_json(200, {"day": day, "tok": start_token(g, day), "n": MT_N})
             return self.send_json(200, {"day": day, "tok": start_token(g, day), **pz_public(g, pz_board(g, day))})
         st, dev, t = read_start(g, d.get("tok")), d.get("d"), d.get("t")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
         day, t0 = st
         if day != kst_day(): return self.send_json(200, {"old": True})      # 자정을 넘긴 판은 랭킹에 넣지 않음
-        if not pz_check(g, pz_board(g, day), d.get("ans")): return self.send_json(400, {"e": "bad"})
+        if g == "match":   # 짝 맞추기는 서버가 센 판 기록으로 (다 맞췄을 때만)
+            with _mt_lock: st = _mt.get(d["tok"])
+            if not st or len(st["got"]) != MT_N: return self.send_json(400, {"e": "bad"})
+            score = min(st["moves"], 99) * 1000 + min(t, 999)
+        else:
+            if not pz_check(g, pz_board(g, day), d.get("ans")): return self.send_json(400, {"e": "bad"})
+            score = t
         if not (PZ_MIN[g] <= t <= now - t0 + 5) or now - t0 > PZ_MAX: return self.send_json(400, {"e": "time"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
-        return self.send_json(200, save_score(g, day, dev, name, t, now) | {"t": t})
+        return self.send_json(200, save_score(g, day, dev, name, score, now) | {"t": t, "s": score})
+
+    def match_post(self, d, now):
+        # {tok} → 지금까지 맞춘 카드(이어서 하기). {tok, i} → i번 카드 그림, 두 번째 장이면 맞았는지와 횟수
+        st = mt_state(d.get("tok"), now)
+        if not st: return self.send_json(200, {"gone": True})
+        i = d.get("i")
+        if i is None:
+            with _mt_lock:
+                return self.send_json(200, {"got": {str(k): st["f"][k] for k in st["got"]}, "open": st["open"], "of": None if st["open"] is None else st["f"][st["open"]], "moves": st["moves"]})
+        if type(i) is not int or not 0 <= i < MT_N: return self.send_json(400, {"e": "bad"})
+        return self.send_json(200, mt_flip(st, i))
 
     def sudoku_post(self, d, now):
         # {diff} → 시작 표 (시작하기를 누를 때). {tok, diff, grid, t, name, d} → 답·시간을 확인해 랭킹에 올림
@@ -730,7 +779,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz", "/api/mt"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

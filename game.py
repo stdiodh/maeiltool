@@ -630,8 +630,81 @@ EN_STROKE["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(STROKE)
 EN_GAMES.append(EN_STROKE)
 
+# ---- 짝 맞추기: 랭킹 판(20장, 서버가 섞고 한 장씩 알려 줌) + 자유 플레이(12·16·20·30장) ----
+def _mt_ui(t):
+    return ('<p class="challenge" id="mt-vs" hidden></p>' + seg("mt-mode", [("daily", t["daily"]), ("free", t["free"])])
+            + seg("mt-size", [("12", t["c"].format(12)), ("16", t["c"].format(16)), ("20", t["c"].format(20)), ("30", t["c"].format(30))])
+            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="mt-time">0:00</b></div><div class="mt-mid"><small id="mt-pairs"></small></div><div class="r"><small>{t["moves"]}</small><b id="mt-moves">0</b></div></div>'
+            '<div class="mk-track" aria-hidden="true"><i id="mt-bar"></i></div>'
+            f'<div class="mt-wrap" id="mt-wrap"><div class="mt" id="mt" role="group" aria-label="{t["aria"]}"></div>'
+            f'<div class="mk-cover mt-cover" id="mt-cover"><button type="button" class="btn" id="mt-start">{t["start"]}</button><p id="mt-cover-p"></p></div></div>'
+            '<p class="sr" id="mt-live" aria-live="polite"></p>'
+            f'<div class="result g-win" id="mt-out" hidden><div class="k" id="mt-k"></div><div class="big" id="mt-big"></div><div class="sub" id="mt-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="mt-again"></button><button type="button" class="btn ghost" id="mt-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="mt-card">{t["card"]}</button></div></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="mt-new"></button></div>')
+
+
+MATCH = dict(
+    slug="match", path="/games/memory-match/", alt="/en/memory-match/", short="짝 맞추기", icon="🃏", blurb="카드를 뒤집어 같은 그림 찾기",
+    title="짝 맞추기 – 같은 그림 카드 찾기 기억력 게임, 오늘의 랭킹 (무료)",
+    h1="짝 맞추기",
+    desc="카드를 두 장씩 뒤집어 같은 그림을 찾는 기억력 게임입니다. 20장 랭킹 판은 적게 뒤집을수록 위에 오르고, 자유 플레이는 12장부터 30장까지 고를 수 있습니다. 설명 없이 바로 할 수 있고, 설치·가입이 필요 없습니다.",
+    lead="카드를 두 장씩 뒤집어 <b>같은 그림</b>을 찾아보세요. 어디에 무엇이 있었는지 기억하면 빨라집니다.",
+    og_big="짝 맞추기", og_small="같은 그림 카드 찾기 · 오늘의 랭킹",
+    scripts=["match.js"], game=True,
+    ui=_mt_ui(dict(daily="랭킹 판", free="자유 플레이", c="{}장", time="시간", moves="뒤집은 횟수", aria="짝 맞추기 카드. 카드를 눌러 뒤집습니다",
+                   start="시작하기", share="친구에게 도전장 보내기", card="이미지로 저장")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li><b>시작하기</b>를 누르면 카드가 모두 엎어진 채로 나옵니다.</li>
+<li>카드 두 장을 차례로 누르면 그림이 보입니다. 같은 그림이면 그대로 펼쳐지고, 다르면 잠시 뒤 다시 엎어집니다.</li>
+<li>다른 두 장이 보이는 동안 다른 카드를 누르면 기다리지 않고 바로 다음으로 넘어갑니다.</li>
+<li>모든 짝을 찾으면 끝입니다. 두 장을 뒤집을 때마다 <b>뒤집은 횟수</b>가 하나씩 늘어납니다.</li></ol>
+<h2>잘하는 요령</h2>
+<ul><li>처음 몇 번은 아직 안 본 카드를 뒤집어 그림 자리를 넓게 알아 두세요.</li>
+<li>한 장을 뒤집었을 때 같은 그림을 전에 본 적이 있으면, 그 자리를 바로 눌러 짝을 맞춥니다.</li>
+<li>줄과 칸으로 외우면 쉽습니다. 예: "해는 둘째 줄 오른쪽 끝".</li></ul>
+<h2>랭킹 판</h2>
+<p><b>랭킹 판</b>은 20장(10쌍)으로, 적게 뒤집을수록 위에 오르고 횟수가 같으면 빨리 끝낸 사람이 위입니다. 가장 적게 하면 10번입니다. 
+랭킹 판은 시작할 때마다 서버가 카드를 새로 섞고, 카드를 뒤집을 때 한 장씩만 그림을 알려 주며 뒤집은 횟수도 서버가 셉니다. 그래서 화면을 들여다봐도 미리 답을 알 수 없습니다. 
+하루에 여러 번 할 수 있고, 그날 가장 좋은 기록만 남습니다. <b>자유 플레이</b>는 12장, 16장, 20장, 30장 중에 골라 크기별 최고 기록을 이 기기에 남깁니다.</p>
+""",
+    faq=[("하루에 몇 번 할 수 있나요?", "랭킹 판은 몇 번이든 다시 할 수 있고, 그날 가장 좋은 기록 하나만 랭킹에 남습니다."),
+         ("카드 그림이 비슷해서 헷갈려요.", "그림마다 모양과 색이 모두 다르게 그렸습니다. 색을 구분하기 어려워도 모양으로 찾을 수 있습니다."),
+         ("중간에 창을 닫으면 어떻게 되나요?", "같은 날 다시 열면 맞춘 카드와 횟수를 그대로 이어서 합니다. 시간은 화면을 보고 있을 때만 흐릅니다.")],
+)
+
+EN_MATCH = dict(
+    slug="en-match", path="/en/memory-match/", alt="/games/memory-match/", short="Memory match", icon="🃏", blurb="Flip cards to find pairs",
+    title="Memory Match – Free Card Matching Game with Daily Ranking",
+    h1="Memory match",
+    desc="Flip two cards at a time to find matching pictures. The 20-card ranked game rewards fewer tries, and free play lets you pick 12 to 30 cards. No sign-up, no install.",
+    lead="Flip two cards at a time to find <b>matching pictures</b>. Remember where things were.",
+    og_big="Memory match", og_small="Find the pairs · daily ranking",
+    scripts=["match.js"], game=True,
+    ui=_mt_ui(dict(daily="Ranked", free="Free play", c="{} cards", time="Time", moves="Tries", aria="Memory cards. Tap a card to flip it",
+                   start="Start", share="Challenge a friend", card="Save image")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Press <b>Start</b>. All cards are face down.</li>
+<li>Tap two cards. If they match they stay open; if not, they flip back after a moment.</li>
+<li>Tap another card while two wrong cards are showing to move on right away.</li>
+<li>Find every pair to finish. Each two-card flip counts as one <b>try</b>.</li></ol>
+<h2>Ranked game</h2>
+<p>The <b>ranked game</b> has 20 cards. Fewer tries rank higher, and time breaks ties. The minimum is 10 tries. The server shuffles each game and reveals one card at a time, so nobody can peek. Play as often as you like; your best of the day counts. <b>Free play</b> keeps your best for 12, 16, 20 and 30 cards on this device.</p>
+""",
+    faq=[("How many times can I play?", "As many as you like. Only your best ranked result of the day is kept."),
+         ("Are the pictures color-blind friendly?", "Each picture has its own shape as well as its own color.")],
+)
+MATCH["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "mt") + _rec_board("내 기록", "랭킹 판은 적게 뒤집을수록, 같으면 빨리 끝낼수록 위입니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
+EN_MATCH["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "mt") + _rec_board("My records", "Ranked by fewest tries, then time. Free play records stay on this device.")
+MATCH["content"] += "<h2>올해 최고 기록</h2>" + _YR
+EN_MATCH["content"] += "<h2>Yearly best</h2>" + _EN_YR
+GAMES.append(MATCH)
+EN_GAMES.append(EN_MATCH)
+
 # ---- 오늘의 도전: 매일 새 판이 나오는 게임을 한곳에 모아, 오늘 몇 개 했는지 보여 줌 (홈·게임 모음·게임 화면) ----
 # (페이지, 끝낸 날을 적는 이름 = site.js T.streak, 오늘의 판으로 바로 여는 주소)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
              (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
-             (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
+             (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]

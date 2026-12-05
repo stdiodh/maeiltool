@@ -831,3 +831,27 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .os-warn[hidden]{display:none}
 .os-tools{display:flex;gap:8px;margin-top:12px;width:min(100%,480px);margin-left:auto;margin-right:auto;touch-action:manipulation}
 .os-tools .btn{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap}
+
+/* 짝 맞추기: 카드 뒤집기 */
+#mt-mode-field,#mt-size-field{margin-bottom:12px}
+.mt-mid{flex:1;text-align:center;align-self:flex-end}
+.mt-mid small{font-size:14px;color:var(--sub);font-weight:700}
+.mt-wrap{position:relative;width:min(100%,520px,calc((100svh - 300px) * var(--c) / var(--r) * .8));min-width:min(100%,280px);margin:12px auto 0}
+.mt{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:clamp(6px,1.8vw,10px);perspective:900px}
+.mt-c{position:relative;aspect-ratio:4/5;border:0;padding:0;margin:0;background:none;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mt-c:disabled{cursor:default}
+.mt-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .32s ease}
+.mt-c.up .mt-in{transform:rotateY(180deg)}
+.mt-back,.mt-face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.mt-back{background:#1E3A8A;border:3px solid #1E3A8A;box-shadow:inset 0 0 0 3px #3B5BA9}
+.mt-back::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;border:3px solid #93C5FD;opacity:.55}
+.mt-face{transform:rotateY(180deg);background:var(--card);border:2px solid var(--line-strong)}
+.mt-face svg{width:68%;height:68%}
+.mt-c.got .mt-face{border-color:var(--good);background:var(--good-weak)}
+.mt-c:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:12px}
+@media (hover:hover){.mt-c:not(.up):not(:disabled):hover .mt-back{border-color:#3B82F6}}
+@media (prefers-reduced-motion:reduce){.mt-in{transition:none}}
+.mt-wrap.wait .mt{filter:blur(3px);opacity:.55}
+.mt-wrap .mt-cover{border-radius:12px}
+.mt-bubble{position:absolute;left:50%;top:38%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:var(--text);color:var(--card);font-weight:800;font-size:18px;pointer-events:none;white-space:nowrap;z-index:3}
+:root[data-theme=dark] .mt-back{background:#1E3A8A;border-color:#2B4A9B}

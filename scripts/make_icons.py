@@ -67,6 +67,9 @@ play = {
 # 한붓그리기: 흰 칸 점 위로 이어진 노란 길 + 출발 동그라미
 "onestroke": "".join(f'<circle cx="{4.5 + 5 * c}" cy="{4.5 + 5 * r}" r="1.1" fill="{W}" fill-opacity=".55"/>' for r in range(4) for c in range(4))
              + f'<path d="M4.5 4.5h15v5h-15v5h15v5h-15" stroke="{Y}" stroke-width="2.6"/><circle cx="4.5" cy="4.5" r="2.4" fill="{W}"/><circle cx="4.5" cy="19.5" r="1.9" fill="{Y}"/>',
+# 짝 맞추기: 엎어진 카드 한 장 + 앞면 두 장(같은 하트)
+"match": f'<rect x="2.5" y="6" width="8" height="11" rx="1.8" fill="{W}" fill-opacity=".35"/><rect x="8" y="3.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M12 12.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/>'
+         f'<rect x="13.5" y="9.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M17.5 18.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/><path d="M4.5 9.5l4 4M8.5 9.5l-4 4" stroke="{W}" stroke-opacity=".6" stroke-width="1"/>',
 # 반응속도: 번개 + 속도선
 "reaction": f'<path d="M14 2.5 5.5 13.5h6l-1.5 8 9-11.5h-6z" fill="{Y}" stroke="{W}" stroke-width="1.2"/><path d="M2.5 8h3M2 12h2M18.5 17h3M19.5 20.5h2" stroke="{W}" stroke-width="1.5"/>',
 # 타자: 흰 키보드 + 색 키
