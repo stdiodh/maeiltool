@@ -334,9 +334,28 @@ def pz_board(g, day):
     if g == "stroke": return puzzles.st_daily(seed)
     if g.startswith("words-"): return puzzles.ws_daily(seed, g[6:])
 
-def pz_public(g, b):
-    # 브라우저에 보내는 것: 답은 빼고 힌트만
-    if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]}
+# 네모 로직 하트: 이날 판부터 틀린 칸을 칠하면 바로 알려 주고(하트 3개), 실수 1번마다 20초를 더함.
+# 그 전 판은 이미 랭킹이 있어 규칙을 바꾸지 않음. 줄 추론만으로 답이 하나로 풀리는 판이라 답을 보내도 공정성은 그대로이고,
+# 실수 횟수는 풀이 기록(nn_replay)을 서버가 다시 두어 셈
+NN_LIFE_DAY, NN_LIVES, NN_PEN = "20261206", 3, 20
+
+def nn_replay(sol, log):
+    """기록: 칠한 칸 번호 두 자리씩 차례대로, 하트를 다 잃고 다시 도전하면 R. 맞게 다 칠했으면 실수 횟수, 기록이 어긋나면 None"""
+    if not isinstance(log, str) or len(log) > 6000 or not re.fullmatch(r"(?:\d\d|R)*", log): return None
+    on, bad, miss, life = set(), set(), 0, 0
+    for tok in re.findall(r"\d\d|R", log):
+        if tok == "R":
+            if life < NN_LIVES: return None      # 하트가 남았는데 다시 도전할 수는 없음
+            on.clear(); bad.clear(); life = 0; continue
+        i = int(tok)
+        if life >= NN_LIVES or i >= len(sol) or i in on or i in bad: return None
+        if sol[i] == "1": on.add(i)
+        else: bad.add(i); miss += 1; life += 1
+    return miss if life < NN_LIVES and len(on) == sol.count("1") else None
+
+def pz_public(g, b, day=""):
+    # 브라우저에 보내는 것: 답은 빼고 힌트만 (네모 로직은 하트 규칙이 시작된 판부터 답도 보냄: 틀린 칸을 바로 알려 주려고)
+    if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]} | ({"sol": b["sol"], "lives": NN_LIVES, "pen": NN_PEN} if day >= NN_LIFE_DAY else {})
     if g == "stroke": return {"boards": [{k: x[k] for k in ("w", "h", "walls", "start")} for x in b]}
     if g.startswith("words-"): return b   # 낱말 목록은 보여 주는 문제라 그대로 (자리는 알려 주지 않음)
 
@@ -730,7 +749,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if "tok" not in d:
             day = kst_day()
             if g == "match": return self.send_json(200, {"day": day, "tok": start_token(g, day), "n": MT_N})
-            return self.send_json(200, {"day": day, "tok": start_token(g, day), **pz_public(g, pz_board(g, day))})
+            return self.send_json(200, {"day": day, "tok": start_token(g, day), **pz_public(g, pz_board(g, day), day)})
         st, dev, t = read_start(g, d.get("tok")), d.get("d"), d.get("t")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
         day, t0 = st
@@ -740,8 +759,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not st or len(st["got"]) != MT_N: return self.send_json(400, {"e": "bad"})
             score = min(st["moves"], 99) * 1000 + min(t, 999)
         else:
-            if not pz_check(g, pz_board(g, day), d.get("ans")): return self.send_json(400, {"e": "bad"})
+            b = pz_board(g, day)
+            if not pz_check(g, b, d.get("ans")): return self.send_json(400, {"e": "bad"})
             score = t
+            if g == "nono" and day >= NN_LIFE_DAY:     # 하트 판: 기록으로 실수를 세어 벌점
+                miss = nn_replay(b["sol"], d.get("log"))
+                if miss is None: return self.send_json(400, {"e": "bad"})
+                score = t + NN_PEN * miss
         if not (PZ_MIN[g] <= t <= now - t0 + 5) or now - t0 > PZ_MAX: return self.send_json(400, {"e": "time"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})

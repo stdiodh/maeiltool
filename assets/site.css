@@ -906,3 +906,16 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .vs-d.down{color:var(--bad-text)}
 .vs .hint:empty{display:none}
 .yr-note{margin:-4px 0 12px}
+
+/* 하트(목숨): 네모 로직·한붓그리기 */
+.g-life{display:inline-flex;gap:3px}
+.g-life[hidden]{display:none}
+.g-life i{width:20px;height:18px;display:block;background:var(--line-strong);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.5S1 12 1 5.6A4.6 4.6 0 0 1 10 3.9a4.6 4.6 0 0 1 9 1.7C19 12 10 17.5 10 17.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.5S1 12 1 5.6A4.6 4.6 0 0 1 10 3.9a4.6 4.6 0 0 1 9 1.7C19 12 10 17.5 10 17.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.g-life i.on{background:var(--bad)}
+.nn-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;align-self:flex-end}
+.nn-mid small{font-size:13px;font-weight:700;color:var(--bad-text)}
+.nn i.bad{background:var(--bad-weak)}
+.nn i.bad::before,.nn i.bad::after{background:var(--bad)}
+.nn-rc span.ok,.nn-cc span.ok{opacity:.35}
+.nn-wrap.over .nn{filter:blur(2px);opacity:.6}
+.nn-rc.done span.ok,.nn-cc.done span.ok{opacity:1}

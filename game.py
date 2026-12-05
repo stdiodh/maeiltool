@@ -463,7 +463,7 @@ EN_SORT["content"] += ("<h2>No dead ends</h2><p>Every board is checked to be sol
 def _nn_ui(t):
     return ('<p class="challenge" id="nn-vs" hidden></p>' + seg("nn-mode", [("daily", t["daily"]), ("free", t["free"])])
             + seg("nn-size", [("5", "5×5"), ("8", "8×8"), ("12", "12×12")])
-            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="nn-time">0:00</b></div><div class="r"><small>{t["fill"]}</small><b id="nn-fill">0</b></div></div>'
+            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="nn-time">0:00</b></div><div class="nn-mid"><span class="g-life" id="nn-life" role="img" hidden></span><small id="nn-miss" hidden></small></div><div class="r"><small>{t["fill"]}</small><b id="nn-fill">0</b></div></div>'
             f'<div class="nn-wrap" id="nn-wrap"><div class="nn" id="nn" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
             f'<div class="mk-cover nn-cover" id="nn-cover"><button type="button" class="btn" id="nn-start">{t["start"]}</button><p id="nn-cover-p"></p></div></div>'
             '<p class="sr" id="nn-live" aria-live="polite"></p>'
@@ -486,27 +486,28 @@ NONO = dict(
     scripts=["nono.js"], game=True,
     ui=_nn_ui(dict(daily="오늘의 판", free="자유 플레이", time="시간", fill="칠한 칸", aria="네모 로직 판. 화살표로 칸을 옮기고 스페이스로 칠하고 X로 ✕를 표시합니다",
                    start="시작하기", tool="누르면 할 일", paint="칠하기", mark="빈칸 표시", undo="되돌리기",
-                   how="누른 채 끌면 한 줄을 한 번에 칠합니다. 빈칸 표시로 바꾸면 ✕를 놓고, 마우스는 오른쪽 버튼으로 바로 ✕를 놓습니다.",
+                   how="틀린 칸을 칠하면 하트가 하나 줄고 빨간 ✕가 놓입니다. 하트 3개를 다 잃으면 처음부터 다시 풉니다. 누른 채 끌면 한 줄을 한 번에 칠합니다.",
                    share="친구에게 도전장 보내기", card="이미지로 저장", new="새 판", reset="모두 지우기")),
     content="""
 <h2>이렇게 풉니다</h2>
 <ol><li><b>시작하기</b>를 누르면 판이 나오고 시간이 흐릅니다. 화면을 보고 있을 때만 시간이 갑니다.</li>
 <li>판 왼쪽 숫자는 그 가로줄, 위쪽 숫자는 그 세로줄에서 <b>이어서 칠할 칸 수</b>입니다. 숫자가 <b>3 1</b>이면 3칸을 칠하고, 한 칸 이상 띄운 뒤 1칸을 칠합니다.</li>
-<li>칸을 누르면 칠해지고, 칠한 칸을 다시 누르면 지워집니다. 누른 채 끌면 가로나 세로 한 줄을 한 번에 칠합니다.</li>
+<li>칸을 누르면 칠해집니다. 누른 채 끌면 가로나 세로 한 줄을 한 번에 칠합니다.</li>
+<li><b>틀린 칸을 칠하면</b> 하트가 하나 줄고 그 칸에 빨간 ✕가 놓입니다. 맞게 칠한 칸은 그대로 남습니다. 하트 3개를 다 잃으면 판을 처음부터 다시 풉니다.</li>
 <li>칠하면 안 되는 칸은 <b>빈칸 표시</b>로 바꿔 눌러 두면 헷갈리지 않습니다. 컴퓨터는 오른쪽 버튼으로 바로 ✕를 놓습니다.</li>
-<li>모든 줄의 숫자가 맞으면 완성입니다. 숫자가 맞은 줄은 힌트가 흐려집니다.</li></ol>
+<li>묶음 하나를 다 칠하면 그 숫자가 흐려지고, 한 줄을 다 칠하면 남은 칸에 ✕가 저절로 놓입니다. 칠해야 할 칸을 모두 칠하면 완성입니다.</li></ol>
 <h2>처음 하는 분을 위한 요령</h2>
 <ul><li><b>큰 숫자부터</b> 보세요. 10칸 줄에 8이 있으면 어디에 놓든 가운데 6칸은 반드시 칠해집니다.</li>
 <li>숫자들의 합과 사이 빈칸 수를 더한 값이 줄 길이와 같으면 그 줄은 바로 다 정해집니다 (예: 10칸에 <b>4 5</b>).</li>
 <li>한 줄이 다 맞으면 남은 칸에 ✕를 놓아 두고, 그 ✕를 실마리로 엇갈리는 줄을 다시 봅니다.</li>
 <li>모든 판은 찍지 않고 줄 하나씩 따져 가면 끝까지 풀리도록 컴퓨터가 확인해서 냅니다.</li></ul>
 <h2>오늘의 판과 랭킹</h2>
-<p><b>오늘의 판</b>은 한국 시간 자정마다 바뀌는 10×10 판으로, 하루 동안 누구에게나 같습니다. 다 풀면 걸린 시간으로 오늘의 랭킹에 오르고, 다시 풀어도 처음 기록이 남습니다. 
-서버는 낸 답이 오늘 판의 답과 같은지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. <b>자유 플레이</b>는 5×5, 8×8, 12×12 판을 끝없이 새로 만들어 주고, 크기별 최고 기록이 이 기기에 저장됩니다.</p>
+<p><b>오늘의 판</b>은 한국 시간 자정마다 바뀌는 10×10 판으로, 하루 동안 누구에게나 같습니다. 다 풀면 걸린 시간에 <b>실수 1번마다 20초</b>를 더한 기록으로 오늘의 랭킹에 오르고, 다시 풀어도 처음 기록이 남습니다. 하트를 다 잃어 다시 풀어도 시간과 실수는 이어집니다. 
+서버는 칠한 순서를 다시 두어 실수 횟수를 세고, 낸 답이 오늘 판의 답과 같은지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. <b>자유 플레이</b>는 5×5, 8×8, 12×12 판을 끝없이 새로 만들어 주고, 크기별 최고 기록이 이 기기에 저장됩니다.</p>
 """,
     faq=[("답이 두 개인 판도 있나요?", "없습니다. 줄 하나씩 따져서 끝까지 풀리는지, 그 답이 하나뿐인지 컴퓨터가 확인한 판만 냅니다."),
          ("풀던 판은 저장되나요?", "네. 칸을 칠할 때마다 이 기기의 브라우저에 저장되어 창을 닫았다 와도 이어서 풉니다."),
-         ("틀린 칸을 알려 주나요?", "알려 주지 않습니다. 대신 숫자가 맞은 줄은 힌트가 흐려져 어디까지 맞았는지 알 수 있습니다.")],
+         ("틀린 칸을 알려 주나요?", "네. 틀린 칸을 칠하는 순간 하트가 하나 줄고 그 칸에 빨간 ✕가 놓입니다. 그래서 찍어서 풀면 하트와 시간을 잃고, 추리로 푸는 편이 빠릅니다.")],
 )
 
 EN_NONO = dict(
@@ -519,24 +520,26 @@ EN_NONO = dict(
     scripts=["nono.js"], game=True,
     ui=_nn_ui(dict(daily="Daily board", free="Free play", time="Time", fill="Filled", aria="Nonogram board. Move with the arrow keys, Space fills, X marks a cell",
                    start="Start", tool="What a tap does", paint="Fill", mark="Mark empty", undo="Undo",
-                   how="Drag to fill a whole line at once. Switch to Mark empty to place ✕, or right-click with a mouse.",
+                   how="Filling a wrong cell costs a heart and leaves a red ✕. Lose all 3 and the board starts over. Drag to fill a whole line at once.",
                    share="Challenge a friend", card="Save image", new="New board", reset="Clear all")),
     content="""
 <h2>How to play</h2>
 <ol><li>Press <b>Start</b> to reveal the board and start the timer. The timer only runs while the page is visible.</li>
 <li>Numbers on the left of a row and above a column are the <b>runs of filled cells</b> in that line, in order. <b>3 1</b> means three filled cells, at least one gap, then one.</li>
-<li>Tap a cell to fill it and tap again to clear it. Drag to fill a whole row or column at once.</li>
+<li>Tap a cell to fill it. Drag to fill a whole row or column at once.</li>
+<li><b>Filling a wrong cell</b> costs a heart and leaves a red ✕. Correct cells stay. Lose all 3 hearts and the board starts over.</li>
 <li>Switch to <b>Mark empty</b> to mark cells that must stay empty. With a mouse, right-click marks ✕.</li>
-<li>When every line matches, you're done. Clues of finished lines fade out.</li></ol>
+<li>A clue number fades when its run is complete, and a finished line gets ✕ in its empty cells automatically. Fill every cell of the picture to finish.</li></ol>
 <h2>Tips</h2>
 <ul><li>Start with big numbers: an 8 in a 10-cell line always fills the middle 6 cells.</li>
 <li>If the clues plus the gaps between them add up to the line length, the whole line is decided.</li>
 <li>Every board is checked to be solvable one line at a time, with exactly one answer.</li></ul>
 <h2>Daily board and ranking</h2>
-<p>The <b>daily board</b> is a 10×10 board that changes at midnight Korea time and is the same for everyone. Solve it to be ranked by time. <b>Free play</b> makes endless 5×5, 8×8 and 12×12 boards and keeps your best time for each size on this device.</p>
+<p>The <b>daily board</b> is a 10×10 board that changes at midnight Korea time and is the same for everyone. Solve it to be ranked by time plus <b>20 seconds per mistake</b>. If you run out of hearts and start over, the clock and mistakes carry on. <b>Free play</b> makes endless 5×5, 8×8 and 12×12 boards and keeps your best time for each size on this device.</p>
 """,
     faq=[("Can a board have two answers?", "No. Every board is checked by a line-by-line solver to have exactly one answer."),
-         ("Is my progress saved?", "Yes, in this browser after every move.")],
+         ("Is my progress saved?", "Yes, in this browser after every move."),
+         ("Does it tell me when I am wrong?", "Yes. A wrong cell costs a heart right away and is marked with a red ✕, so guessing costs time and lives.")],
 )
 NONO["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "nn") + _rec_board("내 기록", "오늘의 판을 풀면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
 EN_NONO["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "nn") + _rec_board("My records", "Solve today's board to be ranked by time. Free play records stay on this device.")
