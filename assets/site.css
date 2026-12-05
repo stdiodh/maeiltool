@@ -557,7 +557,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .st-tube.no{animation:mk-shake .32s}
 
 /* 블록 채우기 */
-.bl{width:min(100%,400px,max(280px,calc(100svh - 330px)));margin:0 auto;border-radius:14px;outline:none;touch-action:manipulation}
+.bl{width:min(100%,400px,max(280px,calc(100svh - 345px)));margin:0 auto;border-radius:14px;outline:none;touch-action:manipulation}
 .bl:focus-visible{box-shadow:0 0 0 3px var(--pri-weak)}
 .bl-cells{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;aspect-ratio:1;padding:6px;border-radius:14px;background:var(--muted-bg);cursor:pointer}
 .bl-cells span{border-radius:6px;background:var(--card);transition:background .1s,transform .2s,opacity .2s}
@@ -567,7 +567,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .bl-cells span.cur{outline:2.5px solid var(--text);outline-offset:-2px}
 .bl-cells span.clr{transform:scale(.2);opacity:0}
 .bl.no{animation:mk-shake .32s}
-.bl-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;width:min(100%,400px,max(280px,calc(100svh - 330px)));margin-left:auto;margin-right:auto}
+.bl-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;width:min(100%,400px,max(280px,calc(100svh - 345px)));margin-left:auto;margin-right:auto}
 .bl-slot{height:104px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:grab;padding:8px;touch-action:none;font:inherit}
 .bl-slot.sel{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-weak)}
 .bl-slot.lifted .bl-mini{opacity:.25}
@@ -884,6 +884,15 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .ws-type{display:flex;gap:8px;margin:12px auto 0;width:min(100%,500px)}
 .ws-type[hidden]{display:none}
 .ws-type input{flex:1;min-width:0}
+/* 넓은 화면: 낱말 목록·입력·결과를 판 옆에 두어 판과 낱말이 한 화면에 함께 보이게 함 */
+@media (min-width:1040px){
+  .ws-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start;max-width:880px;margin:0 auto}
+  .ws-main .ws-wrap{width:min(500px,calc(100svh - 250px));margin:0}
+  .ws-side .ws-words{justify-content:flex-start;margin-top:0;width:auto}
+  .ws-side .ws-type,.ws-side .nn-how{width:auto;margin-left:0;margin-right:0}
+  .ws-side .nn-how{text-align:left}
+  .ws-side .result{margin-top:14px}
+}
 @media (max-width:420px){html[lang=en] .nav a{padding:8px 5px;font-size:14.5px}html[lang=en] .top .wrap{gap:4px}}
 @media (max-width:350px){html[lang=en] .nav a[href="/en/online-timer/"]{display:none}}
 

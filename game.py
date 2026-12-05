@@ -721,15 +721,16 @@ def _ws_ui(t, data, sizes):
             + seg("ws-size", [(str(n), f"{n}×{n}") for n in sizes])
             + f'<p class="ws-theme" id="ws-theme"></p>'
             + f'<div class="g-top"><div><small>{t["time"]}</small><b id="ws-time">0:00</b></div><div class="r"><small>{t["found"]}</small><b id="ws-count">0</b></div></div>'
+            '<div class="ws-main">'
             f'<div class="ws-wrap" id="ws-wrap"><div class="ws" id="ws" role="application" aria-label="{t["aria"]}"></div>'
             f'<div class="mk-cover ws-cover" id="ws-cover"><button type="button" class="btn" id="ws-start">{t["start"]}</button><p id="ws-cover-p"></p></div></div>'
-            '<p class="sr" id="ws-live" aria-live="polite"></p>'
+            '<div class="ws-side"><p class="sr" id="ws-live" aria-live="polite"></p>'
             f'<ul class="ws-words" id="ws-words" aria-label="{t["list"]}"></ul>'
             f'<form class="ws-type" id="ws-type" hidden><label class="sr" for="ws-type-in">{t["type"]}</label><input id="ws-type-in" autocomplete="off" enterkeyhint="done" placeholder="{t["type"]}"><button class="btn ghost">{t["ok"]}</button></form>'
             f'<p class="nn-how">{t["how"]}</p>'
             f'<div class="result g-win" id="ws-out" hidden><div class="k" id="ws-k"></div><div class="big" id="ws-big"></div><div class="sub" id="ws-sub"></div>'
             f'<div class="btns"><button type="button" class="btn" id="ws-again"></button><button type="button" class="btn ghost" id="ws-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="ws-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div></div></div>'
             f'<script type="application/json" id="ws-data">{_json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script>')
 
 

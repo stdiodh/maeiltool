@@ -76,7 +76,7 @@
     const t = ['.g-top', '.mk-top'].map(s => card.querySelector(s)).find(vis), b = ['#mk-ctl', '.sd-pad', '.nn-tools', '.os-tools', '.g-tools'].map(s => card.querySelector(s)).find(vis);
     if (!t || !b) return;
     const head = document.querySelector('.top'), h = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-    const top = t.getBoundingClientRect().top, bot = b.getBoundingClientRect().bottom;
+    const side = b.closest('.ws-main'), top = t.getBoundingClientRect().top, bot = Math.max(b.getBoundingClientRect().bottom, side ? side.getBoundingClientRect().bottom : 0);
     const dy = bot > innerHeight ? Math.min(bot - innerHeight + 10, top - h - 8) : top < h ? top - h - 8 : 0;
     if (Math.abs(dy) > 4) scrollBy({top: dy, behavior: now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
@@ -587,7 +587,7 @@
     });
     run();
   }
-  // 휴대폰에서 판을 처음 만진 뒤 한 번 게임 전체가 보이게 맞춤
+  // 판을 처음 만진 뒤 한 번 게임 전체가 보이게 맞춤 (낮은 노트북 화면에서도 마우스로 처음 누르면 한 번 맞춤)
   const gc = document.querySelector('.page.gp>.col>.card');
   if (gc) {
     // 한 번 휴대폰으로 해 본 게임은 다음에 열 때부터 바로 게임 화면에 맞춤 (처음 온 사람은 제목·설명부터 보게 둠)
@@ -596,9 +596,9 @@
     let fitted = false;
     if (seen.includes(here) && innerWidth <= 719 && !location.hash) addEventListener('load', () => setTimeout(() => { if (scrollY < 10) W.fitGame(true); }, 60), {once: true});
     gc.addEventListener('pointerup', e => {
-      if (fitted || e.pointerType === 'mouse' || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad,.nn-wrap,.os-wrap,.mt-wrap,.ws-wrap')) return;
+      if (fitted || !e.target.closest('.st,.bl,.bl-tray,.mg,.mk,.sd-wrap,.sd-pad,.nn-wrap,.os-wrap,.mt-wrap,.ws-wrap')) return;
       fitted = true; setTimeout(W.fitGame, 150);
-      if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
+      if (e.pointerType !== 'mouse' && !seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
     });
   }
   // 오늘의 도전: 매일 새 판이 나오는 게임 가운데 오늘의 3개만 보여 줌 (한국 날짜로 돌아가며, 모든 사람이 같은 3개).
