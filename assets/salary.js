@@ -1,10 +1,10 @@
-// 연봉 실수령액 계산 (2026년 기준, 근로자 부담분)
-const R = {
-  pension: 0.0475, pensionMin: 410000, pensionMax: 6590000,   // 국민연금 9.5%의 절반, 기준소득월액 2026.7~2027.6
-  health: 0.03595,                                             // 건강보험 7.19%의 절반
-  ltcOfHealth: 0.9448 / 7.19,                                  // 장기요양 0.9448% (건강보험료에 연동)
-  employ: 0.009,                                               // 고용보험(실업급여) 근로자 0.9%
+// 연봉 실수령액 계산 (근로자 부담분). 기준 연도별 요율
+const RATES = {
+  2026: {pension: 0.0475, health: 0.03595, ltc: 0.9448, employ: 0.009},   // 국민연금 9.5%, 건강 7.19%, 장기요양 0.9448%
+  2027: {pension: 0.05, health: 0.03595, ltc: 0.9994, employ: 0.009},     // 국민연금 10%(개정 국민연금법), 건강 7.19% 동결, 장기요양 0.9994%(2026.10.30 의결). 고용보험 인상안은 확정 전이라 0.9% 유지
 };
+const PB = {min: 410000, max: 6590000};   // 국민연금 기준소득월액 2026.7~2027.6 (2027.7 이후 값은 발표 전)
+let R = RATES[2026];
 const f10 = n => Math.floor(n / 10) * 10;
 
 // 근로소득 간이세액표(소득세법 시행령 별표2) 조회. 표 데이터는 assets/taxtable.js (TAXTABLE)
@@ -38,10 +38,10 @@ function incomeTaxMonthly(taxable, fam, kids) {
 }
 function salary({monthly, nontax, fam, kids}) {
   const taxable = Math.max(0, monthly - nontax);
-  const pb = Math.min(R.pensionMax, Math.max(R.pensionMin, Math.floor(taxable / 1000) * 1000));
+  const pb = Math.min(PB.max, Math.max(PB.min, Math.floor(taxable / 1000) * 1000));
   const pension = taxable > 0 ? f10(pb * R.pension) : 0;
   const health = f10(taxable * R.health);
-  const ltc = f10(health * R.ltcOfHealth);
+  const ltc = f10(health * R.ltc / (R.health * 200));
   const employ = f10(taxable * R.employ);
   const tax = incomeTaxMonthly(taxable, fam, kids);
   const local = f10(tax * 0.1);
@@ -56,6 +56,8 @@ function salary({monthly, nontax, fam, kids}) {
   if (s.a) amt.value = s.a; if (s.n) nontax.value = s.n;
   const mode = seg($('#mode'), () => { sync(); run(); });
   const sev = seg($('#sev'), run);
+  const yr = seg($('#yr'), run);
+  yr.set(s.y === '2026' || s.y === '2027' ? s.y : new Date() >= new Date(2027, 0, 1) ? '2027' : '2026');
   if (s.m) mode.set(s.m); if (s.s) sev.set(s.s);
   const fam = stepper($('#fam'), 1, 11, run), kids = stepper($('#kids'), 0, 10, run);
   if (s.f) fam.set(+s.f); if (s.k) kids.set(+s.k);
@@ -68,10 +70,14 @@ function salary({monthly, nontax, fam, kids}) {
   sync();
   function run() {
     const a = num(amt);
+    R = RATES[yr.get()];
+    $('#yr-note').textContent = yr.get() === '2027'
+      ? '2027년: 국민연금 5%(연금개혁 일정), 장기요양보험 0.9994%(확정), 건강보험 동결. 고용보험은 1.0%로 올리는 정부안이 아직 확정되지 않아 0.9%로 계산합니다.'
+      : '2026년 요율입니다. 2027년 1월부터 바뀌는 금액은 2027년 요율을 눌러 보세요.';
     const monthly = mode.get() === 'y' ? a / (sev.get() === 'in' ? 13 : 12) : a;
     const r = salary({monthly, nontax: num(nontax), fam: fam.get(), kids: kids.get()});
     const out = $('#out');
-    if (!a) { out.hidden = true; return; }
+    if (!a) { out.hidden = true; last = null; vs(); return; }
     out.hidden = false;
     $('#net').textContent = won(r.net);
     $('#net-sub').textContent = `연 ${kor(r.net * 12)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`;
@@ -82,8 +88,13 @@ function salary({monthly, nontax, fam, kids}) {
       `<div class="line total"><span>공제 합계</span><span>-${won(r.total)}</span></div>`;
     $('#bar').innerHTML = `<i style="width:${r.net / monthly * 100}%;background:var(--pri)"></i>` + rows.map(([, v, c]) => `<i style="width:${v / monthly * 100}%;background:${c}"></i>`).join('');
     $('#legend').innerHTML = `<span><b style="background:var(--pri)"></b>실수령</span>` + rows.map(([k, , c]) => `<span><b style="background:${c}"></b>${k}</span>`).join('');
-    saveState({m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() === 'y' ? sev.get() : ''});
+    saveState({y: yr.get(), m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() === 'y' ? sev.get() : ''});
     $('#share').dataset.share = `월 실수령액 ${won(r.net)}`;
+    last = {t: `${mode.get() === 'y' ? '연봉' : '월급'} ${kor(a).replace(/원$/, '')}${mode.get() === 'y' && sev.get() === 'in' ? '(퇴직금 포함)' : ''} · ${yr.get()}년` + (fam.get() > 1 || kids.get() ? ` · 가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') : ''),
+      v: [{k: '월 실수령액', n: r.net, up: true}, {k: '4대보험', n: r.pension + r.health + r.ltc + r.employ, up: false}, {k: '세금', n: r.tax + r.local, up: false}, {k: '연 실수령액', n: r.net * 12, up: true}]};
+    vs();
   }
+  let last = null;
+  const vs = T.versus('salary', () => last);
   run();
 })();

@@ -2,7 +2,10 @@
 (function(){
   const {$, num, money, won, seg, stepper, saveState, loadState, setMoney} = T;
   const s = loadState(), wage = $('#wage'), hrs = $('#hrs');
-  if (s.w) wage.value = s.w; if (s.h) hrs.value = s.h;
+  // 최저시급: 2026년 10,320원, 2027년 1월 1일부터 10,700원 (고용노동부 고시 2026.8.5)
+  const Y27 = new Date() >= new Date(2027, 0, 1), MIN = Y27 ? 10700 : 10320;
+  $('#low').textContent = `${Y27 ? 2027 : 2026}년 최저시급(${T.comma(MIN)}원)보다 낮습니다. 수습 3개월 감액(90%) 등 예외가 아니라면 최저임금법 위반일 수 있습니다.`;
+  if (s.w) wage.value = s.w; else if (Y27) wage.value = '10700'; if (s.h) hrs.value = s.h;
   money(wage);
   const days = stepper($('#days'), 1, 7, run);
   if (s.d) days.set(+s.d);
@@ -28,7 +31,7 @@
       ['주급 합계', won(week)], ['월 환산 시간', `${mh}시간`]]
       .map(([k, v], i) => `<div class="line${i === 4 ? ' total' : ''}"><span>${k}</span><span>${v}</span></div>`).join('') +
       (cut ? `<div class="line"><span>3.3% 공제 (월)</span><span>-${won(Math.ceil(month * cut / 10) * 10)}</span></div>` : '');
-    $('#low').hidden = w >= 10320;
+    $('#low').hidden = w >= MIN;
     saveState({w, h: hrs.value, d: days.get(), t: tax.get() === '33' ? '33' : ''});
     $('#share').dataset.share = `시급 ${won(w)}, 월 ${won(net(month))}`;
   }
