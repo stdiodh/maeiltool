@@ -4,6 +4,11 @@
   const {$, $$, L, toast} = T;
   const en = document.documentElement.lang === 'en';
   const KEY = 'maeiltool.stroke' + (en ? '.en' : ''), MKEY = 'maeiltool.stroke.mode', MIN_T = 15;
+  // 하트: 길을 되돌리면(끌어서 지우기·지나온 칸 누르기·되돌리기) 한 번에 몇 칸을 지우든 하트 1개. 하트가 없을 때 되돌리면 처음부터 다시 (하트는 다시 참).
+  // 한 번 끄는 동안 새로 그은 칸을 바로 되돌리는 것(손가락이 살짝 넘친 것)은 세지 않음. 오늘의 판은 이미 랭킹이 있던 12월 5일 판까지는 하트 없이
+  const LIFE_DAY = '20261206';
+  const maxLife = () => b && b.w >= 8 ? 4 : 3;
+  const lives = () => !!g && (mode === 'free' || (!g.blank && g.day >= LIFE_DAY));
   const board = $('#os'), wrap = $('#os-wrap'), live = $('#os-live'), timeEl = $('#os-time');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let store = {};
@@ -90,6 +95,8 @@
     $('#os-undo').disabled = !hist.length || g.done || !running;
     $('#os-reset').disabled = g.path.length < 2 || g.done || !running;
     $('#os-warn').hidden = !bad.size || !running;
+    const lf = $('#os-life'); lf.hidden = !lives();
+    if (lives()) { if (g.life == null) g.life = maxLife(); lf.replaceChildren(...Array.from({length: maxLife()}, (_, k) => Object.assign(document.createElement('i'), {className: k < g.life ? 'on' : ''}))); lf.setAttribute('aria-label', L(`남은 하트 ${g.life}개`, `${g.life} lives left`)); }
     T.rec([[L('오늘의 판 내 기록', "Today's board"), store.daily && store.daily.day === T.kday() && store.daily.done ? fmt(store.daily.t) : '-'],
            [L('자유 플레이 단계', 'Free play level'), store.lv > 1 ? L(`${store.lv}단계 (최고 ${Math.max(store.top, store.lv - 1)}단계 깸)`, `Level ${store.lv} (cleared ${Math.max(store.top, store.lv - 1)})`) : '1'],
            [L('연속 참여', 'Streak'), (k => k.n ? L(`${k.n}일 (최고 ${k.best}일)`, `${k.n} day${k.n > 1 ? 's' : ''} (best ${k.best})`) : '-')(T.streakOf('stroke'))]]);
@@ -99,7 +106,8 @@
     $('#os-cover').hidden = !wait; wrap.classList.toggle('wait', wait);
     $('#os-start').textContent = g && g.t > 0 ? L('이어서 하기', 'Continue') : mode === 'daily' ? L('오늘의 판 시작', "Start today's boards") : L('시작하기', 'Start');
     $('#os-cover-p').textContent = g && g.t > 0 ? L(`지금까지 ${fmt(g.t)} 걸렸습니다`, `${fmt(g.t)} so far`)
-      : mode === 'daily' ? L('세 판을 이어서 풀고 합친 시간으로 겨룹니다', 'Solve three boards in a row. Your total time is ranked')
+      : mode === 'daily' ? ((g && g.day || T.kday()) >= LIFE_DAY ? L('세 판을 이어서 풀고 합친 시간으로 겨룹니다. 길을 되돌리면 하트가 하나 줄어듭니다', 'Solve three boards in a row; total time is ranked. Backing up costs a heart')
+        : L('세 판을 이어서 풀고 합친 시간으로 겨룹니다. 하트는 내일 판부터 적용됩니다', 'Solve three boards in a row; total time is ranked. Hearts start with tomorrow\'s boards'))
       : L('누르면 시간이 흐르기 시작합니다', 'The timer starts when you press Start');
   }
 
@@ -161,7 +169,7 @@
     }
     return false;
   }
-  let drag = null;
+  let drag = null, kbBack = false;
   board.addEventListener('pointerdown', e => {
     if (!running || g.done || e.button > 0) return;
     const i = cellAt(e.clientX, e.clientY, true); if (i < 0) return;
@@ -180,7 +188,25 @@
     if (i >= 0 && step(i)) changed();
   });
   const save = before => { if (before.length !== g.path.length || before.some((x, k) => x !== g.path[k])) { hist.push(before); if (hist.length > 100) hist.shift(); render(); } };
-  const endDrag = e => { if (drag && (!e || e.pointerId === drag.id)) { const d = drag; drag = null; if (!g.done) { save(d.before); persist(); } } };
+  const retreated = before => before.some((x, k) => g.path[k] !== x);
+  function charge() {   // 되돌린 값: 하트 1개, 하트가 없으면 처음부터
+    if (!lives() || g.done) return;
+    if (g.life > 0) {
+      g.life--; render();
+      live.textContent = L(`되돌렸습니다. 남은 하트 ${g.life}개`, `Backed up. ${g.life} lives left`);
+      const h = $('#os-life').children[g.life];
+      if (h && !calm && T.fxOn()) h.animate([{transform: 'scale(1.6)', opacity: 1}, {transform: 'scale(1)', opacity: 1}], {duration: 380, easing: 'ease-out'});
+      if (g.life === 0) toast(L('하트를 다 썼습니다. 한 번 더 되돌리면 처음부터 다시 그립니다', 'No hearts left. Backing up again restarts the board'));
+      return;
+    }
+    g.path = [b.start]; g.life = maxLife(); hist = []; lastLen = 1;
+    toast(mode === 'daily' ? L('하트가 없어 이 판을 처음부터 다시 그립니다. 시간은 이어서 흐릅니다', 'Out of hearts: this board restarts. The clock keeps running')
+      : L('하트가 없어 처음부터 다시 그립니다', 'Out of hearts: the board restarts'));
+    if (!calm && T.fxOn()) board.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'translateX(0)'}], {duration: 280});
+    if (navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch (e) {}
+    render(); persist();
+  }
+  const endDrag = e => { if (drag && (!e || e.pointerId === drag.id)) { const d = drag; drag = null; if (!g.done) { save(d.before); if (retreated(d.before)) charge(); persist(); } } };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => board.addEventListener(t, endDrag));
   addEventListener('blur', () => endDrag());
   board.addEventListener('contextmenu', e => e.preventDefault());
@@ -197,11 +223,11 @@
     if (n === openCount()) solved();
     else if (tick % 4 === 0) persist();
   }
-  $('#os-undo').addEventListener('click', () => { if (running && !g.done && hist.length) { g.path = hist.pop(); changed(); persist(); } });
+  $('#os-undo').addEventListener('click', () => { if (running && !g.done && hist.length) { const before = g.path.slice(); g.path = hist.pop(); changed(); if (retreated(before)) charge(); persist(); } });
   $('#os-reset').addEventListener('click', () => {
     if (!running || g.done) return;
     if (g.path.length < 2) return toast(L('아직 그린 길이 없습니다', 'Nothing drawn yet'));
-    hist.push(g.path.slice()); g.path = [b.start]; changed(); persist();
+    hist.push(g.path.slice()); g.path = [b.start]; if (lives()) { g.life = maxLife(); hist = []; } changed(); persist();
   });
 
   // 키보드: 화살표로 이어 가고(지나온 칸 쪽이면 되돌림), Backspace로 한 칸 지우기
@@ -209,7 +235,8 @@
     if (!running || g.done) return;
     const tip = g.path[g.path.length - 1], r = Math.floor(tip / b.w), c = tip % b.w;
     const to = {ArrowUp: r > 0 && tip - b.w, ArrowDown: r < b.h - 1 && tip + b.w, ArrowLeft: c > 0 && tip - 1, ArrowRight: c < b.w - 1 && tip + 1}[e.key];
-    if (to !== undefined) { e.preventDefault(); kbd = true; const before = g.path.slice(); if (to !== false && step(to)) { hist.push(before); changed(); } else render(); say(); return; }
+    if (to !== undefined) { e.preventDefault(); kbd = true; const before = g.path.slice();
+      if (to !== false && step(to)) { hist.push(before); changed(); const back = retreated(before); if (back && !kbBack) charge(); kbBack = back; } else render(); say(); return; }
     if (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && e.key === 'z')) { e.preventDefault(); $('#os-undo').click(); }
   });
   board.addEventListener('focus', () => { if (board.matches(':focus-visible')) kbd = true; render(); });
@@ -233,7 +260,7 @@
       if (g.stage < g.boards.length - 1) {   // 다음 판으로 (시간은 이어서 흐름)
         running = false; persist();
         live.textContent = L(`${g.stage + 1}번째 판 완성! 다음 판으로 넘어갑니다`, `Board ${g.stage + 1} done! Next board`);
-        wave(() => { g.stage++; b = g.boards[g.stage]; g.path = [b.start]; lastLen = 1; hist = []; board.classList.remove('win'); build(); running = true; last = performance.now(); persist(); board.focus({preventScroll: true}); });
+        wave(() => { g.stage++; b = g.boards[g.stage]; g.path = [b.start]; g.life = maxLife(); lastLen = 1; hist = []; board.classList.remove('win'); build(); running = true; last = performance.now(); persist(); board.focus({preventScroll: true}); });
         return;
       }
       g.done = true; running = false; T.streak('stroke', g.day); persist();

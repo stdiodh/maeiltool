@@ -555,7 +555,7 @@ EN_GAME_NEXT["en-sudoku"] = ["en-nono", "en-make10", "en-merge"]
 # ---- 한붓그리기: 오늘의 판(세 판 이어서, 합친 시간 랭킹) + 자유 플레이(단계마다 판이 커짐) ----
 def _os_ui(t):
     return ('<p class="challenge" id="os-vs" hidden></p>' + seg("os-mode", [("daily", t["daily"]), ("free", t["free"])])
-            + f'<div class="g-top"><div><small id="os-kind"></small><b id="os-time">0:00</b></div><div class="r"><small>{t["left"]}</small><b id="os-left">0</b></div></div>'
+            + f'<div class="g-top"><div><small id="os-kind"></small><b id="os-time">0:00</b></div><div class="nn-mid"><span class="g-life" id="os-life" role="img" hidden></span></div><div class="r"><small>{t["left"]}</small><b id="os-left">0</b></div></div>'
             f'<div class="os-wrap" id="os-wrap"><div class="os" id="os" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
             f'<div class="mk-cover os-cover" id="os-cover"><button type="button" class="btn" id="os-start">{t["start"]}</button><p id="os-cover-p"></p></div></div>'
             f'<p class="os-warn" id="os-warn" hidden>{t["warn"]}</p>'
@@ -577,18 +577,21 @@ STROKE = dict(
     scripts=["stroke.js"], game=True,
     ui=_os_ui(dict(daily="오늘의 판", free="자유 플레이", left="남은 칸", aria="한붓그리기 판. 화살표로 길을 잇고 지나온 쪽으로 가면 지웁니다",
                    start="시작하기", warn="더 갈 수 없는 칸이 생겼습니다. 빨간 칸을 지나도록 길을 조금 되돌려 보세요.", undo="되돌리기", reset="처음부터",
-                   how="끝 칸에서 손가락을 떼지 않고 끌면 길이 이어집니다. 왔던 칸으로 되돌아가면 지워지고, 지나온 칸을 누르면 거기까지 돌아갑니다.",
+                   how="끝 칸에서 끌면 길이 이어집니다. 길을 되돌리면 몇 칸이든 하트가 하나 줄고, 하트 없이 되돌리면 처음부터 다시 그립니다.",
                    share="친구에게 도전장 보내기", card="이미지로 저장", new="같은 단계 다른 판")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li><b>시작하기</b>를 누르면 판이 나옵니다. 작은 동그라미가 있는 칸이 출발점입니다.</li>
 <li>출발점에서 손가락(또는 마우스)을 누른 채 위·아래·왼쪽·오른쪽 칸으로 끌면 길이 이어집니다. 칸을 하나씩 눌러도 됩니다.</li>
 <li>어두운 칸은 벽이라 지날 수 없습니다. 벽을 뺀 <b>모든 칸을 한 번씩만</b> 지나면 완성입니다. 끝나는 칸은 어디든 괜찮습니다.</li>
-<li>왔던 칸으로 되돌아가면 길이 지워지고, 이미 지나온 칸을 누르면 그 칸까지 되돌아갑니다.</li></ol>
+<li>왔던 칸으로 되돌아가면 길이 지워지고, 이미 지나온 칸을 누르면 그 칸까지 되돌아갑니다.</li>
+<li>판마다 <b>하트</b>가 3개(8×8부터 4개) 있습니다. 길을 되돌릴 때마다 한 번에 몇 칸을 지우든 하트가 하나 줄어듭니다. 끄는 도중 손가락이 넘쳐 방금 그은 칸을 바로 되돌리는 것은 세지 않습니다.</li>
+<li>하트가 없을 때 되돌리면 그 판을 처음부터 다시 그리고 하트가 다시 찹니다. <b>처음부터</b> 버튼도 하트를 채워 줍니다. 오늘의 판에서는 그동안에도 시간이 흐릅니다.</li></ol>
 <h2>막히지 않는 요령</h2>
 <ul><li>구석 칸과 벽 옆 칸은 드나들 길이 적습니다. 이런 칸을 먼저 지나가도록 길을 잡으면 덜 막힙니다.</li>
 <li>판 가장자리를 따라 돌다가 안쪽으로 지그재그로 채우면 대부분 풀립니다.</li>
-<li>더는 갈 수 없는 칸이 생기면 그 칸이 빨갛게 보입니다. 그 칸 근처까지 길을 되돌려 다른 길로 가 보세요.</li></ul>
+<li>더는 갈 수 없는 칸이 생기면 그 칸이 빨갛게 보입니다. 그 칸 근처까지 한 번에 크게 되돌리면 하트 하나로 끝납니다.</li>
+<li>하트가 있으니 이리저리 찔러 보기보다 몇 칸 앞을 내다보고 긋는 편이 빠릅니다.</li></ul>
 <h2>오늘의 판과 랭킹</h2>
 <p><b>오늘의 판</b>은 한국 시간 자정마다 바뀌는 6×6, 7×7, 8×8 세 판으로, 하루 동안 누구에게나 같습니다. 세 판을 이어서 풀고 합친 시간으로 순위를 매깁니다. 
 서버는 낸 길이 정말 모든 칸을 한 번씩 지나는지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. 모든 판은 출발점에서 다 지나는 길이 있는 것을 확인하고 냅니다. 길은 여러 가지일 수 있고, 어느 길이든 맞습니다.</p>
@@ -609,14 +612,16 @@ EN_STROKE = dict(
     scripts=["stroke.js"], game=True,
     ui=_os_ui(dict(daily="Daily boards", free="Free play", left="Cells left", aria="One stroke board. Arrow keys extend the line, going back erases",
                    start="Start", warn="A cell can no longer be reached. Back up the line so it can pass the red cell.", undo="Undo", reset="Restart",
-                   how="Drag from the end of the line to extend it. Drag back to erase, or tap a cell on the line to go back to it.",
+                   how="Drag from the end of the line to extend it. Backing up costs one heart however far you go; with no hearts left, the board restarts.",
                    share="Challenge a friend", card="Save image", new="Another board")),
     content="""
 <h2>How to play</h2>
 <ol><li>Press <b>Start</b>. The cell with a small circle is where the line begins.</li>
 <li>Drag up, down, left or right to extend the line, or tap the next cell.</li>
 <li>Dark cells are walls. Pass through <b>every other cell exactly once</b> to win. The line can end anywhere.</li>
-<li>Drag back over the line to erase, or tap a cell on the line to go back to it.</li></ol>
+<li>Drag back over the line to erase, or tap a cell on the line to go back to it.</li>
+<li>Each board has 3 <b>hearts</b> (4 from 8×8). Every time you back up costs one heart, however many cells you erase. Instantly undoing a cell you just overshot in the same drag is free.</li>
+<li>Backing up with no hearts left restarts the board and refills the hearts. <b>Restart</b> also refills them. On daily boards the clock keeps running.</li></ol>
 <h2>Tips</h2>
 <ul><li>Corners and cells next to walls have few ways in and out. Visit them early.</li>
 <li>If a cell turns red, it can no longer be reached. Back up and try another way.</li></ul>
