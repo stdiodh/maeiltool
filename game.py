@@ -97,8 +97,274 @@ EN_MAKE10 = dict(
          ("Can a box include empty spaces?", "Yes. Empty spaces count as zero, so you can use them to reach numbers further away.")],
 )
 
-GAME_NEXT = {"make10": ["reaction", "typing", "roulette"]}
-EN_GAME_NEXT = {"en-make10": ["en-reaction", "en-typing", "en-roulette"]}
 
-GAMES = [MAKE10]
-EN_GAMES = [EN_MAKE10]
+def _sort_ui(t):
+    return (f'<div class="g-top"><div><small>{t["lv"]}</small><b id="st-level">1</b></div><div class="r"><small>{t["mv"]}</small><b id="st-moves">0</b></div></div>'
+            f'<div class="st" id="st" role="group" aria-label="{t["aria"]}"></div>'
+            '<p class="sr" id="st-live" aria-live="polite"></p>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="st-undo">↶ {t["undo"]}</button><button type="button" class="btn ghost" id="st-extra">＋ {t["extra"]}</button>'
+            f'<button type="button" class="btn ghost" id="st-reset">↺ {t["reset"]}</button></div>'
+            f'<div class="result g-win" id="st-win" hidden><div class="big" id="st-win-t"></div><div class="sub" id="st-win-s"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="st-next">{t["next"]}</button><button type="button" class="btn ghost" id="st-share">{t["share"]}</button></div></div>'
+            f'<p class="note center"><button type="button" class="linkbtn" id="st-shapes" aria-pressed="false">{t["shapes"]}</button></p>')
+
+
+SORT = dict(
+    slug="sort", path="/games/color-sort/", alt="/en/color-sort/", short="색 정렬", icon="🧪", blurb="병마다 같은 색 공을 모으는 퍼즐",
+    title="색 정렬 퍼즐 – 같은 색 공 모으기 (무료·시간 제한 없음)",
+    h1="색 정렬",
+    desc="병을 눌러 맨 위 공을 옮기고, 병마다 한 가지 색만 모이면 단계를 깹니다. 시간 제한 없이 천천히 머리를 식히는 무료 색 정렬 퍼즐입니다. 되돌리기와 빈 병 추가로 막혀도 편하게 이어 갑니다.",
+    lead="병을 눌러 공을 옮기고 <b>병마다 한 가지 색</b>만 남기면 다음 단계로 갑니다. 시간 제한은 없습니다.",
+    og_big="색 정렬", og_small="같은 색 공을 병마다 모으는 퍼즐 · 시간 제한 없음",
+    scripts=["sort.js"], game=True,
+    ui=_sort_ui(dict(lv="단계", mv="옮긴 횟수", aria="병 목록. 병을 눌러 공을 집고, 넣을 병을 누르세요", undo="되돌리기", extra="빈 병", reset="처음부터",
+                     next="다음 단계", share="친구에게 보내기", shapes="색 구분이 어려우면 모양도 표시")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li>공을 옮길 병을 누르면 맨 위의 같은 색 공이 살짝 올라옵니다.</li>
+<li>넣을 병을 누르면 공이 옮겨집니다. 넣을 병은 <b>비어 있거나, 맨 위 공의 색이 같아야</b> 합니다.</li>
+<li>한 병에는 공이 4개까지 들어갑니다. 같은 색이 위에 여러 개 있으면 들어갈 수 있는 만큼 한꺼번에 옮겨집니다.</li>
+<li>모든 병이 한 가지 색 4개씩(또는 빈 병)이 되면 단계를 깹니다. 단계가 오를수록 색이 늘어납니다.</li></ol>
+<p>잘못 옮겼다면 <b>되돌리기</b>를 누르세요. 몇 번이든 됩니다. 도저히 막히면 <b>빈 병</b>을 한 단계에 한 번 더 놓을 수 있습니다. 컴퓨터에서는 Tab이나 화살표로 병을 고르고 Enter로 집고 넣습니다.</p>
+<h2>잘 푸는 요령</h2>
+<ul><li>빈 병은 아껴 쓰세요. 빈 병에 아무 공이나 넣으면 금방 자리가 모자랍니다.</li>
+<li>한 병을 한 가지 색으로 먼저 채우겠다고 정하고, 그 색을 위로 꺼내는 순서를 거꾸로 생각해 보세요.</li>
+<li>같은 색이 위에 두세 개 겹친 병은 한꺼번에 옮길 수 있어 수를 아낍니다.</li></ul>
+<h2>모든 단계는 풀 수 있습니다</h2>
+<p>판을 만들 때마다 컴퓨터가 끝까지 풀어 보고, 풀리는 판만 냅니다. 같은 단계는 누구에게나 같은 판이라 친구와 몇 번 만에 풀었는지 견줄 수 있습니다. 진행한 단계는 이 기기에 저장되어 다음에 와도 이어서 합니다.</p>
+<h2>색을 구분하기 어렵다면</h2>
+<p>판 아래 <b>모양도 표시</b>를 누르면 공마다 ●, ■, ▲ 같은 모양이 함께 나와 색이 비슷해 보여도 쉽게 가릴 수 있습니다.</p>
+""",
+    faq=[("시간 제한이 있나요?", "없습니다. 천천히 생각하며 푸는 퍼즐입니다. 옮긴 횟수만 셉니다."),
+         ("진행 상황은 어디에 저장되나요?", "깬 단계는 이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 1단계부터 다시 합니다."),
+         ("단계는 몇 개까지 있나요?", "끝이 없습니다. 색은 12가지까지 늘어나고, 그 뒤로는 같은 난이도의 새 판이 계속 나옵니다.")],
+)
+
+EN_SORT = dict(
+    slug="en-sort", path="/en/color-sort/", alt="/games/color-sort/", short="Color sort", icon="🧪", blurb="Sort colored balls into tubes, no timer",
+    title="Color Sort Puzzle – Sort the Balls by Color (Free, No Timer)",
+    h1="Color sort",
+    desc="Tap a tube to pick up the top balls, tap another to pour. Get one color in every tube to clear the level. A free, relaxing ball sort puzzle with unlimited undo and no timer.",
+    lead="Tap tubes to move balls until <b>each tube holds one color</b>. No timer, unlimited undo.",
+    og_big="Color sort", og_small="Sort the balls by color · no timer",
+    scripts=["sort.js"], game=True,
+    ui=_sort_ui(dict(lv="Level", mv="Moves", aria="Tubes. Tap a tube to pick up, then tap where to pour", undo="Undo", extra="Tube", reset="Restart",
+                     next="Next level", share="Share", shapes="Hard to tell colors apart? Show shapes too")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Tap a tube. The top balls of the same color lift up.</li>
+<li>Tap another tube to pour. It must be <b>empty or have the same color on top</b>.</li>
+<li>Each tube holds 4 balls. Matching balls on top move together as far as they fit.</li>
+<li>When every tube holds a single color (or is empty), the level is done. More colors appear as you go.</li></ol>
+<p>Made a mistake? Press <b>Undo</b> as often as you like. Stuck? Add one extra empty <b>tube</b> per level. On a computer, use Tab or the arrow keys and Enter.</p>
+<h2>Every level can be solved</h2>
+<p>Each board is checked by a solver before you see it. Everyone gets the same board for the same level, and your progress is saved on this device.</p>
+""",
+    faq=[("Is there a time limit?", "No. Only your moves are counted."),
+         ("Where is my progress saved?", "In this browser on this device. Nothing is sent to a server.")],
+)
+
+
+def _bl_ui(t):
+    return (f'<div class="g-top"><div><small>{t["score"]}</small><b id="bl-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="bl-best">0</b></div></div>'
+            f'<div class="bl" id="bl" tabindex="0" role="application" aria-label="{t["aria"]}"><div class="bl-cells" id="bl-cells"></div></div>'
+            f'<div class="bl-tray" id="bl-tray" role="group" aria-label="{t["tray"]}"></div>'
+            '<p class="sr" id="bl-live" aria-live="polite"></p>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="bl-swap"></button><button type="button" class="btn ghost" id="bl-new">↺ {t["new"]}</button></div>'
+            f'<div class="result g-win" id="bl-out" hidden><div class="k" id="bl-k"></div><div class="big" id="bl-big"></div><div class="sub" id="bl-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="bl-again">{t["again"]}</button><button type="button" class="btn ghost" id="bl-share">{t["share"]}</button></div></div>')
+
+
+BLOCKS = dict(
+    slug="blocks", path="/games/blocks/", alt="/en/block-puzzle/", short="블록 채우기", icon="🧱", blurb="조각을 놓아 줄을 채우면 지워지는 퍼즐",
+    title="블록 채우기 – 줄을 채워 지우는 블록 퍼즐 (무료·시간 제한 없음)",
+    h1="블록 채우기",
+    desc="조각 3개를 8×8 판에 끌어다 놓고, 가로나 세로 한 줄을 채우면 지워집니다. 시간 제한 없이 놓을 곳이 없을 때까지 이어 가는 무료 블록 퍼즐입니다. 진행은 기기에 저장돼 언제든 이어서 합니다.",
+    lead="조각을 판에 끌어다 놓아 <b>가로·세로 한 줄</b>을 채우면 지워집니다. 시간 제한은 없습니다.",
+    og_big="블록 채우기", og_small="줄을 채워 지우는 블록 퍼즐 · 시간 제한 없음",
+    scripts=["blocks.js"], game=True,
+    ui=_bl_ui(dict(score="점수", best="최고", aria="블록 판. 조각을 고른 뒤 화살표로 옮기고 Enter로 놓습니다", tray="놓을 조각",
+                   new="새 판", again="다시 하기", share="친구에게 점수 보내기")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li>판 아래의 조각 3개 중 하나를 손가락이나 마우스로 끌어 판 위에 놓습니다. 손가락으로 끌면 조각이 손가락 위로 떠서 가리지 않습니다.</li>
+<li>끌지 않고 조각을 한 번 누른 뒤, 판에서 놓을 곳을 눌러도 됩니다. 누른 곳이 조각의 가운데가 됩니다.</li>
+<li>가로 한 줄이나 세로 한 줄이 꽉 차면 그 줄이 지워집니다. 놓기 전에 지워질 줄이 미리 표시됩니다.</li>
+<li>3개를 모두 놓으면 새 조각 3개가 나옵니다. 남은 조각을 놓을 곳이 하나도 없으면 끝납니다.</li></ol>
+<p>컴퓨터에서는 Tab으로 조각을 골라 Enter를 누른 뒤, 화살표로 자리를 옮기고 Enter로 놓습니다. Esc는 취소입니다.</p>
+<h2>점수</h2>
+<ul><li>조각을 놓으면 칸 수만큼 점수를 얻습니다.</li>
+<li>줄을 지우면 보너스가 붙고, <b>여러 줄을 한꺼번에</b> 지우면 보너스가 크게 늘어납니다 (1줄 10점, 2줄 40점, 3줄 90점).</li>
+<li>놓기 어려운 조각만 남았다면 <b>조각 바꾸기</b>를 쓰세요. 한 판에 2번까지 남은 조각을 새로 받습니다.</li></ul>
+<h2>오래 버티는 요령</h2>
+<ul><li>3×3 정사각형과 5칸 막대가 들어갈 큰 빈자리를 늘 하나 남겨 두세요.</li>
+<li>가장자리와 구석부터 채우면 가운데가 넓게 남아 큰 조각을 놓기 쉽습니다.</li>
+<li>한 줄씩 지우기보다 두세 줄을 같이 채워 한 번에 지우면 점수가 훨씬 높습니다.</li></ul>
+<h2>언제든 멈추고 이어서</h2>
+<p>판은 놓을 때마다 이 기기에 저장됩니다. 창을 닫았다가 다시 와도 하던 판이 그대로 있습니다. 시간 제한이 없으니 쉬는 시간에 몇 수씩 두어도 됩니다.</p>
+""",
+    faq=[("시간 제한이 있나요?", "없습니다. 놓을 곳이 없을 때까지 천천히 이어 갑니다."),
+         ("하던 판은 어디에 저장되나요?", "이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
+         ("조각은 돌릴 수 있나요?", "돌릴 수 없습니다. 나온 모양 그대로 놓아야 해서, 어디에 놓을지 미리 생각하는 재미가 있습니다.")],
+)
+
+EN_BLOCKS = dict(
+    slug="en-blocks", path="/en/block-puzzle/", alt="/games/blocks/", short="Block fill", icon="🧱", blurb="Place pieces, fill lines to clear them",
+    title="Block Fill – Free Block Puzzle, Clear Rows and Columns (No Timer)",
+    h1="Block fill",
+    desc="Drag three pieces onto an 8×8 board. Fill a row or column to clear it. Keep going until nothing fits. A free, relaxing block puzzle with no timer, and your game is saved on this device.",
+    lead="Drag pieces onto the board. Fill a <b>row or column</b> to clear it. No timer.",
+    og_big="Block fill", og_small="Fill rows and columns to clear them · no timer",
+    scripts=["blocks.js"], game=True,
+    ui=_bl_ui(dict(score="Score", best="Best", aria="Block board. Choose a piece, move it with the arrow keys and press Enter to place", tray="Pieces",
+                   new="New game", again="Play again", share="Share score")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Drag one of the three pieces onto the board. On a phone the piece floats above your finger so you can see where it goes.</li>
+<li>Or tap a piece, then tap the board where you want its center.</li>
+<li>A full row or column clears. Lines about to clear are highlighted before you drop.</li>
+<li>After all three are placed you get three new ones. The game ends when none of your pieces fit.</li></ol>
+<h2>Scoring</h2>
+<p>Each block placed is one point. Clearing lines adds a bonus that grows fast for several lines at once (1 line 10, 2 lines 40, 3 lines 90). Twice per game you can swap your remaining pieces.</p>
+<p>Your game is saved after every move, so you can close the tab and continue later.</p>
+""",
+    faq=[("Can I rotate pieces?", "No. Pieces are placed as they come."),
+         ("Where is my game saved?", "In this browser on this device. Nothing is sent to a server.")],
+)
+
+
+def _mg_ui(t):
+    return (f'<div class="g-top"><div><small>{t["score"]}</small><b id="mg-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="mg-best">0</b></div></div>'
+            '<div class="mg" id="mg" tabindex="0" role="img"><div class="mg-bg" aria-hidden="true">' + '<span></span>' * 16 + '</div><div class="mg-tiles" id="mg-tiles" aria-hidden="true"></div></div>'
+            '<p class="sr" id="mg-live" aria-live="polite"></p>'
+            f'<p class="note center">{t["how"]}</p>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="mg-undo"></button><button type="button" class="btn ghost" id="mg-new">↺ {t["new"]}</button></div>'
+            f'<div class="result g-win" id="mg-out" hidden><div class="k" id="mg-k"></div><div class="big" id="mg-big"></div><div class="sub" id="mg-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="mg-again">{t["again"]}</button><button type="button" class="btn ghost" id="mg-share">{t["share"]}</button></div></div>')
+
+
+MERGE = dict(
+    slug="merge", path="/games/merge/", alt="/en/number-merge/", short="숫자 합치기", icon="🔢", blurb="밀어서 같은 숫자끼리 합치는 퍼즐",
+    title="숫자 합치기 – 밀어서 같은 숫자를 합치는 퍼즐 게임 (무료)",
+    h1="숫자 합치기",
+    desc="4×4 판을 위아래 양옆으로 밀어 같은 숫자끼리 합칩니다. 2와 2가 4, 4와 4가 8이 되며 2048까지 키워 보세요. 시간 제한 없이 언제든 이어서 하는 무료 숫자 퍼즐입니다.",
+    lead="판을 밀어 <b>같은 숫자끼리 합치세요</b>. 2048을 만들 수 있을까요? 시간 제한은 없습니다.",
+    og_big="숫자 합치기", og_small="밀어서 같은 숫자를 합치는 퍼즐 · 시간 제한 없음",
+    scripts=["merge.js"], game=True,
+    ui=_mg_ui(dict(score="점수", best="최고", how="휴대폰은 판을 손가락으로 밀고, 컴퓨터는 화살표 키를 누르세요", new="새 판", again="다시 하기", share="친구에게 점수 보내기")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li>판을 위·아래·왼쪽·오른쪽으로 밉니다. 휴대폰은 손가락으로 판을 쓸고, 컴퓨터는 화살표 키(또는 W·A·S·D)를 누릅니다.</li>
+<li>모든 숫자가 민 쪽 끝까지 미끄러지고, 부딪친 두 숫자가 같으면 하나로 합쳐집니다. 2+2=4, 4+4=8처럼 두 배가 됩니다.</li>
+<li>한 번 밀 때마다 빈칸에 2나 4가 하나 새로 생깁니다.</li>
+<li>판이 꽉 차서 더 합칠 수 없으면 끝납니다. 합친 숫자만큼 점수가 오릅니다.</li></ol>
+<h2>큰 수를 만드는 요령</h2>
+<ul><li><b>가장 큰 수를 한쪽 구석에</b> 두고, 그 구석을 떠나지 않게 미는 방향을 두세 가지로만 씁니다.</li>
+<li>큰 수 옆 줄에는 작은 수부터 차례로 쌓아 두면 연달아 합치기 쉽습니다.</li>
+<li>실수했다면 <b>되돌리기</b>를 쓰세요. 한 판에 3번까지 바로 전 수로 돌아갑니다.</li></ul>
+<h2>천천히, 언제든 이어서</h2>
+<p>시간 제한이 없고, 한 수 둘 때마다 이 기기에 저장됩니다. 창을 닫았다가 다시 열어도 하던 판이 그대로 있습니다. 2048을 만든 뒤에도 4096, 8192까지 계속 이어 갈 수 있습니다.</p>
+""",
+    faq=[("시간 제한이 있나요?", "없습니다. 한 수씩 천천히 생각하며 두면 됩니다."),
+         ("하던 판은 어디에 저장되나요?", "이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
+         ("2048을 만들면 끝나나요?", "끝나지 않습니다. 축하 알림이 뜬 뒤 판이 꽉 찰 때까지 계속 이어 갈 수 있습니다.")],
+)
+
+EN_MERGE = dict(
+    slug="en-merge", path="/en/number-merge/", alt="/games/merge/", short="Number merge", icon="🔢", blurb="Slide and merge matching numbers",
+    title="Number Merge – Slide and Combine Tiles to 2048 (Free Puzzle)",
+    h1="Number merge",
+    desc="Slide the 4×4 board up, down, left or right. Matching numbers merge into one: 2+2=4, 4+4=8. Can you reach 2048? A free, relaxing number puzzle with no timer, saved on your device.",
+    lead="Slide the board to <b>merge matching numbers</b>. Can you reach 2048? No timer.",
+    og_big="Number merge", og_small="Slide and merge matching numbers · no timer",
+    scripts=["merge.js"], game=True,
+    ui=_mg_ui(dict(score="Score", best="Best", how="Swipe the board on a phone, or use the arrow keys", new="New game", again="Play again", share="Share score")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Swipe the board (or press the arrow keys / W A S D). Every tile slides as far as it can.</li>
+<li>Two tiles with the same number merge into one with double the value.</li>
+<li>After each move a new 2 or 4 appears. The game ends when the board is full and nothing can merge.</li></ol>
+<h2>Tips</h2>
+<p>Keep your biggest tile in one corner and mostly use two or three directions. You can undo up to 3 times per game. Your game is saved after every move.</p>
+""",
+    faq=[("Does it end at 2048?", "No. You can keep going until the board fills up."),
+         ("Where is my game saved?", "In this browser on this device. Nothing is sent to a server.")],
+)
+
+
+def _sd_ui(t):
+    pad = "".join(f'<button type="button" data-n="{n}"><b>{n}</b><small></small></button>' for n in range(1, 10))
+    return (seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
+            + f'<div class="g-top"><div><small id="sd-kind"></small><b id="sd-time">0:00</b></div><div class="r"><small>{t["miss"]}</small><b id="sd-miss">0</b></div></div>'
+            f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div></div>'
+            '<p class="sr" id="sd-live" aria-live="polite"></p>'
+            f'<div class="sd-tools"><button type="button" class="btn ghost" id="sd-undo">{t["undo"]}</button><button type="button" class="btn ghost" id="sd-erase">{t["erase"]}</button>'
+            f'<button type="button" class="btn ghost" id="sd-memo" aria-pressed="false">{t["memo"]}</button><button type="button" class="btn ghost" id="sd-hint"></button></div>'
+            f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
+            f'<div class="result g-win" id="sd-out" hidden><div class="k" id="sd-k"></div><div class="big" id="sd-big"></div><div class="sub" id="sd-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn ghost" id="sd-share">{t["share"]}</button></div></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="sd-today">{t["today"]}</button><button type="button" class="btn ghost" id="sd-new">＋ {t["new"]}</button></div>')
+
+
+SUDOKU = dict(
+    slug="sudoku", path="/games/sudoku/", alt="/en/sudoku/", short="오늘의 스도쿠", icon="🧩", blurb="하루 한 판, 쉬움부터 어려움까지",
+    title="오늘의 스도쿠 – 매일 새 퍼즐, 쉬움·보통·어려움 (무료 온라인 스도쿠)",
+    h1="오늘의 스도쿠",
+    desc="매일 자정 새로 나오는 스도쿠를 쉬움·보통·어려움으로 골라 풉니다. 메모, 되돌리기, 힌트, 틀린 숫자 표시로 편하게 풀고, 연습 퍼즐도 무제한입니다. 설치·가입 없는 무료 온라인 스도쿠입니다.",
+    lead="매일 새로 나오는 스도쿠입니다. <b>쉬움·보통·어려움</b>을 골라 천천히 풀어 보세요.",
+    og_big="오늘의 스도쿠", og_small="매일 새 퍼즐 · 쉬움 · 보통 · 어려움",
+    scripts=["sudoku.js"], game=True,
+    ui=_sd_ui(dict(easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
+                   memo="메모", pad="숫자 넣기", share="친구에게 기록 보내기", today="오늘의 퍼즐", new="새 연습 퍼즐")),
+    content="""
+<h2>이렇게 풉니다</h2>
+<ol><li>빈칸을 누르고 아래 숫자 버튼을 누르면 숫자가 들어갑니다. 컴퓨터는 숫자 키로 넣고 화살표로 칸을 옮깁니다.</li>
+<li>가로 한 줄, 세로 한 줄, 굵은 선으로 나뉜 3×3 칸 안에 <b>1부터 9까지가 한 번씩</b> 들어가야 합니다.</li>
+<li>모든 칸을 맞게 채우면 완성입니다. 걸린 시간과 틀린 횟수를 알려 줍니다.</li></ol>
+<h2>편하게 푸는 기능</h2>
+<ul><li><b>메모</b>: 켜고 숫자를 누르면 칸 안에 작은 후보 숫자를 적어 둡니다. 맞는 숫자를 넣으면 같은 줄과 칸의 메모에서 그 숫자가 저절로 지워집니다.</li>
+<li><b>같은 숫자 표시</b>: 칸을 고르면 같은 줄·칸과 같은 숫자가 함께 밝아져 빈자리를 찾기 쉽습니다.</li>
+<li><b>틀린 숫자 표시</b>: 맞지 않는 숫자는 빨갛게 보입니다. 숫자 버튼 아래 작은 숫자는 그 숫자가 몇 개 남았는지입니다.</li>
+<li><b>힌트</b>: 한 판에 3번, 고른 칸(또는 가장 풀기 쉬운 칸)의 답을 넣어 줍니다.</li></ul>
+<h2>매일 새로운 퍼즐</h2>
+<p>오늘의 스도쿠는 한국 시간 자정마다 난이도별로 하나씩 새로 나오고, 같은 날에는 누구에게나 같은 퍼즐입니다. 친구와 같은 퍼즐을 누가 빨리 푸는지 견줘 보세요. 더 풀고 싶으면 <b>새 연습 퍼즐</b>을 누르면 끝없이 새 퍼즐이 나옵니다. 모든 퍼즐은 답이 하나뿐이도록 만들어집니다.</p>
+<h2>처음 하는 분을 위한 요령</h2>
+<ul><li>숫자가 많이 채워진 줄이나 3×3 칸부터 보세요. 빈칸이 하나둘뿐이면 바로 답이 나옵니다.</li>
+<li>한 숫자(예: 5)를 정해, 판 전체에서 5가 들어갈 수 있는 자리가 하나뿐인 칸을 찾아보세요.</li>
+<li>헷갈리면 메모로 후보를 적어 두고, 후보가 하나만 남는 칸부터 채웁니다.</li></ul>
+""",
+    faq=[("하루에 몇 판까지 할 수 있나요?", "오늘의 퍼즐은 난이도별로 하루 한 판씩이고, 새 연습 퍼즐은 횟수 제한 없이 풀 수 있습니다."),
+         ("풀던 퍼즐은 저장되나요?", "네. 칸에 숫자를 넣을 때마다 이 기기의 브라우저에 저장되어, 창을 닫았다 와도 이어서 풉니다. 시간은 화면을 보고 있을 때만 흐릅니다."),
+         ("답이 여러 개인 퍼즐도 있나요?", "없습니다. 퍼즐을 만들 때 답이 하나뿐인지 컴퓨터가 확인합니다.")],
+)
+
+EN_SUDOKU = dict(
+    slug="en-sudoku", path="/en/sudoku/", alt="/games/sudoku/", short="Daily sudoku", icon="🧩", blurb="A new puzzle every day, easy to hard",
+    title="Daily Sudoku – Free Online Sudoku, Easy, Medium and Hard",
+    h1="Daily sudoku",
+    desc="A new sudoku every day in easy, medium and hard, plus unlimited practice puzzles. Notes, undo, hints and mistake highlighting make it relaxing. Free, no sign-up.",
+    lead="A new sudoku every day. Pick <b>easy, medium or hard</b> and take your time.",
+    og_big="Daily sudoku", og_small="New puzzle every day · easy · medium · hard",
+    scripts=["sudoku.js"], game=True,
+    ui=_sd_ui(dict(easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
+                   memo="Notes", pad="Numbers", share="Share my time", today="Today's puzzle", new="New practice")),
+    content="""
+<h2>How to play</h2>
+<ol><li>Tap an empty cell, then a number below. On a computer, type numbers and move with the arrow keys.</li>
+<li>Each row, column and 3×3 box must contain <b>1 to 9 exactly once</b>.</li>
+<li>Fill every cell correctly to finish. You'll see your time and mistakes.</li></ol>
+<h2>Helpful features</h2>
+<ul><li><b>Notes</b>: jot small candidates in a cell. Placing a correct number clears it from notes in the same row, column and box.</li>
+<li>Matching numbers and the current row, column and box are highlighted. Wrong numbers turn red.</li>
+<li><b>Hints</b>: three per puzzle.</li></ul>
+<p>The daily puzzle changes at midnight Korea time and is the same for everyone. Every puzzle has exactly one solution. Your progress is saved on this device.</p>
+""",
+    faq=[("Is my progress saved?", "Yes, in this browser after every move. The timer only runs while the page is visible."),
+         ("Can a puzzle have two solutions?", "No. Every puzzle is checked to have exactly one.")],
+)
+
+GAME_NEXT = {"make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "roulette"], "blocks": ["merge", "sort", "make10"], "merge": ["blocks", "sudoku", "make10"], "sudoku": ["make10", "merge", "sort"]}
+EN_GAME_NEXT = {"en-make10": ["en-sort", "en-reaction", "en-typing"], "en-sort": ["en-blocks", "en-make10", "en-roulette"], "en-blocks": ["en-merge", "en-sort", "en-make10"], "en-merge": ["en-blocks", "en-sudoku", "en-make10"], "en-sudoku": ["en-make10", "en-merge", "en-sort"]}
+
+GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
+EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]

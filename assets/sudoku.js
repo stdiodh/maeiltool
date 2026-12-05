@@ -1,0 +1,173 @@
+// 오늘의 스도쿠: 날짜와 난이도로 같은 퍼즐 (누구나 같은 판), 연습 퍼즐도 무제한. 진행은 기기에 저장
+(function(){
+  const {$, $$, L, toast} = T;
+  const en = document.documentElement.lang === 'en';
+  const KEY = 'maeiltool.sudoku' + (en ? '.en' : '');
+  const CLUES = {easy: 38, normal: 31, hard: 26};
+  const gridEl = $('#sd'), padEl = $('#sd-pad'), live = $('#sd-live'), timeEl = $('#sd-time');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  store.games = store.games || {}; store.best = store.best || {};
+  let diff = store.diff || 'easy', g = null, sel = 40, memo = false, hist = [], tick = 0, last = 0;
+
+  const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  const today = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, ''); };   // 한국 시간 기준 날짜
+  const peers = (() => { const P = []; for (let i = 0; i < 81; i++) { const r = i / 9 | 0, c = i % 9, s = new Set(); for (let k = 0; k < 9; k++) { s.add(r * 9 + k); s.add(k * 9 + c); } const br = r - r % 3, bc = c - c % 3; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s.add((br + a) * 9 + bc + b); s.delete(i); P.push([...s]); } return P; })();
+  const ok = (a, i, v) => peers[i].every(j => a[j] !== v);
+
+  // 퍼즐 만들기: 꽉 찬 답을 만든 뒤, 답이 하나로 남는 동안 칸을 비움
+  function solveCount(a, limit) {
+    let n = 0;
+    const rec = () => {
+      let best = -1, opts = null;
+      for (let i = 0; i < 81; i++) if (!a[i]) { const o = []; for (let v = 1; v <= 9; v++) if (ok(a, i, v)) o.push(v); if (!o.length) return; if (!opts || o.length < opts.length) { best = i; opts = o; if (o.length === 1) break; } }
+      if (best < 0) { n++; return; }
+      for (const v of opts) { a[best] = v; rec(); a[best] = 0; if (n >= limit) return; }
+    };
+    rec(); return n;
+  }
+  function generate(seed, clues) {
+    const r = prng(seed), a = new Array(81).fill(0);
+    const fill = i => {
+      if (i === 81) return true;
+      const vs = [1, 2, 3, 4, 5, 6, 7, 8, 9]; for (let k = 8; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [vs[k], vs[j]] = [vs[j], vs[k]]; }
+      for (const v of vs) if (ok(a, i, v)) { a[i] = v; if (fill(i + 1)) return true; a[i] = 0; }
+      return false;
+    };
+    fill(0);
+    const sol = a.slice(), order = [...Array(81).keys()];
+    for (let k = 80; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+    let left = 81;
+    for (const i of order) {
+      if (left <= clues) break;
+      const v = a[i]; a[i] = 0;
+      if (solveCount(a.slice(), 2) !== 1) a[i] = v; else left--;
+    }
+    return {q: a, sol};
+  }
+
+  function load(key, seed) {
+    const saved = store.games[key];
+    if (saved && saved.q && saved.v) { g = saved; }
+    else {
+      const {q, sol} = generate(seed, CLUES[diff]);
+      g = {key, diff, q, sol, v: q.slice(), n: new Array(81).fill(0), t: 0, done: false, miss: 0, hints: 3};
+    }
+    hist = []; sel = g.q.findIndex(x => !x); if (sel < 0) sel = 0;
+    $('#sd-out').hidden = !g.done;
+    if (g.done) showDone(false);
+    render(); persist();
+  }
+  function persist() {
+    store.diff = diff; store.games[g.key] = g;
+    // 오래된 판은 정리 (오늘 판 + 최근 연습 몇 개만)
+    const keys = Object.keys(store.games);
+    if (keys.length > 12) keys.filter(k => !k.startsWith(today())).slice(0, keys.length - 12).forEach(k => { if (k !== g.key) delete store.games[k]; });
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  const dailyKey = d => today() + '-' + d;
+  function startDaily() { load(dailyKey(diff), hash(today() + diff + 'maeiltool')); $('#sd-kind').textContent = L(`오늘의 스도쿠 · ${({easy: '쉬움', normal: '보통', hard: '어려움'})[diff]}`, `Daily sudoku · ${diff}`); }
+  function startPractice() { const s = crypto.getRandomValues(new Uint32Array(1))[0]; load('p-' + diff + '-' + s, s); $('#sd-kind').textContent = L('연습 퍼즐', 'Practice puzzle'); }
+
+  // ---- 그리기 ----
+  const cells = Array.from({length: 81}, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.tabIndex = -1; return b; });
+  gridEl.replaceChildren(...cells);
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function render() {
+    const sv = g.v[sel], sr = sel / 9 | 0, sc = sel % 9, sb = (sr - sr % 3) * 9 + sc - sc % 3;
+    cells.forEach((b, i) => {
+      const r = i / 9 | 0, c = i % 9, v = g.v[i], given = !!g.q[i];
+      const same = sv && v === sv, rel = r === sr || c === sc || ((r - r % 3) * 9 + c - c % 3) === sb;
+      const wrong = v && !given && v !== g.sol[i];
+      b.className = (given ? 'g' : '') + (i === sel ? ' sel' : same ? ' same' : rel ? ' rel' : '') + (wrong ? ' bad' : '') + '';
+      b.tabIndex = i === sel ? 0 : -1;
+      if (v) { b.textContent = v; }
+      else if (g.n[i]) { b.replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const s = document.createElement('i'); s.textContent = g.n[i] & (1 << k) ? k : ''; return s; })); b.classList.add('memo'); }
+      else b.textContent = '';
+      b.setAttribute('aria-label', L(`${r + 1}행 ${c + 1}열, `, `Row ${r + 1} column ${c + 1}, `) + (v ? v + (given ? L(' (처음 숫자)', ' (given)') : wrong ? L(' (틀림)', ' (wrong)') : '') : L('빈칸', 'empty')));
+    });
+    // 숫자 버튼에 남은 개수
+    $$('button[data-n]', padEl).forEach(b => { const n = +b.dataset.n, used = g.v.filter((x, i) => x === n && x === g.sol[i]).length; b.querySelector('small').textContent = 9 - used || ''; b.disabled = used >= 9 || g.done; });
+    $('#sd-memo').setAttribute('aria-pressed', memo); $('#sd-memo').classList.toggle('on', memo);
+    $('#sd-hint').textContent = L(`힌트 ${g.hints}`, `Hint ${g.hints}`); $('#sd-hint').disabled = !g.hints || g.done;
+    $('#sd-undo').disabled = !hist.length || g.done; $('#sd-erase').disabled = g.done;
+    $('#sd-miss').textContent = g.miss; timeEl.textContent = fmt(g.t);
+    $$('#sd-diff button').forEach(b => b.classList.toggle('done', !!(store.games[dailyKey(b.dataset.v)] || {}).done));
+  }
+
+  // ---- 입력 ----
+  function put(n) {
+    if (g.done || g.q[sel]) return;
+    hist.push([sel, g.v[sel], g.n[sel]]);
+    if (memo && n) { if (g.v[sel]) return; g.n[sel] ^= 1 << n; }
+    else {
+      g.v[sel] = g.v[sel] === n ? 0 : n; g.n[sel] = 0;
+      if (n && g.v[sel] === n) {
+        if (n !== g.sol[sel]) { g.miss++; live.textContent = L(`${n}은 여기 맞지 않습니다`, `${n} doesn't go here`); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} }
+        else { peers[sel].forEach(j => g.n[j] &= ~(1 << n)); live.textContent = L(`${n} 넣음`, `Placed ${n}`); }   // 맞게 넣으면 같은 줄·칸의 메모에서 그 숫자를 지움
+      }
+    }
+    render(); persist();
+    if (g.v.every((x, i) => x === g.sol[i])) win();
+  }
+  function win() {
+    g.done = true; persist();
+    const b = store.best[g.diff], isBest = !b || g.t < b;
+    if (isBest) { store.best[g.diff] = Math.floor(g.t); persist(); }
+    showDone(isBest); render();
+    if (!calm) gridEl.classList.add('win');
+    setTimeout(() => $('#sd-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
+  }
+  function showDone(isBest) {
+    $('#sd-k').textContent = g.key.startsWith('p-') ? L('연습 퍼즐 완성!', 'Puzzle solved!') : L('오늘의 스도쿠 완성!', "Today's sudoku solved!");
+    $('#sd-big').textContent = fmt(g.t);
+    $('#sd-sub').textContent = L(`틀린 횟수 ${g.miss}번`, `${g.miss} mistakes`) + (isBest ? L(' · 이 난이도 최고 기록!', ' · Best time for this level!') : store.best[g.diff] ? L(` · 최고 ${fmt(store.best[g.diff])}`, ` · Best ${fmt(store.best[g.diff])}`) : '');
+    $('#sd-out').hidden = false;
+  }
+  // 처음 칸을 누를 때 판과 숫자 버튼이 한 화면에 들어오게 맞춤
+  let fitted = false;
+  const fit = () => { if (fitted) return; fitted = true; const pad = padEl.getBoundingClientRect(); if (pad.bottom > innerHeight) { const head = document.querySelector('.top'); scrollBy({top: Math.min(pad.bottom - innerHeight + 12, $('.g-top').getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 8), behavior: calm ? 'auto' : 'smooth'}); } };
+  gridEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; render(); cells[sel].focus({preventScroll: true}); fit(); });
+  gridEl.addEventListener('keydown', e => {
+    const d = {ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1}[e.key];
+    if (d) { e.preventDefault(); const r = sel / 9 | 0, c = sel % 9; if ((d === -1 && c === 0) || (d === 1 && c === 8) || sel + d < 0 || sel + d > 80) return; sel += d; render(); cells[sel].focus(); return; }
+    if (/^[1-9]$/.test(e.key)) { e.preventDefault(); put(+e.key); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { e.preventDefault(); erase(); return; }
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); memo = !memo; render(); live.textContent = memo ? L('메모 켬', 'Notes on') : L('메모 끔', 'Notes off'); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  });
+  function erase() { if (g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n[sel]]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
+  function undo() { const h = hist.pop(); if (!h) return; [sel, g.v[h[0]], g.n[h[0]]] = [h[0], h[1], h[2]]; render(); persist(); }
+  padEl.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { put(+b.dataset.n); } });
+  $('#sd-erase').addEventListener('click', erase);
+  $('#sd-undo').addEventListener('click', undo);
+  $('#sd-memo').addEventListener('click', () => { memo = !memo; render(); });
+  $('#sd-hint').addEventListener('click', () => {
+    if (!g.hints || g.done) return;
+    let i = !g.q[sel] && g.v[sel] !== g.sol[sel] ? sel : -1;
+    if (i < 0) { const cand = [...Array(81).keys()].filter(k => g.v[k] !== g.sol[k]); i = cand.sort((a, b) => peers[b].filter(j => g.v[j]).length - peers[a].filter(j => g.v[j]).length)[0]; }
+    if (i === undefined || i < 0) return;
+    g.hints--; sel = i; hist.push([i, g.v[i], g.n[i]]); g.v[i] = g.sol[i]; g.n[i] = 0; peers[i].forEach(j => g.n[j] &= ~(1 << g.sol[i]));
+    live.textContent = L(`${(i / 9 | 0) + 1}행 ${i % 9 + 1}열에 ${g.sol[i]}`, `Row ${(i / 9 | 0) + 1} column ${i % 9 + 1}: ${g.sol[i]}`);
+    render(); persist();
+    if (g.v.every((x, k) => x === g.sol[k])) win();
+  });
+  const diffSeg = T.seg($('#sd-diff'), v => { diff = v; gridEl.classList.remove('win'); startDaily(); });
+  diffSeg.set(diff);
+  $('#sd-new').addEventListener('click', () => { gridEl.classList.remove('win'); startPractice(); toast(L('새 연습 퍼즐입니다', 'New practice puzzle')); });
+  $('#sd-today').addEventListener('click', () => { gridEl.classList.remove('win'); startDaily(); });
+  $('#sd-share').addEventListener('click', () => T.share(L(`오늘의 스도쿠(${({easy: '쉬움', normal: '보통', hard: '어려움'})[g.diff]})를 ${fmt(g.t)}에 풀었어요!`, `I solved today's ${g.diff} sudoku in ${fmt(g.t)}!`)));
+
+  // 시간: 화면을 보고 있을 때만 흐름
+  setInterval(() => {
+    const now = performance.now(), dt = (now - last) / 1000; last = now;
+    if (!g || g.done || document.hidden || dt > 5) return;
+    g.t += dt; timeEl.textContent = fmt(g.t);
+    if ((tick = (tick + 1) % 10) === 0) persist();
+  }, 1000);
+  last = performance.now();
+  addEventListener('pagehide', () => g && persist());
+  startDaily();
+})();
