@@ -76,7 +76,8 @@ MAKE10 = dict(
 <h2>머리 식히기에 좋은 이유</h2>
 <p>짧은 덧셈을 빠르게 반복하는 게임이라 쉬는 시간이나 출퇴근길에 2분만 집중하기 좋습니다. 아이와 함께 하면 10 가르기·모으기 연습도 됩니다.</p>
 """,
-    faq=[("기록은 어디에 저장되나요?", "최고 점수는 이 기기의 브라우저에만 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
+    faq=[("'사과게임'과 같은 게임인가요?", "숫자를 네모로 묶어 합 10을 만드는 이런 퍼즐을 흔히 '사과게임'이라고 부릅니다. 10 만들기는 같은 방식을 매일툴이 따로 만든 게임으로, 판과 그림은 모두 새로 만들었고 다른 게임과 관계는 없습니다."),
+         ("기록은 어디에 저장되나요?", "최고 점수는 이 기기의 브라우저에만 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
          ("다른 탭을 보다 오면 시간이 줄어 있나요?", "아닙니다. 다른 탭이나 앱으로 가 있는 동안은 시간이 멈추고, 돌아오면 이어서 흐릅니다."),
          ("휴대폰에서 끌면 화면이 같이 움직여요.", "숫자판 위에서는 화면이 스크롤되지 않게 해 두었습니다. 숫자판 바깥을 끌면 평소처럼 화면이 움직입니다."),
          ("빈칸을 네모에 넣어도 되나요?", "됩니다. 빈칸은 0으로 쳐서 합에 영향을 주지 않습니다. 빈칸을 다리처럼 써서 떨어진 숫자를 함께 묶을 수 있습니다.")],
@@ -110,7 +111,8 @@ EN_MAKE10 = dict(
 <h2>What is a good score?</h2>
 <p>Most people score 40 to 60 on their first try and pass 80 with practice. Boards are built from stacked groups that add up to 10, so clearing one often opens the next ten right beside it, and with the right order you can clear all 96 tiles. <b>Clear the whole board within two minutes and every second left adds a point</b> (30 seconds left: 96 + 30 = 126). If no box adds up to 10 while time is left, the remaining numbers are shuffled so you can keep going.</p>
 """,
-    faq=[("Where is my best score saved?", "Only in this browser on this device. Nothing is sent to a server."),
+    faq=[("Is this the 'apple game'?", "Sum-to-10 box puzzles like this are often called the 'apple game'. Make 10 is MaeilTool's own take on the idea, with its own boards and look, and isn't affiliated with any other game."),
+         ("Where is my best score saved?", "Only in this browser on this device. Nothing is sent to a server."),
          ("Does the clock run if I switch tabs?", "No. The timer pauses while the page is hidden and continues when you come back."),
          ("Can a box include empty spaces?", "Yes. Empty spaces count as zero, so you can use them to reach numbers further away.")],
 )
@@ -158,7 +160,8 @@ SORT = dict(
 <h2>색을 구분하기 어렵다면</h2>
 <p>판 아래 <b>모양도 표시</b>를 누르면 공마다 ●, ■, ▲ 같은 모양이 함께 나와 색이 비슷해 보여도 쉽게 가릴 수 있습니다.</p>
 """,
-    faq=[("시간 제한이 있나요?", "없습니다. 천천히 생각하며 푸는 퍼즐입니다. 옮긴 횟수만 셉니다."),
+    faq=[('물 정렬, 볼 소트와 같은 게임인가요?', '네, 병에 담긴 공이나 물을 색깔별로 나누는 퍼즐을 물 정렬·볼 소트·공 정렬이라고도 부릅니다. 색 정렬은 그 방식으로 매일툴이 만든 판입니다.'),
+         ("시간 제한이 있나요?", "없습니다. 천천히 생각하며 푸는 퍼즐입니다. 옮긴 횟수만 셉니다."),
          ("진행 상황은 어디에 저장되나요?", "깬 단계는 이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 1단계부터 다시 합니다."),
          ("단계는 몇 개까지 있나요?", "끝이 없습니다. 색은 12가지까지 늘어나고, 그 뒤로는 같은 난이도의 새 판이 계속 나옵니다.")],
 )
@@ -183,7 +186,8 @@ EN_SORT = dict(
 <h2>Every level can be solved</h2>
 <p>Each board is checked by a solver before you see it. Every level is freshly shuffled, so each player gets a different board. Restart replays the same board from the start, and your progress is saved on this device.</p>
 """,
-    faq=[("Is there a time limit?", "No. Only your moves are counted."),
+    faq=[('Is this a ball sort or water sort puzzle?', "Yes. Sorting colored balls or liquid into tubes is often called ball sort or water sort. Color sort uses that idea with MaeilTool's own levels."),
+         ("Is there a time limit?", "No. Only your moves are counted."),
          ("Where is my progress saved?", "In this browser on this device. Nothing is sent to a server.")],
 )
 
@@ -226,7 +230,8 @@ BLOCKS = dict(
 <h2>언제든 멈추고 이어서</h2>
 <p>판은 놓을 때마다 이 기기에 저장됩니다. 창을 닫았다가 다시 와도 하던 판이 그대로 있습니다. 시간 제한이 없으니 쉬는 시간에 몇 수씩 두어도 됩니다.</p>
 """,
-    faq=[("시간 제한이 있나요?", "없습니다. 놓을 곳이 없을 때까지 천천히 이어 갑니다."),
+    faq=[('블록 퍼즐과 같은 게임인가요?', '네, 조각을 판에 놓아 가로·세로 줄을 채워 지우는 블록 퍼즐(블록 맞추기)입니다. 조각을 돌릴 수 없고 시간 제한이 없습니다.'),
+         ("시간 제한이 있나요?", "없습니다. 놓을 곳이 없을 때까지 천천히 이어 갑니다."),
          ("하던 판은 어디에 저장되나요?", "이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
          ("조각은 돌릴 수 있나요?", "돌릴 수 없습니다. 나온 모양 그대로 놓아야 해서, 어디에 놓을지 미리 생각하는 재미가 있습니다.")],
 )
@@ -251,7 +256,8 @@ EN_BLOCKS = dict(
 <p>Each block placed is one point. Clearing lines adds a bonus that grows fast for several lines at once (1 line 10, 2 lines 40, 3 lines 90). Twice per game you can swap your remaining pieces.</p>
 <p>Your game is saved after every move, so you can close the tab and continue later.</p>
 """,
-    faq=[("Can I rotate pieces?", "No. Pieces are placed as they come."),
+    faq=[('Is this a block puzzle?', "Yes. It's a classic block puzzle: place pieces on the board and fill rows or columns to clear them, with no rotation and no timer."),
+         ("Can I rotate pieces?", "No. Pieces are placed as they come."),
          ("Where is my game saved?", "In this browser on this device. Nothing is sent to a server.")],
 )
 
@@ -288,7 +294,8 @@ MERGE = dict(
 <h2>천천히, 언제든 이어서</h2>
 <p>시간 제한이 없고, 한 수 둘 때마다 이 기기에 저장됩니다. 창을 닫았다가 다시 열어도 하던 판이 그대로 있습니다. 2048을 만든 뒤에도 4096, 8192까지 계속 이어 갈 수 있습니다.</p>
 """,
-    faq=[("시간 제한이 있나요?", "없습니다. 한 수씩 천천히 생각하며 두면 됩니다."),
+    faq=[('2048 게임과 같은 방식인가요?', '네, 판을 밀어 같은 숫자를 합치는 2048 방식의 숫자 퍼즐입니다. 2048을 만든 뒤에도 판이 꽉 찰 때까지 이어 갈 수 있습니다.'),
+         ("시간 제한이 있나요?", "없습니다. 한 수씩 천천히 생각하며 두면 됩니다."),
          ("하던 판은 어디에 저장되나요?", "이 기기의 브라우저에 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다."),
          ("2048을 만들면 끝나나요?", "끝나지 않습니다. 축하 알림이 뜬 뒤 판이 꽉 찰 때까지 계속 이어 갈 수 있습니다.")],
 )
@@ -310,7 +317,8 @@ EN_MERGE = dict(
 <h2>Tips</h2>
 <p>Keep your biggest tile in one corner and mostly use two or three directions. You can undo up to 3 times per game. Your game is saved after every move.</p>
 """,
-    faq=[("Does it end at 2048?", "No. You can keep going until the board fills up."),
+    faq=[('Is this a 2048-style game?', 'Yes. You slide the board to merge matching numbers, like 2048, and you can keep going after you reach it.'),
+         ("Does it end at 2048?", "No. You can keep going until the board fills up."),
          ("Where is my game saved?", "In this browser on this device. Nothing is sent to a server.")],
 )
 
@@ -359,7 +367,8 @@ SUDOKU = dict(
 <li>한 숫자(예: 5)를 정해, 판 전체에서 5가 들어갈 수 있는 자리가 하나뿐인 칸을 찾아보세요.</li>
 <li>헷갈리면 메모로 후보를 적어 두고, 후보가 하나만 남는 칸부터 채웁니다.</li></ul>
 """,
-    faq=[("하루에 몇 판까지 할 수 있나요?", "오늘의 퍼즐은 난이도별로 하루 한 판씩이고, 새 연습 퍼즐은 횟수 제한 없이 풀 수 있습니다."),
+    faq=[('수도쿠, 넘버 플레이스와 같은 퍼즐인가요?', '네, 스도쿠는 수도쿠라고도 쓰고 넘버 플레이스라고도 부르는 같은 퍼즐입니다. 9×9 판의 줄과 3×3 칸마다 1부터 9까지 한 번씩 넣습니다.'),
+         ("하루에 몇 판까지 할 수 있나요?", "오늘의 퍼즐은 난이도별로 하루 한 판씩이고, 새 연습 퍼즐은 횟수 제한 없이 풀 수 있습니다."),
          ("풀던 퍼즐은 저장되나요?", "네. 칸에 숫자를 넣을 때마다 이 기기의 브라우저에 저장되어, 창을 닫았다 와도 이어서 풉니다. 시간은 화면을 보고 있을 때만 흐릅니다."),
          ("답이 여러 개인 퍼즐도 있나요?", "없습니다. 퍼즐을 만들 때 답이 하나뿐인지 컴퓨터가 확인합니다.")],
 )
@@ -385,7 +394,8 @@ EN_SUDOKU = dict(
 <li><b>Hints</b>: three per puzzle.</li></ul>
 <p>The daily puzzle changes at midnight Korea time and is the same for everyone. Every puzzle has exactly one solution. Your progress is saved on this device.</p>
 """,
-    faq=[("Is my progress saved?", "Yes, in this browser after every move. The timer only runs while the page is visible."),
+    faq=[('Is this the same as Number Place?', 'Yes. Sudoku is also known as Number Place. Fill each row, column and 3×3 box with 1 to 9 once each.'),
+         ("Is my progress saved?", "Yes, in this browser after every move. The timer only runs while the page is visible."),
          ("Can a puzzle have two solutions?", "No. Every puzzle is checked to have exactly one.")],
 )
 
@@ -505,7 +515,8 @@ NONO = dict(
 <p><b>오늘의 판</b>은 한국 시간 자정마다 바뀌는 10×10 판으로, 하루 동안 누구에게나 같습니다. 다 풀면 걸린 시간에 <b>실수 1번마다 20초</b>를 더한 기록으로 오늘의 랭킹에 오르고, 다시 풀어도 처음 기록이 남습니다. 하트를 다 잃어 다시 풀어도 시간과 실수는 이어집니다. 
 서버는 칠한 순서를 다시 두어 실수 횟수를 세고, 낸 답이 오늘 판의 답과 같은지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. <b>자유 플레이</b>는 5×5, 8×8, 12×12 판을 끝없이 새로 만들어 주고, 크기별 최고 기록이 이 기기에 저장됩니다.</p>
 """,
-    faq=[("답이 두 개인 판도 있나요?", "없습니다. 줄 하나씩 따져서 끝까지 풀리는지, 그 답이 하나뿐인지 컴퓨터가 확인한 판만 냅니다."),
+    faq=[('노노그램, 일러스트 로직과 같은 퍼즐인가요?', '네, 네모 로직은 노노그램·일러스트 로직·그림 로직이라고도 부르는 같은 종류의 퍼즐입니다. 판은 모두 매일툴이 새로 만든 무늬입니다.'),
+         ("답이 두 개인 판도 있나요?", "없습니다. 줄 하나씩 따져서 끝까지 풀리는지, 그 답이 하나뿐인지 컴퓨터가 확인한 판만 냅니다."),
          ("풀던 판은 저장되나요?", "네. 칸을 칠할 때마다 이 기기의 브라우저에 저장되어 창을 닫았다 와도 이어서 풉니다."),
          ("틀린 칸을 알려 주나요?", "네. 틀린 칸을 칠하는 순간 하트가 하나 줄고 그 칸에 빨간 ✕가 놓입니다. 그래서 찍어서 풀면 하트와 시간을 잃고, 추리로 푸는 편이 빠릅니다.")],
 )
@@ -537,7 +548,8 @@ EN_NONO = dict(
 <h2>Daily board and ranking</h2>
 <p>The <b>daily board</b> is a 10×10 board that changes at midnight Korea time and is the same for everyone. Solve it to be ranked by time plus <b>20 seconds per mistake</b>. If you run out of hearts and start over, the clock and mistakes carry on. <b>Free play</b> makes endless 5×5, 8×8 and 12×12 boards and keeps your best time for each size on this device.</p>
 """,
-    faq=[("Can a board have two answers?", "No. Every board is checked by a line-by-line solver to have exactly one answer."),
+    faq=[('Is this the same as hanjie or paint by numbers?', 'Yes. Nonograms are also called hanjie or paint-by-numbers logic puzzles. Every pattern here is made for this site.'),
+         ("Can a board have two answers?", "No. Every board is checked by a line-by-line solver to have exactly one answer."),
          ("Is my progress saved?", "Yes, in this browser after every move."),
          ("Does it tell me when I am wrong?", "Yes. A wrong cell costs a heart right away and is marked with a red ✕, so guessing costs time and lives.")],
 )
@@ -597,7 +609,8 @@ STROKE = dict(
 서버는 낸 길이 정말 모든 칸을 한 번씩 지나는지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. 모든 판은 출발점에서 다 지나는 길이 있는 것을 확인하고 냅니다. 길은 여러 가지일 수 있고, 어느 길이든 맞습니다.</p>
 <p><b>자유 플레이</b>는 5×5부터 시작해 단계를 깰 때마다 판이 조금씩 커지고 벽이 늘어납니다.</p>
 """,
-    faq=[("끝나는 칸이 정해져 있나요?", "아닙니다. 출발점만 정해져 있고, 모든 칸을 한 번씩 지나면 어디서 끝나도 완성입니다."),
+    faq=[('한 붓 그리기, 선 잇기 퍼즐과 같은가요?', '네, 손을 떼지 않고 모든 칸을 한 번씩 지나는 길을 긋는 퍼즐로, 원 라인·선 잇기 퍼즐이라고도 부릅니다.'),
+         ("끝나는 칸이 정해져 있나요?", "아닙니다. 출발점만 정해져 있고, 모든 칸을 한 번씩 지나면 어디서 끝나도 완성입니다."),
          ("풀 수 없는 판도 나오나요?", "아닙니다. 판을 만들 때 출발점에서 모든 칸을 지나는 길이 있는지 컴퓨터가 확인합니다."),
          ("한 손으로 할 수 있나요?", "네. 엄지로 끌기만 하면 되고, 칸을 하나씩 눌러도 이어집니다. 화면을 보고 있을 때만 시간이 흐릅니다.")],
 )
@@ -628,7 +641,8 @@ EN_STROKE = dict(
 <h2>Daily boards and ranking</h2>
 <p>The <b>daily boards</b> are a 6×6, a 7×7 and an 8×8 board that change at midnight Korea time and are the same for everyone. Solve all three in a row; your total time is ranked. Any valid line counts. <b>Free play</b> starts at 5×5 and grows as you level up.</p>
 """,
-    faq=[("Is the end cell fixed?", "No. Only the start is fixed. Cover every cell once and you're done."),
+    faq=[('Is this a one-line puzzle?', 'Yes. Drawing a single path through every cell is often called a one-line or one-stroke drawing puzzle.'),
+         ("Is the end cell fixed?", "No. Only the start is fixed. Cover every cell once and you're done."),
          ("Can a board be impossible?", "No. Every board is checked to have a full line from the start.")],
 )
 STROKE["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "os") + _rec_board("내 기록", "오늘의 판 세 판을 풀면 합친 시간으로 순위가 매겨집니다. 자유 플레이 단계는 이 기기에만 저장됩니다.")
@@ -677,7 +691,8 @@ MATCH = dict(
 랭킹 판은 시작할 때마다 서버가 카드를 새로 섞고, 카드를 뒤집을 때 한 장씩만 그림을 알려 주며 뒤집은 횟수도 서버가 셉니다. 그래서 화면을 들여다봐도 미리 답을 알 수 없습니다. 
 하루에 여러 번 할 수 있고, 그날 가장 좋은 기록만 남습니다. <b>자유 플레이</b>는 12장, 16장, 20장, 30장 중에 골라 크기별 최고 기록을 이 기기에 남깁니다.</p>
 """,
-    faq=[("하루에 몇 번 할 수 있나요?", "랭킹 판은 몇 번이든 다시 할 수 있고, 그날 가장 좋은 기록 하나만 랭킹에 남습니다."),
+    faq=[('메모리 게임, 카드 뒤집기와 같은 게임인가요?', '네, 카드를 두 장씩 뒤집어 같은 그림을 찾는 메모리 게임(카드 뒤집기, 같은 그림 찾기)입니다. 카드 그림은 매일툴이 직접 그렸습니다.'),
+         ("하루에 몇 번 할 수 있나요?", "랭킹 판은 몇 번이든 다시 할 수 있고, 그날 가장 좋은 기록 하나만 랭킹에 남습니다."),
          ("카드 그림이 비슷해서 헷갈려요.", "그림마다 모양과 색이 모두 다르게 그렸습니다. 색을 구분하기 어려워도 모양으로 찾을 수 있습니다."),
          ("중간에 창을 닫으면 어떻게 되나요?", "같은 날 다시 열면 맞춘 카드와 횟수를 그대로 이어서 합니다. 시간은 화면을 보고 있을 때만 흐릅니다.")],
 )
@@ -701,7 +716,8 @@ EN_MATCH = dict(
 <h2>Ranked game</h2>
 <p>The <b>ranked game</b> has 20 cards. Fewer tries rank higher, and time breaks ties. The minimum is 10 tries. The server shuffles each game and reveals one card at a time, so nobody can peek. Play as often as you like; your best of the day counts. <b>Free play</b> keeps your best for 12, 16, 20 and 30 cards on this device.</p>
 """,
-    faq=[("How many times can I play?", "As many as you like. Only your best ranked result of the day is kept."),
+    faq=[('Is this the Concentration card game?', 'Yes. Turning over two cards at a time to find pairs is also known as Concentration or Pairs. The card art is drawn for this site.'),
+         ("How many times can I play?", "As many as you like. Only your best ranked result of the day is kept."),
          ("Are the pictures color-blind friendly?", "Each picture has its own shape as well as its own color.")],
 )
 MATCH["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "mt") + _rec_board("내 기록", "랭킹 판은 적게 뒤집을수록, 같으면 빨리 끝낼수록 위입니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
@@ -761,7 +777,8 @@ WORDS = dict(
 서버는 고른 자리가 정말 그 낱말인지, 시작한 뒤 실제로 흐른 시간보다 짧게 적지 않았는지 확인합니다. 낱말마다 판에 꼭 한 번만 나오도록 만듭니다.</p>
 <p><b>자유 플레이</b>는 6×6, 8×8, 10×10 판을 고르면 주제와 판이 새로 나오고, 크기별 최고 기록이 이 기기에 저장됩니다. 자유 플레이에서는 낱말을 적어서 찾을 수도 있습니다.</p>
 """,
-    faq=[("주제는 어떤 것이 나오나요?", "과일, 채소, 동물, 바다, 날씨, 직업, 탈것, 한식, 운동, 악기, 색깔, 곤충, 꽃, 집 안, 학교, 우리나라 도시, 몸, 겨울, 카페, 마음 가운데 하나가 날마다 나옵니다."),
+    faq=[('낱말 찾기, 워드 서치와 같은 게임인가요?', '네, 글자판에서 숨은 낱말을 찾는 낱말 찾기(워드 서치) 퍼즐입니다. 매일 한 가지 주제의 한글 낱말이 나옵니다.'),
+         ("주제는 어떤 것이 나오나요?", "과일, 채소, 동물, 바다, 날씨, 직업, 탈것, 한식, 운동, 악기, 색깔, 곤충, 꽃, 집 안, 학교, 우리나라 도시, 몸, 겨울, 카페, 마음 가운데 하나가 날마다 나옵니다."),
          ("낱말이 두 군데 보이면 어떻게 하나요?", "판을 만들 때 낱말마다 한 번만 나오게 확인하므로 그런 일은 없습니다."),
          ("휴대폰에서 끌기가 어려워요.", "첫 글자와 마지막 글자를 차례로 눌러도 됩니다. 자유 플레이에서는 낱말을 적어서 찾을 수도 있습니다.")],
 )
@@ -787,7 +804,8 @@ EN_WORDS = dict(
 <h2>Daily board and ranking</h2>
 <p>The <b>daily board</b> is a 10×10 grid with a new theme every midnight (Korea time), the same for everyone. Find all 8 words to be ranked by time. Each word appears exactly once. <b>Free play</b> offers 8×8, 10×10 and 12×12 boards, and you can type a word to find it.</p>
 """,
-    faq=[("Can a word appear twice?", "No. Every board is checked so each word appears exactly once."),
+    faq=[('Is this the same as a word find?', 'Yes. Word search is also called word find or word seek. Each daily board has one theme.'),
+         ("Can a word appear twice?", "No. Every board is checked so each word appears exactly once."),
          ("Dragging is hard on my phone.", "Tap the first letter, then the last letter. In free play you can also type the word.")],
 )
 WORDS["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ws") + _rec_board("내 기록", "오늘의 판 낱말을 다 찾으면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
