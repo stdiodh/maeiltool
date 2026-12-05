@@ -6,7 +6,8 @@
   const board = $('#mk'), cellsBox = $('#mk-cells'), box = $('#mk-sel'), sumEl = $('#mk-sum');
   const scoreEl = $('#mk-score'), timeEl = $('#mk-time'), bar = $('#mk-bar'), cover = $('#mk-cover'), live = $('#mk-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let shuf = 0, shufSeed = '';
+  let shuf = 0, shufSeed = '', bonus = 0;
+  const V2_FROM = '20261206';
   let g = [], cells = [], score = 0, left = TIME, running = false, last = 0, raf = 0, hints = HINTS, best = 0;
   let a = null, b = null, dragging = false, cur = {r: 0, c: 0}, anchor = null;
   // 화면 방향: 넓은 화면(PC·가로로 든 폰)은 판을 눕혀 가로로 길게. 판 자체(서버 검증)는 8×12 그대로, 보이는 것만 뒤집음
@@ -40,24 +41,43 @@
 
   // 판 만들기: 1~9 무작위에, 칸 몇 군데는 옆 칸과 합이 10인 짝(3과 7 등)으로 심어 찾을 거리를 늘림.
   // 전체 합은 10의 배수로 맞춰 '전부 지우기'가 가능할 수도 있게 (server.py m10_pairs와 같은 방식)
-  const PAIR_P = 0.4;
-  function deal(given) {
-    if (given) g = given.slice();
-    else {
-      const n = ROWS * COLS, free = new Array(n).fill(true), order = [...Array(n).keys()];
-      g = new Array(n).fill(0);
-      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
-      for (const i of order) {
-        if (!free[i]) continue;
-        const r = Math.floor(i / COLS), c = i % COLS;
-        const nb = [[i + 1, c + 1 < COLS], [i + COLS, r + 1 < ROWS], [i - 1, c > 0], [i - COLS, r > 0]].filter(([j, ok]) => ok && free[j]).map(([j]) => j);
-        if (nb.length && rnd(1000) < PAIR_P * 1000) { const j = nb[rnd(nb.length)], v = 1 + rnd(9); g[i] = v; g[j] = 10 - v; free[j] = false; }
-        else g[i] = 1 + rnd(9);
-        free[i] = false;
-      }
-      let s;
-      while ((s = g.reduce((a, v) => a + v, 0) % 10)) { const i = rnd(n); if (g[i] > s) g[i] -= s; else if (g[i] < s) g[i] += 10 - s; }
+  // 연습 판: 거꾸로 쌓기 (server.py m10_layered와 같은 방식). 빈 네모를 골라 그 안 몇 칸에 합 10을 넣는 일을 되풀이.
+  // 나중에 넣은 묶음이 먼저 지울 묶음이라, 하나를 지우면 그 자리를 품은 바깥 묶음이 10이 되어 옆에서 다음 10이 생김
+  const SHP = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 2], [1, 4], [4, 1], [2, 3], [3, 2]];
+  const sample = (arr, k) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  const split10 = k => { for (;;) { const cuts = sample([1, 2, 3, 4, 5, 6, 7, 8, 9], k - 1).sort((x, y) => x - y), v = []; let p = 0; for (const c of cuts.concat(10)) { v.push(c - p); p = c; } if (v.every(x => x >= 1 && x <= 9)) return v; } };
+  function layered() {
+    const C = COLS, R = ROWS, n = C * R, b = new Array(n).fill(0), t = new Array(n).fill(-1), groups = [];
+    const put = (cells, box) => { split10(cells.length).forEach((v, k) => { b[cells[k]] = v; t[cells[k]] = groups.length; }); groups.push([cells, box]); };
+    for (let k = 0; k < 3000; k++) {
+      const free = []; for (let i = 0; i < n; i++) if (!b[i]) free.push(i);
+      if (!free.length) break;
+      const f = free[rnd(free.length)], r = Math.floor(f / C), c = f % C, [h, w] = SHP[rnd(SHP.length)];
+      const r0 = Math.max(0, Math.min(r, R - h)), c0 = Math.max(0, Math.min(c, C - w)), cells = [];
+      for (let rr = r0; rr < r0 + h; rr++) for (let cc = c0; cc < c0 + w; cc++) cells.push(rr * C + cc);
+      if (cells.some(x => b[x])) continue;
+      const m = cells.length <= 3 || rnd(1000) >= 350 ? cells.length : 2 + rnd(Math.min(4, cells.length - 1) - 1);
+      put(m >= cells.length ? cells : sample(cells, Math.min(m, 4)), [r0, c0, r0 + h - 1, c0 + w - 1]);
     }
+    const inside = (gi, r, c) => groups.some(([, bb], gj) => gj > gi && bb[0] <= r && r <= bb[2] && bb[1] <= c && c <= bb[3]);
+    for (let i = 0; i < n; i++) {
+      if (b[i]) continue;
+      const r = Math.floor(i / C), c = i % C; let ok = false;
+      for (let gi = groups.length - 1; gi >= 0 && !ok; gi--) {
+        const [cells, [r0, c0, r1, c1]] = groups[gi], bx = [Math.min(r0, r), Math.min(c0, c), Math.max(r1, r), Math.max(c1, c)], box = [];
+        for (let rr = bx[0]; rr <= bx[2]; rr++) for (let cc = bx[1]; cc <= bx[3]; cc++) box.push(rr * C + cc);
+        const add = box.filter(x => !b[x]);
+        if (inside(gi, r, c) || cells.length + add.length > 6 || box.some(x => b[x] && t[x] < gi) || add.some(x => inside(gi, Math.floor(x / C), x % C))) continue;
+        cells.push(...add); groups[gi][1] = bx;
+        split10(cells.length).forEach((v, k) => { b[cells[k]] = v; t[cells[k]] = gi; });
+        ok = true;
+      }
+      if (!ok) b[i] = 1 + rnd(9);
+    }
+    return b;
+  }
+  function deal(given) {
+    g = given ? given.slice() : layered();
     draw();
   }
   const rect = (p, q) => ({r0: Math.min(p.r, q.r), r1: Math.max(p.r, q.r), c0: Math.min(p.c, q.c), c1: Math.max(p.c, q.c)});
@@ -236,7 +256,7 @@
       go.disabled = false;
     } else deal();
     score = 0; left = TIME; hints = HINTS; a = b = anchor = null; cur = {r: 0, c: 0};
-    shuf = 0; shufSeed = tok ? dday : String(Math.random());
+    shuf = 0; shufSeed = tok ? dday : String(Math.random()); bonus = 0;
     if (!tok && !findMove()) deal();
     $('#mk-mode-field').hidden = true;
     scoreEl.textContent = 0; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = false;
@@ -251,13 +271,16 @@
     if (!running) return;
     running = false; cancelAnimationFrame(raf); a = b = anchor = null; paint();
     $('#mk-ctl').hidden = true;
+    // 다 지우면 남은 초만큼 보너스 (연습 판, 12월 6일 판부터의 오늘의 판)
+    bonus = why === 'clear' && (!tok || dday >= V2_FROM) ? Math.max(0, Math.floor(left)) : 0;
+    if (bonus) { score += bonus; scoreEl.textContent = score; }
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(KEY, best); } catch (e) {} }
     $('#k').textContent = why === 'clear' ? L('전부 지웠습니다! 🎉', 'Board cleared! 🎉') : why === 'stuck' ? L('더 만들 10이 없습니다', 'No more tens to make') : why === 'quit' ? L('그만하기', 'Stopped') : L('시간 종료', "Time's up");
     countUp($('#big'), score, v => L(`${v}점`, `${v} points`));
     if ((isBest && score) || why === 'clear') setTimeout(() => T.confetti(), 250);
     const pct = Math.round(score / (ROWS * COLS) * 100);
-    $('#sub').textContent = L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
+    $('#sub').textContent = (bonus ? L(`${ROWS * COLS}칸 + 남은 시간 ${bonus}초 보너스`, `${ROWS * COLS} tiles + ${bonus}s time bonus`) : L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`)) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
     if (tok && moves.length) { const st = T.streakText(T.streak('make10', dday).n); if (st) $('#sub').textContent += ' · ' + st; }
     if (score) { ch.sign(score); const vs = ch.vs(score); if (vs) $('#sub').textContent += ' · ' + vs; }
     $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
@@ -293,7 +316,7 @@
     const err = $('#mk-name-err'), btn = $('#mk-name-go');
     btn.disabled = true; err.textContent = '';
     try {
-      const r = await fetch('/api/score', {method: 'POST', body: JSON.stringify({tok, moves, name, d: dev})});
+      const r = await fetch('/api/score', {method: 'POST', body: JSON.stringify({tok, moves, name, d: dev, left: bonus})});
       const d = await r.json().catch(() => ({}));
       if (r.status === 400 && d.e === 'name') { nameBox.hidden = false; err.textContent = T.nameErr(d.why); nameIn.focus(); return; }
       if (!r.ok) throw 0;

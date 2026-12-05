@@ -100,7 +100,7 @@ UTM = re.compile(r"[a-z0-9_.-]{1,40}")
 
 # 친구 도전 링크: 기록을 서버가 서명해 주소를 고쳐 쓰면 맞지 않게 함. 서명 키는 저장소에 올리지 않는 파일에 처음 한 번 만들어 둠
 CHALLENGE_KEY_FILE = pathlib.Path(__file__).parent / "data" / "challenge.key"
-CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 96),   # 도구별로 사람이 낼 수 있는 기록 범위
+CHALLENGE_KINDS = {"reaction": (80, 2000), "make10": (1, 216),   # 도구별로 사람이 낼 수 있는 기록 범위
                    "sudoku-easy": (45, 14400), "sudoku-normal": (75, 14400), "sudoku-hard": (105, 14400),   # 스도쿠는 초
                    "typing-ko": (10, 2500), "typing-ko-long": (10, 2500), "typing-en": (3, 300), "typing-en-long": (3, 300)}
 CHALLENGE_HOURLY = 60
@@ -154,31 +154,56 @@ def db():
         if c.execute("DELETE FROM scores WHERE day < ?", (cut,)).rowcount: c.commit(); c.execute("VACUUM")
     return c
 
-M10_PAIRS_FROM = "20261206"   # 이날 판부터 짝 심기 (그 전 날의 판·랭킹 검증은 예전 방식 그대로)
-M10_PAIR_P = 0.4
+M10_V2_FROM = "20261206"   # 이날 판부터 '겹쳐 쌓은 판'과 다 지웠을 때 남은 시간 보너스 (그 전 날의 판·랭킹 검증은 예전 방식 그대로)
+_M10_SHAPES = ((1, 2), (2, 1), (1, 3), (3, 1), (2, 2), (1, 4), (4, 1), (2, 3), (3, 2))
 
-def m10_pairs(rng):
-    # 1~9 무작위에, 칸 몇 군데는 옆 칸과 합이 10인 짝(3과 7 등)으로 심어 찾을 거리를 늘림 (assets/make10.js deal과 같은 방식)
-    n = M10_COLS * M10_ROWS; g = [0] * n; free = [True] * n; order = list(range(n)); rng.shuffle(order)
-    for i in order:
-        if not free[i]: continue
-        r, c = divmod(i, M10_COLS)
-        nb = [j for j, ok in ((i + 1, c + 1 < M10_COLS), (i + M10_COLS, r + 1 < M10_ROWS), (i - 1, c > 0), (i - M10_COLS, r > 0)) if ok and free[j]]
-        if nb and rng.random() < M10_PAIR_P:
-            j = rng.choice(nb); a = rng.randint(1, 9); g[i], g[j] = a, 10 - a; free[j] = False
-        else:
-            g[i] = rng.randint(1, 9)
-        free[i] = False
-    while sum(g) % 10:   # 전체 합을 10의 배수로 ('전부 지우기'가 가능할 수도 있게)
-        i, r = rng.randrange(n), sum(g) % 10
-        if g[i] > r: g[i] -= r
-        elif g[i] < r: g[i] += 10 - r
+def _split10(k, rng):
+    # 1~9 숫자 k개로 합 10
+    while True:
+        cuts = sorted(rng.sample(range(1, 10), k - 1)); v = [b - a for a, b in zip([0] + cuts, cuts + [10])]
+        if all(1 <= x <= 9 for x in v): return v
+
+def m10_layered(rng, layer=0.35):
+    """거꾸로 쌓은 판 (assets/make10.js deal과 같은 방식).
+    빈 네모를 골라 그 안 몇 칸에 합이 10인 숫자를 넣는 일을 되풀이함. 나중에 넣은 묶음일수록 먼저 지울 묶음이라,
+    넓은 네모 안의 빈자리를 나중 묶음이 채우면 그 묶음을 지운 뒤 바깥 묶음이 10이 됨: 지운 자리 옆에서 다음 10이 생김.
+    순서만 맞으면 거의 모든 판을 다 지울 수 있음."""
+    C, R = M10_COLS, M10_ROWS
+    g, t, groups = [0] * (C * R), [-1] * (C * R), []
+    def put(cells, box):
+        for x, v in zip(cells, _split10(len(cells), rng)): g[x] = v; t[x] = len(groups)
+        groups.append([cells, box])
+    for _ in range(3000):
+        free = [i for i in range(C * R) if not g[i]]
+        if not free: break
+        r, c = divmod(rng.choice(free), C); h, w = rng.choice(_M10_SHAPES)
+        r0, c0 = max(0, min(r, R - h)), max(0, min(c, C - w))
+        cells = [rr * C + cc for rr in range(r0, r0 + h) for cc in range(c0, c0 + w)]
+        if any(g[x] for x in cells): continue
+        k = len(cells) if len(cells) <= 3 or rng.random() > layer else rng.randint(2, min(4, len(cells) - 1))
+        put(cells if k >= len(cells) else rng.sample(cells, min(k, 4)), (r0, c0, r0 + h - 1, c0 + w - 1))
+    # 남은 빈칸: 그 칸까지 늘린 네모 안에 먼저 지워질 칸만 있는 묶음에 끼워 넣음 (안 되면 아무 숫자)
+    inside = lambda gi, r, c: any(gj > gi and bb[0] <= r <= bb[2] and bb[1] <= c <= bb[3] for gj, (_, bb) in enumerate(groups))
+    for i in range(C * R):
+        if g[i]: continue
+        r, c = divmod(i, C); ok = False
+        for gi in range(len(groups) - 1, -1, -1):
+            cells, (r0, c0, r1, c1) = groups[gi]
+            b = (min(r0, r), min(c0, c), max(r1, r), max(c1, c))
+            box = [rr * C + cc for rr in range(b[0], b[2] + 1) for cc in range(b[1], b[3] + 1)]
+            add = [x for x in box if not g[x]]
+            if inside(gi, r, c) or len(cells) + len(add) > 6 or any(g[x] and t[x] < gi for x in box): continue
+            if any(inside(gi, x // C, x % C) for x in add): continue
+            cells.extend(add); groups[gi][1] = b
+            for x, v in zip(cells, _split10(len(cells), rng)): g[x] = v; t[x] = gi
+            ok = True; break
+        if not ok: g[i] = rng.randint(1, 9)
     return g
 
 def m10_board(day):
     # 날짜와 비밀 키로 섞은 판: 키를 모르면 내일 판을 미리 알 수 없음
     rng = random.Random(hmac.new(challenge_key(), f"make10|{day}".encode(), hashlib.sha256).digest())
-    if day >= M10_PAIRS_FROM: return m10_pairs(rng)
+    if day >= M10_V2_FROM: return m10_layered(rng)
     while True:
         g = [rng.randint(1, 9) for _ in range(M10_COLS * M10_ROWS)]
         r = sum(g) % 10
@@ -466,6 +491,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         score = m10_replay(day, moves)
         # 2분 판이라 시작 뒤 2분+여유 안에 끝나야 하고, 사람이 끌 수 있는 속도여야 함
         if score is None or not (now - t0 <= M10_TIME + 20) or (moves and now - t0 < len(moves) * 0.35): return self.send_json(400, {"e": "bad"})
+        # 다 지우면 남은 초만큼 보너스: 브라우저가 잰 남은 시간과, 시작 표 뒤 실제로 흐른 시간으로 본 남은 시간(+여유) 중 작은 쪽
+        left = d.get("left")
+        if day >= M10_V2_FROM and score == M10_COLS * M10_ROWS and type(left) is int and left > 0:
+            score += max(0, min(left, M10_TIME, int(M10_TIME - (now - t0)) + 20))
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
         if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음

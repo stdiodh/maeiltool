@@ -68,7 +68,7 @@ MAKE10 = dict(
 <li>빈칸이 늘어날수록 멀리 있는 숫자끼리 묶을 기회가 생깁니다. 막히면 지운 자리 주변을 다시 살펴보세요.</li>
 <li>도저히 안 보이면 <b>힌트</b>를 누르세요. 한 판에 3번까지 지울 수 있는 네모 하나를 보여 줍니다.</li></ul>
 <h2>몇 점이면 잘한 건가요?</h2>
-<p>처음 하면 40~60점, 익숙해지면 80점을 넘깁니다. 96칸을 모두 지우면 시간이 남아도 그 자리에서 끝납니다. 숫자는 매 판 새로 섞이고, 전체 합이 10의 배수가 되도록 만들어서 운이 좋으면 모두 지울 수도 있습니다. 더 만들 수 있는 10이 하나도 없으면 남은 숫자를 자동으로 섞어 이어서 할 수 있습니다. 오늘의 판은 모두에게 같은 순서로 섞입니다. 남은 숫자로는 어떻게 섞어도 10이 안 될 때만 끝납니다.</p>
+<p>처음 하면 40~60점, 익숙해지면 80점을 넘깁니다. 판은 합이 10인 묶음을 겹겹이 쌓아 만들어서, 하나를 지우면 그 옆에서 다음 10이 이어서 생기고 순서만 잘 고르면 96칸을 모두 지울 수 있습니다. <b>96칸을 2분 안에 모두 지우면 남은 시간 1초마다 1점</b>을 더 받습니다(예: 30초 남기고 다 지우면 96+30=126점). 더 만들 수 있는 10이 하나도 없으면 남은 숫자를 자동으로 섞어 이어서 할 수 있습니다. 오늘의 판은 모두에게 같은 순서로 섞입니다. 남은 숫자로는 어떻게 섞어도 10이 안 될 때만 끝납니다.</p>
 <h2>머리 식히기에 좋은 이유</h2>
 <p>짧은 덧셈을 빠르게 반복하는 게임이라 쉬는 시간이나 출퇴근길에 2분만 집중하기 좋습니다. 아이와 함께 하면 10 가르기·모으기 연습도 됩니다.</p>
 """,
@@ -104,7 +104,7 @@ EN_MAKE10 = dict(
 <li>As tiles clear, numbers that were far apart become reachable. When you are stuck, look around the empty spaces.</li>
 <li>Still stuck? Press <b>Hint</b> to see one box you can clear (3 per game).</li></ul>
 <h2>What is a good score?</h2>
-<p>Most people score 40 to 60 on their first try and pass 80 with practice. The total of every board is a multiple of 10, so a lucky board can be cleared completely. The game also ends early when no box adds up to 10.</p>
+<p>Most people score 40 to 60 on their first try and pass 80 with practice. Boards are built from stacked groups that add up to 10, so clearing one often opens the next ten right beside it, and with the right order you can clear all 96 tiles. <b>Clear the whole board within two minutes and every second left adds a point</b> (30 seconds left: 96 + 30 = 126). If no box adds up to 10 while time is left, the remaining numbers are shuffled so you can keep going.</p>
 """,
     faq=[("Where is my best score saved?", "Only in this browser on this device. Nothing is sent to a server."),
          ("Does the clock run if I switch tabs?", "No. The timer pauses while the page is hidden and continues when you come back."),
