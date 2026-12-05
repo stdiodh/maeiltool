@@ -101,7 +101,7 @@ def layout(p):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(p['desc'])}">
-{'<meta name="robots" content="noindex,follow">' if p.get("noindex") else ""}<link rel="canonical" href="{url}">{alts}{"".join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v) if p["path"] == "/" else ""}
+{'<meta name="robots" content="noindex,follow">' if p.get("noindex") else '<meta name="robots" content="max-snippet:-1,max-image-preview:large">'}<link rel="canonical" href="{url}">{alts}{"".join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v) if p["path"] == "/" else ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{name}">
 <meta property="og:locale" content="{"en_US" if en else "ko_KR"}">
@@ -112,7 +112,7 @@ def layout(p):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>{CSS}</style>
@@ -259,6 +259,15 @@ def og_images(pages):
         im = Image.new("RGB", (n, n), "#0F172A"); d = ImageDraw.Draw(im)
         d.text((n / 2, n / 2 + n * .02), "M", font=F(int(n * .5)), fill="white", anchor="mm")
         im.save(DIST / f"icon-{n}.png")
+    # 검색 결과 왼쪽 아이콘: 구글은 48px 배수 크기의 정사각 아이콘을 쓰고 /favicon.ico도 찾아봄 (SVG 글자는 렌더링이 불안정)
+    def mark(n):
+        im = Image.new("RGBA", (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, n - 1, n - 1), int(n * .22), fill="#0F172A")
+        d.text((n / 2, n / 2 + n * .02), "M", font=F(int(n * .62)), fill="white", anchor="mm")
+        return im
+    for n in (48, 96, 192):
+        mark(n).save(DIST / f"favicon-{n}.png", optimize=True)
+    mark(256).save(DIST / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 
 def main():
     if DIST.exists():
