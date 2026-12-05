@@ -3,6 +3,7 @@ import json, hashlib, shutil, pathlib, datetime, html, os, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, INDEXNOW_KEY, VALUE_PAGES
 from daily import LIFE, DAILY
 from play import PLAY, NEXT
+from icons import svg, ikey
 from content_en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
 from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from content import SALARY
@@ -151,7 +152,7 @@ def faq_html(faq, en=False):
 
 def related_html(items, en=False):
     return ('<h2>More tools</h2>' if en else '<h2>함께 쓰면 좋은 도구</h2>') + '<div class="related">' + "".join(
-        f'<a href="{i["path"]}">{i["icon"]} {esc(i["short"])}</a>' for i in items) + "</div>"
+        f'<a href="{i["path"]}">{svg(i)}{esc(i["short"])}</a>' for i in items) + "</div>"
 
 def tool_page(t, group, crumbs, app):
     en = t.get("lang") == "en"
@@ -162,11 +163,11 @@ def tool_page(t, group, crumbs, app):
     if not en and key in NEXT:   # 결과를 본 뒤 바로 이어서 쓸 도구
         by = {x["slug"]: x for x in ALL}
         nxt = ('<nav class="next-tools" aria-label="이어서 쓰기"><b>이어서 쓰기 좋은 도구</b><div>' +
-               "".join(f'<a href="{by[s]["path"]}">{by[s]["icon"]} {esc(by[s]["short"])}</a>' for s in NEXT[key]) + '</div></nav>')
+               "".join(f'<a href="{by[s]["path"]}">{svg(by[s])}{esc(by[s]["short"])}</a>' for s in NEXT[key]) + '</div></nav>')
     elif en and t.get("next"):
         nxt = ('<nav class="next-tools" aria-label="Try next"><b>Try next</b><div>' +
-               "".join(f'<a href="{x["path"]}">{x["icon"]} {esc(x["short"])}</a>' for x in t["next"]) + '</div></nav>')
-    meta = "" if en else f' data-tool="{t["path"]}" data-icon="{t["icon"]}" data-short="{esc(t["short"])}"'
+               "".join(f'<a href="{x["path"]}">{svg(x)}{esc(x["short"])}</a>' for x in t["next"]) + '</div></nav>')
+    meta = "" if en else f' data-tool="{t["path"]}" data-icon="{ikey(t)}" data-short="{esc(t["short"])}"'
     hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
     A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
@@ -192,7 +193,7 @@ KW = {"leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계�
 
 def tiles(items):
     return '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic" aria-hidden="true">{i["icon"]}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
+        f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic">{svg(i, "")}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
         for i in items) + "</div>"
 
 def hub_page(path, h1, title, desc, lead, sections, section, og):

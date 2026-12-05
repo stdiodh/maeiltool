@@ -227,7 +227,19 @@
   let fav = [];
   try { fav = JSON.parse(localStorage.getItem(FK)) || []; } catch (e) {}
   const ok = r => r && typeof r.p === 'string' && /^\/[a-z0-9][a-z0-9\/-]*$/.test(r.p);
-  const links = list => list.filter(ok).map(r => { const a = document.createElement('a'); a.href = r.p; a.textContent = `${r.i || ''} ${r.s || ''}`.trim(); return a; });
+  // 아이콘: 도구 이름(예: salary)이면 직접 그린 선 아이콘, 예전에 저장된 이모지는 주소에서 도구 이름을 찾아 바꿈
+  const u0 = document.querySelector('use[href*="icons.svg"]'), SP = u0 && u0.getAttribute('href').split('#')[0];
+  const ico = r => {
+    const k = /^[a-z0-9-]+$/.test(r.i || '') ? r.i : (r.p.split('/')[2] || '');
+    if (!SP || !document.querySelector(`use[href$="#i-${k}"]`)) return null;
+    const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), u = document.createElementNS(N, 'use');
+    s.setAttribute('class', 'ci'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `${SP}#i-${k}`); s.append(u); return s;
+  };
+  const links = list => list.filter(ok).map(r => {
+    const a = document.createElement('a'); a.href = r.p; const s = ico(r);
+    if (s) a.append(s, r.s || ''); else a.textContent = `${r.i || ''} ${r.s || ''}`.trim();
+    return a;
+  });
   const fb = document.getElementById('fav');
   if (fb && pg) {
     const on = () => fav.some(f => f.p === pg.dataset.tool);

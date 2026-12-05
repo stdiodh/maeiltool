@@ -119,7 +119,11 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--text);transition:border-color .12s}
 .tile:hover{text-decoration:none;border-color:var(--pri)}
-.tile .ic{font-size:24px;line-height:1;margin-bottom:6px}
+.tile .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pri-weak);color:var(--pri-text);margin-bottom:10px;transition:background .15s,color .15s}
+.tile .ic svg{width:22px;height:22px}
+.tile:hover .ic{background:var(--pri);color:#fff}
+/* 칩 속 작은 도구 아이콘 */
+.ci{width:18px;height:18px;flex:none;color:var(--pri-text)}
 .tile b{font-size:17px;letter-spacing:-.3px}
 .tile span{font-size:14.5px;color:var(--sub);line-height:1.5}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 10px}
@@ -154,7 +158,7 @@ summary::after{content:"+";position:absolute;right:2px;top:8px;color:var(--muted
 details[open] summary::after{content:"−"}
 details p{margin:0 0 12px;color:var(--sub);max-width:72ch}
 .related{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.related a{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:12px 14px;color:var(--text);font-weight:600;font-size:16px}
+.related a{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:12px 14px;color:var(--text);font-weight:600;font-size:16px}
 .related a:hover{text-decoration:none;border-color:var(--pri)}
 /* 도구 페이지: 넓은 화면에선 오른쪽에 관련 도구 */
 .page{display:block}
@@ -280,7 +284,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* 휴대폰에서는 타일을 낮게: 한 화면에 더 많은 도구 */
 @media (max-width:719px){
   .tile{padding:12px 14px}
-  .tile .ic{font-size:20px;margin-bottom:4px}
+  .tile .ic{width:34px;height:34px;border-radius:10px;margin-bottom:6px}
+  .tile .ic svg{width:19px;height:19px}
   .tile b{font-size:16px}
   .tile span:last-child{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sec-h{margin:24px 0 8px}
