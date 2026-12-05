@@ -211,7 +211,7 @@
     sel = -1; preview = null; save(); render(); live.textContent = L('조각을 새로 받았습니다', 'Got new pieces');
     stuck();
   });
-  $('#bl-new').addEventListener('click', () => { if (st.score > 0 && !st.over && !confirm(L('지금 판을 버리고 새로 시작할까요?', 'Start over and lose this game?'))) return; newGame(); });
+  $('#bl-new').addEventListener('click', async () => { if (st.score > 0 && !st.over && !await T.ask(L('지금 판을 버리고 새로 시작할까요? 지금 점수는 사라집니다.', 'Start a new game? Your current game will be lost.'), L('새로 시작', 'Start over'), L('계속하기', 'Keep playing'))) return; newGame(); });
   $('#bl-again').addEventListener('click', () => { newGame(); boardEl.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); });
   $('#bl-share').addEventListener('click', () => T.share(L(`블록 채우기 ${st.score}점! 이길 수 있나요?`, `I scored ${st.score} in Block Fill. Can you beat it?`)));
   if (st) { render(); if (st.over) over(); else if (stuck()) {} else if (st.score) live.textContent = L('지난 판을 이어서 합니다', 'Continuing your last game'); }

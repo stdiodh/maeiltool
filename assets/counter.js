@@ -30,6 +30,6 @@
   document.querySelectorAll('[data-lim]').forEach(b => b.addEventListener('click', () => { lim.value = b.dataset.lim; run(); }));
   $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); T.toast(L('복사했습니다', 'Copied')); } catch (e) { ta.select(); } });
   $('#trim').addEventListener('click', () => { ta.value = ta.value.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim(); run(); });
-  $('#clear').addEventListener('click', () => { if (!ta.value || confirm(L('입력한 글을 모두 지울까요?', 'Clear all text?'))) { ta.value = ''; run(); ta.focus(); } });
+  $('#clear').addEventListener('click', async () => { if (!ta.value || await T.ask(L('입력한 글을 모두 지울까요?', 'Clear all text?'))) { ta.value = ''; run(); ta.focus(); } });
   run();
 })();

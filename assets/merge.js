@@ -128,7 +128,7 @@
     undos--; tiles = prev.t.map(x => ({...x, dead: undefined, merged: false, into: undefined})); score = prev.score; prev = null; over = false; $('#mg-out').hidden = true;
     els.forEach(el => el.remove()); els.clear(); draw(); save(); live.textContent = L('한 수 되돌렸습니다', 'Undid one move');
   });
-  $('#mg-new').addEventListener('click', () => { if (score > 0 && !over && !confirm(L('지금 판을 버리고 새로 시작할까요?', 'Start over and lose this game?'))) return; els.forEach(el => el.remove()); els.clear(); newGame(); });
+  $('#mg-new').addEventListener('click', async () => { if (score > 0 && !over && !await T.ask(L('지금 판을 버리고 새로 시작할까요? 지금 점수는 사라집니다.', 'Start a new game? Your current game will be lost.'), L('새로 시작', 'Start over'), L('계속하기', 'Keep playing'))) return; els.forEach(el => el.remove()); els.clear(); newGame(); });
   $('#mg-again').addEventListener('click', () => { els.forEach(el => el.remove()); els.clear(); newGame(); board.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); });
   $('#mg-share').addEventListener('click', () => T.share(L(`숫자 합치기 ${score}점! 이길 수 있나요?`, `I scored ${score} in Number Merge. Can you beat it?`)));
   ['up', 'left', 'down', 'right'].forEach(d => { const b = $('#mg-' + d); b && b.addEventListener('click', () => move(d)); });

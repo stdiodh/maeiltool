@@ -44,6 +44,20 @@
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   };
   W.loadState = () => Object.fromEntries(new URLSearchParams(location.search));
+  // 확인 창: 브라우저 기본 confirm 대신 사이트 모양으로. await T.ask('…', '지우기') → true/false
+  W.ask = (msg, ok, cancel) => new Promise(res => {
+    const d = document.createElement('dialog'); d.className = 'ask';
+    d.innerHTML = '<p></p><div class="btns"><button type="button" class="btn ghost" value="0"></button><button type="button" class="btn" value="1"></button></div>';
+    d.querySelector('p').textContent = msg;
+    const [no, yes] = d.querySelectorAll('button');
+    no.textContent = cancel || W.L('취소', 'Cancel'); yes.textContent = ok || W.L('확인', 'OK');
+    const back = document.activeElement;
+    const done = v => { d.close(); d.remove(); if (back && back.focus) back.focus({preventScroll: true}); res(v); };
+    no.onclick = () => done(false); yes.onclick = () => done(true);
+    d.addEventListener('cancel', e => { e.preventDefault(); done(false); });
+    d.addEventListener('click', e => { if (e.target === d) done(false); });   // 바깥을 누르면 취소
+    document.body.append(d); d.showModal(); yes.focus();
+  });
   W.toast = msg => {
     let t = W.$('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
