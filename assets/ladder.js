@@ -2,6 +2,11 @@
 (function(){
   const {$, stepper, L} = T;
   const COLORS = ['#2563EB', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#64748B'];
+  // 글자색: 선 색과 같은 계열이되 배경과 대비 4.5:1 이상 (라이트는 진하게, 다크는 밝게)
+  const INK_L = ['#1D4ED8', '#B91C1C', '#047857', '#B45309', '#6D28D9', '#BE185D', '#0369A1', '#475569'];
+  const INK_D = ['#93C5FD', '#FCA5A5', '#6EE7B7', '#FCD34D', '#C4B5FD', '#F9A8D4', '#7DD3FC', '#CBD5E1'];
+  const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const ink = i => (dark() ? INK_D : INK_L)[i];
   const ROWS = 9, TOP = 20, H = 300, wrap = document.querySelector('.ladder-wrap');
   const CALM = matchMedia('(prefers-reduced-motion: reduce)');
   let GAP = 72;
@@ -72,7 +77,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'lad-name';
       const nm = val(names, i) || String(i + 1);
       b.title = nm; tag(b, X(i), nm);
-      if (done.has(i) || run.has(i)) { b.style.borderColor = COLORS[i]; b.style.color = COLORS[i]; }
+      if (done.has(i) || run.has(i)) { b.style.borderColor = COLORS[i]; b.style.color = ink(i); }
       b.disabled = run.has(i);
       b.setAttribute('aria-label', nm + ' ' + L('사다리 타기', 'go down the ladder'));
       b.addEventListener('click', () => go(i));
@@ -85,11 +90,11 @@
       const sp = document.createElement('span'); tag(sp, X(i), hit === undefined ? '?' : val(results, i));
       sp.style.fontWeight = '800';
       if (hit === undefined) { sp.style.color = 'var(--sub)'; sp.style.fontSize = '17px'; }
-      else { sp.style.color = COLORS[hit]; if (hit === order[order.length - 1] && fresh) { sp.className = 'lad-pop'; fresh = false; } }
+      else { sp.style.color = ink(hit); if (hit === order[order.length - 1] && fresh) { sp.className = 'lad-pop'; fresh = false; } }
       ends.appendChild(sp);
     }
     $('#swipe').hidden = wrap.scrollWidth <= wrap.clientWidth + 2;
-    maps.innerHTML = order.map(i => `<li><span style="color:${COLORS[i]};font-weight:700"></span><span></span></li>`).join('');
+    maps.innerHTML = order.map(i => `<li><span style="color:${ink(i)};font-weight:700"></span><span></span></li>`).join('');
     order.forEach((i, k) => { const li = maps.children[k]; li.children[0].textContent = val(names, i); li.children[1].textContent = '→ ' + val(results, trace(i).end); });
   }
   function land(list) {   // 바닥 도착: 결과를 열고 짧게 진동, 화면 읽기 프로그램에도 알림
