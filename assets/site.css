@@ -919,3 +919,41 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .nn-rc span.ok,.nn-cc span.ok{opacity:.35}
 .nn-wrap.over .nn{filter:blur(2px);opacity:.6}
 .nn-rc.done span.ok,.nn-cc.done span.ok{opacity:1}
+
+/* 칭호: 랭킹 배지, 도장 창, 완성 효과 모양 */
+.rk-b{font-style:normal;font-size:.82em;margin-left:4px;vertical-align:1px}
+.dc-open{display:block;margin:10px 0 0;padding:8px 0;min-height:40px;background:none;border:0;color:var(--pri-text);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:left}
+.dc-open:hover{text-decoration:underline}
+dialog.dc-dlg{width:min(94vw,460px);max-height:88svh;overflow:auto;text-align:left}
+.dc-dlg h2{margin:0 0 6px;font-size:19px}
+.dc-dlg h3{margin:18px 0 8px;font-size:16px}
+.dc-dlg-lead{margin:0 0 10px;font-size:14.5px;color:var(--sub);line-height:1.55}
+.dc-titles{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dc-titles li{display:grid;grid-template-columns:30px 1fr auto;grid-template-areas:"i b s" "i e e";align-items:center;column-gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.dc-titles li.got{color:var(--text);border-color:var(--line-strong);background:var(--muted-bg)}
+.dc-titles .dc-tb{grid-area:i;font-size:20px;text-align:center;filter:grayscale(1);opacity:.5}
+.dc-titles li.got .dc-tb{filter:none;opacity:1}
+.dc-titles b{grid-area:b;font-size:15px}
+.dc-titles small{grid-area:s;font-size:13px;font-weight:700}
+.dc-titles li.got small{color:var(--good-text)}
+.dc-titles em{grid-area:e;font-style:normal;font-size:13px}
+.dc-fx{display:grid;grid-template-columns:repeat(3,1fr)}
+.dc-fx button:disabled{opacity:.4;cursor:not-allowed}
+.dc-dlg-rb{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--muted-bg);font-size:14px;line-height:1.5}
+.dc-code{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
+.dc-code:empty{display:none}
+.dc-code b{flex:1;font-size:24px;letter-spacing:2px;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dc-code .btn{width:auto}
+.dc-dlg-or{margin:14px 0 6px;font-size:14px;color:var(--sub)}
+.dc-code-in{display:flex;gap:8px}
+.dc-code-in input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
+.dc-code-in .btn{width:auto;flex:none}
+.dc-dlg>.btn.block{margin-top:16px}
+.fx-conf.fx-petal{border-radius:60% 0 60% 0;width:11px;height:11px}
+.fx-conf.fx-star{width:14px;height:14px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.fx-conf.fx-heart{width:13px;height:12px;clip-path:path('M6.5 12 C 3 9 0 7 0 3.5 A 3.2 3.2 0 0 1 6.5 2 A 3.2 3.2 0 0 1 13 3.5 C 13 7 10 9 6.5 12 Z')}
+.fx-conf.fx-gem{width:10px;height:14px;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%)}
+.fx-conf.fx-gold{width:6px;height:11px;border-radius:3px}
+.dc-dlg .hint{color:var(--sub);font-size:14px;line-height:1.55;margin:8px 0 0}
+dialog.dc-dlg p{font-size:14.5px;font-weight:400;color:var(--sub)}
+dialog.dc-dlg p.dc-dlg-rb{color:var(--text)}

@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-import namefilter, typing_texts, daily_games, puzzles
+import namefilter, typing_texts, daily_games, puzzles, dailyset
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -150,6 +150,10 @@ def db():
     # 올해 최고 기록: 게임·해·기기마다 한 줄 (가장 좋은 기록만). 1월 1일(한국 시간)에 지난해 것을 지움
     c.execute("CREATE TABLE IF NOT EXISTS yearly (g TEXT, year TEXT, dev TEXT, name TEXT, score INTEGER, t INTEGER, PRIMARY KEY (g, year, dev))")
     c.execute("CREATE INDEX IF NOT EXISTS by_year ON yearly (g, year, score, t)")
+    # 도장: 오늘의 도전 3개를 모두 랭킹에 올린 날을 기기마다 셈 (랭킹 닉네임 옆 칭호 배지). 기기마다 한 줄
+    c.execute("CREATE TABLE IF NOT EXISTS stamps (dev TEXT PRIMARY KEY, n INTEGER, last TEXT, run INTEGER)")
+    # 이어받기 코드: 코드 하나에 기기 번호 하나와 이 기기에 쌓인 도장 날짜. 개인정보는 없음
+    c.execute("CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, dev TEXT UNIQUE, days TEXT, t INTEGER)")
     today = kst_day()
     if _pruned[0] != today:   # 하루 한 번 오래된 기록 정리
         _pruned[0] = today
@@ -431,8 +435,35 @@ def save_score(g, day, dev, name, score, now):
             c.execute("INSERT OR REPLACE INTO yearly VALUES (?,?,?,?,?,?)", (g, day[:4], dev, name, score, int(now * 1000)))
         else:
             c.execute("UPDATE yearly SET name=? WHERE g=? AND year=? AND dev=?", (name, g, day[:4], dev))
+        stamp_check(c, day, dev)
     _dist_cache.pop((g, day), None)
     return ranking(g, day, dev)
+
+def stamp_check(c, day, dev):
+    """오늘의 도전 3개가 모두 이 기기의 오늘 랭킹에 있으면 오늘 도장 (하루 한 번)"""
+    if day != kst_day(): return
+    have = [g for (g,) in c.execute("SELECT g FROM scores WHERE day=? AND dev=?", (day, dev))]
+    if not all(any(dailyset.matches(k, g) for g in have) for k in dailyset.picks(day)): return
+    row = c.execute("SELECT n, last, run FROM stamps WHERE dev=?", (dev,)).fetchone()
+    if row and row[1] == day: return
+    prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
+    n, run = (row[0] + 1, row[2] + 1 if row[1] == prev else 1) if row else (1, 1)
+    c.execute("INSERT OR REPLACE INTO stamps VALUES (?,?,?,?)", (dev, n, day, run))
+
+STAMP_FROM = "20261205"   # 도장이 생긴 날. 이보다 앞선 날짜는 받지 않음
+CODE_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"   # 헷갈리는 0·O·1·I·L 뺌. 8자리 = 약 8,500억 가지
+_code_ips = collections.defaultdict(list)
+
+def clean_days(v, today):
+    """브라우저가 보낸 도장 날짜 목록(YYYYMMDD를 이어 붙인 글자)을 확인해 정렬된 겹치지 않는 목록으로"""
+    if not isinstance(v, str) or len(v) > 8 * 400 or len(v) % 8 or not v.isdigit(): return None
+    out = set()
+    for i in range(0, len(v), 8):
+        d = v[i:i + 8]
+        try: datetime.datetime.strptime(d, "%Y%m%d")
+        except ValueError: return None
+        if STAMP_FROM <= d <= today: out.add(d)
+    return sorted(out)
 
 def is_asc(g):
     # 스도쿠는 시간, 색 정렬은 옮긴 횟수, 반응속도는 ms가 적을수록 위
@@ -459,7 +490,7 @@ def score_dist(c, g, day):
 def ranking(g, day, dev=None):
     asc = is_asc(g)
     with _db_lock, db() as c:
-        top = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 50", (g, day)).fetchall()
+        top = c.execute(f"SELECT s.name, s.score, st.n FROM scores s LEFT JOIN stamps st ON st.dev = s.dev WHERE s.g=? AND s.day=? ORDER BY s.score {'ASC' if asc else 'DESC'}, s.t ASC LIMIT 50", (g, day)).fetchall()
         total = c.execute("SELECT COUNT(*) FROM scores WHERE g=? AND day=?", (g, day)).fetchone()[0]
         me = None
         if dev:
@@ -473,7 +504,7 @@ def ranking(g, day, dev=None):
         # 올해 최고 기록. 색 정렬은 판이 사람마다 다른 자유 플레이에서 가장 높이 깬 단계 (확인된 것만)
         yg, yasc = ("sort-stage", False) if g == "sort" else (g, asc)
         yr, order = day[:4], f"score {'ASC' if yasc else 'DESC'}, t ASC"
-        ytop = c.execute(f"SELECT name, score FROM yearly WHERE g=? AND year=? ORDER BY {order} LIMIT 10", (yg, yr)).fetchall()
+        ytop = c.execute(f"SELECT y.name, y.score, st.n FROM yearly y LEFT JOIN stamps st ON st.dev = y.dev WHERE y.g=? AND y.year=? ORDER BY y.{order.replace(', t', ', y.t')} LIMIT 10", (yg, yr)).fetchall()
         yme = None
         if dev:
             row = c.execute("SELECT score, t FROM yearly WHERE g=? AND year=? AND dev=?", (yg, yr, dev)).fetchone()
@@ -482,8 +513,9 @@ def ranking(g, day, dev=None):
                 yme = {"rank": ahead + 1, "score": row[0]}
     # 지금 기준(운영자가 나중에 막은 말 포함)에 걸리는 예전 이름은 '숨긴 이름'으로 보여 줌
     sh = namefilter.shown
-    return {"day": day, "top": [{"n": sh(n), "s": s} for n, s in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
-            "year": {"y": yr, "top": [{"n": sh(n), "s": s} for n, s in ytop], "me": yme, "lv": g == "sort"}, "dist": dist, "asc": asc}
+    bt = lambda n, s, k: {"n": sh(n), "s": s} | ({"b": dailyset.tier(k)} if dailyset.tier(k) else {})
+    return {"day": day, "top": [bt(*x) for x in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
+            "year": {"y": yr, "top": [bt(*x) for x in ytop], "me": yme, "lv": g == "sort"}, "dist": dist, "asc": asc}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 
@@ -626,6 +658,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
         if path == "/api/pz" and "tok" not in d: return self.puzzle_post(d, time.time())   # 오늘의 판·시작 표 받기는 횟수 제한 없이
         if path == "/api/mt": return self.match_post(d, time.time())   # 카드 뒤집기 (횟수는 판마다 서버가 셈)
+        if path == "/api/stamp": return self.stamp_post(d, time.time())   # 도장·이어받기 코드 (따로 횟수 제한)
         ip, now = client_ip(self), time.time()
         with _lock:
             if len(_rank_ips) > 20000: _rank_ips.clear()
@@ -771,6 +804,59 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not name: return self.send_json(400, {"e": "name", "why": why})
         return self.send_json(200, save_score(g, day, dev, name, score, now) | {"t": t, "s": score})
 
+    def stamp_post(self, d, now):
+        """도장과 이어받기 코드.
+        {op: get, d} → 서버가 센 도장 {n, run, tier, code}. {op: code, d, days} → 코드를 만들거나 있던 코드를 돌려줌(이 기기 도장 날짜도 저장).
+        {op: sync, d, days} → 코드가 있는 기기의 도장 날짜를 합침. {op: restore, code} → 그 코드의 기기 번호·도장 날짜·닉네임 (IP당 시간당 10번)"""
+        op, dev, today = d.get("op"), d.get("d"), kst_day()
+        if op == "restore":
+            ip = client_ip(self)
+            with _lock:
+                if len(_code_ips) > 20000: _code_ips.clear()
+                hits = _code_ips[ip] = [t for t in _code_ips[ip] if now - t < 3600]
+                if len(hits) >= 10: return self.send_json(429, {})
+                hits.append(now)
+            code = re.sub(r"[\s-]", "", str(d.get("code") or "")).upper()
+            if not re.fullmatch(f"[{CODE_ABC}]{{8}}", code): return self.send_json(404, {})
+            with _db_lock, db() as c:
+                row = c.execute("SELECT dev, days FROM codes WHERE code=?", (code,)).fetchone()
+                if not row: return self.send_json(404, {})
+                st = c.execute("SELECT n, run, last FROM stamps WHERE dev=?", (row[0],)).fetchone()
+                nm = c.execute("SELECT name FROM yearly WHERE dev=? ORDER BY t DESC LIMIT 1", (row[0],)).fetchone()
+            name = namefilter.check(nm[0])[0] if nm else None
+            return self.send_json(200, {"d": row[0], "days": row[1], "n": st[0] if st else 0, "name": name or ""})
+        if not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {})
+        if op == "get":
+            if not GAMES_DB.exists(): return self.send_json(200, {"n": 0, "run": 0, "tier": 0})
+            with _db_lock, db() as c:
+                st = c.execute("SELECT n, run, last FROM stamps WHERE dev=?", (dev,)).fetchone()
+                code = c.execute("SELECT code FROM codes WHERE dev=?", (dev,)).fetchone()
+            n = st[0] if st else 0
+            prev = (datetime.datetime.strptime(today, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
+            return self.send_json(200, {"n": n, "run": st[1] if st and st[2] in (today, prev) else 0, "tier": dailyset.tier(n), "code": code[0] if code else ""})
+        if op not in ("code", "sync"): return self.send_json(400, {})
+        days = clean_days(d.get("days", ""), today)
+        if days is None: return self.send_json(400, {})
+        ip = client_ip(self)
+        with _lock:
+            hits = _code_ips["w" + ip] = [t for t in _code_ips["w" + ip] if now - t < 3600]
+            if len(hits) >= 30: return self.send_json(429, {})
+            hits.append(now)
+        GAMES_DB.parent.mkdir(exist_ok=True)
+        with _db_lock, db() as c:
+            row = c.execute("SELECT code, days FROM codes WHERE dev=?", (dev,)).fetchone()
+            if op == "sync" and not row: return self.send_json(200, {"code": ""})
+            have = set(row[1][i:i + 8] for i in range(0, len(row[1]), 8)) if row else set()
+            merged = "".join(sorted(have | set(days)))[-8 * 400:]
+            if row:
+                c.execute("UPDATE codes SET days=?, t=? WHERE dev=?", (merged, int(now), dev))
+                return self.send_json(200, {"code": row[0]})
+            for _ in range(5):
+                code = "".join(secrets.choice(CODE_ABC) for _ in range(8))
+                if not c.execute("SELECT 1 FROM codes WHERE code=?", (code,)).fetchone(): break
+            c.execute("INSERT INTO codes VALUES (?,?,?,?)", (code, dev, merged, int(now)))
+        return self.send_json(200, {"code": code})
+
     def match_post(self, d, now):
         # {tok} → 지금까지 맞춘 카드(이어서 하기). {tok, i} → i번 카드 그림, 두 번째 장이면 맞았는지와 횟수
         st = mt_state(d.get("tok"), now)
@@ -806,7 +892,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz", "/api/mt"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz", "/api/mt", "/api/stamp"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

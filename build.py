@@ -202,7 +202,8 @@ def daily_strip(here=""):
                     f'<span class="ic" {attrs(p)}>{svg(p, "")}</span><b>{esc(p["short"])}</b><i class="dc-ok" aria-hidden="true">✓</i></a></li>'
                     for p, k, href in DAILY_SET)
     return (f'<section class="dc" hidden aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-sub">매일 3개 · 자정에 바뀜</span></div>'
-            f'<ul class="dc-list">{items}</ul><div class="dc-stamps" role="img"></div><p class="dc-msg" data-dc-msg></p></section>')
+            f'<ul class="dc-list">{items}</ul><div class="dc-stamps" role="img"></div><p class="dc-msg" data-dc-msg></p>'
+            '<button type="button" class="dc-open" data-dc-open>칭호와 보상 보기</button></section>')
 
 def hub_page(path, h1, title, desc, lead, sections, section, og, top=""):
     body = top + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)

@@ -59,6 +59,9 @@
     document.body.append(d); d.showModal(); yes.focus();
   });
   // 게임 기록판(왼쪽)에 내 기록을 채움: T.rec([['최고 점수', '1,240점'], ...])
+  // 랭킹 이름 칸: 닉네임 + (도장 3개부터) 칭호 배지 하나. 배지는 서버가 센 도장으로만 붙음
+  W.rkName = x => { const s = document.createElement('span'); s.textContent = x.n; const t = x.b && W.badge && W.badge(x.b);
+    if (t) { const b = document.createElement('em'); b.className = 'rk-b'; b.textContent = t.b; b.title = W.L(t.ko, t.en); b.setAttribute('aria-label', W.L(`칭호 ${t.ko}`, `Title: ${t.en}`)); s.append(b); } return s; };
   W.rec = rows => { const box = document.getElementById('gb-rec'); if (!box) return;
     box.replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})])); };
   // 게임 랭킹 공용: 기기 번호, 닉네임, 랭킹판 (아이디 앞머리 p: 'sd-rank' 등)
@@ -196,7 +199,7 @@
     if (y.lv) fmt = v => L(`${v}단계`, `Level ${v}`);   // 색 정렬: 올해 가장 높이 깬 단계
     $('yr-h').textContent = y.lv ? L(`${y.y}년 최고 단계`, `${y.y} highest level`) : L(`${y.y}년 최고 기록`, `${y.y} best`);
     $('yr-list').replaceChildren(...y.top.slice(0, 5).map((x, i) => { const li = document.createElement('li');
-      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: fmt(x.s)})); return li; }));
+      li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), W.rkName(x), Object.assign(document.createElement('b'), {textContent: fmt(x.s)})); return li; }));
     $('yr-me').textContent = y.me ? L(`올해 내 순위 ${y.me.rank}위 · ${fmt(y.me.score)}`, `Your rank this year: #${y.me.rank} · ${fmt(y.me.score)}`) : '';
   };
   // 오늘 기록 분포 (8칸 막대) + 내 위치(상위 몇 %). 5명 미만이면 안내만
@@ -239,7 +242,7 @@
       $('rank-n').textContent = d.total ? L(`${d.total}명 참여 · 자정에 새로 시작합니다`, `${d.total} players · resets at midnight KST`) : o.empty();
       list.replaceChildren(...d.top.slice(0, all ? 50 : 10).map((x, i) => {
         const li = document.createElement('li'); if (me && me.rank === i + 1 && me.name === x.n) li.className = 'me';
-        li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), Object.assign(document.createElement('span'), {textContent: x.n}), Object.assign(document.createElement('b'), {textContent: o.fmt(x.s)}));
+        li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), W.rkName(x), Object.assign(document.createElement('b'), {textContent: o.fmt(x.s)}));
         return li;
       }));
       $('rank-more').hidden = all || d.top.length <= 10;
@@ -322,9 +325,12 @@
   };
   W.confetti = (n = 70) => {
     if (fxCalm || !W.fxOn()) return;
-    const C = ['#2563EB', '#60A5FA', '#F59E0B', '#22C55E', '#F43F5E', '#A855F7'];
+    const sty = W.fxStyle ? W.fxStyle() : 'basic';
+    const C = {basic: ['#2563EB', '#60A5FA', '#F59E0B', '#22C55E', '#F43F5E', '#A855F7'], petal: ['#F9A8D4', '#F472B6', '#86EFAC', '#FBCFE8'], star: ['#FACC15', '#FDE047', '#F59E0B'],
+               heart: ['#F43F5E', '#FB7185', '#EC4899'], gem: ['#22D3EE', '#818CF8', '#A78BFA', '#38BDF8'], gold: ['#F59E0B', '#FBBF24', '#FDE68A', '#D97706']}[sty] || ['#2563EB'];
+    if (sty === 'gold') n = Math.round(n * 1.4);
     for (let i = 0; i < n; i++) {
-      const e = fxEl('fx-conf', Math.random() * innerWidth, -16); e.style.background = C[i % C.length];
+      const e = fxEl('fx-conf' + (sty === 'basic' ? '' : ' fx-' + sty), Math.random() * innerWidth, -16); e.style.background = C[i % C.length];
       const dx = (Math.random() - .5) * 160, rot = (Math.random() - .5) * 900;
       e.animate([{transform: 'translate(0,0) rotate(0)', opacity: 1}, {transform: `translate(${dx}px,${innerHeight * (.7 + Math.random() * .4)}px) rotate(${rot}deg)`, opacity: .9}],
         {duration: 1600 + Math.random() * 1200, delay: Math.random() * 300, easing: 'cubic-bezier(.25,.6,.4,1)'}).onfinish = () => e.remove();
@@ -593,12 +599,27 @@
   }
   // 오늘의 도전: 매일 새 판이 나오는 게임 가운데 오늘의 3개만 보여 줌 (한국 날짜로 돌아가며, 모든 사람이 같은 3개).
   // 3개를 다 끝내면 그날의 도장을 줌. 로그인이 없으므로 도장·연속 기록·칭호는 이 기기(localStorage)에만 남음
-  const STK = 'maeiltool.dcStamp';
-  const stRead = () => { try { const v = JSON.parse(localStorage.getItem(STK) || 'null'); if (v && Array.isArray(v.d)) return v; } catch (e) {} return {d: [], n: 0}; };
-  const TITLES = [[100, '전설의 도전자'], [30, '도전 달인'], [14, '꾸준왕'], [7, '일주일 개근'], [3, '새싹 도전자'], [1, '첫 도장']];
-  const titleOf = n => (TITLES.find(([m]) => n >= m) || [0, ''])[1];
+  const STK = 'maeiltool.dcStamp', CK = 'maeiltool.code', FXK = 'maeiltool.fxStyle';
+  // 이 기기 도장: 받은 날짜 목록 (같은 날은 한 번만이라 날짜 수 = 도장 수. 코드로 되살릴 때 합쳐도 늘지 않음)
+  const stRead = () => { try { const v = JSON.parse(localStorage.getItem(STK) || 'null'); if (v && Array.isArray(v.d)) { v.d = [...new Set(v.d.filter(x => /^\d{8}$/.test(x)))].sort(); v.n = v.d.length; return v; } } catch (e) {} return {d: [], n: 0}; };
+  const stWrite = st => { st.d = [...new Set(st.d)].sort().slice(-400); st.n = st.d.length; try { localStorage.setItem(STK, JSON.stringify(st)); } catch (e) {} };
+  // 칭호: 도장 수, 이름, 랭킹 배지, 열리는 완성 효과 (dailyset.TIERS와 같은 기준)
+  const TITLES = [
+    {m: 1, ko: '첫 도장', en: 'First stamp', b: '', fx: 'basic'},
+    {m: 3, ko: '새싹 도전자', en: 'Sprout', b: '🌱', fx: 'petal'},
+    {m: 7, ko: '일주일 개근', en: 'Full week', b: '🍀', fx: 'star'},
+    {m: 14, ko: '꾸준왕', en: 'Steady', b: '⭐', fx: 'heart'},
+    {m: 30, ko: '도전 달인', en: 'Master', b: '💎', fx: 'gem'},
+    {m: 100, ko: '전설의 도전자', en: 'Legend', b: '👑', fx: 'gold'}];
+  const FX = {basic: ['색종이', 'Confetti'], petal: ['꽃잎', 'Petals'], star: ['별', 'Stars'], heart: ['하트', 'Hearts'], gem: ['보석', 'Gems'], gold: ['금빛', 'Gold']};
+  const titleAt = n => [...TITLES].reverse().find(t => n >= t.m);
+  const titleOf = n => (t => t ? W.L(t.ko, t.en) : '')(titleAt(n));
+  W.badge = tier => { const t = TITLES[tier]; return t && t.b ? t : null; };   // 랭킹 배지 단계(1~5) → 칭호
+  W.fxStyle = () => { let v = ''; try { v = localStorage.getItem(FXK) || ''; } catch (e) {} const n = stRead().n; return TITLES.some(t => t.fx === v && n >= t.m) ? v : 'basic'; };
   const stStreak = d => { let n = 0, t = dnum(W.kday()); if (!d.includes(dk(t))) t--; while (d.includes(dk(t))) { n++; t--; } return n; };
   const dk = t => new Date(t * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const post = (o) => fetch('/api/stamp', {method: 'POST', body: JSON.stringify(o)}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const sync = () => { try { if (localStorage.getItem(CK)) post({op: 'sync', d: W.dev(), days: stRead().d.join('')}).catch(() => {}); } catch (e) {} };
   W.dcRefresh = live => W.$$('.dc').forEach(box => {
     const lis = W.$$('li', box), N = lis.length, today = dnum(W.kday());
     const pick = [0, 1, 2].map(i => lis[(today * 3 + i) % N]);
@@ -612,8 +633,7 @@
     });
     const st = stRead(), kd = W.kday();
     if (n === pick.length && !st.d.includes(kd)) {   // 오늘 처음으로 3개를 다 끝냄 → 도장
-      st.d = st.d.concat(kd).slice(-60); st.n = (st.n || 0) + 1;
-      try { localStorage.setItem(STK, JSON.stringify(st)); } catch (e) {}
+      st.d.push(kd); stWrite(st); sync();
       if (live) {
         const k = stStreak(st.d), was = titleOf(st.n - 1), now = titleOf(st.n);
         setTimeout(() => { W.toast(`오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (k >= 2 ? ` · 🔥 ${k}일 연속` : '') + (now !== was ? ` · 새 칭호 '${now}'` : '')); if (W.confetti && W.fxOn && W.fxOn()) W.confetti(90); }, 900);
@@ -631,10 +651,85 @@
     }));
     row.setAttribute('aria-label', `최근 7일 중 도장 ${[6, 5, 4, 3, 2, 1, 0].filter(b => st.d.includes(dk(today - b))).length}개`);
     const msg = box.querySelector('[data-dc-msg]');
-    msg.textContent = got ? `오늘의 도장을 받았습니다 🎉 모은 도장 ${st.n}개` + (streak >= 2 ? ` · 🔥 ${streak}일 연속` : '') + ` · 칭호 '${titleOf(st.n)}'`
-      : st.n ? `오늘 ${n}/3 · 3개를 다 끝내면 도장을 받습니다. 모은 도장 ${st.n}개 · 칭호 '${titleOf(st.n)}'`
-      : `오늘 ${n}/3 · 3개를 다 끝내면 오늘의 도장을 받습니다. 도장을 모으면 칭호가 올라갑니다.`;
+    msg.textContent = got ? `오늘의 도장을 받았습니다 🎉 모은 도장 ${st.n}개` + (streak >= 2 ? ` · 🔥 ${streak}일 연속` : '')
+      : st.n ? `오늘 ${n}/3 · 3개를 다 끝내면 도장을 받습니다. 모은 도장 ${st.n}개`
+      : `오늘 ${n}/3 · 3개를 다 끝내면 오늘의 도장을 받습니다. 도장을 모으면 칭호와 보상이 열립니다.`;
+    const more = box.querySelector('[data-dc-open]');
+    if (more) { const t = titleAt(st.n); more.textContent = t ? `${t.b ? t.b + ' ' : ''}${t.ko} · 칭호와 보상 보기` : '칭호와 보상 보기'; }
     box.hidden = false;
   });
   W.dcRefresh(false);
+
+  // ---- 칭호와 보상, 이어받기 코드 (한 창에서) ----
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  async function openStamps() {
+    const st = stRead(), cur = titleAt(st.n), d = el('dialog', 'ask dc-dlg');
+    d.setAttribute('aria-labelledby', 'dc-dlg-h');
+    const h = el('h2', '', '내 도장과 칭호'); h.id = 'dc-dlg-h';
+    const lead = el('p', 'dc-dlg-lead', `이 기기에 모은 도장 ${st.n}개` + (cur ? ` · 지금 칭호 ‘${cur.ko}’` : '') + '. 오늘의 도전 3개를 다 끝낸 날마다 도장 1개를 받습니다.');
+    // 칭호 목록: 받은 것 / 남은 도장 수, 열리는 보상
+    const list = el('ol', 'dc-titles');
+    TITLES.forEach(t => {
+      const li = el('li', st.n >= t.m ? 'got' : '');
+      li.append(el('span', 'dc-tb', t.b || '🎫'), el('b', '', t.ko), el('small', '', st.n >= t.m ? '받음' : `도장 ${t.m}개 (${t.m - st.n}개 남음)`),
+        el('em', '', (t.b ? `랭킹 배지 ${t.b} · ` : '') + `완성 효과 ‘${FX[t.fx][0]}’`));
+      list.append(li);
+    });
+    // 완성 효과 고르기 (열린 것만)
+    const fxh = el('h3', '', '게임을 끝냈을 때 효과');
+    const fxBox = el('div', 'seg dc-fx'); fxBox.setAttribute('role', 'group'); fxBox.setAttribute('aria-label', '완성 효과');
+    const curFx = W.fxStyle();
+    TITLES.forEach(t => {
+      const b = el('button', '', FX[t.fx][0]); b.type = 'button';
+      const open = st.n >= t.m || t.fx === 'basic';
+      b.disabled = !open; if (!open) b.title = `‘${t.ko}’ 칭호에서 열립니다`;
+      b.setAttribute('aria-pressed', t.fx === curFx);
+      b.onclick = () => { try { localStorage.setItem(FXK, t.fx); } catch (e) {} fxBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); W.confetti(50); };
+      fxBox.append(b);
+    });
+    const fxNote = el('p', 'hint', '효과는 보기만 바뀌고 점수와 랭킹에는 영향이 없습니다. 칭호가 오르면 새 효과가 열립니다.');
+    // 랭킹 배지 (서버가 센 도장)
+    const rb = el('p', 'dc-dlg-rb', '랭킹 배지를 확인하는 중입니다');
+    // 이어받기 코드
+    const ch = el('h3', '', '이어받기 코드');
+    const cp = el('p', 'hint', '도장과 칭호는 이 기기의 브라우저에만 저장되어, 방문 기록을 지우거나 기기를 바꾸면 사라질 수 있습니다. 코드를 받아 적어 두면 언제든 다른 기기에서 되살릴 수 있습니다. 이름이나 연락처는 받지 않습니다.');
+    const codeOut = el('div', 'dc-code'), getB = el('button', 'btn', '내 코드 받기'); getB.type = 'button';
+    const inRow = el('div', 'dc-code-in'), inp = el('input'), useB = el('button', 'btn ghost', '되살리기'); useB.type = 'button';
+    inp.placeholder = '받아 둔 코드 8자리'; inp.maxLength = 12; inp.autocomplete = 'off'; inp.setAttribute('aria-label', '이어받기 코드'); inp.spellcheck = false;
+    inRow.append(inp, useB);
+    const close = el('button', 'btn ghost block', '닫기'); close.type = 'button';
+    d.append(h, lead, list, fxh, fxBox, fxNote, rb, ch, cp, codeOut, getB, el('p', 'dc-dlg-or', '다른 기기에서 받은 코드가 있나요?'), inRow, close);
+    const showCode = c => { codeOut.replaceChildren(el('b', '', c.replace(/(....)(....)/, '$1-$2')), Object.assign(el('button', 'btn ghost', '복사'), {type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(c); W.toast('코드를 복사했습니다. 메모장 등에 적어 두세요'); } catch (e) { W.toast('복사하지 못했습니다. 코드를 직접 적어 두세요'); } }})); getB.hidden = true; };
+    try { const c = localStorage.getItem(CK); if (c) showCode(c); } catch (e) {}
+    getB.onclick = async () => {
+      getB.disabled = true;
+      try { const r = await post({op: 'code', d: W.dev(), days: stRead().d.join('')}); if (!r.code) throw 0; localStorage.setItem(CK, r.code); showCode(r.code); }
+      catch (e) { W.toast('코드를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요'); }
+      finally { getB.disabled = false; }
+    };
+    useB.onclick = async () => {
+      const c = inp.value.replace(/[\s-]/g, '').toUpperCase();
+      if (!/^[2-9A-HJKMNP-Z]{8}$/.test(c)) { inp.focus(); return W.toast('코드 8자리를 확인해 주세요 (0, O, 1, I, L은 쓰지 않습니다)'); }
+      useB.disabled = true;
+      try {
+        const r = await post({op: 'restore', code: c});
+        const mine = stRead(); mine.d = mine.d.concat((r.days || '').match(/\d{8}/g) || []); stWrite(mine);
+        localStorage.setItem('maeiltool.dev', r.d); localStorage.setItem(CK, c);
+        if (r.name && !W.nick()) localStorage.setItem('maeiltool.name', r.name);
+        sync(); W.dcRefresh(false); d.close(); d.remove();
+        W.toast(`기록을 되살렸습니다 · 도장 ${stRead().n}개`);
+      } catch (e) { W.toast(e === 429 ? '시도가 너무 많습니다. 한 시간 뒤 다시 해 주세요' : '그런 코드가 없습니다. 다시 확인해 주세요'); }
+      finally { useB.disabled = false; }
+    };
+    close.onclick = () => { d.close(); d.remove(); };
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal(); h.tabIndex = -1; h.focus(); d.scrollTop = 0;
+    try {
+      const r = await post({op: 'get', d: W.dev()}), b = W.badge(r.tier);
+      rb.textContent = r.n ? `랭킹에서 센 도장 ${r.n}개` + (b ? ` · 내 닉네임 옆에 ${b.b} 배지가 붙습니다` : ' · 도장 3개부터 닉네임 옆에 배지가 붙습니다') : '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.';
+      if (r.code && !localStorage.getItem(CK)) { localStorage.setItem(CK, r.code); showCode(r.code); }
+      sync();   // 코드가 있으면 이 기기 도장 날짜를 서버에 맞춰 둠
+    } catch (e) { rb.textContent = '랭킹 배지는 닉네임을 정하고 오늘의 도전 3개를 모두 랭킹에 올린 날만 셉니다.'; }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-dc-open]'); if (b) openStamps(); });
 })();

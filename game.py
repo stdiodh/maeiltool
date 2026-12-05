@@ -801,3 +801,5 @@ EN_GAMES.append(EN_WORDS)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
              (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
              (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (WORDS, "words-ko", WORDS["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
+import dailyset
+assert [k for _, k, _ in DAILY_SET] == dailyset.KEYS, "오늘의 도전 순서는 dailyset.KEYS와 같아야 서버가 같은 3개를 고름"
