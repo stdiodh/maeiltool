@@ -17,6 +17,8 @@
   let mode = 'daily', day = null, busy = false;
   const daily = () => mode === 'daily' && day;
   const EXTRA_COST = 5;
+  const lvLab = lvEl.previousElementSibling;
+  const colors = () => new Set(start.flat()).size;
   let flog = '';   // 자유 플레이 이번 단계에 둔 수 (깨면 서버가 다시 두어 단계 랭킹에 올림)
   const lg = x => { if (daily()) day.log += x; else flog += x; };
 
@@ -100,7 +102,7 @@
           {duration: 300 + k * 30, easing: 'cubic-bezier(.35,.1,.3,1)'});
       });
     }
-    lvEl.textContent = daily() ? L('오늘', 'Today') : save.level; movesEl.textContent = moves;
+    lvEl.textContent = daily() ? L(`오늘의 판 · ${colors()}색`, `Daily · ${colors()} colors`) : save.level; lvLab.textContent = daily() ? L('모드', 'Mode') : L('단계', 'Level'); movesEl.textContent = moves;
     $('#st-undo').disabled = !hist.length || done;
     $('#st-extra').disabled = extra || done;
     T.rec([[L('오늘의 판 내 최고', "Today's board best"), day && day.day === T.kday() && day.best ? L(`${day.best}번`, `${day.best} moves`) : '-'], [L('지금 단계', 'Current level'), L(`${save.level}단계`, `Level ${save.level}`)], [L('깬 단계', 'Levels cleared'), L(`${save.level - 1}개`, `${save.level - 1}`)], [L('이번 단계 옮긴 횟수', 'Moves this level'), L(`${moves}번`, `${moves}`)]]);
@@ -229,7 +231,7 @@
     busy = true;
     try {
       const d = await play.start(), keepBest = day && day.day === d.day ? day.best : 0;
-      day = {day: d.day, board: d.board, tok: d.tok, log: '', best: keepBest || 0};
+      day = {day: d.day, board: d.board, tok: d.tok, log: '', best: keepBest || 0, v: 2};
       busy = false; startDay(d.board); keep();
       live.textContent = L('오늘의 판입니다. 모두에게 같은 병이 나옵니다', "Today's board. Everyone gets the same tubes");
     } catch (e) { busy = false; toast(L('오늘의 판을 받지 못했습니다. 자유 플레이로 합니다', "Couldn't load today's board. Switching to free play")); setMode('free'); }
@@ -244,8 +246,8 @@
     try { localStorage.setItem(MKEY, m); } catch (e) {}
     if (m === 'daily') {
       let s = null; try { s = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (e) {}
-      if (s && s.day === T.kday() && Array.isArray(s.board)) {
-        day = {day: s.day, board: s.board, tok: s.tok, log: s.log || '', best: s.best || 0, sent: s.sent};
+      if (s && s.day === T.kday() && Array.isArray(s.board) && s.v === 2) {
+        day = {day: s.day, board: s.board, tok: s.tok, log: s.log || '', best: s.best || 0, sent: s.sent, v: 2};
         startDay(s.board);
         if (Array.isArray(s.t)) { tubes = s.t.map(t => t.slice()); moves = s.m | 0; extra = !!s.x; render(); stuckCheck(); }
         else { done = true; $('#st-win-t').textContent = L('오늘의 판 완료!', "Today's board solved!"); $('#st-win-s').textContent = L(`오늘 최고 ${day.best}번 · 처음부터를 누르면 다시 도전합니다`, `Best today ${day.best} moves · press Restart to try again`); $('#st-next').textContent = L('자유 플레이로', 'Go to free play'); $('#st-win').hidden = false; render(); }
@@ -253,6 +255,6 @@
     } else { day = null; $('#st-next').textContent = L('다음 단계', 'Next level'); load(save.level, false); }
   }
   const modeSeg = T.seg($('#st-mode'), v => { if (v !== mode) setMode(v); else modeSeg.set(mode); });
-  try { mode = localStorage.getItem(MKEY) === 'free' ? 'free' : 'daily'; } catch (e) {}
+  try { const m = localStorage.getItem(MKEY); mode = m ? (m === 'free' ? 'free' : 'daily') : (save.level > 1 || save.cur ? 'free' : 'daily'); } catch (e) {}
   setMode(mode);
 })();

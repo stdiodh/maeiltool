@@ -216,7 +216,7 @@
     }
   }
   const modeSeg = T.seg($('#mg-mode'), v => { if (v !== mode) setMode(v); else modeSeg.set(mode); });
-  try { best = +localStorage.getItem(BEST) || 0; mode = localStorage.getItem(MKEY) === 'free' ? 'free' : 'daily'; } catch (e) {}
+  try { best = +localStorage.getItem(BEST) || 0; const m = localStorage.getItem(MKEY); mode = m ? (m === 'free' ? 'free' : 'daily') : (localStorage.getItem(KEY) ? 'free' : 'daily'); } catch (e) {}   // 이미 하던 판이 있으면 처음엔 자유 플레이로
   mode = mode === 'free' ? 'free' : 'daily';
   setMode(mode);
 })();

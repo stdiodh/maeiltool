@@ -176,7 +176,7 @@ def bl_replay(seed, moves):
 
 
 # ---- 색 정렬 ----
-ST_CAP, ST_COLORS, ST_EMPTY, ST_EXTRA_COST = 4, 9, 2, 5
+ST_CAP, ST_COLORS, ST_EMPTY, ST_EXTRA_COST = 4, 6, 2, 5   # 오늘의 판: 6색 + 빈 병 2개 (8병, 휴대폰 한 화면에 두 줄)
 
 def _st_top_run(t):
     n = 0
