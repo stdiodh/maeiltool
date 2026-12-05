@@ -300,5 +300,6 @@
   }
   const modeSeg = T.seg($('#st-mode'), v => { if (v !== mode) setMode(v); else modeSeg.set(mode); });
   try { const m = localStorage.getItem(MKEY); mode = m ? (m === 'free' ? 'free' : 'daily') : (save.level > 1 || save.cur ? 'free' : 'daily'); } catch (e) {}
+  if (/[?&]m=daily\b/.test(location.search)) mode = 'daily';   // '오늘의 도전'에서 들어오면 오늘의 판으로
   setMode(mode);
 })();

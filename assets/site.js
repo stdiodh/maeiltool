@@ -277,7 +277,7 @@
     rank.load();
     const start = () => fetch('/api/pl', {method: 'POST', body: JSON.stringify({g})}).then(r => r.ok ? r.json() : Promise.reject(0));
     async function send(x) {
-      if (x) pend = x;
+      if (x) { pend = x; W.streak(g, W.kday()); }   // 끝낸 날로 기록 (랭킹에 올리지 않아도 '오늘의 도전'에 표시)
       if (!pend) return;
       const name = W.nick();
       if (!name) { rank.openNick(); W.toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
@@ -561,4 +561,20 @@
       if (!seen.includes(here)) try { localStorage.setItem(FK, JSON.stringify(seen.concat(here).slice(-20))); } catch (er) {}
     });
   }
+  // 오늘의 도전: 오늘 끝낸 게임에 표시하고 몇 개 했는지 셈. 안 한 첫 게임을 '다음 도전'으로 권함
+  W.$$('.dc').forEach(box => {
+    const as = W.$$('a[data-dk]', box), done = as.filter(a => W.streakOf(a.dataset.dk).today), n = done.length, all = as.length;
+    as.forEach(a => {
+      const ok = done.includes(a);
+      a.classList.toggle('done', ok); a.querySelector('.dc-ok').textContent = ok ? '✓' : '';
+      a.setAttribute('aria-label', a.querySelector('b').textContent + (ok ? ' · 오늘 완료' : ' · 아직 안 함'));
+    });
+    const next = as.find(a => !done.includes(a) && a.getAttribute('aria-current') !== 'page');
+    as.forEach(a => a.classList.toggle('next', a === next && n > 0));
+    box.querySelector('.dc-bar i').style.width = (n / all * 100) + '%';
+    box.querySelector('[data-dc-n]').textContent = `${n} / ${all}`;
+    const msg = box.querySelector('[data-dc-msg]');
+    if (n === all) { msg.textContent = '오늘의 도전을 모두 마쳤습니다. 내일 자정에 새 판이 나옵니다 🎉'; box.classList.add('all'); }
+    else if (n && next) msg.textContent = `다음 도전은 ${next.querySelector('b').textContent}입니다. 오늘 ${all - n}개 남았습니다.`;
+  });
 })();

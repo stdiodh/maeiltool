@@ -151,6 +151,7 @@
     $('#share').hidden = false;
     $('#share').dataset.msg = isKo() ? L(`한글 타자 ${isLong() ? '긴 글 ' : ''}${sp}타, 정확도 ${ac}% 나왔어요!`, `Korean typing: ${sp} keys/min`) : `Typing test${isLong() ? ' (passage)' : ''}: ${sp} WPM, ${ac}% accuracy!`;
     if (isDaily()) {
+      T.streak('typing', T.kday());
       if (fair) { pend = {tok: dayTok, lang: lang.get(), typed: typed.slice(), ms: Math.round(ms)}; submit(); }
       else $('#sub').textContent += bulk ? '' : L(' · 정확도 90% 이상이어야 랭킹에 올라갑니다', ' · 90%+ accuracy is needed to be ranked');
     }
@@ -225,6 +226,7 @@
     } catch (e) { pend = p; T.toast(L('랭킹에 올리지 못했습니다. 잠시 뒤 다시 쳐 주세요', "Couldn't submit. Please try again")); }
   }
   rank.load();
+  if (/[?&]m=daily\b/.test(location.search)) mode.set('daily');   // '오늘의 도전'에서 들어오면 오늘의 글로
   start();
   if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
   setInterval(() => { if (t0 && document.activeElement === inp) stats(); }, 500);

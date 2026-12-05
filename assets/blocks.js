@@ -49,6 +49,7 @@
   let st = null, best = 0, sel = -1, cur = {r: 0, c: 0}, preview = null, busy = false, mode = 'daily';
   const daily = () => mode === 'daily' && st && st.d;
   try { best = +localStorage.getItem(BEST) || 0; const m = localStorage.getItem(MKEY); mode = m ? (m === 'free' ? 'free' : 'daily') : (localStorage.getItem(KEY) ? 'free' : 'daily'); } catch (e) {}   // 이미 하던 판이 있으면 처음엔 자유 플레이로
+  if (/[?&]m=daily\b/.test(location.search)) mode = 'daily';   // '오늘의 도전'에서 들어오면 오늘의 판으로
 
   const cells = Array.from({length: N * N}, () => document.createElement('span'));
   cellsEl.replaceChildren(...cells);

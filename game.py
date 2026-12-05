@@ -458,3 +458,9 @@ SORT["content"] += ("<h2>막히지 않게 도와 드립니다</h2><p>모든 판�
                     "오늘의 판에서는 돌아간 수만큼 옮긴 횟수에 더해집니다.</p>")
 EN_SORT["content"] += ("<h2>No dead ends</h2><p>Every board is checked to be solvable before you get it. After each move the game also checks whether it can still be solved. "
                        "If not, it tells you right away and offers one tap: <b>Add a tube</b> when one more tube fixes it, or <b>Go back</b> to the last solvable position. On the daily board each step back counts as a move.</p>")
+
+# ---- 오늘의 도전: 매일 새 판이 나오는 게임을 한곳에 모아, 오늘 몇 개 했는지 보여 줌 (홈·게임 모음·게임 화면) ----
+# (페이지, 끝낸 날을 적는 이름 = site.js T.streak, 오늘의 판으로 바로 여는 주소)
+DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
+             (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
+             (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]

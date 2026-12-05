@@ -23,7 +23,7 @@ LIFE += [BMI, LEAVE]
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
 # 힐링 미니게임은 따로 '게임' 묶음 (/games/)
-from game import GAMES, GAME_NEXT, EN_GAMES
+from game import GAMES, GAME_NEXT, EN_GAMES, DAILY_SET
 NEXT.update(GAME_NEXT)
 NEXT["reaction"] = ["make10", "typing", "ladder"]
 
@@ -175,7 +175,7 @@ def tool_page(t, group, crumbs, app):
     top = "" if game else A("top", en)
     board = t.get("board")
     if board:   # 게임: 이어서 쓰기 대신 랭킹·기록판 (넓은 화면에서는 판 왼쪽)
-        nxt = f'<aside class="gb" aria-label="{"Ranking and records" if en else "랭킹과 기록"}">{board}</aside>'
+        nxt = f'<aside class="gb" aria-label="{"Ranking and records" if en else "랭킹과 기록"}">{board}{"" if en else daily_strip(t["path"])}</aside>'
     body = (f'<div class="page{" gp" if board else ""}"{meta}><div class="col"><div class="card">{t["ui"]}</div>{nxt}' + top if board else
             f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top) + (
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
@@ -196,8 +196,17 @@ def tiles(items):
         f'<a class="tile" href="{i["path"]}" data-k="{esc((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"] + " " + KW.get(i["slug"], "")).lower())}" data-n="{esc(i["short"].replace("·", " ") + " " + KW.get(i["slug"], ""))}"><span class="ic" {attrs(i)}>{svg(i, "")}</span><b>{esc(i["short"])}</b><span>{esc(i["blurb"])}</span></a>'
         for i in items) + "</div>"
 
-def hub_page(path, h1, title, desc, lead, sections, section, og):
-    body = "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)
+def daily_strip(here=""):
+    """오늘의 도전: 매일 새 판이 나오는 게임 목록. 끝낸 것은 site.js가 표시하고 몇 개 했는지 셈"""
+    items = "".join(f'<li><a href="{esc(href)}" data-dk="{k}"{' aria-current="page"' if p["path"] == here else ""}>'
+                    f'<span class="ic" {attrs(p)}>{svg(p, "")}</span><b>{esc(p["short"])}</b><i class="dc-ok" aria-hidden="true"></i></a></li>'
+                    for p, k, href in DAILY_SET)
+    return (f'<section class="dc" aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-n" data-dc-n>{len(DAILY_SET)}개</span></div>'
+            f'<div class="dc-bar" aria-hidden="true"><i></i></div><ul class="dc-list">{items}</ul>'
+            '<p class="dc-msg" data-dc-msg>매일 자정(한국 시간)에 모든 게임의 오늘의 판이 새로 나옵니다.</p></section>')
+
+def hub_page(path, h1, title, desc, lead, sections, section, og, top=""):
+    body = top + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)
     allitems = [i for _, items in sections for i in items]
     return dict(path=path, h1=h1, title=title, desc=desc, lead=lead, body=body, section=section, og=og, crumbs=[("/", "홈")], wide=True,
                 og_big=h1 + " 모음", og_small=" · ".join(i["short"] for i in allitems[:5]))
@@ -221,7 +230,7 @@ def home(rates):
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
-            sec("매일 쓰는 도구", "/tools/", DAILY) + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
+            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES) + sec("기록 깨기·만들기", "/tools/", PLAY) + sec("날짜·생활 계산", "/calc/", LIFE) + ad("top") +
             sec("돈 계산", "/calc/", CALCS) + sec("파일 도구", "/tools/", TOOLS) +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
@@ -311,7 +320,7 @@ def main():
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
              hub_page("/games/", "힐링 게임", "힐링 게임 – 머리 식히는 무료 미니게임 (설치·가입 없음)", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
-                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games") | {"alt": "/en/games/"},
+                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
              hub_page("/en/games/", "Relaxing games", "Relaxing Games – Free Brain-Calming Mini Games (No Download)", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
                       "Simple rules and no rush. Take a short break and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
              | {"lang": "en", "crumbs": [("/en/", "Home")], "alt": "/games/", "og_big": "Relaxing games", "og_small": " · ".join(g["short"] for g in EN_GAMES)}]

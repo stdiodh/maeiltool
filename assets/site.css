@@ -719,3 +719,25 @@ dialog.ask .btns{margin-top:16px}
   .mg{width:min(100%,420px,max(230px,calc(100svh - 200px)))}
   .sd-wrap{width:min(100%,460px,calc(100svh - 205px));min-width:min(100%,240px)}
 }
+/* 오늘의 도전 (홈·게임 모음·게임 화면) */
+.dc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:20px 0 8px}
+.gb .dc{margin:12px 0 0}
+.dc-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dc-head h2{margin:0;font-size:17px}
+.dc-n{font-weight:700;color:var(--pri-text);font-variant-numeric:tabular-nums;font-size:15px}
+.dc-bar{height:6px;border-radius:99px;background:var(--muted-bg);margin:10px 0 12px;overflow:hidden}
+.dc-bar i{display:block;height:100%;width:0;background:var(--good);border-radius:inherit;transition:width .5s ease-out}
+.dc-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.dc-list a{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px 6px 7px;white-space:nowrap;border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:600;font-size:15px;line-height:1.3}
+.dc-list a:hover{border-color:var(--pri);text-decoration:none}
+.dc-list a[aria-current=page]{border-color:var(--line-strong);background:var(--muted-bg)}
+.dc-list .ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--hb);color:var(--hf)}
+.dc-list .ic[data-p]{background:var(--lf);color:var(--lf)}
+.dc-list .ic svg{width:22px;height:22px}
+.dc-ok{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.dc-list a.done .dc-ok{background:var(--good);border-color:var(--good);color:#fff}
+.dc-list a.done b{color:var(--sub)}
+.dc-list a.next{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.dc-msg{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.dc.all .dc-msg{color:var(--good-text);font-weight:600}
+@media (prefers-reduced-motion:reduce){.dc-bar i{transition:none}}

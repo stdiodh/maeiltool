@@ -45,7 +45,7 @@
     $('#lines').replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); d.className = 'line'; d.append(Object.assign(document.createElement('span'), {textContent: k}), Object.assign(document.createElement('b'), {textContent: v})); return d; }));
     $('#again').hidden = $('#share').hidden = false;
     if (avg >= 80 && avg <= 2000) sign(avg);
-    if (tok) { pend = {tok, times: times.slice()}; tok = ''; submit(); }
+    if (tok) { T.streak('reaction', T.kday()); pend = {tok, times: times.slice()}; tok = ''; submit(); }
     showBest();
   }
   function press() {
