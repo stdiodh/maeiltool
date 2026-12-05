@@ -161,14 +161,18 @@ DUTCH = dict(
     ui=(money_field("total", "총금액", value="87000")
         + '<div class="row2">' + stepper("ppl", "인원", 4) + seg("unit", [("10", "10원"), ("100", "100원"), ("1000", "1천원")], "올림 단위") + '</div>'
         + result("1인당 금액")
-        + '<div class="field" style="margin-top:16px"><label for="msg">정산 메시지</label><div class="inp"><textarea id="msg" readonly style="min-height:80px"></textarea></div></div>'
-        + '<div class="btns"><button class="btn" id="copy">메시지 복사</button></div>'),
+        + '<h2 class="dm-title">정산 메시지</h2>'
+        + '<div class="dm-in"><div class="field"><label for="what">무엇의 정산인가요 <small>(선택)</small></label><div class="inp"><input id="what" maxlength="20" placeholder="예: 금요일 회식" autocomplete="off"></div></div>'
+        + '<div class="field"><label for="acct">받을 계좌 <small>(선택)</small></label><div class="inp"><input id="acct" maxlength="50" placeholder="은행 계좌번호 예금주" autocomplete="off" inputmode="text"></div></div></div>'
+        + seg("due", [("", "기한 없음"), ("today", "오늘"), ("tomorrow", "내일"), ("week", "이번 주")], "보낼 기한")
+        + '<p class="note">계좌는 서버로 보내지 않고 이 기기에만 저장해 다음에 다시 쓸 수 있게 합니다.</p>'
+        + '<div id="msgs"></div>'),
     content="""
 <h2>이렇게 나눕니다</h2>
 <p>총금액을 인원으로 나눈 뒤 고른 단위(100원 또는 1,000원)로 <b>올림</b>합니다. 87,000원을 4명이 나누면 정확히는 21,750원이지만, 1,000원 단위로 올리면 1인 22,000원이고 1,000원이 남습니다. 남는 돈은 결제한 사람(총무)이 가져가거나 다음 모임에 씁니다.</p>
 <h2>정산을 빠르게 끝내는 요령</h2>
 <ul>
-<li>결제한 사람이 메시지를 복사해 단톡방에 올리고 계좌번호를 함께 적으면 됩니다.</li>
+<li>받을 계좌와 기한을 적으면 <b>친구 단톡방, 회사·팀, 모임 공지</b> 세 가지 말투의 메시지가 바로 만들어집니다. 마음에 드는 것을 복사해 그대로 붙여 넣으면 됩니다.</li>
 <li>송금 앱의 '1/N 정산하기'나 '모으기' 기능을 쓰면 누가 보냈는지 한눈에 볼 수 있습니다.</li>
 <li>술을 안 마신 사람이 있다면 술값을 따로 계산한 뒤 나머지만 N으로 나누면 공평합니다.</li>
 </ul>

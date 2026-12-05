@@ -581,3 +581,11 @@ dialog.ask .btns{margin-top:16px}
 
 .sd-wrap .sd-cover{border-radius:10px}
 .sd-wrap.wait .sd{filter:blur(3px);opacity:.6}
+/* 더치페이 정산 메시지 */
+.dm-title{font-size:18px;margin:28px 0 4px}
+@media (min-width:640px){.dm-in{display:grid;grid-template-columns:2fr 3fr;gap:12px}}
+.dm{background:var(--muted-bg);border-radius:12px;padding:12px 14px;margin-top:10px}
+.dm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.dm-h b{font-size:15px}
+.dm-h .btn{min-height:38px;padding:0 14px;font-size:14px}
+.dm-t{margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.6;color:var(--text);user-select:text;-webkit-user-select:text}
