@@ -728,9 +728,9 @@ def _ws_ui(t, data, sizes):
             f'<ul class="ws-words" id="ws-words" aria-label="{t["list"]}"></ul>'
             f'<form class="ws-type" id="ws-type" hidden><label class="sr" for="ws-type-in">{t["type"]}</label><input id="ws-type-in" autocomplete="off" enterkeyhint="done" placeholder="{t["type"]}"><button class="btn ghost">{t["ok"]}</button></form>'
             f'<p class="nn-how">{t["how"]}</p>'
-            f'<div class="result g-win" id="ws-out" hidden><div class="k" id="ws-k"></div><div class="big" id="ws-big"></div><div class="sub" id="ws-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="ws-again"></button><button type="button" class="btn ghost" id="ws-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="ws-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div></div></div>'
+            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div></div>'
+            f'<div class="result g-win ws-res" id="ws-out" hidden><div class="k" id="ws-k"></div><div class="big" id="ws-big"></div><div class="sub" id="ws-sub"></div>'
+            f'<div class="btns"><button type="button" class="btn" id="ws-again"></button><button type="button" class="btn ghost" id="ws-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="ws-card">{t["card"]}</button></div></div></div>'
             f'<script type="application/json" id="ws-data">{_json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script>')
 
 
