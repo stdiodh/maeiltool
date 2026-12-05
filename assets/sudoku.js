@@ -86,6 +86,8 @@
   gridEl.replaceChildren(...cells);
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function render() {
+    const D = {easy: L('쉬움', 'Easy'), normal: L('보통', 'Medium'), hard: L('어려움', 'Hard')};
+    T.rec([...Object.keys(D).map(k => [L(`${D[k]} 최고 기록`, `${D[k]} best`), store.best[k] ? fmt(store.best[k]) : '-']), [L('오늘의 퍼즐', "Today's puzzles"), L(`${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 완료`, `${Object.keys(D).filter(k => (store.games[dailyKey(k)] || {}).done).length} / 3 solved`)]]);
     const sv = g.v[sel], sr = sel / 9 | 0, sc = sel % 9, sb = (sr - sr % 3) * 9 + sc - sc % 3;
     cells.forEach((b, i) => {
       const r = i / 9 | 0, c = i % 9, v = g.v[i], given = !!g.q[i];
@@ -116,14 +118,22 @@
       g.v[sel] = g.v[sel] === n ? 0 : n; g.n[sel] = 0;
       if (n && g.v[sel] === n) {
         if (n !== g.sol[sel]) { g.miss++; live.textContent = L(`${n}은 여기 맞지 않습니다`, `${n} doesn't go here`); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} }
-        else { peers[sel].forEach(j => g.n[j] &= ~(1 << n)); live.textContent = L(`${n} 넣음`, `Placed ${n}`); }   // 맞게 넣으면 같은 줄·칸의 메모에서 그 숫자를 지움
+        else { peers[sel].forEach(j => g.n[j] &= ~(1 << n)); live.textContent = L(`${n} 넣음`, `Placed ${n}`); const at = sel; setTimeout(() => wave(at)); }   // 맞게 넣으면 같은 줄·칸의 메모에서 그 숫자를 지움
       }
     }
     render(); persist();
     if (g.v.every((x, i) => x === g.sol[i])) win();
   }
+  // 가로줄·세로줄·3×3 상자를 맞게 다 채우면 그 칸들이 차례로 반짝임
+  function wave(i) {
+    if (calm || !T.fxOn()) return;
+    const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3, ok = j => g.v[j] === g.sol[j];
+    const groups = [[...Array(9).keys()].map(k => r * 9 + k), [...Array(9).keys()].map(k => k * 9 + c), [...Array(9).keys()].map(k => (br + Math.floor(k / 3)) * 9 + bc + k % 3)];
+    const btns = gridEl.children;
+    groups.filter(gr => gr.every(ok)).forEach(gr => gr.forEach((j, k) => btns[j] && btns[j].animate([{transform: 'scale(1)'}, {transform: 'scale(1.14)', backgroundColor: 'var(--good-weak)', offset: .4}, {transform: 'scale(1)'}], {duration: 460, delay: k * 35, easing: 'ease-out'})));
+  }
   function win() {
-    g.done = true; persist();
+    g.done = true; persist(); setTimeout(() => T.confetti(), 150);
     const b = store.best[g.diff], isBest = !b || g.t < b;
     if (isBest) { store.best[g.diff] = Math.floor(g.t); persist(); }
     showDone(isBest); render();

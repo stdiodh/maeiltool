@@ -2,6 +2,24 @@
 from content import seg
 
 
+def _rank_board(t):
+    """10 만들기: 오늘의 랭킹과 내 닉네임 (넓은 화면에서는 판 왼쪽, 휴대폰에서는 판 아래)"""
+    return (f'<section class="gb-box mk-rank" id="mk-rank" aria-labelledby="mk-rank-h"><h2 id="mk-rank-h">{t["rankh"]}</h2>'
+            f'<p class="gb-sub" id="mk-rank-n">{t["loading"]}</p><ol id="mk-rank-list"></ol>'
+            f'<button type="button" class="btn ghost" id="mk-rank-more" hidden>{t["more"]}</button>'
+            f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="mk-nick"></b>'
+            f'<button type="button" class="btn ghost" id="mk-rename"></button></div><p class="gb-me" id="mk-rank-me"></p>'
+            f'<form id="mk-nick-form" hidden><label class="sr" for="mk-nick-in">{t["nickl"]}</label><div class="mk-namerow">'
+            f'<input id="mk-nick-in" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
+            f'<button class="btn">{t["save"]}</button></div><p class="hint" id="mk-nick-err" role="alert"></p></form></div></section>')
+
+
+def _rec_board(h, note):
+    """랭킹이 없는 게임: 이 기기에 저장된 내 기록"""
+    return (f'<section class="gb-box" aria-labelledby="gb-h"><h2 id="gb-h">{h}</h2><dl class="gb-rec" id="gb-rec"></dl>'
+            f'<p class="gb-note">{note}</p></section>')
+
+
 def _ui(t):
     return (seg("mk-mode", [("daily", t["daily"]), ("practice", t["practice"])])
             + f'<div class="mk-top"><div><small>{t["score"]}</small><b id="mk-score">0</b></div>'
@@ -20,10 +38,6 @@ def _ui(t):
             f'<div class="mk-namerow"><input id="mk-name" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
             f'<button class="btn" id="mk-name-go">{t["namego"]}</button></div><p class="hint" id="mk-name-err" role="alert"></p>'
             f'<button type="button" class="linkbtn" id="mk-name-skip">{t["nameskip"]}</button></div></form>'
-            f'<section class="mk-rank" id="mk-rank" aria-labelledby="mk-rank-h" hidden><div class="mk-rank-head"><h2 id="mk-rank-h"></h2><small id="mk-rank-n"></small></div>'
-            '<ol id="mk-rank-list"></ol>'
-            f'<p class="mk-rank-me"><span id="mk-rank-me"></span> <button type="button" class="linkbtn" id="mk-rename">{t["rename"]}</button></p>'
-            f'<button type="button" class="btn ghost" id="mk-rank-more" hidden>{t["more"]}</button></section>'
             f'<div class="btns"><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button></div>'
             '<p class="note center" id="best"></p>')
 
@@ -38,8 +52,8 @@ MAKE10 = dict(
     scripts=["make10.js"], game=True,
     ui=_ui(dict(score="점수", time="남은 시간", aria="숫자판. 화살표로 움직이고 스페이스로 네모를 시작하고 확정합니다",
                 start="오늘의 판 시작", cover="모두 같은 판으로 겨룹니다. 자정에 새 판이 나옵니다",
-                daily="오늘의 판 (랭킹)", practice="연습", nameq="랭킹에 올릴 이름 (한 번만 정하면 됩니다)", nameph="2~10자", namego="랭킹에 올리기",
-                nameskip="올리지 않기", rename="이름 바꾸기", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 점수 보내기")),
+                daily="오늘의 판 (랭킹)", practice="연습", nameq="랭킹에 나올 닉네임을 정해 주세요 (한 번만 정하면 다음부터 자동으로 올라갑니다)", nameph="2~10자", namego="랭킹에 올리기",
+                nameskip="올리지 않기", rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", nickl="랭킹에 나오는 내 닉네임", save="저장", more="50위까지 보기", hint="힌트 3", quit="그만하기", share="친구에게 점수 보내기")),
     content="""
 <h2>이렇게 합니다</h2>
 <ol><li><b>시작하기</b>를 누르면 1~9 숫자가 적힌 96칸이 나오고 2분이 흐르기 시작합니다.</li>
@@ -75,7 +89,7 @@ EN_MAKE10 = dict(
     ui=_ui(dict(score="Score", time="Time left", aria="Number board. Move with the arrow keys, press Space to start and confirm a box",
                 start="Play today's board", cover="Everyone plays the same board. A new one comes at midnight (KST)",
                 daily="Daily board (ranked)", practice="Practice", nameq="Name for the ranking (you only set it once)", nameph="2–10 characters", namego="Submit",
-                nameskip="Don't submit", rename="Change name", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend")),
+                nameskip="Don't submit", rankh="Today's ranking", loading="Loading the ranking", nickl="Your name on the ranking", save="Save", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend")),
     content="""
 <h2>How to play</h2>
 <ol><li>Press <b>Start</b>. You get 96 tiles numbered 1 to 9 and a two-minute clock.</li>
@@ -368,6 +382,14 @@ EN_SUDOKU = dict(
 
 GAME_NEXT = {"make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "roulette"], "blocks": ["merge", "sort", "make10"], "merge": ["blocks", "sudoku", "make10"], "sudoku": ["make10", "merge", "sort"]}
 EN_GAME_NEXT = {"en-make10": ["en-sort", "en-reaction", "en-typing"], "en-sort": ["en-blocks", "en-make10", "en-roulette"], "en-blocks": ["en-merge", "en-sort", "en-make10"], "en-merge": ["en-blocks", "en-sudoku", "en-make10"], "en-sudoku": ["en-make10", "en-merge", "en-sort"]}
+
+# 게임 화면 왼쪽(휴대폰은 판 아래)의 랭킹·기록판. '이어서 쓰기 좋은 도구' 대신 둠
+MAKE10["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"))
+EN_MAKE10["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
+_KO_NOTE = '기록은 이 기기에만 저장됩니다. 다른 사람과 겨루려면 <a href="/games/make-10/">10 만들기 오늘의 랭킹</a>에 도전해 보세요.'
+_EN_NOTE = 'Records are kept on this device only. To compete with others, try the <a href="/en/make-10/">Make 10 daily ranking</a>.'
+for _g in (SORT, BLOCKS, MERGE, SUDOKU): _g["board"] = _rec_board("내 기록", _KO_NOTE)
+for _g in (EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU): _g["board"] = _rec_board("My records", _EN_NOTE)
 
 GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]

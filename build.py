@@ -22,7 +22,7 @@ LIFE += [BMI, LEAVE]
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
 # 힐링 미니게임은 따로 '게임' 묶음 (/games/)
-from game import GAMES, GAME_NEXT
+from game import GAMES, GAME_NEXT, EN_GAMES
 NEXT.update(GAME_NEXT)
 NEXT["reaction"] = ["make10", "typing", "ladder"]
 
@@ -57,7 +57,7 @@ AD_JS = ("<script>function adShow(p){var s=document.currentScript,w=matchMedia('
          "(window.adsbygoogle=window.adsbygoogle||[]).push({})}</script>")
 
 NAV = [("/calc/", "계산기"), ("/tools/", "도구"), ("/games/", "게임"), ("/rates/", "환율")]
-NAV_EN = [("/en/word-counter/", "Words"), ("/en/qr-code-generator/", "QR"), ("/en/online-timer/", "Timer")]
+NAV_EN = [("/en/games/", "Games"), ("/en/word-counter/", "Words"), ("/en/qr-code-generator/", "QR"), ("/en/online-timer/", "Timer")]
 GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>'
 MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
 SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
@@ -172,7 +172,11 @@ def tool_page(t, group, crumbs, app):
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
     game = t.get("game") or t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing", "en-ladder")
     top = "" if game else A("top", en)
-    body = (f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top +
+    board = t.get("board")
+    if board:   # 게임: 이어서 쓰기 대신 랭킹·기록판 (넓은 화면에서는 판 왼쪽)
+        nxt = f'<aside class="gb" aria-label="{"Ranking and records" if en else "랭킹과 기록"}">{board}</aside>'
+    body = (f'<div class="page{" gp" if board else ""}"{meta}><div class="col"><div class="card">{t["ui"]}</div>{nxt}' + top if board else
+            f'<div class="page"{meta}><div class="col"><div class="card">{t["ui"]}{nxt}</div>' + top) + (
             f'<section class="guide" aria-label="{"Guide" if en else "도움말"}"><div class="prose">{t["content"]}</div>' + A("mid", en) + faq_html(t.get("faq"), en) + '</section></div>'
             f'<aside class="side">{related_html(others[:6], en)}{"" if game else A("side", en)}</aside></div>')
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
@@ -306,7 +310,10 @@ def main():
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
              hub_page("/games/", "힐링 게임", "힐링 게임 – 머리 식히는 무료 미니게임 (설치·가입 없음)", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
-                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games")]
+                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games") | {"alt": "/en/games/"},
+             hub_page("/en/games/", "Relaxing games", "Relaxing Games – Free Brain-Calming Mini Games (No Download)", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
+                      "Simple rules and no rush. Take a short break and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
+             | {"lang": "en", "crumbs": [("/en/", "Home")], "alt": "/games/", "og_big": "Relaxing games", "og_small": " · ".join(g["short"] for g in EN_GAMES)}]
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
     pages += [tool_page(t, TOOLS, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in TOOLS]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in LIFE]
@@ -318,7 +325,8 @@ def main():
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기"), ("/calc/salary/", "연봉 실수령액")], "FinanceApplication") | {"section": "/calc/"} for t in salary_pages()]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기"), ("/calc/age/", "만 나이")], "UtilitiesApplication") | {"section": "/calc/"} for t in age_pages(NOW.date())]
     pages.append(en_home() | {"alt": "/"})
-    pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS]
+    pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS if t not in EN_GAMES]
+    pages += [tool_page(t | {"lang": "en"}, EN_GAMES, [("/en/", "Home"), ("/en/games/", "Games")], "GameApplication") | {"section": "/en/games/"} for t in EN_GAMES]
     if rates:
         pages.append(fx_index(rates, hist, ad))
         pages += [fx_page(c, rates, hist, ad) for c in CURRENCIES]

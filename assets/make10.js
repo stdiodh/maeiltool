@@ -22,7 +22,7 @@
     if (g.length) draw();
   }
   function draw() {
-    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'); s.textContent = g[idx(Math.floor(i / DC), i % DC)]; return s; })));
+    cellsBox.replaceChildren(...(cells = Array.from({length: DR * DC}, (_, i) => { const s = document.createElement('span'), v = g[idx(Math.floor(i / DC), i % DC)]; s.textContent = v; s.dataset.v = v; return s; })));
     paint();
   }
   addEventListener('resize', () => { if (!dragging) layout(); });
@@ -76,7 +76,7 @@
     sumEl.className = 'mk-sum' + (s === 10 ? ' ok' : s > 10 ? ' over' : '');
     cells.forEach((el, i) => {
       const r = Math.floor(i / DC), c = i % DC, v = g[idx(r, c)];
-      el.className = (v ? '' : 'gone') + (R && r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1 && v ? ' in' : '') + (!running || dragging || anchor || r !== cur.r || c !== cur.c || !board.matches(':focus-visible') ? '' : ' cur');
+      el.className = (v ? '' : 'gone') + (R && r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1 && v ? (s === 10 ? ' in ok' : ' in') : '') + (!running || dragging || anchor || r !== cur.r || c !== cur.c || !board.matches(':focus-visible') ? '' : ' cur');
     });
     return [s, n];
   }
@@ -90,7 +90,8 @@
         const i = idx(r, c);
         if (g[i]) g[i] = 0;
       }
-      score += n; scoreEl.textContent = score; moves.push(W ? [R.c0, R.r0, R.c1, R.r1] : [R.r0, R.c0, R.r1, R.c1]);   // 서버에는 늘 8×12 기준 좌표로
+      fxClear(R, n);
+      score += n; scoreEl.textContent = score; T.bump(scoreEl); moves.push(W ? [R.c0, R.r0, R.c1, R.r1] : [R.r0, R.c0, R.r1, R.c1]);   // 서버에는 늘 8×12 기준 좌표로
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
       live.textContent = L(`${n}칸 지움, ${score}점`, `Cleared ${n}, score ${score}`);
       paint();
@@ -106,6 +107,30 @@
     }
   }
 
+  // 지울 때: 칸마다 같은 색 점이 튀고, 네모 가운데에 +점수, 이어서 지우면 콤보
+  const TINT = {1: '#F43F5E', 9: '#F43F5E', 2: '#F59E0B', 8: '#F59E0B', 3: '#10B981', 7: '#10B981', 4: '#3B82F6', 6: '#3B82F6', 5: '#8B5CF6'};
+  let combo = 0, lastClear = 0;
+  function fxClear(R, n) {
+    const now = performance.now(), D = R;   // R은 화면 좌표
+    combo = now - lastClear < 3000 ? combo + 1 : 1; lastClear = now;
+    let sx = 0, sy = 0, k = 0;
+    for (let r = D.r0; r <= D.r1; r++) for (let c = D.c0; c <= D.c1; c++) {
+      const el = cells[r * DC + c]; if (!el || el.classList.contains('gone')) continue; const v = +el.dataset.v;
+      const [x, y] = T.center(el); sx += x; sy += y; k++;
+      T.burst(x, y, TINT[v] || '#3B82F6', n > 6 ? 5 : 8);
+    }
+    if (!k) return;
+    const words = n >= 8 ? L('엄청나요!', 'Amazing!') : n >= 5 ? L('멋져요!', 'Great!') : '';
+    T.pop(sx / k, sy / k, `+${n}`);
+    if (combo >= 2) setTimeout(() => T.pop(sx / k, sy / k - 30, L(`콤보 ×${combo}`, `Combo ×${combo}`), true), 160);
+    else if (words) setTimeout(() => T.pop(sx / k, sy / k - 30, words, true), 160);
+  }
+  // 시작할 때 칸이 물결처럼 차례로 나타남
+  function waveIn() {
+    if (calm || !T.fxOn()) return;
+    cells.forEach((el, i) => el.animate([{transform: 'scale(.4)', opacity: 0}, {transform: 'scale(1)', opacity: 1}], {duration: 320, delay: (Math.floor(i / DC) + i % DC) * 22, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'}));
+  }
+
   // 손가락·마우스: 누른 칸에서 끄는 칸까지 네모
   function at(e) {
     const r = cellsBox.getBoundingClientRect();
@@ -115,7 +140,7 @@
   cellsBox.addEventListener('pointerdown', e => {
     if (!running || e.button > 0) return;
     e.preventDefault(); dragging = true; anchor = null;
-    a = b = at(e); cellsBox.setPointerCapture(e.pointerId); paint();
+    a = b = at(e); try { cellsBox.setPointerCapture(e.pointerId); } catch (er) {} paint();
   });
   cellsBox.addEventListener('pointermove', e => {
     if (!dragging) return;
@@ -155,7 +180,7 @@
     const s = Math.ceil(left);
     timeEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     bar.style.transform = `scaleX(${left / TIME})`;
-    bar.classList.toggle('low', left <= 15);
+    bar.classList.toggle('low', left <= 15); timeEl.classList.toggle('low', left <= 10 && running);
   }
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
@@ -180,7 +205,7 @@
     $('#mk-mode-field').hidden = true;
     scoreEl.textContent = 0; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = false;
     cover.hidden = true; $('#out').hidden = true; $('#share').hidden = true; $('#mk-ctl').hidden = false;
-    running = true; last = performance.now(); showTime(); paint();
+    running = true; last = performance.now(); combo = 0; showTime(); paint(); waveIn();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     board.focus({preventScroll: true});
     // 점수·시간 줄이 위 메뉴 바로 아래에 오게 (판 전체와 버튼이 한 화면에)
@@ -194,7 +219,8 @@
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(KEY, best); } catch (e) {} }
     $('#k').textContent = why === 'clear' ? L('전부 지웠습니다! 🎉', 'Board cleared! 🎉') : why === 'stuck' ? L('더 만들 10이 없습니다', 'No more tens to make') : why === 'quit' ? L('그만하기', 'Stopped') : L('시간 종료', "Time's up");
-    $('#big').textContent = L(`${score}점`, `${score} points`);
+    countUp($('#big'), score, v => L(`${v}점`, `${v} points`));
+    if ((isBest && score) || why === 'clear') setTimeout(() => T.confetti(), 250);
     const pct = Math.round(score / (ROWS * COLS) * 100);
     $('#sub').textContent = L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
     $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
@@ -203,6 +229,12 @@
     cover.querySelector('p').textContent = mode === 'daily' ? L('다시 해도 가장 높은 점수만 남습니다', 'Only your best score counts') : L('매번 새로 섞인 판입니다', 'A new random board each time');
     showBest();
     $('#out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
+  }
+  function countUp(el, to, f) {
+    if (calm || !T.fxOn() || to < 2) { el.textContent = f(to); return; }
+    const t0 = performance.now(), D = Math.min(900, 300 + to * 8);
+    const step = now => { const p = Math.min(1, (now - t0) / D), v = Math.round(to * (1 - Math.pow(1 - p, 3))); el.textContent = f(v); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
   }
   function showBest() { $('#best').textContent = best ? L(`이 기기 최고 기록: ${best}점`, `Best on this device: ${best} points`) : ''; }
 
@@ -225,7 +257,7 @@
       const d = await r.json().catch(() => ({}));
       if (r.status === 400 && d.e === 'name') { nameBox.hidden = false; err.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); nameIn.focus(); return; }
       if (!r.ok) throw 0;
-      myName = name; try { localStorage.setItem('maeiltool.name', name); } catch (e) {}
+      setNick(name);
       nameBox.hidden = true;
       if (d.old) { toast(L('자정이 지나 어제 판은 랭킹에 넣지 않았습니다', 'Past midnight, so yesterday’s board was not ranked')); return loadRank(); }
       showRank(d, true);
@@ -236,7 +268,7 @@
     const list = $('#mk-rank-list'), me = d.me;
     const day = d.day ? `${+d.day.slice(4, 6)}/${+d.day.slice(6)}` : '';
     $('#mk-rank-h').textContent = L(`오늘의 랭킹 (${+d.day.slice(4, 6)}월 ${+d.day.slice(6)}일)`, `Today's ranking (${day})`);
-    $('#mk-rank-n').textContent = d.total ? L(`${d.total}명 참여`, `${d.total} players`) : L('아직 아무도 없습니다. 첫 기록을 남겨 보세요', 'No scores yet. Be the first!');
+    $('#mk-rank-n').textContent = d.total ? L(`${d.total}명 참여 · 자정에 새로 시작합니다`, `${d.total} players · resets at midnight KST`) : L('아직 아무도 없습니다. 오늘의 판을 끝내면 1위로 올라갑니다', 'No scores yet. Finish today\'s board to take #1');
     const shown = d.top.slice(0, rankBox.dataset.all ? 50 : 10);
     list.replaceChildren(...shown.map((x, i) => {
       const li = document.createElement('li');
@@ -246,15 +278,42 @@
     }));
     $('#mk-rank-more').hidden = !!rankBox.dataset.all || d.top.length <= 10;
     $('#mk-rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 최고 ${me.score}점`, `You: #${me.rank} · today's best ${me.score}`) : '';
-    rankBox.hidden = false; rankBox._d = d;
+    rankBox._d = d;
     if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
   }
-  function loadRank() { fetch('/api/rank?d=' + dev).then(r => r.ok ? r.json() : null).then(d => d && showRank(d)).catch(() => {}); }
+  function loadRank() { const fail = () => { if (!rankBox._d) $('#mk-rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); };
+    fetch('/api/rank?d=' + dev).then(r => r.ok ? r.json() : null).then(d => d ? showRank(d) : fail()).catch(fail); }
   $('#mk-rank-more').addEventListener('click', () => { rankBox.dataset.all = 1; showRank(rankBox._d); });
   $('#mk-name-form').addEventListener('submit', e => { e.preventDefault(); const v = nameIn.value.trim(); if (v.length < 2) { $('#mk-name-err').textContent = L('두 글자 이상 써 주세요', 'At least 2 characters'); return; } submit(v); });
   $('#mk-name-skip').addEventListener('click', () => { nameBox.hidden = true; });
-  $('#mk-rename').addEventListener('click', () => { if (tok && moves.length) askName(); else { myName = ''; try { localStorage.removeItem('maeiltool.name'); } catch (e) {} toast(L('다음 판이 끝나면 새 이름을 물어봅니다', "We'll ask for a new name after your next game")); } });
-  idle(); loadRank();
+  // 닉네임: 랭킹에 나오는 이름. 언제든 바꿀 수 있고, 오늘 기록이 있으면 랭킹의 이름도 바로 바뀜
+  const nickForm = $('#mk-nick-form'), nickIn = $('#mk-nick-in'), nickErr = $('#mk-nick-err');
+  function setNick(n) {
+    myName = n; try { n ? localStorage.setItem('maeiltool.name', n) : localStorage.removeItem('maeiltool.name'); } catch (e) {}
+    const b = $('#mk-nick'); b.textContent = n || L('아직 정하지 않았습니다', 'Not set yet'); b.classList.toggle('none', !n);
+    $('#mk-rename').textContent = n ? L('바꾸기', 'Change') : L('정하기', 'Set name');
+    $('#mk-rename').setAttribute('aria-label', n ? L('닉네임 바꾸기', 'Change your name') : L('닉네임 정하기', 'Set your name'));
+  }
+  $('#mk-rename').addEventListener('click', () => {
+    nickForm.hidden = !nickForm.hidden; nickErr.textContent = '';
+    if (!nickForm.hidden) { nickIn.value = myName; nickIn.focus(); nickIn.select(); }
+  });
+  nickForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = nickIn.value.trim().replace(/\s+/g, ' ');
+    if (v.length < 2) { nickErr.textContent = L('두 글자 이상 써 주세요', 'At least 2 characters'); return; }
+    const btn = nickForm.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await fetch('/api/name', {method: 'POST', body: JSON.stringify({name: v, d: dev})});
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 400 && d.e === 'name') { nickErr.textContent = L('2~10자 한글·영문·숫자로, 바른 말로 써 주세요', 'Use 2–10 letters or numbers, and keep it friendly'); return; }
+      if (!r.ok) throw 0;
+      setNick(v); nickForm.hidden = true; toast(L(`닉네임을 '${v}'(으)로 정했습니다`, `Your name is now ${v}`));
+      if (d.top) showRank(d);
+    } catch (err) { nickErr.textContent = L('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요', 'Could not save. Please try again'); }
+    finally { btn.disabled = false; }
+  });
+  setNick(myName); idle(); loadRank();
 
   $('#mk-go').addEventListener('click', start);
   $('#mk-quit').addEventListener('click', () => end('quit'));

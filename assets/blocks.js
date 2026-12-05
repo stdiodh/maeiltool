@@ -44,6 +44,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
   function render(boardOnly) {
+    if (!boardOnly) T.rec([[L('최고 점수', 'Best score'), L(`${Math.max(best, st.score)}점`, `${Math.max(best, st.score)}`)], [L('지금 점수', 'Score now'), L(`${st.score}점`, `${st.score}`)], [L('남은 조각 바꾸기', 'Piece swaps left'), L(`${st.swaps}번`, `${st.swaps}`)]]);
     const pv = preview && preview.ok ? new Set(shapeOf(st.tray[preview.i]).map(([dr, dc]) => (preview.r + dr) * N + preview.c + dc)) : null;
     const pvColor = preview && preview.ok ? COLORS[st.tray[preview.i].c] : '';
     // 미리 놓아 보면 지워질 줄을 표시
@@ -106,8 +107,10 @@
     };
     if (lines && !calm) {
       busy = true; render();
-      rows.forEach(k => { for (let x = 0; x < N; x++) cells[k * N + x].classList.add('clr'); });
-      cols.forEach(k => { for (let x = 0; x < N; x++) cells[x * N + k].classList.add('clr'); });
+      const hit = new Set(); rows.forEach(k => { for (let x = 0; x < N; x++) hit.add(k * N + x); }); cols.forEach(k => { for (let x = 0; x < N; x++) hit.add(x * N + k); });
+      let sx = 0, sy = 0;
+      hit.forEach(i => { const [x, y] = T.center(cells[i]); sx += x; sy += y; if (i % 2 === 0 || hit.size < 12) T.burst(x, y, COLORS[(st.g[i] || 1) - 1], 4); cells[i].classList.add('clr'); });
+      T.pop(sx / hit.size, sy / hit.size, `+${10 * lines * lines}`, lines > 1);
       setTimeout(() => { busy = false; finish(); }, 260);
     } else finish();
     return true;
@@ -126,6 +129,7 @@
     st.over = true;
     const isBest = st.score > best;
     if (isBest) { best = st.score; try { localStorage.setItem(BEST, best); } catch (e) {} }
+    if (isBest && st.score) setTimeout(() => T.confetti(), 200);
     save(); render();
     $('#bl-k').textContent = L('놓을 곳이 없습니다', 'No room left');
     $('#bl-big').textContent = L(`${st.score}점`, `${st.score} points`);
@@ -149,7 +153,7 @@
     // 손가락이면 조각을 손가락 위로 띄워 가리지 않게
     const lift = e.pointerType === 'touch' ? h * cs + 28 : h * cs / 2;
     drag = {i, b, ghost, w, h, cs, lift, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId};
-    trayEl.setPointerCapture(e.pointerId); b.classList.add('lifted');
+    try { trayEl.setPointerCapture(e.pointerId); } catch (er) {} b.classList.add('lifted');
     moveGhost(e.clientX, e.clientY);
   });
   function moveGhost(x, y) {

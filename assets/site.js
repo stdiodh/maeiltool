@@ -58,6 +58,44 @@
     d.addEventListener('click', e => { if (e.target === d) done(false); });   // 바깥을 누르면 취소
     document.body.append(d); d.showModal(); yes.focus();
   });
+  // 게임 기록판(왼쪽)에 내 기록을 채움: T.rec([['최고 점수', '1,240점'], ...])
+  W.rec = rows => { const box = document.getElementById('gb-rec'); if (!box) return;
+    box.replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), {textContent: k}), Object.assign(document.createElement('dd'), {textContent: v})])); };
+  // 게임 효과: 지울 때 튀는 점, 떠오르는 점수, 축하 종이 조각. '동작 줄이기' 설정이면 하지 않음
+  const fxCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fxBox = null;
+  const fxLayer = () => { if (!fxBox || !fxBox.isConnected) { fxBox = document.createElement('div'); fxBox.className = 'fx-layer'; fxBox.setAttribute('aria-hidden', 'true'); document.body.append(fxBox); } return fxBox; };
+  const fxEl = (cls, x, y) => { const e = document.createElement('span'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; fxLayer().append(e); return e; };
+  W.burst = (x, y, colors, n = 8) => {
+    if (fxCalm || !W.fxOn()) return;
+    colors = [].concat(colors);
+    for (let i = 0; i < n; i++) {
+      const e = fxEl('fx-dot', x, y), ang = Math.PI * 2 * (i / n) + Math.random() * .6, dist = 26 + Math.random() * 30;
+      e.style.background = colors[i % colors.length];
+      e.animate([{transform: 'translate(0,0) scale(1)', opacity: 1}, {transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist}px) scale(.2)`, opacity: 0}],
+        {duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => e.remove();
+    }
+  };
+  W.pop = (x, y, text, big) => {
+    if (fxCalm || !W.fxOn()) return;
+    const e = fxEl('fx-pop' + (big ? ' big' : ''), x, y); e.textContent = text;
+    e.animate([{transform: 'translate(-50%,-30%) scale(.6)', opacity: 0}, {transform: 'translate(-50%,-80%) scale(1.08)', opacity: 1, offset: .25}, {transform: 'translate(-50%,-160%) scale(1)', opacity: 0}],
+      {duration: big ? 1200 : 900, easing: 'ease-out'}).onfinish = () => e.remove();
+  };
+  W.confetti = (n = 70) => {
+    if (fxCalm || !W.fxOn()) return;
+    const C = ['#2563EB', '#60A5FA', '#F59E0B', '#22C55E', '#F43F5E', '#A855F7'];
+    for (let i = 0; i < n; i++) {
+      const e = fxEl('fx-conf', Math.random() * innerWidth, -16); e.style.background = C[i % C.length];
+      const dx = (Math.random() - .5) * 160, rot = (Math.random() - .5) * 900;
+      e.animate([{transform: 'translate(0,0) rotate(0)', opacity: 1}, {transform: `translate(${dx}px,${innerHeight * (.7 + Math.random() * .4)}px) rotate(${rot}deg)`, opacity: .9}],
+        {duration: 1600 + Math.random() * 1200, delay: Math.random() * 300, easing: 'cubic-bezier(.25,.6,.4,1)'}).onfinish = () => e.remove();
+    }
+  };
+  W.bump = el => { if (!fxCalm && el && el.animate) el.animate([{transform: 'scale(1)'}, {transform: 'scale(1.22)'}, {transform: 'scale(1)'}], {duration: 280, easing: 'ease-out'}); };
+  // 효과 끄기 설정 (게임 화면의 '효과' 버튼): 기본은 켬
+  W.fxOn = () => { try { return localStorage.getItem('maeiltool.fx') !== 'off'; } catch (e) { return true; } };
+  W.center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   W.toast = msg => {
     let t = W.$('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

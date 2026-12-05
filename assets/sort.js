@@ -84,6 +84,7 @@
     lvEl.textContent = save.level; movesEl.textContent = moves;
     $('#st-undo').disabled = !hist.length || done;
     $('#st-extra').disabled = extra || done;
+    T.rec([[L('지금 단계', 'Current level'), L(`${save.level}단계`, `Level ${save.level}`)], [L('깬 단계', 'Levels cleared'), L(`${save.level - 1}개`, `${save.level - 1}`)], [L('이번 단계 옮긴 횟수', 'Moves this level'), L(`${moves}번`, `${moves}`)]]);
   }
   function load(lv, fresh) {
     tubes = make(lv); start = tubes.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false;
@@ -114,6 +115,7 @@
     sel = -1; moves++;
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
     render({to: i, n});
+    if (solvedTube(tubes[i]) && tubes[i].length) { const tb = box.children[i]; if (tb) { const r = tb.getBoundingClientRect(); T.burst(r.left + r.width / 2, r.top + 8, COLORS[tubes[i][0]], 10); } }
     if (tubes.every(solvedTube)) win();
   }
   function win() {
@@ -122,7 +124,7 @@
     save.level = lv + 1; persist();
     $('#st-win-t').textContent = L(`${lv}단계 완료!`, `Level ${lv} complete!`);
     $('#st-win-s').textContent = L(`${moves}번 만에 모았습니다`, `Solved in ${moves} moves`);
-    $('#st-win').hidden = false; render();
+    $('#st-win').hidden = false; render(); setTimeout(() => T.confetti(50), 120);
     live.textContent = L(`${lv}단계 완료`, `Level ${lv} complete`);
     setTimeout(() => $('#st-next').focus({preventScroll: true}), 50);
     $('#st-win').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});

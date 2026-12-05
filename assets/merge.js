@@ -39,6 +39,7 @@
     els.forEach((el, id) => { if (!seen.has(id)) { el.remove(); els.delete(id); } });
     $('#mg-score').textContent = score; $('#mg-best').textContent = Math.max(best, score);
     const u = $('#mg-undo'); u.textContent = L(`되돌리기 ${undos}`, `Undo ${undos}`); u.disabled = !undos || !prev;   // 끝난 뒤에도 되돌려 이어 갈 수 있게
+    T.rec([[L('최고 점수', 'Best score'), L(`${Math.max(best, score)}점`, `${Math.max(best, score)}`)], [L('지금 점수', 'Score now'), L(`${score}점`, `${score}`)], [L('가장 큰 수', 'Biggest tile'), String(tiles.length ? Math.max(...tiles.map(t => t.v)) : 0)]]);
     board.setAttribute('aria-label', L('숫자판: ', 'Board: ') + [...Array(N).keys()].map(r => [...Array(N).keys()].map(c => { const t = tiles.find(x => x.r === r && x.c === c); return t ? t.v : L('빈칸', 'empty'); }).join(' ')).join(', '));
   }
 
@@ -84,8 +85,9 @@
     setTimeout(() => {
       tiles = tiles.filter(t => t.dead !== true);
       spawn(); busy = false; draw();
-      if (gained) live.textContent = L(`+${gained}점, 합계 ${score}점`, `+${gained}, score ${score}`);
-      if (!won && tiles.some(t => t.v >= GOAL)) { won = true; toast(L(`${GOAL}을 만들었습니다! 계속 이어 갈 수 있습니다`, `You made ${GOAL}! Keep going`)); }
+      if (gained) { live.textContent = L(`+${gained}점, 합계 ${score}점`, `+${gained}, score ${score}`); const se = $('#mg-score'); const [x, y] = T.center(se); T.pop(x, y, `+${gained}`); T.bump(se);
+        const top = Math.max(...tiles.map(z => z.v)); if (top >= 128) tiles.filter(t => t.v === top).forEach(t => { const el = els.get(t.id); if (el && el.classList.contains('pop')) { const [bx, by] = T.center(el); T.burst(bx, by, ['#3B82F6', '#F59E0B'], 10); } }); }
+      if (!won && tiles.some(t => t.v >= GOAL)) { won = true; T.confetti(); toast(L(`${GOAL}을 만들었습니다! 계속 이어 갈 수 있습니다`, `You made ${GOAL}! Keep going`)); }
       if (!canMove()) end();
       save();
     }, SPEED);
@@ -95,6 +97,7 @@
     over = true;
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(BEST, best); } catch (e) {} }
+    if (isBest && score) setTimeout(() => T.confetti(), 200);
     const top = Math.max(...tiles.map(t => t.v));
     $('#mg-k').textContent = L('더 움직일 수 없습니다', 'No moves left');
     $('#mg-big').textContent = L(`${score}점`, `${score} points`);
@@ -114,7 +117,7 @@
   });
   // 손가락으로 밀기
   let sx = 0, sy = 0, sid = null;
-  board.addEventListener('pointerdown', e => { sid = e.pointerId; sx = e.clientX; sy = e.clientY; board.setPointerCapture(e.pointerId); });
+  board.addEventListener('pointerdown', e => { sid = e.pointerId; sx = e.clientX; sy = e.clientY; try { board.setPointerCapture(e.pointerId); } catch (er) {} });
   board.addEventListener('pointerup', e => {
     if (e.pointerId !== sid) return; sid = null;
     const dx = e.clientX - sx, dy = e.clientY - sy;

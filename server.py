@@ -347,6 +347,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             hits = _rank_ips[ip] = [t for t in _rank_ips[ip] if now - t < 3600]
             if len(hits) >= RANK_HOURLY: return self.send_json(429, {})
             hits.append(now)
+        if path == "/api/name":
+            # 닉네임만 바꿈: 오늘 이 기기의 기록이 있으면 랭킹의 이름도 바로 바뀜
+            dev = d.get("d")
+            if not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+            name = clean_name(d.get("name"))
+            if not name: return self.send_json(400, {"e": "name"})
+            day = kst_day()
+            if GAMES_DB.exists():
+                with _db_lock, db() as c:
+                    c.execute("UPDATE scores SET name=? WHERE g=? AND day=? AND dev=?", (name, "make10", day, dev))
+                return self.send_json(200, ranking("make10", day, dev) | {"name": name})
+            return self.send_json(200, {"name": name})
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
         if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
@@ -377,7 +389,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score"):
+        if u.path in ("/api/daily", "/api/score", "/api/name"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")
