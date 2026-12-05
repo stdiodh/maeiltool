@@ -228,13 +228,14 @@
   try { fav = JSON.parse(localStorage.getItem(FK)) || []; } catch (e) {}
   const ok = r => r && typeof r.p === 'string' && /^\/[a-z0-9][a-z0-9\/-]*$/.test(r.p);
   // 아이콘: 도구 이름(예: salary)이면 직접 그린 선 아이콘, 예전에 저장된 이모지는 주소에서 도구 이름을 찾아 바꿈
-  const u0 = document.querySelector('use[href*="icons.svg"]'), SP = u0 && u0.getAttribute('href').split('#')[0];
   const ico = r => {
-    const k = /^[a-z0-9-]+$/.test(r.i || '') ? r.i : (r.p.split('/')[2] || '');
-    const u1 = SP && document.querySelector(`use[href$="#i-${k}"]`); if (!u1) return null;
+    // 도구 이름으로 먼저 찾고, 예전에 이모지로 저장된 기록은 같은 주소의 타일에서 아이콘을 찾음 (금액별 페이지는 원래 도구 주소로 거슬러 올라감)
+    let u1 = /^[a-z0-9-]+$/.test(r.i || '') && document.querySelector(`use[href$="#i-${r.i}"]`);
+    for (let p = r.p; !u1 && p.length > 1; p = p.replace(/[^/]+\/$/, '')) u1 = document.querySelector(`a[href="${p}"] use[href*="icons.svg"]`);
+    if (!u1) return null;
     const hc = u1.closest('[data-c]');
     const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), u = document.createElementNS(N, 'use');
-    s.setAttribute('class', 'ci'); if (hc) s.dataset.c = hc.dataset.c; s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `${SP}#i-${k}`); s.append(u); return s;
+    s.setAttribute('class', 'ci'); if (hc) s.dataset.c = hc.dataset.c; s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', u1.getAttribute('href')); s.append(u); return s;
   };
   const links = list => list.filter(ok).map(r => {
     const a = document.createElement('a'); a.href = r.p; const s = ico(r);
