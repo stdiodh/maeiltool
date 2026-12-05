@@ -185,9 +185,10 @@
     return {r: Math.round((y - r.top) / cs), c: Math.round((x - r.left) / cs), cs};
   }
   trayEl.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.bl-slot'); if (!b || b.disabled || st.over || busy) return;
+    const b = e.target.closest('.bl-slot'); if (!b || b.disabled || st.over || busy || e.button > 0) return;
     const i = +b.dataset.i, t = st.tray[i]; if (!t) return;
     e.preventDefault();
+    if (drag) dropDrag();   // 앞의 끌기가 끝나지 않은 채 남아 있으면 먼저 치움
     const cs = cellsEl.getBoundingClientRect().width / N, [h, w] = size(shapeOf(t));
     const ghost = pieceEl(t, 'bl-ghost'); ghost.style.width = w * cs + 'px'; document.body.append(ghost);
     // 손가락이면 조각을 손가락 위로 띄워 가리지 않게
@@ -207,12 +208,16 @@
   }
   trayEl.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) { endDrag(e, false); return; }   // 버튼을 뗀 신호를 놓쳤으면 지금 놓음
     if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
     moveGhost(e.clientX, e.clientY);
   });
+  // 끌던 조각 그림자를 모두 치움 (놓기·취소·창 전환·포인터를 잃었을 때 공통)
+  function clearGhosts() { document.querySelectorAll('.bl-ghost').forEach(g => g.remove()); }
+  function dropDrag() { if (!drag) return; drag = null; clearGhosts(); preview = null; render(); }
   const endDrag = (e, cancel) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null; d.ghost.remove();
+    const d = drag; drag = null; clearGhosts();
     if (!cancel && d.moved && preview && preview.ok) { place(d.i, preview.r, preview.c); return; }
     preview = null;
     if (!cancel && !d.moved) { sel = sel === d.i ? -1 : d.i; render(); if (sel >= 0) live.textContent = L('놓을 칸을 누르세요', 'Tap where to place it'); return; }
@@ -220,6 +225,10 @@
   };
   trayEl.addEventListener('pointerup', e => endDrag(e, false));
   trayEl.addEventListener('pointercancel', e => endDrag(e, true));
+  trayEl.addEventListener('lostpointercapture', e => endDrag(e, true));   // 놓은 뒤에는 drag가 이미 비어 있어 아무 일 없음
+  trayEl.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
+  addEventListener('blur', dropDrag);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropDrag(); });
   trayEl.addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('.bl-slot'); if (b && !b.disabled) { sel = +b.dataset.i; preview = null; render(); boardEl.focus(); kbPreview(); } } });   // 키보드 Enter
 
   // 조각을 고른 뒤 판을 누르면 누른 곳을 가운데로 놓음 (마우스는 올려 두면 미리 보임)

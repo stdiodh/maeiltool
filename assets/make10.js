@@ -203,7 +203,10 @@
   });
   const up = () => { if (!dragging) return; dragging = false; commit(); };
   cellsBox.addEventListener('pointerup', up);
-  cellsBox.addEventListener('pointercancel', () => { dragging = false; a = b = null; paint(); });
+  const cancelDrag = () => { if (!dragging) return; dragging = false; a = b = null; paint(); };
+  cellsBox.addEventListener('pointercancel', cancelDrag);
+  cellsBox.addEventListener('lostpointercapture', cancelDrag);   // 뗀 신호 없이 포인터를 잃으면 선택만 지움
+  addEventListener('blur', cancelDrag);
 
   // 키보드: 화살표로 이동, 스페이스로 시작점 → 화살표로 넓히고 → 스페이스로 확정, Esc 취소
   board.addEventListener('keydown', e => {
