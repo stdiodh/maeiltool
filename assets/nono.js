@@ -361,7 +361,7 @@
     $('#nn-big').textContent = fmt(total());
     const k = T.streakOf('nono');
     const pe = life() && g.miss ? L(`풀이 ${fmt(g.t)} + 실수 ${g.miss}번 ${g.miss * pen()}초`, `${fmt(g.t)} + ${g.miss} miss${g.miss > 1 ? 'es' : ''} (${g.miss * pen()}s)`) + ' · ' : '';
-    $('#nn-sub').textContent = pe + (mode === 'daily' ? (k.n >= 2 ? T.streakText(k.n) : L('내일 자정에 새 판이 나옵니다', 'A new board comes at midnight (KST)'))
+    $('#nn-sub').textContent = pe + (mode === 'daily' ? (k.n >= 2 ? T.streakText(k.n) : L('밤 12시(자정)에 새 판이 나옵니다', 'A new board comes at midnight (KST)'))
       : isBest ? L('이 크기 최고 기록!', 'Best time for this size!') : store.best[g.n] ? L(`최고 ${fmt(store.best[g.n])}`, `Best ${fmt(store.best[g.n])}`) : '');
     $('#nn-again').textContent = mode === 'daily' ? L('자유 플레이 하기', 'Play free mode') : L('새 판', 'New board');
     $('#nn-out').hidden = false;

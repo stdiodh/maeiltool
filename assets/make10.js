@@ -279,7 +279,7 @@
     if (bonus) { score += bonus; scoreEl.textContent = score; }
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(KEY, best); } catch (e) {} }
-    $('#k').textContent = why === 'clear' ? L('전부 지웠습니다! 🎉', 'Board cleared! 🎉') : why === 'stuck' ? L('더 만들 10이 없습니다', 'No more tens to make') : why === 'quit' ? L('그만하기', 'Stopped') : L('시간 종료', "Time's up");
+    $('#k').textContent = why === 'clear' ? L('전부 지웠습니다! 🎉', 'Board cleared! 🎉') : why === 'stuck' ? L('더 만들 10이 없습니다', 'No more tens to make') : why === 'quit' ? L('여기서 끝냈습니다', 'Stopped') : L('시간 종료', "Time's up");
     countUp($('#big'), score, v => L(`${v}점`, `${v} points`));
     if ((isBest && score) || why === 'clear') setTimeout(() => T.confetti(), 250);
     const pct = Math.round(score / (ROWS * COLS) * 100);

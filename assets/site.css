@@ -910,7 +910,7 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .ws-words{list-style:none;margin:14px auto 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,500px)}
 .ws-words[hidden]{display:none}
 .ws-words li{padding:7px 13px;border-radius:999px;border:1.5px solid var(--line-strong);font-weight:700;font-size:16px;background:var(--card);white-space:nowrap}
-.ws-words li.got{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted);border-color:transparent;background:color-mix(in srgb,var(--wc) 40%,var(--card))}
+.ws-words li.got{text-decoration:line-through;text-decoration-thickness:2px;color:var(--sub);border-color:transparent;background:color-mix(in srgb,var(--wc) 40%,var(--card))}
 .ws-type{display:flex;gap:8px;margin:12px auto 0;width:min(100%,500px)}
 .ws-type[hidden]{display:none}
 .ws-type input{flex:1;min-width:0}

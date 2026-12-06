@@ -275,9 +275,10 @@
     $('#os-k').textContent = daily ? L('오늘의 판 세 판 완성!', "All 3 daily boards solved!") : L(`${g.lv}단계 완성!`, `Level ${g.lv} cleared!`);
     $('#os-big').textContent = fmt(g.t);
     const k = T.streakOf('stroke');
-    $('#os-sub').textContent = daily ? (k.n >= 2 ? T.streakText(k.n) : L('내일 자정에 새 판이 나옵니다', 'New boards at midnight (KST)')) : L('다음 단계는 판이 조금 더 커질 수 있습니다', 'Boards grow as you level up');
+    $('#os-sub').textContent = daily ? (k.n >= 2 ? T.streakText(k.n) : L('밤 12시(자정)에 새 판이 나옵니다', 'New boards at midnight (KST)')) : L('다음 단계는 판이 조금 더 커질 수 있습니다', 'Boards grow as you level up');
     $('#os-again').textContent = daily ? L('자유 플레이 하기', 'Play free mode') : L('다음 단계', 'Next level');
     $('#os-out').hidden = false; render();
+    if (daily && T.dcNext) T.dcNext();   // 세 판이 끝나는 효과 뒤에 결과가 나오므로 '오늘의 도전' 다음 게임 줄을 여기서 붙임
     setTimeout(() => $('#os-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
   }
   $('#os-again').addEventListener('click', () => {

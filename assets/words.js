@@ -239,7 +239,7 @@
     $('#ws-k').textContent = daily ? L('오늘의 낱말을 다 찾았습니다!', "You found all of today's words!") : L(`${g.n}×${g.n} 완성!`, `${g.n}×${g.n} done!`);
     $('#ws-big').textContent = fmt(g.t);
     const k = T.streakOf(G);
-    $('#ws-sub').textContent = daily ? (k.n >= 2 ? T.streakText(k.n) : L('내일 자정에 새 주제가 나옵니다', 'A new theme comes at midnight (KST)'))
+    $('#ws-sub').textContent = daily ? (k.n >= 2 ? T.streakText(k.n) : L('밤 12시(자정)에 새 주제가 나옵니다', 'A new theme comes at midnight (KST)'))
       : isBest ? L('이 크기 최고 기록!', 'Best for this size!') : store.best[g.n] ? L(`최고 ${fmt(store.best[g.n])}`, `Best ${fmt(store.best[g.n])}`) : '';
     $('#ws-again').textContent = daily ? L('자유 플레이 하기', 'Play free mode') : L('새 판', 'New board');
     $('#ws-out').hidden = false;
