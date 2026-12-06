@@ -1,0 +1,175 @@
+# 매일툴 개발 가이드
+
+새 계산기·도구·게임을 빠르고 같은 모양으로 만들기 위한 규칙입니다. 운영(서버, 매일 갱신, 공개 절차)은 [README.md](README.md), 아이콘은 [ICONS.md](ICONS.md)를 봅니다.
+
+## 폴더 구조
+
+```
+build.py            dist/에 사이트 전체를 만듦 (레이아웃, 모음·홈, 사이트맵, 공유 이미지)
+server.py           dist/ 제공 + /api/* (GIF 변환, 랭킹, 오늘의 판, 도장)
+config.py           사이트 주소, 광고 ID, 소유 확인 코드, VALUE_PAGES
+fetch_rates.py      환율 받기 (매일 09:20 update.sh)
+
+pages/              페이지 정의 (문구·입력 화면·설명·FAQ). HTML 조각은 여기서만 만듦
+  catalog.py          ★ 묶음·순서, 이어서 쓰기(NEXT), 홈 검색 낱말(KW), 승인 뒤 공개할 페이지
+  ui.py               ★ 여러 페이지가 함께 쓰는 화면 조각 (입력칸, 고르기 단추, 결과 상자, 공유, 게임 판 틀, 랭킹 상자)
+  calc_money.py       계산기 › 돈 계산 (연봉, 대출, 퇴직금, 전월세, 연말정산, 부가세, 예적금)
+  calc_life.py        계산기 › 날짜·생활 계산 (만 나이, D-day, 주휴수당 …, 숨김: 학점·전기요금·주유비·수면)
+  tools_daily.py      도구 › 매일 쓰는 도구 (글자수, 사다리, 뽑기, 룰렛, QR, 타이머, 숨김: 세계 시간)
+  tools_play.py       도구 › 기록 깨기·만들기 (반응속도, 타자, 짤)
+  tools_file.py       도구 › 파일 도구 (이미지 압축·크기·형식, PDF 합치기·나누기, GIF)
+  games.py            게임 (/games/)과 오늘의 도전 DAILY_SET
+  rates.py            환율 모음과 통화별 페이지
+  value_pages.py      연봉별·출생 연도별 개별 페이지
+  static.py           소개·문의·개인정보처리방침
+  en.py, en_more.py   영문 페이지 (/en/)
+  icons.py            아이콘 이름·색 (ICONS.md)
+
+core/               서버와 빌드가 함께 쓰는 게임 로직·데이터 (HTML 없음)
+  dailyset.py         오늘의 도전 3개 고르기, 칭호 기준
+  daily_games.py      블록·숫자 합치기·색 정렬 판 만들기와 다시 두기(점수 확인)
+  puzzles.py          네모 로직·한붓그리기·단어 찾기 오늘의 판
+  namefilter.py       랭킹 닉네임 검사
+  typing_texts.py     타자 연습 오늘의 글
+  wordsearch_words.py 단어 찾기 낱말
+
+assets/             브라우저 파일. dist/assets로 그대로 복사됨 (site.css만 페이지에 직접 넣음)
+  site.css            디자인 전체 (토큰·공통 부품·페이지별 규칙)
+  site.js             공통 도우미 window.T (아래 표) + 최근 쓴 도구·즐겨찾기·오늘의 도전
+  <이름>.js           페이지마다 하나 (salary.js, sudoku.js …)
+  vendor/             외부 라이브러리 원본 (pdf-lib, heic-to)
+scripts/            운영자용 스크립트 (아이콘·배지 만들기, 닉네임 막기, IndexNow)
+data/               환율·세액표 등 데이터. games.db·challenge.key·name_block.txt는 저장소에 올리지 않음
+```
+
+## 이름 규칙
+
+| 무엇 | 규칙 | 예 |
+| --- | --- | --- |
+| slug | 영어 소문자 한 낱말(필요하면 붙여 씀). 아이콘·색·이어서 쓰기·검색 낱말의 열쇠 | `salary`, `pdfsplit`, `make10` |
+| 주소 | 계산기 `/calc/<이름>/`, 도구 `/tools/<이름>/`, 게임 `/games/<이름>/`, 영문 `/en/<이름>/`. 사람이 검색하는 말로, 낱말은 `-` | `/calc/salary/`, `/tools/pdf-merge/` |
+| 페이지 변수 | slug를 대문자로, 영문은 `EN_` 앞머리 | `SALARY`, `EN_BMI` |
+| JS 파일 | `assets/<slug>.js` (영문 계산기는 `encalc.js` 하나에 `data-calc`로 나눔) | `assets/vat.js` |
+| HTML id | 계산기·도구는 짧은 이름 그대로(`#out`, `#big`, `#share`). 게임은 두 글자 앞머리 + `-` | `nn-cover`, `ws-out` |
+| 화면 조각 함수 | `pages/ui.py`에 소문자 함수, 그대로 쓰는 조각은 대문자 상수. 게임 판 조각은 `g_` 앞머리 | `money_field`, `SHARE`, `g_result` |
+| 파일 안의 비공개 도우미 | `_` 앞머리 (다른 파일에서 가져다 쓰지 않음) | `_salary`, `_nn_ui` |
+
+## 화면 문구
+
+- 한국어는 합니다체("계산합니다", "입니다"). 버튼은 짧은 명사·동사형("결과 공유", "다시 하기").
+- 제목(`title`)은 사람이 실제로 검색하는 말로, 과장·낚시 표현과 낱말 나열을 쓰지 않습니다.
+- 설명(`content`)과 FAQ는 그 페이지에서만 얻을 수 있는 정보로 씁니다. 숫자만 바꾼 껍데기 페이지는 만들지 않습니다.
+
+## 디자인
+
+- 색은 Navy(`#0F172A`)·Blue·Slate 토큰만 씁니다 (`assets/site.css` 맨 위 `:root`와 다크 모드 짝). 그라데이션·유리 효과·그림자 장식은 쓰지 않습니다.
+- 새 색이나 크기를 하드코딩하기 전에 `var(--pri)`, `var(--sub)`, `var(--line)` 같은 토큰이 있는지 봅니다.
+- 공통 부품(`.field`, `.seg`, `.stepper`, `.result`, `.btns`, `.btn ghost`, `.chips`, `.g-top`, `.mk-cover`)을 먼저 쓰고, 그 페이지에만 필요한 규칙은 `site.css` 끝 쪽 그 기능 묶음 아래에 접두어 클래스로 더합니다 (`.ws-…`, `.os-…`).
+- 휴대폰(360px), PC, 라이트·다크 모드에서 모두 봅니다. 버튼 글자가 두 줄로 꺾이지 않는지 꼭 봅니다.
+
+## 광고 (애드센스 검토 중)
+
+- 광고 자리는 `build.py`의 `ad()`와 `tool_page()`가 정합니다. 새 페이지는 이 규칙을 그대로 따르므로 따로 넣지 않습니다.
+- 공유·도전장 버튼, 게임 판 가까이에는 광고를 두지 않습니다. 게임(`game=True`)과 연달아 누르는 도구는 위쪽·옆 광고가 빠집니다.
+- 자동 광고는 쓰지 않습니다. 검토가 끝날 때까지 광고 코드·자리는 바꾸지 않고, 페이지를 한꺼번에 많이 늘리지 않습니다.
+
+## 새 계산기·도구 만들기
+
+1. **페이지 정의**: 알맞은 `pages/<묶음>.py`에 dict를 하나 만듭니다. 가까운 기존 페이지를 복사해 고치는 것이 가장 빠릅니다.
+
+   ```python
+   from pages.ui import money_field, seg, result
+
+   VAT = dict(
+       slug="vat", path="/calc/vat/", short="부가세 계산", blurb="합계↔공급가액·부가세",
+       title="부가세 계산기 – 공급가액·부가세 10% 나누기", h1="부가세 계산기",
+       desc="검색 결과에 나오는 한두 문장 설명",
+       lead="페이지 맨 위 한 줄 (<b>강조</b> 가능)",
+       og_big="부가세 계산기", og_small="공유 이미지 아래 줄",
+       scripts=["vat.js"],
+       ui=(seg("mode", [("total", "합계로"), ("supply", "공급가액으로")])
+           + money_field("amt", "합계 금액")
+           + result()),
+       content="""<h2>…</h2><p>…</p>""",
+       faq=[("질문", "답"), ...],
+   )
+   ```
+
+   - 필수 키: `slug, path, short, blurb, title, h1, desc, lead, og_big, og_small, scripts, ui, content, faq`
+   - 선택 키: `game=True`(게임 화면·광고 규칙), `board`(랭킹·기록 상자, `rank_board`/`rec_board`), `alt`(짝이 되는 다른 언어 주소, 빌드가 양쪽을 이음)
+   - 입력칸·결과 상자는 `pages/ui.py` 조각을 씁니다. 같은 HTML을 두 번 넘게 쓰게 되면 `ui.py`에 함수로 올립니다.
+
+2. **등록**: `pages/catalog.py`에서
+   - 묶음 리스트(`CALCS`, `LIFE`, `DAILY`, `PLAY`, `TOOLS`)의 원하는 자리에 넣습니다. 홈·모음 페이지·사이트맵·관련 도구가 저절로 생깁니다.
+   - `NEXT`에 결과 뒤 '이어서 쓰기' 3개를 적습니다.
+   - 검색에서 사람들이 치는 다른 말이 있으면 `KW`에 적습니다.
+   - 애드센스 승인 뒤 공개할 페이지는 묶음 대신 `HIDDEN_LIFE`·`HIDDEN_DAILY`에 넣습니다 (주소로만 열리고 광고·검색·목록에서 빠짐).
+
+3. **동작 JS**: `assets/<slug>.js`를 만듭니다. 즉시 실행 함수 하나로 감싸고, `window.T` 도우미를 씁니다.
+
+   ```js
+   (function(){
+     const {$, num, money, won, kor, seg, saveState, loadState} = T;
+     ...
+   })();
+   ```
+
+   | 도우미 | 하는 일 |
+   | --- | --- |
+   | `$`, `$$` | 요소 찾기 |
+   | `num(el)`, `money(el)`, `setMoney` | 쉼표 붙은 숫자 읽기, 금액 칸 꾸미기 |
+   | `won`, `kor`, `comma` | 1,234원 / 1,234만 원 / 1,234 표기 |
+   | `seg(el, onChange)`, `stepper(el, min, max, onChange)` | 고르기 단추·− + 단추 동작 (`.get()`, `.set()`) |
+   | `saveState`, `loadState` | 입력값을 주소에 저장 (새로고침·공유해도 그대로) |
+   | `versus` | A/B 비교 상자 (`versus_box`) |
+   | `share`, `shareUrl`, `toast` | 공유, 짧은 알림 |
+   | `rankBoard`, `playDaily`, `challenge`, `card`, `streak`, `dcNext` | 게임 랭킹·오늘의 판·도전장·기록 카드·연속 기록·오늘의 도전 다음 판 |
+   | `rng` | 씨앗 난수 (서버 `core/daily_games.Rng`와 같은 값) |
+
+   결과는 `#out`을 보이고 `#k`·`#big`·`#sub`·`#lines`에 넣고, 공유 글은 `#share`의 `data-share`에 넣습니다.
+
+4. **아이콘**: [ICONS.md](ICONS.md)대로 `scripts/make_icons.py`에 그리고 `pages/icons.py`의 `HUE`(필요하면 `PLAY`)에 색을 정합니다. 없으면 빌드가 멈춥니다.
+
+5. **빌드·확인**: `.venv/bin/python build.py` 후 아래 '끝내기 전 확인'을 합니다.
+
+## 새 게임 만들기
+
+1. `pages/games.py`에 `_<앞머리>_ui(t)` 함수와 한국어·영문 dict(`game=True`)를 만들고, 판 틀은 `ui.py`의 게임 조각으로 짭니다.
+
+   ```python
+   def _xx_ui(t):
+       return (g_vs("xx") + g_mode("xx", t)
+               + g_top(g_stat(t["time"], "xx-time", "0:00"), g_stat(t["moves"], "xx-moves", 0))
+               + '<div class="xx-wrap"><div class="xx" id="xx" role="application" aria-label="…"></div>' + g_cover("xx", t) + '</div>'
+               + g_live("xx")
+               + g_result("xx", t, again="")
+               + g_tools(g_btn("xx-new", t["new"], hidden=True)))
+   ```
+
+   문구는 `t` dict로 넘겨 한국어·영문이 같은 함수를 씁니다.
+2. 랭킹이 있으면 `XX["board"] = rank_board(_RK, "xx")`, 없으면 `rec_board(...)`.
+3. `pages/catalog.py`의 `GAMES`는 `games.py`의 순서를 따르므로 `games.py`의 `GAMES`·`EN_GAMES`에 넣고, `NEXT`·`KW`를 적습니다.
+4. 오늘의 판·랭킹이 있는 게임은 서버 쪽도 필요합니다.
+   - 판 만들기·점수 확인 로직은 `core/`에 (브라우저와 같은 규칙, 같은 난수 순서).
+   - `server.py`에 사람이 낼 수 있는 가장 짧은 시간·한 수 시간(`PZ_MIN`, `PL_GAMES` 등)과 API를 더합니다. 점수는 늘 서버가 다시 계산해 확인합니다.
+   - 오늘의 도전에 넣으려면 `games.py`의 `DAILY_SET`과 `core/dailyset.py`의 `KEYS`에 같은 순서로 넣습니다 (빌드가 둘이 같은지 확인).
+   - 그날 이미 열린 판의 규칙은 하루 도중에 바꾸지 않습니다 (바꾸면 다음 날부터 적용).
+
+## 영문 페이지
+
+- 파일 도구처럼 어디서나 쓰는 도구만 영문판을 둡니다. 번역이 아니라 해외 방문자 기준으로 따로 씁니다 (통화 €·£·$, WHO 기준 등).
+- `pages/en.py`(또는 `en_more.py`)에 `EN_` dict를 만들고 `alt`에 한국어 짝 주소를 적은 뒤 `EN_TOOLS`에 넣습니다. 화면 조각은 `lang="en"`으로 씁니다.
+
+## 끝내기 전 확인
+
+1. `.venv/bin/python build.py`가 오류 없이 끝나는지.
+2. 실제 값으로 끝까지 써 봅니다. 계산기는 손으로 계산한 값과 맞추고, 파일 도구는 실제 사진·PDF로, 게임은 한 판을 끝까지 하고 랭킹 등록·공유·새로고침까지.
+3. 휴대폰·PC, 라이트·다크, 처음 온 사람(저장된 기록 없음) 화면.
+4. 구조만 바꾸는 정리라면 바꾸기 전과 뒤의 `dist/`가 같은지 비교합니다 (빌드는 같은 입력이면 같은 결과를 냅니다).
+5. `server.py`를 고쳤으면 서버를 다시 켭니다 (README.md).
+
+## 커밋
+
+- 제목: `type(scope): Subject` 영어 50자 이내 (`feat`, `fix`, `style`, `refactor`, `chore`, `docs`).
+- 본문: 한국어로 무엇을 왜 바꿨는지.
+- 저장소가 공개라 비밀 키·로그·DB·터널 정보·개인 메일 주소를 올리지 않습니다 (`.gitignore` 확인).
