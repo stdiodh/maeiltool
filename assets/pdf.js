@@ -42,9 +42,12 @@
       else if ((f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name)) && orient(buf) === 1) img = await out.embedJpg(buf);   // 세로로 찍은 휴대폰 사진(회전 정보 있음)은 아래에서 바로 세워 넣음
     } catch (e) { img = null; }
     if (!img) {
-      const bmp = await T.decodeImage(f), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0);
-      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); img = await out.embedJpg(await b.arrayBuffer());
+      // A4에 넣기에는 긴 변 4000px(약 340dpi)이면 충분해 그보다 큰 사진은 줄여 메모리를 아낌
+      const bmp = await T.decodeImage(f), k = Math.min(1, 4000 / Math.max(bmp.width, bmp.height));
+      const {c, x: g} = T.bigCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k));
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); T.freeCanvas(c); if (bmp.close) bmp.close();
+      img = await out.embedJpg(await b.arrayBuffer());
     }
     const land = img.width > img.height, W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89, M = 24;
     const sc = Math.min((W - 2 * M) / img.width, (H - 2 * M) / img.height), w = img.width * sc, h = img.height * sc;
@@ -83,7 +86,9 @@
         }
         let src;
         try { src = await PDFDocument.load(await f.arrayBuffer(), {ignoreEncryption: true}); }
-        catch (e) { throw new Error(L(`"${f.name}" 파일을 열 수 없습니다. 암호가 걸렸거나 손상된 PDF일 수 있습니다.`, `Cannot open "${f.name}". It may be password-protected or damaged.`)); }
+        catch (e) { throw new Error(L(`"${f.name}" 파일을 열 수 없습니다. 손상되었거나 PDF가 아닌 파일일 수 있습니다.`, `Cannot open "${f.name}". It may be damaged or not a PDF.`)); }
+        if (src.isEncrypted) throw new Error(L(`"${f.name}" 파일은 보호(암호)가 걸린 PDF라 합칠 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요.`,
+          `"${f.name}" is protected (encrypted), so it cannot be merged. Open it, choose Print and then "Save as PDF" to make an unprotected copy, and add that file instead.`));
         const pages = await out.copyPages(src, src.getPageIndices());
         pages.forEach(p => out.addPage(p));
       }

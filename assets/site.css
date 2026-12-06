@@ -84,6 +84,7 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 .seg{display:flex;background:var(--muted-bg);border-radius:12px;padding:4px;gap:4px}
 .seg button{flex:1;font:inherit;font-size:15px;font-weight:700;border:0;background:transparent;color:var(--sub);padding:9px 6px;border-radius:9px;cursor:pointer}
 .seg.grid4{display:grid;grid-template-columns:repeat(4,1fr)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line-strong)}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);color:var(--text);font-size:22px;font-weight:700;cursor:pointer}
@@ -171,6 +172,9 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 .files li .sz{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .files li button,.files li a.dl{border:1px solid var(--line-strong);background:var(--card);color:var(--text);border-radius:12px;min-width:44px;height:44px;font-size:15px;cursor:pointer;padding:0 10px;font-weight:700}
 .files li a.dl{display:inline-flex;align-items:center;justify-content:center;background:var(--pri);border-color:var(--pri);color:#fff}
+.files li .fi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.files li .fi .nm{flex:none;display:block}
+.files li .fi .sz{white-space:normal;line-height:1.45}
 .files img.th{width:44px;height:44px;object-fit:cover;border-radius:8px;background:var(--muted-bg)}
 .prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}

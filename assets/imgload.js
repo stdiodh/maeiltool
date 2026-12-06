@@ -33,4 +33,24 @@
     return `${base}_${own && !dupExt ? own.toLowerCase() : same.indexOf(it) + 1}.${ext}`;
   };
   T.canvasBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+  // w×h 캔버스를 만들되 이 기기가 못 만드는 크기면 0.85배씩 줄여 가며 만듦. 반환 {c, x, s}: s는 줄인 비율(1이면 그대로)
+  T.bigCanvas = (w, h) => {
+    // 처음엔 그대로, 안 되면 사파리 한도(4096×4096 화소)에 맞춘 크기부터 0.9배씩
+    for (let s = 1, i = 0; i < 40; i++, s = i === 1 ? Math.min(0.97, Math.sqrt(16777216 / (w * h)) * 0.995) : s * 0.9) {
+      const cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const x = c.getContext('2d');
+      if (x) {
+        try {   // 오른쪽 아래 한 점을 칠해 실제로 그려지는지 확인한 뒤 지움
+          x.fillStyle = '#010203'; x.fillRect(cw - 1, ch - 1, 1, 1);
+          const d = x.getImageData(cw - 1, ch - 1, 1, 1).data;
+          x.clearRect(cw - 1, ch - 1, 1, 1);
+          if (d[3] === 255 && d[2] === 3) return {c, x, s: cw / w};
+        } catch (e) {}
+      }
+      c.width = c.height = 0;
+    }
+    throw new Error('canvas');
+  };
+  T.freeCanvas = c => { if (c) c.width = c.height = 0; };   // 사파리는 캔버스 메모리 한도가 있어 다 쓴 캔버스는 바로 비움
 })();

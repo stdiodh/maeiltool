@@ -14,7 +14,7 @@
   };
   const fmt = seg($('#fmt'), () => { syncQ(); redo(); });
   const webpOk = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
-  if (!webpOk) { fmt.set('jpeg'); $('#fmt [data-v=webp]').disabled = true; }
+  if (!webpOk) { fmt.set('jpeg'); const wb = $('#fmt [data-v=webp]'); wb.disabled = true; wb.title = L('이 브라우저는 WebP로 저장할 수 없습니다', 'This browser cannot save WebP'); wb.textContent = L('WebP (미지원)', 'WebP (n/a)'); }
   let items = [];
   syncQ();
   maxw.addEventListener('change', redo); if (cap) cap.addEventListener('change', redo);
@@ -26,7 +26,12 @@
   drop.addEventListener('drop', e => add(e.dataTransfer.files));
   document.addEventListener('paste', e => add(e.clipboardData.files));
   $('#all').addEventListener('click', async () => {
-    for (const it of items) if (it.out) { download(it.out, it.name); await new Promise(r => setTimeout(r, 300)); }
+    const done = items.filter(i => i.out);
+    if (done.length === 1) return download(done[0].out, done[0].name);
+    if (!done.length) return;
+    const b = $('#all'); b.disabled = true;
+    try { download(await T.zip(done.map(i => ({name: i.name, blob: i.out}))), L(`압축한 사진 ${done.length}장.zip`, `compressed-images-${done.length}.zip`)); }
+    finally { b.disabled = false; }
   });
   $('#clear').addEventListener('click', () => { items = []; render(); });
 
@@ -44,10 +49,9 @@
   async function convert(it) {
     try {
       const bmp = await T.decodeImage(it.file);   // 아이폰 HEIC도 (필요할 때만 변환 프로그램을 내려받음)
-      const lim = +maxw.value || Infinity, sc = Math.min(1, lim / bmp.width);
-      const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
+      const lim = +maxw.value || Infinity, want = Math.min(1, lim / bmp.width);
+      const {c, x: ctx, s: fit} = T.bigCanvas(Math.round(bmp.width * want), Math.round(bmp.height * want));
+      const sc = want * fit, w = c.width, h = c.height;
       const type = 'image/' + fmt.get();
       if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }  // 투명 배경은 흰색으로
       ctx.drawImage(bmp, 0, 0, w, h);
@@ -63,32 +67,38 @@
           if (best) { blob = best; break; }
         }
         cw = Math.max(1, Math.round(cw * 0.8)); ch = Math.max(1, Math.round(ch * 0.8));
+        if (src !== c) T.freeCanvas(src);
         const c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
         const x2 = c2.getContext('2d'); if (type === 'image/jpeg') { x2.fillStyle = '#fff'; x2.fillRect(0, 0, cw, ch); }
         x2.drawImage(bmp, 0, 0, cw, ch); src = c2;
         blob = await enc(src, q.value / 100);
       }
-      // 압축 결과가 원본보다 크고 크기·형식이 그대로면 원본 유지
-      if (blob.size >= it.file.size && sc === 1 && cw === w && it.file.type === type) blob = it.file;
-      it.out = blob; it.dim = `${cw}×${ch}`;
+      if (src !== c) T.freeCanvas(src);
+      T.freeCanvas(c); if (bmp.close) bmp.close();
+      // 줄였는데 원본보다 커졌고 크기도 그대로면 원본을 그대로 줌 (같은 형식이거나, 원본이 이미 압축된 JPG·WebP일 때)
+      const web = /^image\/(jpeg|webp)$/.test(it.file.type);
+      it.keep = blob.size >= it.file.size && sc === 1 && cw === w && (it.file.type === type || web);
+      if (it.keep) blob = it.file;
+      it.out = blob; it.dim = `${cw}×${ch}`; it.small = fit < 1;
       it.over = lim2 && blob.size > lim2;
-      it.name = T.outName(items, it, fmt.get() === 'jpeg' ? 'jpg' : fmt.get());
+      it.name = it.keep ? it.file.name.replace(/[\\/:*?"<>|]+/g, '_') : T.outName(items, it, fmt.get() === 'jpeg' ? 'jpg' : fmt.get());
       it.err = null;
     } catch (e) { it.err = L('이 브라우저에서 열 수 없는 형식입니다', 'This browser cannot open this format'); }
   }
   function render() {
     $('#res').hidden = !items.length;
     const done = items.filter(i => i.out), before = done.reduce((a, i) => a + i.file.size, 0), after = done.reduce((a, i) => a + i.out.size, 0);
-    $('#sum').textContent = done.length ? L(`${done.length}개 · ${bytes(before)} → ${bytes(after)} (${Math.round((1 - after / before) * 100)}% 줄임)`, `${done.length} files · ${bytes(before)} → ${bytes(after)} (${Math.round((1 - after / before) * 100)}% smaller)`) : L('처리 중…', 'Working…');
+    $('#sum').textContent = done.length ? L(`${done.length}개 · ${bytes(before)} → ${bytes(after)} (${after <= before ? Math.round((1 - after / before) * 100) + '% 줄임' : Math.round((after / before - 1) * 100) + '% 커짐'})`, `${done.length} files · ${bytes(before)} → ${bytes(after)} (${after <= before ? Math.round((1 - after / before) * 100) + '% smaller' : Math.round((after / before - 1) * 100) + '% larger'})`) : L('처리 중…', 'Working…');
+    $('#all').textContent = done.length > 1 ? L(`모두 저장 (ZIP ${done.length}장)`, `Save all (ZIP, ${done.length})`) : L('저장', 'Save');
     list.innerHTML = '';
     items.forEach((it, i) => {
       const li = document.createElement('li');
       if (!it.thumb) it.thumb = URL.createObjectURL(it.file);
-      li.innerHTML = `<img class="th" alt="" src="${it.thumb}"><div class="nm"></div>`;
+      li.innerHTML = `<img class="th" alt="" src="${it.thumb}"><div class="fi"><div class="nm"></div></div>`;   // 이름 아래에 크기·상태 (좁은 화면에서도 이름이 보이게)
       li.querySelector('.nm').textContent = it.file.name;
       const sz = document.createElement('span'); sz.className = 'sz';
-      sz.textContent = it.err ? it.err : it.out ? `${bytes(it.file.size)} → ${bytes(it.out.size)}` + (it.over ? L(' (목표보다 큼)', ' (over target)') : '') + (it.dim && cap && cap.value ? ` · ${it.dim}` : '') : '…';
-      li.appendChild(sz);
+      sz.textContent = it.err ? it.err : it.out ? `${bytes(it.file.size)} → ${bytes(it.out.size)}` + (it.over ? L(' (목표보다 큼)', ' (over target)') : '') + (it.keep ? L(' · 원본이 더 작아 그대로 둡니다', ' · already smaller, kept the original') : '') + (it.small ? L(' · 이 기기에서 열 수 있는 크기로 줄였습니다', ' · reduced to fit this device') : '') + (it.dim && cap && cap.value ? ` · ${it.dim}` : '') : '…';
+      li.querySelector('.fi').appendChild(sz);
       if (it.out) { const a = document.createElement('a'); a.className = 'dl'; a.textContent = L('저장', 'Save'); a.href = '#'; a.onclick = e => { e.preventDefault(); download(it.out, it.name); }; li.appendChild(a); }
       const x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', L('목록에서 빼기', 'Remove'));
       x.onclick = () => { items.splice(i, 1); render(); }; li.appendChild(x);

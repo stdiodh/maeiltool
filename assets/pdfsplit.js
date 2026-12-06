@@ -26,7 +26,7 @@
       msg.textContent = '';
       drawGrid(); rng.value = ''; sync();
     } catch (e) {
-      msg.textContent = /encrypt/i.test(e && e.message) ? '암호가 걸린 PDF입니다. 암호를 푼 뒤 다시 넣어 주세요.' : 'PDF를 열 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.';
+      msg.textContent = /encrypt/i.test(e && e.message) ? "보호(암호)가 걸린 PDF라 나눌 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요." : 'PDF를 열 수 없습니다. 파일이 손상되었거나 PDF가 아닌 파일일 수 있습니다.';
     }
   }
   function drawGrid() {
@@ -39,12 +39,12 @@
   }
   // '1-3, 5' 같은 글을 쪽 번호 모음으로. 범위를 벗어나거나 잘못 쓴 부분은 알려 줌
   function parse(t) {
-    const s = new Set(); let bad = '';
-    for (const part of t.replace(/[~–—]/g, '-').split(/[,\s]+/).filter(Boolean)) {
-      const m = part.match(/^(\d+)(?:-(\d*))?$/);
-      if (!m) { bad = part; continue; }
-      const a = +m[1], b = m[2] === undefined ? a : m[2] === '' ? n : +m[2];
-      if (a < 1 || b < 1 || a > n || b > n) { bad = part; continue; }
+    const s = new Set(), bad = [];
+    for (const part of t.replace(/[~–—]/g, '-').replace(/\s*-\s*/g, '-').split(/[,\s]+/).filter(Boolean)) {   // '5 ~ 7'처럼 띄어 써도, '-5'(처음부터 5쪽까지)도 알아들음
+      const m = part.match(/^(\d*)(?:-(\d*))?$/);
+      if (!m || part === '-' || (m[1] === '' && m[2] === undefined)) { bad.push(part); continue; }
+      const a = m[1] === '' ? 1 : +m[1], b = m[2] === undefined ? a : m[2] === '' ? n : +m[2];
+      if (a < 1 || b < 1 || a > n || b > n) { bad.push(part); continue; }
       for (let i = Math.min(a, b); i <= Math.max(a, b); i++) s.add(i);
     }
     return {s, bad};
@@ -67,8 +67,8 @@
     $('#psel').hidden = each;
     grid.querySelectorAll('.pg').forEach(b => { const on = sel.has(+b.dataset.p); b.setAttribute('aria-pressed', on); b.classList.toggle('x', on && m === 'drop'); });
     const ps = pages(), hint = $('#phint');
-    hint.textContent = bad ? `'${bad}'는 알아볼 수 없습니다. 1부터 ${n}까지의 쪽 번호로 적어 주세요.` : '';
-    if (each) { go.textContent = `${n}쪽을 한 쪽씩 저장`; go.disabled = !n; $('#pnote').textContent = n > 10 ? '파일이 여러 개라 브라우저가 "여러 파일 다운로드"를 허용할지 물을 수 있습니다.' : ''; return; }
+    hint.textContent = bad.length ? `알아볼 수 없는 쪽 번호(${bad.slice(0, 4).join(', ')}${bad.length > 4 ? ' 등' : ''})는 뺐습니다. 1부터 ${n}까지의 쪽 번호로 적어 주세요.` : '';
+    if (each) { go.textContent = `${n}쪽을 한 쪽씩 나눠 저장`; go.disabled = !n; $('#pnote').textContent = n > 1 ? `한 쪽짜리 PDF ${n}개를 ZIP 파일 하나에 담아 저장합니다.` : ''; return; }
     $('#pnote').textContent = '';
     go.textContent = !sel.size ? (m === 'drop' ? '뺄 쪽을 골라 주세요' : '저장할 쪽을 골라 주세요') : !ps.length ? '모든 쪽을 빼면 저장할 수 없습니다' : `${ps.length}쪽짜리 PDF 저장`;
     go.disabled = !sel.size || !ps.length;
@@ -78,12 +78,15 @@
     const L = await loadLib(); go.disabled = true;
     try {
       if (mode.get() === 'each') {
+        const files = [];
         for (let i = 0; i < n; i++) {
           const out = await L.PDFDocument.create(), [p] = await out.copyPages(doc, [i]); out.addPage(p);
-          download(new Blob([await out.save()], {type: 'application/pdf'}), `${name}_${String(i + 1).padStart(String(n).length, '0')}.pdf`);
-          msg.textContent = `${i + 1} / ${n}쪽 저장`; await new Promise(r => setTimeout(r, 350));
+          files.push({name: `${name}_${String(i + 1).padStart(String(n).length, '0')}.pdf`, blob: new Blob([await out.save()], {type: 'application/pdf'})});
+          if (i % 10 === 9) { msg.textContent = `${i + 1} / ${n}쪽 나누는 중`; await new Promise(r => setTimeout(r, 0)); }
         }
-        msg.textContent = `${n}개 파일로 나눠 저장했습니다`;
+        if (n === 1) download(files[0].blob, files[0].name);
+        else download(await T.zip(files), `${name}_한쪽씩_${n}개.zip`);
+        msg.textContent = n === 1 ? '1쪽짜리 PDF를 저장했습니다' : `${n}개 파일로 나눠 ZIP 하나에 담아 저장했습니다`;
       } else {
         const ps = pages(), out = await L.PDFDocument.create();
         (await out.copyPages(doc, ps.map(p => p - 1))).forEach(p => out.addPage(p));

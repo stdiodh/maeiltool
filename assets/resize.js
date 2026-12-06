@@ -23,7 +23,7 @@
       work.hidden = false; drop.querySelector('b').textContent = '다른 사진 고르기';
       msg.textContent = `원본 ${img.width} × ${img.height}px · ${bytes(f.size)}`;
       setPreset(preset); work.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-    } catch (e) { msg.textContent = '이 파일은 열 수 없습니다. JPG·PNG·WebP·HEIC 사진인지 확인해 주세요.'; }
+    } catch (e) { msg.textContent = img ? `"${f.name}"은 열 수 없어 앞의 사진을 그대로 두었습니다. JPG·PNG·WebP·HEIC 사진인지 확인해 주세요.` : '이 파일은 열 수 없습니다. JPG·PNG·WebP·HEIC 사진인지 확인해 주세요.'; }
     busy = false;
   }
   // 내보낼 크기
@@ -84,11 +84,12 @@
   });
   $('#rsave').addEventListener('click', async () => {
     const [W, H] = size(); if (!img || !valid([W, H])) return;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'), p = place(W, H), type = fmt.get() === 'png' ? 'image/png' : 'image/jpeg';
+    let cc; try { cc = T.bigCanvas(W, H); } catch (e) { return toast('이 기기에서는 이 크기로 만들 수 없습니다. 크기를 줄여 주세요'); }
+    if (cc.s < 1) { T.freeCanvas(cc.c); msg.textContent = `이 기기에서는 ${W} × ${H}px 그림을 만들 수 없습니다. 가로·세로를 ${Math.floor(W * cc.s)} × ${Math.floor(H * cc.s)}px 이하로 줄여 주세요.`; return; }
+    const {c, x} = cc, p = place(W, H), type = fmt.get() === 'png' ? 'image/png' : 'image/jpeg';
     if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
     x.imageSmoothingQuality = 'high'; x.drawImage(img, p.x, p.y, p.w, p.h);
-    const blob = await T.canvasBlob(c, type, 0.92);
+    const blob = await T.canvasBlob(c, type, 0.92); T.freeCanvas(c);
     if (!blob) return toast('저장하지 못했습니다. 크기를 줄여 다시 해 보세요');
     download(blob, `${name}_${W}x${H}.${type === 'image/png' ? 'png' : 'jpg'}`);
     msg.textContent = `${W} × ${H}px · ${bytes(blob.size)}로 저장했습니다`;
