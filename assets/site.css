@@ -1000,7 +1000,7 @@ dialog.dc-unl .dc-unl-r{margin:0 0 16px;font-size:14.5px;font-weight:400;color:v
 .fx-conf.fx-peak{width:12px;height:9px;clip-path:polygon(0 0,100% 50%,0 100%)}
 /* 칭호표: 고른 칭호 미리 보기(실제 배지와 랭킹 줄 모습). 사다리를 내리는 동안 위에 붙어 있음 */
 .dc-lad{position:relative}
-.dc-pv{position:sticky;top:-1px;z-index:1;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line-strong);box-shadow:0 -14px 0 0 var(--card)}
+.dc-pv{margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line-strong)}
 .dc-pv-top{display:flex;gap:14px;align-items:center}
 .dc-pv-art{flex:none;display:grid;place-items:center;width:96px;height:96px}
 .dc-pv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
