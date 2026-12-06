@@ -1071,7 +1071,7 @@ main:focus{outline:none}
 }
 .dc-wait{margin:12px 0 0;font-size:14px;color:var(--muted);font-weight:500}
 .cap-out{margin:4px 0 0;font-size:15px;line-height:1.7;color:var(--sub)}.cap-out b{color:var(--text);font-size:17px}.cap-out small{color:var(--muted);font-size:13px}
-h2.mini{font-size:17px;margin:22px 0 6px}
+h2.sub-h{font-size:17px;margin:22px 0 6px}
 /* 글 속 링크는 색만으로 구분되지 않게 밑줄 (다크 모드에서 본문 글자색과 비슷해짐) */
 .prose p a,.prose li a,.prose td a,p.note a,.lead a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #conv:empty{min-height:441px}

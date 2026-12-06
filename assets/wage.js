@@ -35,5 +35,23 @@
     saveState({w, h: hrs.value, d: days.get(), t: tax.get() === '33' ? '33' : ''});
     $('#share').dataset.share = `시급 ${won(w)}, 월 ${won(net(month))}`;
   }
-  run();
+  // 거꾸로: 월급을 위의 근무시간(주휴 포함 월 환산 시간)으로 나눠 시급으로 바꾸고 최저시급과 견줌
+  const mpay = $('#mpay');
+  money(mpay);
+  function revRun() {
+    const out = $('#mpay-out'), m = num(mpay), h = Math.min(24, Math.max(0, num(hrs))), wk = h * days.get();
+    out.textContent = '';
+    if (!m || !wk) return;
+    const paidH = wk >= 15 ? Math.min(wk, 40) / 40 * 8 : 0, mh = Math.round((wk + paidH) * WEEKS), hw = Math.floor(m / mh);
+    const b = document.createElement('b'); b.textContent = `시급 약 ${won(hw)}`;
+    out.append(`하루 ${h}시간, 주 ${days.get()}일(월 ${mh}시간)이면 `, b, '입니다. ');
+    const ok = document.createElement('span');
+    ok.textContent = hw >= MIN ? `${Y27 ? 2027 : 2026}년 최저시급(${T.comma(MIN)}원) 이상입니다.` : `${Y27 ? 2027 : 2026}년 최저시급(${T.comma(MIN)}원)보다 ${won(MIN - hw)} 적습니다.`;
+    ok.style.color = hw >= MIN ? 'var(--good-text)' : 'var(--bad-text)'; ok.style.fontWeight = '600';
+    out.append(ok);
+  }
+  mpay.addEventListener('input', revRun);
+  hrs.addEventListener('input', revRun);
+  document.querySelectorAll('#days button').forEach(x => x.addEventListener('click', () => setTimeout(revRun, 0)));
+  run(); revRun();
 })();

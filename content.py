@@ -111,10 +111,10 @@ LOAN = dict(
         + num_field("grace", "거치 기간 (이자만 내는 기간)", "개월", "0", mode="numeric")
         + result()
         + '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("대출")
-        + '<h2 class="mini">상환 방식별 비교</h2><div class="tscroll"><table><thead><tr><th>방식</th><th>첫 달 납입</th><th>총 이자</th></tr></thead><tbody id="cmp"></tbody></table></div>'
-        + '<h2 class="mini">회차별 상환 스케줄</h2><div class="tscroll"><table><thead><tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody id="sched"></tbody></table></div>'
+        + '<h2 class="sub-h">상환 방식별 비교</h2><div class="tscroll"><table><thead><tr><th>방식</th><th>첫 달 납입</th><th>총 이자</th></tr></thead><tbody id="cmp"></tbody></table></div>'
+        + '<h2 class="sub-h">회차별 상환 스케줄</h2><div class="tscroll"><table><thead><tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody id="sched"></tbody></table></div>'
         + '<button class="btn ghost block" id="more" style="margin-top:10px"></button>'
-        + '<h2 class="mini">매달 이만큼 갚을 수 있다면 얼마까지 빌릴 수 있을까요?</h2>'
+        + '<h2 class="sub-h">매달 이만큼 갚을 수 있다면 얼마까지 빌릴 수 있을까요?</h2>'
         + money_field("cap", "매달 갚을 수 있는 돈", value="1000000")
         + '<p class="cap-out" id="cap-out" role="status"></p>'),
     content="""
