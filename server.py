@@ -574,8 +574,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         p = self.path.split("?")[0]
-        if p.startswith("/assets/") or p.startswith("/og/"):
-            self.send_header("Cache-Control", "public, max-age=604800")       # 주소에 ?v=가 붙어 바뀌면 새로 받음
+        if (p.startswith("/assets/") or p.startswith("/og/")) and "v=" in self.path.partition("?")[2]:
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")   # 주소의 ?v=는 내용이 바뀔 때만 바뀌므로 1년 동안 다시 묻지 않음
+        elif p.startswith("/assets/") or p.startswith("/og/"):
+            self.send_header("Cache-Control", "public, max-age=604800")       # 버전이 없는 주소는 1주일
         elif not p.startswith("/api/"):
             self.send_header("Cache-Control", "public, no-cache")   # 페이지는 매번 새로 확인 (고친 내용이 새로고침 한 번에 보이게). 파일 주소에 버전이 붙어 있어 부담 적음
         self.send_header("X-Content-Type-Options", "nosniff")
