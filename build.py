@@ -158,7 +158,12 @@ def related_html(items, en=False):
 def tool_page(t, group, crumbs, app):
     en = t.get("lang") == "en"
     ALL = CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES
-    others = [x for x in group if x is not t][:4] + ([] if en else [x for x in ALL if x not in group][:2])
+    # 같은 묶음에서 바로 다음 4개를 돌아가며 연결 (모든 페이지가 같은 앞쪽 4개만 가리키지 않게)
+    ring = [x for x in group if x["path"] != t["path"]]   # 영어 페이지는 t가 복사본이라 경로로 비교
+    at = next((i for i, x in enumerate(group) if x["path"] == t["path"]), -1)
+    if at >= 0 and ring:
+        ring = ring[at % len(ring):] + ring[:at % len(ring)]
+    others = ring[:4] + ([] if en else [x for x in ALL if x not in group][:2])
     nxt = ""
     key = t.get("base_slug", t["slug"])   # 금액·연도별 페이지는 원래 계산기와 같은 이어서 쓰기
     if not en and key in NEXT:   # 결과를 본 뒤 바로 이어서 쓸 도구
