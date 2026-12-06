@@ -169,7 +169,7 @@ SAVINGS = dict(
         + seg("calc", [("simple", "단리"), ("comp", "월복리")], "이자 계산 방식")
         + seg("tax", [("154", "일반과세 15.4%"), ("14", "조합 예탁금 1.4%"), ("0", "비과세")], "세금")
         + result("만기에 받는 돈 (세후)")
-        + '<h3 id="goal-h">목표 금액을 모으려면 매달 얼마씩 넣어야 할까요?</h3>'
+        + '<h2 class="mini" id="goal-h">목표 금액을 모으려면 매달 얼마씩 넣어야 할까요?</h2>'
         + money_field("goal", "모으고 싶은 돈 (만기, 세후)", value="10000000")
         + '<p class="cap-out" id="goal-out" role="status"></p>'),
     content="""
