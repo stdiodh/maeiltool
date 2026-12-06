@@ -1142,3 +1142,13 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 /* 전기요금 빠른 선택: 다섯 개를 한 줄에 (좁은 화면에서 하나만 다음 줄로 떨어지지 않게) */
 .chips.dd-picks:has([data-kwh]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .chips.dd-picks:has([data-kwh]) .chip{padding-left:0;padding-right:0;text-align:center}
+/* D-day 자주 찾는 날: 칸을 고르게 나눠 한 단추만 다음 줄에 홀로 남지 않게 (휴대폰 3+2, 넓은 화면 한 줄) */
+#picks.dd-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+#picks.dd-picks .chip{padding-left:0;padding-right:0;justify-content:center;text-align:center}
+/* 환율 빠른 금액 네 개: 한 줄에 고르게 (아주 좁은 화면은 두 줄 두 개씩) */
+.chips:has([data-fa]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips:has([data-fa]) .chip{padding-left:0;padding-right:0;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:359px){.chips:has([data-fa]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 환율 빠른 금액은 큰 수도 한 줄로. 휴대폰 고르기 단추는 좌우 여백을 줄이고 줄바꿈은 띄어쓰기에서만 (네 개 이상이면 글자를 조금 작게) */
+.chips:has([data-fa]) .chip{font-size:13px;white-space:nowrap}
+@media (max-width:430px){.seg button,.col>.card .seg button{padding-left:3px;padding-right:3px;word-break:keep-all}.col>.card .seg:has(>button:nth-child(4)) button{font-size:15px}}

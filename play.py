@@ -48,7 +48,7 @@ TYPING = dict(
     lead="문장을 따라 치면 <b>타수와 정확도</b>를 바로 알려 줍니다. 최고 기록을 깨 보세요.",
     og_big="타자 연습", og_small="한글 타수 · 영문 WPM · 정확도",
     scripts=["typing.js"],
-    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("ko", "한글"), ("en", "영문")]) + seg("tmode", [("short", "짧은 글"), ("long", "긴 글"), ("daily", "오늘의 글·랭킹")]) + '</div>'
+    ui=('<p class="challenge" id="vs" hidden></p><div class="ty-modes">' + seg("tlang", [("ko", "한글"), ("en", "영문")]) + seg("tmode", [("short", "짧은 글"), ("long", "긴 글"), ("daily", "오늘의 글 🏆")]) + '</div>'
         + '<div class="ty-box"><p class="ty-src" id="src" aria-live="polite"></p><p class="ty-next" id="src-next" hidden></p>'
           '<label class="sr" for="ty">따라 칠 문장 입력</label><input id="ty" class="ty-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="여기에 따라 치세요"></div>'
         + '<div class="stats" id="live"><div class="stat main"><small id="s-unit">타수 (타/분)</small><b id="s-speed">0</b></div><div class="stat"><small>정확도</small><b id="s-acc">-</b></div><div class="stat"><small id="s-cnt-l">완료 문장</small><b id="s-cnt">0</b></div></div>'
@@ -66,7 +66,7 @@ TYPING = dict(
 <p>한글 타수는 1분 동안 누른 <b>자판 횟수</b>입니다. '한'은 ㅎ·ㅏ·ㄴ 세 번, '과'는 ㄱ·ㅗ·ㅏ 세 번을 누르므로 글자 수보다 큽니다. 매일툴은 맞게 친 글자를 두벌식 자판 기준 자모로 나눠 세고, 걸린 시간으로 나눕니다. 쌍자음(ㄲ, ㅆ 등)은 Shift와 함께 한 번으로 셉니다.</p>
 <p>시간은 첫 자판을 누른 순간부터 마지막 자판을 누른 순간까지 잽니다. 자판을 n번 누르면 그 사이 간격은 n-1개이므로 첫 자판은 빼고 셉니다. 짧은 문장은 몇 초 만에 끝나 한두 글자 차이에도 타수가 크게 흔들리니, <b>실력을 재려면 긴 글 기록</b>을 보세요. 자동 완성으로 여러 글자가 한 번에 들어간 판은 최고 기록에서 뺍니다.</p>
 <h2>오늘의 글 랭킹</h2>
-<p><b>오늘의 글·랭킹</b>을 고르면 그날 모든 사람이 같은 긴 글을 칩니다. 한글과 영문 랭킹이 따로 있고, 자정(한국 시간)에 새 글로 바뀝니다. 정확도 90% 이상으로 끝까지 치면 닉네임과 함께 오늘의 순위에 오르며, 하루에 여러 번 쳐도 가장 좋은 기록 하나만 남습니다.</p>
+<p><b>오늘의 글 🏆</b>을 고르면 그날 모든 사람이 같은 긴 글을 칩니다. 한글과 영문 랭킹이 따로 있고, 자정(한국 시간)에 새 글로 바뀝니다. 정확도 90% 이상으로 끝까지 치면 닉네임과 함께 오늘의 순위에 오르며, 하루에 여러 번 쳐도 가장 좋은 기록 하나만 남습니다.</p>
 <p>서버가 친 글과 걸린 시간을 받아 같은 방법으로 타수를 다시 계산합니다. 글을 받은 뒤 실제로 흐른 시간보다 짧게 잰 기록, 사람이 치기 어려운 속도(한글 1,300타, 영문 220 WPM 초과), 붙여넣기나 자동 완성이 들어간 판은 순위에 넣지 않습니다.</p>
 <h2>영문 WPM이란?</h2>
 <p>WPM(Words Per Minute)은 1분에 친 단어 수입니다. 단어 길이가 제각각이라 띄어쓰기를 포함한 <b>5글자를 1단어</b>로 세는 것이 국제적인 관례입니다. 40WPM이면 일상 업무에 충분하고, 60WPM 이상이면 빠른 편입니다.</p>

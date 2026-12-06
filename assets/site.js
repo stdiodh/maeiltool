@@ -463,7 +463,7 @@
     const upd = () => {
       const k = W.$('.k', out), b = W.$('.big', out);
       bar.replaceChildren(Object.assign(document.createElement('span'), {textContent: k ? k.textContent : W.L('결과', 'Result')}), Object.assign(document.createElement('b'), {textContent: b ? b.textContent : ''}));
-      const on = below && !out.hidden && !!(b && b.textContent);
+      const on = below && !out.hidden && !!(b && b.textContent.trim() && b.textContent.trim() !== '-');   // 아직 결과가 없으면('-') 띄우지 않음
       bar.classList.toggle('show', on);
       bar.setAttribute('aria-hidden', !on); bar.tabIndex = on ? 0 : -1;   // 숨어 있을 땐 키보드·스크린리더가 지나치게
     };
