@@ -48,7 +48,7 @@ def _ui(t):
 
 MAKE10 = dict(
     slug="make10", path="/games/make-10/", alt="/en/make-10/", short="10 만들기", icon="🔟", blurb="숫자를 묶어 합 10, 2분 퍼즐 게임",
-    title="10 만들기 – 합이 10이 되게 묶는 2분 숫자 퍼즐 게임 (무료·설치 없음)",
+    title="10 만들기 – 합이 10이 되게 묶는 2분 숫자 퍼즐",
     h1="10 만들기",
     desc="숫자 칸을 손가락으로 끌어 네모로 묶고, 합이 10이면 사라집니다. 2분 동안 몇 칸을 지울 수 있는지 겨루는 숫자 퍼즐 미니게임입니다. 설치와 가입 없이 휴대폰에서 바로 합니다.",
     lead="숫자를 네모로 묶어 <b>합이 10</b>이 되면 사라집니다. <b>2분</b> 동안 최대한 많이 지워 보세요.",
@@ -85,7 +85,7 @@ MAKE10 = dict(
 
 EN_MAKE10 = dict(
     slug="en-make10", path="/en/make-10/", alt="/games/make-10/", short="Make 10", icon="🔟", blurb="Box numbers that add to 10, 2-minute puzzle",
-    title="Make 10 – Free 2-Minute Number Puzzle Game (Add Up to Ten)",
+    title="Make 10 – A 2-Minute Puzzle: Box Numbers That Add to 10",
     h1="Make 10",
     desc="Drag a box over number tiles. If they add up to exactly 10, they disappear. Clear as many tiles as you can in two minutes. A free number puzzle that works on your phone, no download.",
     lead="Drag a box over numbers that <b>add up to 10</b> to clear them. You have <b>2 minutes</b>.",
@@ -136,7 +136,7 @@ def _sort_ui(t):
 
 SORT = dict(
     slug="sort", path="/games/color-sort/", alt="/en/color-sort/", short="색 정렬", icon="🧪", blurb="병마다 같은 색 공을 모으는 퍼즐",
-    title="색 정렬 퍼즐 – 같은 색 공 모으기 (무료·시간 제한 없음)",
+    title="색 정렬 퍼즐 – 같은 색 공을 한 병에 모으기",
     h1="색 정렬",
     desc="병을 눌러 맨 위 공을 옮기고, 병마다 한 가지 색만 모이면 단계를 깹니다. 시간 제한 없이 천천히 머리를 식히는 무료 색 정렬 퍼즐입니다. 되돌리기와 빈 병 추가로 막혀도 편하게 이어 갑니다.",
     lead="병을 눌러 공을 옮기고 <b>병마다 한 가지 색</b>만 남기면 다음 단계로 갑니다. 시간 제한은 없습니다.",
@@ -168,7 +168,7 @@ SORT = dict(
 
 EN_SORT = dict(
     slug="en-sort", path="/en/color-sort/", alt="/games/color-sort/", short="Color sort", icon="🧪", blurb="Sort colored balls into tubes, no timer",
-    title="Color Sort Puzzle – Sort the Balls by Color (Free, No Timer)",
+    title="Color Sort Puzzle – Sort the Balls by Color, No Timer",
     h1="Color sort",
     desc="Tap a tube to pick up the top balls, tap another to pour. Get one color in every tube to clear the level. A free, relaxing ball sort puzzle with unlimited undo and no timer.",
     lead="Tap tubes to move balls until <b>each tube holds one color</b>. No timer, unlimited undo.",
@@ -204,7 +204,7 @@ def _bl_ui(t):
 
 BLOCKS = dict(
     slug="blocks", path="/games/blocks/", alt="/en/block-puzzle/", short="블록 채우기", icon="🧱", blurb="조각을 놓아 줄을 채우면 지워지는 퍼즐",
-    title="블록 채우기 – 줄을 채워 지우는 블록 퍼즐 (무료·시간 제한 없음)",
+    title="블록 채우기 – 줄을 채워 지우는 블록 퍼즐",
     h1="블록 채우기",
     desc="조각 3개를 8×8 판에 끌어다 놓고, 가로나 세로 한 줄을 채우면 지워집니다. 시간 제한 없이 놓을 곳이 없을 때까지 이어 가는 무료 블록 퍼즐입니다. 진행은 기기에 저장돼 언제든 이어서 합니다.",
     lead="조각을 판에 끌어다 놓아 <b>가로·세로 한 줄</b>을 채우면 지워집니다. 시간 제한은 없습니다.",
@@ -238,7 +238,7 @@ BLOCKS = dict(
 
 EN_BLOCKS = dict(
     slug="en-blocks", path="/en/block-puzzle/", alt="/games/blocks/", short="Block fill", icon="🧱", blurb="Place pieces, fill lines to clear them",
-    title="Block Fill – Free Block Puzzle, Clear Rows and Columns (No Timer)",
+    title="Block Fill – Block Puzzle, Clear Rows and Columns",
     h1="Block fill",
     desc="Drag three pieces onto an 8×8 board. Fill a row or column to clear it. Keep going until nothing fits. A free, relaxing block puzzle with no timer, and your game is saved on this device.",
     lead="Drag pieces onto the board. Fill a <b>row or column</b> to clear it. No timer.",
@@ -274,7 +274,7 @@ def _mg_ui(t):
 
 MERGE = dict(
     slug="merge", path="/games/merge/", alt="/en/number-merge/", short="숫자 합치기", icon="🔢", blurb="밀어서 같은 숫자끼리 합치는 퍼즐",
-    title="숫자 합치기 – 밀어서 같은 숫자를 합치는 퍼즐 게임 (무료)",
+    title="숫자 합치기 – 밀어서 같은 숫자를 합치는 퍼즐",
     h1="숫자 합치기",
     desc="4×4 판을 위아래 양옆으로 밀어 같은 숫자끼리 합칩니다. 2와 2가 4, 4와 4가 8이 되며 2048까지 키워 보세요. 시간 제한 없이 언제든 이어서 하는 무료 숫자 퍼즐입니다.",
     lead="판을 밀어 <b>같은 숫자끼리 합치세요</b>. 2048을 만들 수 있을까요? 시간 제한은 없습니다.",
@@ -302,7 +302,7 @@ MERGE = dict(
 
 EN_MERGE = dict(
     slug="en-merge", path="/en/number-merge/", alt="/games/merge/", short="Number merge", icon="🔢", blurb="Slide and merge matching numbers",
-    title="Number Merge – Slide and Combine Tiles to 2048 (Free Puzzle)",
+    title="Number Merge – Slide and Combine Tiles to 2048",
     h1="Number merge",
     desc="Slide the 4×4 board up, down, left or right. Matching numbers merge into one: 2+2=4, 4+4=8. Can you reach 2048? A free, relaxing number puzzle with no timer, saved on your device.",
     lead="Slide the board to <b>merge matching numbers</b>. Can you reach 2048? No timer.",
@@ -341,7 +341,7 @@ def _sd_ui(t):
 
 SUDOKU = dict(
     slug="sudoku", path="/games/sudoku/", alt="/en/sudoku/", short="오늘의 스도쿠", icon="🧩", blurb="하루 한 판, 쉬움부터 어려움까지",
-    title="오늘의 스도쿠 – 매일 새 퍼즐, 쉬움·보통·어려움 (무료 온라인 스도쿠)",
+    title="오늘의 스도쿠 – 매일 새 퍼즐, 쉬움·보통·어려움",
     h1="오늘의 스도쿠",
     desc="매일 자정 새로 나오는 스도쿠를 쉬움·보통·어려움으로 골라 풉니다. 메모, 되돌리기, 힌트, 틀린 숫자 표시로 편하게 풀고, 연습 퍼즐도 무제한입니다. 설치·가입 없는 무료 온라인 스도쿠입니다.",
     lead="매일 새로 나오는 스도쿠입니다. <b>쉬움·보통·어려움</b>을 골라 천천히 풀어 보세요.",
@@ -375,7 +375,7 @@ SUDOKU = dict(
 
 EN_SUDOKU = dict(
     slug="en-sudoku", path="/en/sudoku/", alt="/games/sudoku/", short="Daily sudoku", icon="🧩", blurb="A new puzzle every day, easy to hard",
-    title="Daily Sudoku – Free Online Sudoku, Easy, Medium and Hard",
+    title="Daily Sudoku – A New Puzzle Every Day, Easy to Hard",
     h1="Daily sudoku",
     desc="A new sudoku every day in easy, medium and hard, plus unlimited practice puzzles. Notes, undo, hints and mistake highlighting make it relaxing. Free, no sign-up.",
     lead="A new sudoku every day. Pick <b>easy, medium or hard</b> and take your time.",
@@ -488,7 +488,7 @@ def _nn_ui(t):
 
 NONO = dict(
     slug="nono", path="/games/nonogram/", alt="/en/nonogram/", short="네모 로직", icon="🟪", blurb="숫자 힌트로 숨은 그림 칠하기",
-    title="네모 로직 – 매일 새 판, 숫자로 그림 찾는 퍼즐 (무료 온라인 노노그램)",
+    title="네모 로직 – 숫자로 그림을 찾는 노노그램, 매일 새 판",
     h1="네모 로직",
     desc="줄마다 적힌 숫자만큼 칸을 칠해 숨은 그림을 찾는 네모 로직(노노그램) 퍼즐입니다. 매일 자정 모두에게 같은 10×10 판이 나와 시간으로 겨루고, 5×5·8×8·12×12 자유 플레이는 끝없이 할 수 있습니다. 찍지 않아도 풀리는 판만 냅니다.",
     lead="줄마다 적힌 <b>숫자만큼 칸을 칠해</b> 숨은 무늬를 찾습니다. 찍지 않고 추리만으로 풀리는 판만 나옵니다.",
@@ -581,7 +581,7 @@ def _os_ui(t):
 
 STROKE = dict(
     slug="onestroke", path="/games/one-stroke/", alt="/en/one-stroke/", short="한붓그리기", icon="✏️", blurb="모든 칸을 한 번씩 지나는 길 긋기",
-    title="한붓그리기 – 모든 칸을 한 번에 잇는 퍼즐, 매일 새 판 (무료 온라인 게임)",
+    title="한붓그리기 – 모든 칸을 한 번에 잇는 퍼즐, 매일 새 판",
     h1="한붓그리기",
     desc="시작 칸에서 손을 떼지 않고 모든 칸을 한 번씩만 지나도록 길을 긋는 한붓그리기 퍼즐입니다. 매일 자정 모두에게 같은 세 판이 나와 합친 시간으로 겨루고, 자유 플레이는 단계마다 판이 커집니다. 한 손으로 끌기만 하면 됩니다.",
     lead="동그라미가 있는 칸에서 출발해 <b>모든 칸을 한 번씩만</b> 지나도록 길을 그어 보세요.",
@@ -668,7 +668,7 @@ def _mt_ui(t):
 
 MATCH = dict(
     slug="match", path="/games/memory-match/", alt="/en/memory-match/", short="짝 맞추기", icon="🃏", blurb="카드를 뒤집어 같은 그림 찾기",
-    title="짝 맞추기 – 같은 그림 카드 찾기 기억력 게임, 오늘의 랭킹 (무료)",
+    title="짝 맞추기 – 같은 그림 카드를 찾는 기억력 게임",
     h1="짝 맞추기",
     desc="카드를 두 장씩 뒤집어 같은 그림을 찾는 기억력 게임입니다. 20장 랭킹 판은 적게 뒤집을수록 위에 오르고, 자유 플레이는 12장부터 30장까지 고를 수 있습니다. 설명 없이 바로 할 수 있고, 설치·가입이 필요 없습니다.",
     lead="카드를 두 장씩 뒤집어 <b>같은 그림</b>을 찾아보세요. 어디에 무엇이 있었는지 기억하면 빨라집니다.",
@@ -752,7 +752,7 @@ def _ws_ui(t, data, sizes):
 
 WORDS = dict(
     slug="words", path="/games/word-search/", alt="/en/word-search/", short="단어 찾기", icon="🔤", blurb="글자판에 숨은 주제 낱말 찾기",
-    title="단어 찾기 – 매일 새 주제, 한글 낱말 찾기 퍼즐 (무료 온라인 게임)",
+    title="단어 찾기 – 매일 새 주제로 숨은 낱말 찾기",
     h1="한글 단어 찾기",
     desc="글자판에 숨어 있는 주제 낱말을 가로·세로·대각선으로 끌어서 찾는 한글 단어 찾기 퍼즐입니다. 매일 자정 새 주제의 같은 판으로 시간을 겨루고, 자유 플레이는 6×6부터 10×10까지 끝없이 할 수 있습니다.",
     lead="글자판에 숨은 <b>오늘의 주제 낱말</b>을 찾아 끌어 보세요. 가로·세로·대각선으로 숨어 있습니다.",

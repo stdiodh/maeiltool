@@ -54,7 +54,7 @@ EN_LADDER = dict(
 # ---------------- Spin the wheel ----------------
 EN_ROULETTE = dict(
     slug="en-roulette", path="/en/spin-the-wheel/", alt="/tools/roulette/", short="Spin the wheel", icon="🎡", blurb="Random picker wheel for food, games, prizes",
-    title="Spin the Wheel – Random Name Picker Wheel (Free, No Sign-up)",
+    title="Spin the Wheel – Random Name Picker Wheel",
     h1="Spin the wheel",
     desc="Type your options and spin a wheel that slows down and stops on one. Pick lunch, a winner, a forfeit or whose turn it is. Up to 16 slices, results from a cryptographic random generator.",
     lead="Type your options, then press <b>Spin</b>. The wheel slows down and stops on one.",
@@ -91,7 +91,7 @@ EN_ROULETTE = dict(
 # ---------------- BMI ----------------
 EN_BMI = dict(
     slug="en-bmi", path="/en/bmi-calculator/", alt="/calc/bmi/", short="BMI calculator", icon="⚖️", blurb="Metric or imperial, healthy weight range",
-    title="BMI Calculator – Metric (kg, cm) and Imperial (lb, ft) with Healthy Weight Range",
+    title="BMI Calculator – Metric or Imperial, Healthy Weight Range",
     h1="BMI calculator",
     desc="Work out your body mass index in kg and cm or in pounds, feet and inches. See your WHO weight category and the healthy weight range for your height.",
     lead="Enter your height and weight to see your <b>BMI, category and healthy weight range</b>.",
@@ -134,7 +134,7 @@ VAT_OTHER = [("GB", "United Kingdom", 20), ("CH", "Switzerland", 8.1), ("NO", "N
 _opt = lambda c, n, r: f'<option value="{c}" data-r="{r}">{n} – {r:g}%</option>'
 EN_VAT = dict(
     slug="en-vat", path="/en/vat-calculator/", alt="/calc/vat/", short="VAT calculator", icon="🧾", blurb="Add or remove VAT, all EU rates",
-    title="VAT Calculator – Add or Remove VAT for Every EU Country and the UK",
+    title="VAT Calculator – Add or Remove VAT, EU and UK Rates",
     h1="VAT calculator",
     desc="Add VAT to a net price or take VAT out of a gross price. Standard rates for all 27 EU countries, the UK, Switzerland and Norway are built in, or type your own rate.",
     lead="Pick a country, type an amount and get the <b>net price, VAT and gross price</b> at once.",
@@ -198,7 +198,7 @@ EN_COMPOUND = dict(
 # ---------------- Loan / mortgage ----------------
 EN_LOAN = dict(
     slug="en-loan", path="/en/loan-calculator/", alt="/calc/loan/", short="Loan calculator", icon="🏦", blurb="Monthly payment and total interest",
-    title="Loan Calculator – Monthly Payment, Total Interest (Mortgage, Car, Personal)",
+    title="Loan Calculator – Monthly Payment and Total Interest",
     h1="Loan calculator",
     desc="Work out the monthly payment and total interest of a mortgage, car loan or personal loan with fixed repayments. Enter the amount, interest rate and term.",
     lead="Enter the loan amount, rate and term to see your <b>monthly payment and total interest</b>.",
@@ -227,7 +227,7 @@ EN_LOAN = dict(
 # ---------------- Age ----------------
 EN_AGE = dict(
     slug="en-age", path="/en/age-calculator/", alt="/calc/age/", short="Age calculator", icon="🎂", blurb="Exact age in years, months, days",
-    title="Age Calculator – Exact Age in Years, Months and Days, Next Birthday",
+    title="Age Calculator – Exact Age in Years, Months and Days",
     h1="Age calculator",
     desc="Find your exact age in years, months and days from your date of birth, the day of the week you were born, how many days you have lived and how long until your next birthday.",
     lead="Enter a date of birth to see the <b>exact age</b> and the countdown to the next birthday.",

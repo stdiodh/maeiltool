@@ -41,7 +41,7 @@ EN_IMAGE = dict(
 
 EN_PDF = dict(
     slug="en-pdf", path="/en/pdf-merge/", alt=PDF["path"], short="Merge PDF", icon="📄", blurb="Combine PDFs in any order",
-    title="Merge PDF Files Online – Combine PDFs Free (No Upload)",
+    title="Merge PDF Files – Combine PDFs Without Uploading",
     h1="Merge PDF files",
     desc="Combine several PDF files into one, in the order you choose. Free, no sign-up, and your files never leave your device.",
     lead="Put your PDFs in order and merge them into one file. <b>Nothing is uploaded.</b>",
@@ -65,7 +65,7 @@ EN_PDF = dict(
 
 EN_GIF = dict(
     slug="en-gif", path="/en/video-to-gif/", alt=GIF["path"], short="Video to GIF", icon="🎞️", blurb="Turn a video clip into a GIF",
-    title="Video to GIF Converter – MP4, MOV, WebM to GIF Free",
+    title="Video to GIF Converter – MP4, MOV and WebM to GIF",
     h1="Convert video to GIF",
     desc="Turn any part of an MP4, MOV or WebM video into a high-quality GIF. Choose start time, length, size and frame rate. Files are deleted right after conversion.",
     lead="Pick a moment from your video and turn it into a <b>GIF</b>. Up to 15 seconds, 50MB.",
@@ -142,7 +142,7 @@ EN_COUNTER = dict(
 EN_QR = dict(
     slug="en-qr", path="/en/qr-code-generator/", alt=QR["path"], short="QR code generator", icon="🔳",
     blurb="Links, text and Wi-Fi, never expires",
-    title="Free QR Code Generator – Link, Text, Wi-Fi (No Expiry)",
+    title="QR Code Generator – Link, Text or Wi-Fi, No Expiry",
     h1="QR code generator",
     desc="Make a QR code for a link, text or Wi-Fi network and save it as PNG. Static QR codes that never expire, with no sign-up and no tracking.",
     lead="Type a link, text or Wi-Fi details and the <b>QR code appears instantly</b>. It never expires.",
@@ -285,7 +285,7 @@ EN_TYPING = dict(
 EN_MEME = dict(
     slug="en-meme", path="/en/meme-generator/", alt=MEME["path"], short="Meme generator", icon="😂",
     blurb="Add top and bottom text to your photo",
-    title="Meme Generator – Add Text to Your Photo (No Watermark)",
+    title="Meme Generator – Add Text to Your Photo, No Watermark",
     h1="Meme generator",
     desc="Make a meme from your own photo: classic top and bottom text or a white caption bar. Free, no watermark, and your photo never leaves your device.",
     lead="Pick a photo and type your text. <b>Your photo is never uploaded.</b>",

@@ -331,9 +331,9 @@ def main():
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
-             hub_page("/games/", "힐링 게임", "힐링 게임 – 머리 식히는 무료 미니게임 (설치·가입 없음)", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
+             hub_page("/games/", "힐링 게임", "두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
                       "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
-             hub_page("/en/games/", "Relaxing games", "Relaxing Games – Free Brain-Calming Mini Games (No Download)", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
+             hub_page("/en/games/", "Relaxing games", "Daily Puzzles – Sudoku, Nonogram, Word Search and More", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
                       "Simple rules and no rush. Take a short break and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
              | {"lang": "en", "crumbs": [("/en/", "Home")], "alt": "/games/", "og_big": "Relaxing games", "og_small": " · ".join(g["short"] for g in EN_GAMES)}]
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
