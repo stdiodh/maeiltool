@@ -55,7 +55,34 @@ function schedule(P, ratePct, n, method, grace) {
       v: [{k: '첫 달 납입액', n: mt === 'bullet' ? res.rows[0].int : first.pay, up: false}, {k: '총 이자', n: res.interest, up: false}, {k: '총 상환액', n: res.total, up: false}]};
     vs();
   }
+  // 거꾸로: 매달 낼 수 있는 돈으로 빌릴 수 있는 원금. 위의 금리·기간·상환 방식·거치 기간을 그대로 씀
+  const cap = $('#cap');
+  money(cap);
+  function capRun() {
+    const c = num(cap), r = num(rate) / 100 / 12, n = Math.round(num(term) * (unit.get() === 'y' ? 12 : 1)), out = $('#cap-out');
+    const g = Math.min(Math.max(0, Math.round(num(grace))), Math.max(0, n - 1)), m = n - g, mt = method.get();
+    if (!c || !n || r < 0) { out.textContent = ''; return; }
+    let P;
+    if (mt === 'eq') P = r ? c * (1 - Math.pow(1 + r, -m)) / r : c * m;     // 원리금균등 월 상환액 공식을 원금에 대해 푼 값
+    else if (mt === 'prin') P = c / (1 / m + r);                            // 원금균등은 첫 달이 가장 크므로 첫 달 기준
+    else P = r ? c / r : Infinity;                                           // 만기일시는 매달 이자만
+    if (g && r) P = Math.min(P, c / r);                                      // 거치 기간에는 이자만 내므로 그것도 넘지 않게
+    const cond = `연 ${num(rate)}%, ${unit.get() === 'y' && n % 12 === 0 ? n / 12 + '년' : n + '개월'}, ${names[mt]}${g ? `, 거치 ${g}개월` : ''}`;
+    out.innerHTML = '';
+    if (!isFinite(P)) { out.textContent = '금리가 0%인 만기일시 상환은 매달 낼 돈이 없어 한도를 계산할 수 없습니다.'; return; }
+    const big = Math.floor(P / 10000) * 10000;
+    const b = document.createElement('b'); b.textContent = `약 ${kor(big)}`;
+    out.append(`${cond}이면 `, b, '까지 빌릴 수 있습니다. ');
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'linkbtn'; go.textContent = '이 금액으로 위에서 계산';
+    go.onclick = () => { setMoney(P0, big); run(); P0.scrollIntoView({behavior: 'smooth', block: 'center'}); };
+    out.append(go, document.createElement('br'));
+    const note = document.createElement('small'); note.textContent = '실제 대출 한도는 은행의 DSR·LTV 심사로 따로 정해집니다.'; out.append(note);
+  }
+  const P0 = P;
+  cap.addEventListener('input', capRun);
+  [rate, term, grace].forEach(e => e.addEventListener('input', capRun));
+  document.querySelectorAll('#unit button, #method button').forEach(b => b.addEventListener('click', capRun));
   let last = null;
   const vs = T.versus('loan', () => last);
-  run();
+  run(); capRun();
 })();
