@@ -35,8 +35,28 @@
     saveState({a: M, r: r, n: n, k: save ? '' : 'dep', c: comp ? 'comp' : '', t: tax.get() === '154' ? '' : tax.get()});
     $('#share').dataset.share = `${save ? '적금 월 ' + kor(M) : '예금 ' + kor(M)}, 연 ${r}% ${n}개월 → 만기 ${kor(principal + after)} (세후 이자 ${kor(after)})`;
   }
-  $$('[data-m]').forEach(b => b.addEventListener('click', () => { mon.value = b.dataset.m; run(); }));
+  // 거꾸로: 만기에 받고 싶은 돈(세후)에서 필요한 월 납입액(적금)이나 원금(예금). 만기 금액은 넣는 돈에 비례하므로 1원일 때의 배수로 나눔
+  const goal = $('#goal');
+  money(goal);
+  function goalRun() {
+    const out = $('#goal-out'), G = num(goal), r = R(rate), n = Math.round(R(mon)), save = kind.get() === 'save', comp = calc.get() === 'comp';
+    $('#goal-h').textContent = save ? '목표 금액을 모으려면 매달 얼마씩 넣어야 할까요?' : '목표 금액을 받으려면 처음에 얼마를 맡겨야 할까요?';
+    out.textContent = '';
+    if (!G || !(r >= 0 && r <= 30) || !(n >= 1 && n <= 600)) return;
+    const i = r / 100 / 12, tr = +tax.get() / 1000;
+    const int1 = save ? (comp ? (i ? (1 + i) * (Math.pow(1 + i, n) - 1) / i - n : 0) : i * n * (n + 1) / 2) : (comp ? Math.pow(1 + i, n) - 1 : i * n);
+    const per1 = (save ? n : 1) + int1 * (1 - tr);
+    const need = Math.ceil(G / per1 / 1000) * 1000;                     // 천 원 단위로 올림
+    const b = document.createElement('b'); b.textContent = save ? `매달 ${won(need)}` : won(need);
+    out.append(`연 ${r}% ${calc.get() === 'comp' ? '월복리' : '단리'}, ${n}개월이면 `, b, save ? '씩 넣으면 됩니다. ' : '을 맡기면 됩니다. ');
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'linkbtn'; go.textContent = '이 금액으로 위에서 계산';
+    go.onclick = () => { T.setMoney(amt, need); run(); amt.scrollIntoView({behavior: 'smooth', block: 'center'}); };
+    out.append(go);
+  }
+  $$('[data-m]').forEach(b => b.addEventListener('click', () => { mon.value = b.dataset.m; run(); goalRun(); }));
   sync();
   [amt, rate, mon].forEach(e => e.addEventListener('input', run));
-  run();
+  [goal, rate, mon].forEach(e => e.addEventListener('input', goalRun));
+  $$('#kind button, #calc button, #tax button').forEach(x => x.addEventListener('click', goalRun));
+  run(); goalRun();
 })();

@@ -168,7 +168,10 @@ SAVINGS = dict(
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-m="6">6개월</button><button class="chip" data-m="12">1년</button><button class="chip" data-m="24">2년</button><button class="chip" data-m="36">3년</button></div>'
         + seg("calc", [("simple", "단리"), ("comp", "월복리")], "이자 계산 방식")
         + seg("tax", [("154", "일반과세 15.4%"), ("14", "조합 예탁금 1.4%"), ("0", "비과세")], "세금")
-        + result("만기에 받는 돈 (세후)")),
+        + result("만기에 받는 돈 (세후)")
+        + '<h3 id="goal-h">목표 금액을 모으려면 매달 얼마씩 넣어야 할까요?</h3>'
+        + money_field("goal", "모으고 싶은 돈 (만기, 세후)", value="10000000")
+        + '<p class="cap-out" id="goal-out" role="status"></p>'),
     content="""
 <h2>단리와 월복리</h2>
 <ul>
