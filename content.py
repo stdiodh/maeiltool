@@ -45,16 +45,16 @@ SALARY = dict(
     lead="연봉이나 월급을 넣으면 국민연금·건강보험·고용보험·소득세를 빼고 <b>매달 통장에 들어오는 돈</b>을 보여 줍니다.",
     og_big="연봉 실수령액 계산기", og_small="2026·2027년 4대보험·간이세액표 기준",
     scripts=["taxtable.js", "salary.js"],
-    ui=(seg("mode", [("y", "연봉"), ("m", "월급")])
+    ui=(seg("mode", [("y", "연봉"), ("m", "월급"), ("n", "실수령에서")])
         + money_field("amt", "연봉 (세전)", value="40000000",
-                      extra='<div class="chips"><button class="chip" data-y="1000000" data-m="100000"></button>'
-                            '<button class="chip" data-y="5000000" data-m="500000"></button>'
-                            '<button class="chip" data-y="10000000" data-m="1000000"></button></div>')
+                      extra='<div class="chips"><button class="chip" data-y="1000000" data-m="100000" data-n="100000"></button>'
+                            '<button class="chip" data-y="5000000" data-m="500000" data-n="500000"></button>'
+                            '<button class="chip" data-y="10000000" data-m="1000000" data-n="1000000"></button></div>')
         + seg("sev", [("out", "퇴직금 별도"), ("in", "퇴직금 포함")], "연봉에 퇴직금이 포함돼 있나요?")
         + money_field("nontax", "비과세액 (월) · 식대 등", value="200000")
         + '<div class="row2">' + stepper("fam", "부양가족 수 (본인 포함)", 1) + stepper("kids", "8~20세 자녀 수", 0) + "</div>"
         + seg("yr", [("2026", "2026년 요율"), ("2027", "2027년 요율")], "기준 연도") + '<p class="hint yr-note" id="yr-note"></p>'
-        + '<div class="result" id="out" hidden><div class="k">월 예상 실수령액</div><div class="big" id="net"></div>'
+        + '<div class="result" id="out" hidden><div class="k" id="net-k">월 예상 실수령액</div><div class="big" id="net"></div>'
           '<div class="sub" id="net-sub"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div>'
           '<div class="lines" id="lines"></div></div>'
           '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button><a class="btn ghost" href="/calc/salary-table/">연봉별 표 보기</a></div>'
@@ -88,7 +88,8 @@ SALARY = dict(
 </ul>
 <p class="note">기준: 국민연금·건강보험·장기요양보험 2026년·2027년 보험료율(2027년 장기요양 0.9994%는 2026.10.30 장기요양위원회 의결, 건강보험 7.19% 동결은 2026.9 건정심 의결), 국민연금 기준소득월액 상·하한(2026.7.1 적용), 소득세법 시행령 별표2 근로소득 간이세액표(월급여액·공제대상가족 수별 세액, 2026.3.1 시행 자녀 공제 금액 반영). 결과는 참고용입니다.</p>
 """,
-    faq=[("연봉 4,000만 원이면 실수령액은 얼마인가요?", "부양가족 1명, 비과세 식대 20만 원, 퇴직금 별도 기준으로 위 계산기에 연봉 4,000만 원이 기본값으로 들어가 있습니다. 결과를 바로 확인하세요. 연봉별로 한눈에 보려면 <a href=\"/calc/salary-table/\">연봉별 실수령액 표</a>를 보세요."),
+    faq=[("월 실수령 300만 원을 받으려면 연봉이 얼마여야 하나요?", "계산기 맨 위에서 '실수령에서'를 고르고 받고 싶은 금액을 넣으면 필요한 세전 연봉이 나옵니다. 2026년 요율, 부양가족 1명(본인), 비과세 식대 월 20만 원, 퇴직금 별도 기준으로 월 300만 원을 받으려면 세전 연봉 약 4,096만 원이 필요합니다."),
+         ("연봉 4,000만 원이면 실수령액은 얼마인가요?", "부양가족 1명, 비과세 식대 20만 원, 퇴직금 별도 기준으로 위 계산기에 연봉 4,000만 원이 기본값으로 들어가 있습니다. 결과를 바로 확인하세요. 연봉별로 한눈에 보려면 <a href=\"/calc/salary-table/\">연봉별 실수령액 표</a>를 보세요."),
          ("퇴직금 포함 연봉은 무엇인가요?", "연봉 총액에 퇴직금이 들어 있는 계약입니다. 연봉을 13으로 나눈 금액을 매달 받고, 남은 1/13이 퇴직금으로 쌓입니다. 퇴직금 별도인 회사보다 월 실수령액이 적습니다."),
          ("수습 기간에도 똑같이 떼나요?", "수습 기간에도 4대보험과 소득세는 같은 방식으로 뗍니다. 다만 수습 급여가 정식 급여보다 적다면 그 금액을 '월급'으로 넣어 계산하세요."),
          ("상여금은 어떻게 반영하나요?", "상여금이 연봉에 포함돼 있고 매달 나눠 받는다면 연봉 그대로 넣으면 됩니다. 명절·성과 상여처럼 특정 달에만 받는다면 그 달은 실수령액이 따로 계산됩니다.")],

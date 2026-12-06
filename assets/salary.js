@@ -62,7 +62,13 @@ function salary({monthly, nontax, fam, kids}) {
   const fam = stepper($('#fam'), 1, 11, run), kids = stepper($('#kids'), 0, 10, run);
   if (s.f) fam.set(+s.f); if (s.k) kids.set(+s.k);
   money(amt); money(nontax);
-  const sync = () => { $('#amt-lbl').textContent = mode.get() === 'y' ? '연봉 (세전)' : '월급 (세전)'; $('#sev-field').hidden = mode.get() !== 'y';
+  // 모드가 바뀌면 금액 칸도 그 모드에 흔한 값으로 (연봉 4,000만 ↔ 월급 300만 ↔ 받고 싶은 실수령 300만). 사람이 고친 값은 그대로
+  const DEF = {y: 40000000, m: 3000000, n: 3000000};
+  let prevMode = mode.get();
+  const sync = () => { const m = mode.get();
+    if (m !== prevMode && num(amt) === DEF[prevMode]) setMoney(amt, DEF[m]);
+    prevMode = m;
+    $('#amt-lbl').textContent = {y: '연봉 (세전)', m: '월급 (세전)', n: '받고 싶은 월 실수령액'}[m]; $('#sev-field').hidden = m === 'm';
     adds.forEach(b => b.textContent = '+' + kor(+b.dataset[mode.get()]).replace('원', '')); };
   const adds = document.querySelectorAll('[data-y]');
   adds.forEach(b => b.addEventListener('click', () => { setMoney(amt, num(amt) + +b.dataset[mode.get()]); run(); }));
@@ -74,13 +80,23 @@ function salary({monthly, nontax, fam, kids}) {
     $('#yr-note').textContent = yr.get() === '2027'
       ? '2027년: 국민연금 5%(연금개혁 일정), 장기요양보험 0.9994%(확정), 건강보험 동결. 고용보험은 1.0%로 올리는 정부안이 아직 확정되지 않아 0.9%로 계산합니다.'
       : '2026년 요율입니다. 2027년 1월부터 바뀌는 금액은 2027년 요율을 눌러 보세요.';
-    const monthly = mode.get() === 'y' ? a / (sev.get() === 'in' ? 13 : 12) : a;
-    const r = salary({monthly, nontax: num(nontax), fam: fam.get(), kids: kids.get()});
+    const rev = mode.get() === 'n', per = sev.get() === 'in' ? 13 : 12, opt = {nontax: num(nontax), fam: fam.get(), kids: kids.get()};
+    let monthly = mode.get() === 'y' ? a / per : a;
+    // 실수령 → 연봉: 실수령이 목표 이상이 되는 가장 작은 세전 월급을 10원 단위로 찾음 (공제는 월급이 늘면 같이 늘어 순서가 유지됨)
+    if (rev && a) {
+      let lo = a, hi = a * 3 + 1e6;
+      while (salary({monthly: hi, ...opt}).net < a && hi < 1e10) hi *= 2;
+      while (hi - lo > 10) { const mid = Math.floor((lo + hi) / 20) * 10; if (salary({monthly: mid, ...opt}).net >= a) hi = mid; else lo = mid; }
+      monthly = hi;
+    }
+    const r = salary({monthly, ...opt});
     const out = $('#out');
     if (!a) { out.hidden = true; last = null; vs(); return; }
     out.hidden = false;
-    $('#net').textContent = won(r.net);
-    $('#net-sub').textContent = `연 ${kor(r.net * 12)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`;
+    $('#net-k').textContent = rev ? `필요한 세전 연봉${per === 13 ? ' (퇴직금 포함)' : ''}` : '월 예상 실수령액';
+    $('#net').textContent = rev ? won(Math.ceil(monthly * per / 10000) * 10000) : won(r.net);
+    $('#net-sub').textContent = rev ? `세전 월급 ${won(monthly)} → 실수령 ${won(r.net)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`
+      : `연 ${kor(r.net * 12)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`;
     const rows = [['국민연금', r.pension, '#8b5cf6'], ['건강보험', r.health, '#0a9c6a'], ['장기요양보험', r.ltc, '#3ec7a1'],
                   ['고용보험', r.employ, '#f5a524'], ['소득세', r.tax, '#e5484d'], ['지방소득세', r.local, '#f28b8e']];
     $('#lines').innerHTML = `<div class="line"><span>월 지급액</span><span>${won(monthly)}</span></div>` +
@@ -88,9 +104,9 @@ function salary({monthly, nontax, fam, kids}) {
       `<div class="line total"><span>공제 합계</span><span>-${won(r.total)}</span></div>`;
     $('#bar').innerHTML = `<i style="width:${r.net / monthly * 100}%;background:var(--pri)"></i>` + rows.map(([, v, c]) => `<i style="width:${v / monthly * 100}%;background:${c}"></i>`).join('');
     $('#legend').innerHTML = `<span><b style="background:var(--pri)"></b>실수령</span>` + rows.map(([k, , c]) => `<span><b style="background:${c}"></b>${k}</span>`).join('');
-    saveState({y: yr.get(), m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() === 'y' ? sev.get() : ''});
-    $('#share').dataset.share = `월 실수령액 ${won(r.net)}`;
-    last = {t: `${mode.get() === 'y' ? '연봉' : '월급'} ${kor(a).replace(/원$/, '')}${mode.get() === 'y' && sev.get() === 'in' ? '(퇴직금 포함)' : ''} · ${yr.get()}년` + (fam.get() > 1 || kids.get() ? ` · 가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') : ''),
+    saveState({y: yr.get(), m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() !== 'm' ? sev.get() : ''});
+    $('#share').dataset.share = rev ? `월 실수령 ${kor(a)}을 받으려면 세전 연봉 약 ${kor(Math.ceil(monthly * per / 10000) * 10000)}` : `월 실수령액 ${won(r.net)}`;
+    last = {t: `${{y: '연봉', m: '월급', n: '실수령'}[mode.get()]} ${kor(a).replace(/원$/, '')}${mode.get() === 'y' && sev.get() === 'in' ? '(퇴직금 포함)' : ''} · ${yr.get()}년` + (fam.get() > 1 || kids.get() ? ` · 가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') : ''),
       v: [{k: '월 실수령액', n: r.net, up: true}, {k: '4대보험', n: r.pension + r.health + r.ltc + r.employ, up: false}, {k: '세금', n: r.tax + r.local, up: false}, {k: '연 실수령액', n: r.net * 12, up: true}]};
     vs();
   }
