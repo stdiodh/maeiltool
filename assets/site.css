@@ -1053,3 +1053,6 @@ dialog.dc-dlg p.dc-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;bac
 .dc-week .dc-d{width:28px;height:28px}
 .hint.restored{color:var(--muted);font-weight:500;margin:0 0 12px;min-height:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
 .hint.restored .linkbtn{padding:2px 2px;font-size:14px;min-height:32px}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;background:var(--pri);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+main:focus{outline:none}

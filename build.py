@@ -126,10 +126,11 @@ def layout(p):
 {scripts}
 </head>
 <body>
+<a class="skip" href="#main">{"Skip to content" if en else "본문으로 건너뛰기"}</a>
 <header class="top"><div class="wrap"><a class="logo" href="{"/en/" if en else "/"}" aria-label="{name}"><i>M</i><span>{name}</span></a><nav class="nav">{nav}</nav>
 <div class="acts"><a class="ib" href="{p.get("alt") or ("/" if en else "/en/")}" hreflang="{"ko" if en else "en"}" lang="{"ko" if en else "en"}" aria-label="{"KO 한국어" if en else "EN English"}">{GLOBE}{"KO" if en else "EN"}</a>
 <button class="ib" type="button" id="theme" aria-label="{"Dark mode" if en else "다크 모드"}">{MOON}{SUN}</button></div></div></header>
-<main class="{"wide" if p.get("wide") else "narrow"}"><div class="wrap">
+<main id="main" tabindex="-1" class="{"wide" if p.get("wide") else "narrow"}"><div class="wrap">
 {crumbs}{f'<div class="h1row"><h1>{esc(p["h1"])}</h1><button class="fav" id="fav" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>즐겨찾기</span></button></div>' if p.get('fav') else '<h1>' + esc(p['h1']) + '</h1>'}
 {f'<p class="lead">{p["lead"]}</p>' if p.get("lead") else ""}
 {p['body']}
