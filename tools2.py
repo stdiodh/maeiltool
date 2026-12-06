@@ -218,7 +218,7 @@ WORLDTIME = dict(
     og_big="세계 시간 변환", og_small="서울 · 뉴욕 · 런던 · 도쿄 · 서머타임 반영",
     scripts=["worldtime.js"],
     ui=('<div class="field"><label for="wfrom">기준 도시</label><div class="inp"><select id="wfrom"></select></div></div>'
-        + '<div class="row2"><div class="field"><label for="wdate">날짜</label><div class="inp"><input type="date" id="wdate"></div></div>'
+        + '<div class="row2"><div class="field"><label for="wdate">날짜</label><div class="inp"><input type="date" id="wdate" min="1970-01-01" max="2100-12-31"></div></div>'
           '<div class="field"><label for="wtime">시각</label><div class="inp"><input type="time" id="wtime"></div></div></div>'
         + '<div class="btns" style="margin-top:0"><button type="button" class="btn ghost" id="wnow">지금 시각으로</button></div>'
         + '<ul class="wlist" id="wlist" aria-live="polite"></ul>'),

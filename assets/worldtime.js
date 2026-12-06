@@ -26,6 +26,8 @@
     const ms = toMs(y, mo, d, h, mi, from.value), base = Date.UTC(y, mo - 1, d);
     const fromOff = offset(ms, from.value);
     list.replaceChildren(...CITY.filter(c => c[1] !== from.value).map(([k, z]) => {
+      // 시차는 분 단위로 반올림해 '+5시간 30분'처럼 (인도·네팔 같은 30·45분 시차, 옛 날짜의 지방시도 깔끔하게)
+      const gap = h => { const m = Math.round(h * 60); if (!m) return '같은 시각'; const a = Math.abs(m); return (m > 0 ? '+' : '−') + (a >= 60 ? Math.floor(a / 60) + '시간' : '') + (a % 60 ? (a >= 60 ? ' ' : '') + a % 60 + '분' : ''); };
       const p = parts(ms, z), day = Math.round((Date.UTC(p.year, p.month - 1, p.day) - base) / 864e5), diff = (offset(ms, z) - fromOff) / 36e5;
       const li = document.createElement('li'), h12 = p.hour % 24;
       const night = h12 < 7 || h12 >= 22;
@@ -33,7 +35,7 @@
       li.querySelector('.wc').textContent = k;
       li.querySelector('b').textContent = `${h12 < 12 ? '오전' : '오후'} ${(h12 % 12) || 12}:${pad(p.minute)}`;
       const wd = WD[new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()];
-      li.querySelector('small').textContent = `${p.month}월 ${p.day}일 (${wd})${day ? (day > 0 ? ' · 다음 날' : ' · 전날') : ''} · ${diff === 0 ? '같은 시각' : (diff > 0 ? '+' : '−') + Math.abs(diff) + '시간'}${night ? ' · 밤' : ''}`;
+      li.querySelector('small').textContent = `${p.month}월 ${p.day}일 (${wd})${day ? (day > 0 ? ' · 다음 날' : ' · 전날') : ''} · ${gap(diff)}${night ? ' · 밤' : ''}`;
       if (night) li.className = 'night';
       return li;
     }));

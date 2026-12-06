@@ -57,12 +57,13 @@
       g.appendChild(p);
       const mid = (i + .5) * slice;
       const tx = document.createElementNS(NS, 'text');
-      tx.setAttribute('transform', `rotate(${mid - 90}) translate(${R * .6},0)`);
+      tx.dataset.mid = mid; tx.setAttribute('transform', `rotate(${mid - 90}) translate(${R * .6},0)`);
       tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('dominant-baseline', 'central');
       tx.setAttribute('fill', '#fff'); tx.setAttribute('font-size', fs); tx.setAttribute('font-weight', '700');
       tx.textContent = short(t, max);
       g.appendChild(tx);
     });
+    upright();
     const hub = document.createElementNS(NS, 'circle'); hub.setAttribute('r', 13); hub.setAttribute('fill', 'var(--card)'); hub.setAttribute('stroke', 'var(--line-strong)'); hub.setAttribute('stroke-width', '2');
     svg.appendChild(hub);
     svg.setAttribute('aria-label', n >= 2 ? L(`돌림판, ${n}칸: `, `Wheel, ${n} slices: `) + items.join(', ') : L('돌림판, 항목이 부족합니다', 'Wheel, not enough items'));
@@ -100,8 +101,16 @@
     };
     requestAnimationFrame(frame);
   }
+  // 멈췄을 때 왼쪽 절반의 글자가 거꾸로 보이지 않게 180도 돌려 세움
+  function upright() {
+    $$('text[data-mid]', g).forEach(tx => {
+      const m = +tx.dataset.mid, a = (((m - 90 + rot) % 360) + 360) % 360;
+      tx.setAttribute('transform', `rotate(${m - 90}) translate(60,0)` + (a > 90 && a < 270 ? ' rotate(180)' : ''));
+    });
+  }
   function done(win) {
     rot = ((rot % 360) + 360) % 360; g.style.transform = `rotate(${rot}deg)`;   // 숫자가 너무 커지지 않게
+    upright();
     pin.style.transform = '';
     busy = false; btn.disabled = false; box.readOnly = false; $$('[data-set]').forEach(b => b.disabled = false);
     const v = items[win]; last = v; count++;

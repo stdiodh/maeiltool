@@ -198,7 +198,7 @@ def tool_page(t, group, crumbs, app):
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
 
 # 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
-KW = {"pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
+KW = {"image": "사진 용량 줄이기 사진 압축 이미지 압축 heic 아이폰 사진 용량 webp 변환 첨부 용량", "pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
       "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
       "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
       "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
@@ -333,7 +333,8 @@ def main():
         days = sorted(d for d in hist if d < rates["date"])
         prev = hist[days[-1]] if days else None
         for c in CURRENCIES:
-            c["change"] = (rates["rates"][c["code"]] - prev[c["code"]]) * c["per"] if prev and c["code"] in prev else None
+            ch = (rates["rates"][c["code"]] - prev[c["code"]]) * c["per"] if prev and c["code"] in prev else None
+            c["change"] = ch if ch is not None and abs(ch) >= 0.005 else None   # 0.00원으로 보이는 변동은 '변동 없음'으로
 
     # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
     for e in EN_TOOLS:

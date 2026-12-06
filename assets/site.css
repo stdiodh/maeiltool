@@ -524,7 +524,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .mk-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;border-radius:14px;background:color-mix(in srgb,var(--card) 82%,transparent)}
 .mk-cover[hidden]{display:none}
 .mk-cover .btn{min-width:180px}
-.mk-cover p{margin:0;font-size:15px;color:var(--sub);font-weight:600}
+.mk-cover p{margin:0;font-size:15px;color:var(--sub);font-weight:600;background:var(--card);padding:6px 12px;border-radius:10px;max-width:34ch}
+.mk-cover p:empty{display:none}
 .mk-sum.under{background:var(--muted-bg);color:var(--text)}
 .mk-sum.shake{animation:mk-shake .32s}
 @keyframes mk-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
@@ -1132,3 +1133,6 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 .sl-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .sl-list li b{font-size:20px;font-variant-numeric:tabular-nums}.sl-list li span{color:var(--sub);font-size:14px}
 .sl-list li.good b{color:var(--pri-text)}
+/* 전기요금 빠른 선택: 다섯 개를 한 줄에 (좁은 화면에서 하나만 다음 줄로 떨어지지 않게) */
+.chips.dd-picks:has([data-kwh]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.chips.dd-picks:has([data-kwh]) .chip{padding-left:0;padding-right:0;text-align:center}
