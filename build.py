@@ -360,11 +360,11 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(layout(p))
     NF_PICKS = {"/calc/salary/", "/tools/counter/", "/calc/dday/", "/calc/age/", "/tools/image-compress/", "/tools/pdf-merge/", "/games/sudoku/", "/games/make-10/"}
-    nf = dict(path="/404/", h1="페이지를 찾을 수 없습니다", title="페이지를 찾을 수 없습니다", desc="", crumbs=None,
+    nf = dict(path="/404/", h1="페이지를 찾을 수 없습니다", title="페이지를 찾을 수 없습니다", desc="", crumbs=None, noindex=True,
               body='<p>주소가 바뀌었거나 없는 페이지입니다. 많이 찾는 도구를 아래에 모았습니다.</p><p><a class="btn" href="/">홈으로 가기</a></p>'
                    + related_html([x for x in CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES if x["path"] in NF_PICKS]).replace("함께 쓰면 좋은 도구", "많이 찾는 도구")
                    + '<p class="note" lang="en">Looking for the English pages? <a href="/en/">Go to MaeilTool in English</a>.</p>')
-    (DIST / "404.html").write_text(layout(nf).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"'))
+    (DIST / "404.html").write_text(layout(nf))  # 내용 없는 화면이라 광고 스크립트도 싣지 않음
     (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F172A"/><text x="32" y="45" font-size="38" font-weight="700" text-anchor="middle" fill="#fff" font-family="-apple-system,Segoe UI,Arial,sans-serif">M</text></svg>')
     (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     for f in (ROOT / "verify").glob("*.html"):   # 검색엔진 소유 확인 파일 (구글·네이버에서 받은 파일)
