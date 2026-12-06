@@ -234,7 +234,7 @@ def home(rates):
     sec = lambda t, href, items, sid="": '<div class="sec-h"><h2' + (f' id="{sid}"' if sid else "") + f'>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
     body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
             '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
-            '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보세요.</p></div><div id="home-list">'
+            '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보거나, 있었으면 하는 도구를 <a href="/contact/">문의</a>로 알려 주세요.</p></div><div id="home-list">'
             # 휴대폰에서 긴 목록을 내려가지 않고 원하는 묶음으로 바로 (PC는 한 화면에 많이 보여 숨김)
             '<nav class="jump" aria-label="묶음 바로 가기"><a href="#s-game">게임</a><a href="#s-life">날짜·생활</a><a href="#s-money">돈 계산</a><a href="#s-play">기록 깨기</a><a href="#s-file">파일</a></nav>'
             '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
@@ -331,7 +331,7 @@ def main():
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
-             hub_page("/games/", "힐링 게임", "두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "10 만들기, 색 정렬, 블록 채우기, 숫자 합치기, 오늘의 스도쿠처럼 간단하고 오래 즐기는 힐링 미니게임을 설치·가입 없이 무료로 합니다.",
+             hub_page("/games/", "힐링 게임", "두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "매일 자정 새 판이 나오는 스도쿠·네모 로직·단어 찾기·한붓그리기와 10 만들기, 색 정렬 같은 미니게임을 설치·가입 없이 바로 합니다.",
                       "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
              hub_page("/en/games/", "Relaxing games", "Daily Puzzles – Sudoku, Nonogram, Word Search and More", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
                       "Simple rules and no rush. Take a short break and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
@@ -359,8 +359,11 @@ def main():
         out = DIST / p["path"].strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(layout(p))
+    NF_PICKS = {"/calc/salary/", "/tools/counter/", "/calc/dday/", "/calc/age/", "/tools/image-compress/", "/tools/pdf-merge/", "/games/sudoku/", "/games/make-10/"}
     nf = dict(path="/404/", h1="페이지를 찾을 수 없습니다", title="페이지를 찾을 수 없습니다", desc="", crumbs=None,
-              body='<p>주소가 바뀌었거나 없는 페이지입니다.</p><p><a class="btn" href="/">홈으로 가기</a></p>')
+              body='<p>주소가 바뀌었거나 없는 페이지입니다. 많이 찾는 도구를 아래에 모았습니다.</p><p><a class="btn" href="/">홈으로 가기</a></p>'
+                   + related_html([x for x in CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES if x["path"] in NF_PICKS]).replace("함께 쓰면 좋은 도구", "많이 찾는 도구")
+                   + '<p class="note" lang="en">Looking for the English pages? <a href="/en/">Go to MaeilTool in English</a>.</p>')
     (DIST / "404.html").write_text(layout(nf).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"'))
     (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F172A"/><text x="32" y="45" font-size="38" font-weight="700" text-anchor="middle" fill="#fff" font-family="-apple-system,Segoe UI,Arial,sans-serif">M</text></svg>')
     (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
