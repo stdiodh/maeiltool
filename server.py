@@ -510,24 +510,6 @@ def is_asc(g):
     # 스도쿠는 시간, 색 정렬은 옮긴 횟수, 반응속도는 ms가 적을수록 위
     return g.startswith("sudoku") or g in ("sort", "reaction") or g in PZ_MIN
 
-_dist_cache = {}
-def score_dist(c, g, day):
-    """오늘 기록이 어떻게 퍼져 있는지: 아래위 2%를 뺀 범위를 8칸으로 나눈 사람 수. 5명 미만이면 None. 1분 동안 재사용"""
-    k, now = (g, day), time.time()
-    hit = _dist_cache.get(k)
-    if hit and now - hit[0] < 60: return hit[1]
-    v = sorted(r[0] for r in c.execute("SELECT score FROM scores WHERE g=? AND day=?", (g, day)))
-    out = None
-    if len(v) >= 5:
-        lo, hi = v[int(len(v) * 0.02)], v[min(len(v) - 1, int(len(v) * 0.98))]
-        if hi <= lo: hi = lo + 1
-        n = [0] * 8
-        for x in v: n[min(7, max(0, int((x - lo) / (hi - lo) * 8)))] += 1
-        out = {"lo": lo, "hi": hi, "n": n}
-    if len(_dist_cache) > 500: _dist_cache.clear()
-    _dist_cache[k] = (now, out)
-    return out
-
 def ranking(g, day, dev=None):
     asc = is_asc(g)
     with _db_lock, db() as c:
@@ -539,7 +521,6 @@ def ranking(g, day, dev=None):
             if row:
                 ahead = c.execute(f"SELECT COUNT(*) FROM scores WHERE g=? AND day=? AND (score{'<' if asc else '>'}? OR (score=? AND t<?))", (g, day, row[0], row[0], row[1])).fetchone()[0]
                 me = {"rank": ahead + 1, "score": row[0], "name": namefilter.shown(row[2])}
-        dist = score_dist(c, g, day)
         prev = (datetime.datetime.strptime(day, "%Y%m%d") - datetime.timedelta(days=1)).strftime("%Y%m%d")
         y = c.execute(f"SELECT name, score FROM scores WHERE g=? AND day=? ORDER BY score {'ASC' if asc else 'DESC'}, t ASC LIMIT 1", (g, prev)).fetchone()
         # 올해 최고 기록. 색 정렬은 판이 사람마다 다른 자유 플레이에서 가장 높이 깬 단계 (확인된 것만)
@@ -556,7 +537,7 @@ def ranking(g, day, dev=None):
     sh = namefilter.shown
     bt = lambda n, s, k, bs, w: {"n": sh(n), "s": s} | ({"b": dailyset.tier(k)} if dailyset.tier(k) else {}) | ({"r": rare(bs, w)} if rare(bs, w) else {})
     return {"day": day, "top": [bt(*x) for x in top], "total": total, "me": me, "yday": {"n": sh(y[0]), "s": y[1]} if y else None,
-            "year": {"y": yr, "top": [bt(*x) for x in ytop], "me": yme, "lv": g == "sort"}, "dist": dist, "asc": asc}
+            "year": {"y": yr, "top": [bt(*x) for x in ytop], "me": yme, "lv": g == "sort"}, "asc": asc}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
 

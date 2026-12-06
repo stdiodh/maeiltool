@@ -307,4 +307,3 @@ EN_SPLIT = dict(
          ("Can I split between more than 50 people?", "The counter goes up to 50. For bigger groups, split per table and add the totals.")],
 )
 
-EN_MORE = [EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT]

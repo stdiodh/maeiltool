@@ -272,6 +272,5 @@ NEXT2 = {
     "resize": ["image", "convert", "pdf"], "convert": ["image", "resize", "pdf"], "pdfsplit": ["pdf", "image", "convert"],
     "electric": ["percent", "unit", "vat"], "fuel": ["dutch", "unit", "percent"], "worldtime": ["timer", "dday", "unit"], "sleep": ["timer", "age", "bmi"],
 }
-TOOLS_NEW = [RESIZE, CONVERT, PDFSPLIT]          # 지금 공개
 HIDDEN_LIFE = [ELECTRIC, FUEL, SLEEP]           # 승인 뒤 '날짜·생활 계산'에
 HIDDEN_DAILY = [WORLDTIME]                      # 승인 뒤 '매일 쓰는 도구'에

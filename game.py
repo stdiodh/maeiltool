@@ -404,8 +404,6 @@ EN_GAME_NEXT = {"en-make10": ["en-sort", "en-reaction", "en-typing"], "en-sort":
 # 게임 화면 왼쪽(휴대폰은 판 아래)의 랭킹·기록판. '이어서 쓰기 좋은 도구' 대신 둠
 MAKE10["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"))
 EN_MAKE10["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
-_KO_NOTE = '기록은 이 기기에만 저장됩니다. 다른 사람과 겨루려면 <a href="/games/make-10/">10 만들기 오늘의 랭킹</a>에 도전해 보세요.'
-_EN_NOTE = 'Records are kept on this device only. To compete with others, try the <a href="/en/make-10/">Make 10 daily ranking</a>.'
 # 블록 채우기·숫자 합치기·색 정렬: 오늘의 판 랭킹(모두 같은 판) + 내 기록
 _RK = dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장")
 _EN_RK = dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save")
