@@ -208,7 +208,7 @@ EN_TIMER = dict(
 
 
 # ---------- 2026-12: everyday tools that work anywhere ----------
-from play import REACTION, TYPING, MEME
+from play import REACTION, TYPING, MEME, meme_gallery, meme_figs
 from daily import PERCENT, UNIT, RANDOM
 
 EN_REACTION = dict(
@@ -301,16 +301,20 @@ EN_MEME = dict(
     ui=('<div class="drop" id="drop" role="button" tabindex="0"><b>🖼️ Choose or drop a photo</b><span>Paste (Ctrl+V) works too · or start from a plain background</span></div>'
         '<input type="file" id="pick" accept="image/*" hidden>'
         '<div class="chips" id="bgs" style="justify-content:center"><button class="chip" data-bg="#FFFFFF">White background</button><button class="chip" data-bg="#0F172A">Black background</button></div>'
+        + meme_gallery(True) +
         '<div class="meme-box" id="mbox" hidden><canvas id="mcv" aria-label="Meme preview"></canvas></div>'
         + seg("mstyle", [("classic", "Outlined text"), ("caption", "Caption bar")], "Style")
         + '<div class="field"><label for="top" id="top-lbl">Top text</label><div class="inp"><input id="top" autocomplete="off" maxlength="80" placeholder="e.g. Me on Monday morning"></div></div>'
           '<div class="field" id="f-bot"><label for="bot">Bottom text</label><div class="inp"><input id="bot" autocomplete="off" maxlength="80" placeholder="e.g. Me on Friday night"></div></div>'
         + seg("msize", [("s", "Small"), ("m", "Medium"), ("l", "Large")], "Text size")
-        + '<div class="btns"><button class="btn" id="msave" disabled>Save PNG</button><button class="btn ghost" id="mshare" disabled>Share</button><button class="btn ghost" id="mnew" hidden>Another photo</button></div>'
+        + '<div class="btns"><button class="btn" id="msave" disabled>Save PNG</button><button class="btn ghost" id="mshare" disabled>Share</button><button class="btn ghost" id="mnext" hidden>Next example</button><button class="btn ghost" id="mnew" hidden>Another photo</button></div>'
         '<p class="note center" id="mmsg"></p>'),
     content="""
+<h2>What you can make</h2>
+""" + meme_figs(True) + """
+<p>We drew these example pictures ourselves, so feel free to save and use them. Tap one under <b>Start from an example</b> above to load the picture and text into the editor, then rewrite the text for your own situation.</p>
 <h2>How to make a meme</h2>
-<ol><li>Choose or drop a photo. You can also start from a plain white or black background for a text-only meme.</li>
+<ol><li>Choose or drop a photo. You can also start from a plain white or black background for a text-only meme, or from one of the example pictures.</li>
 <li>Pick a style. <b>Outlined text</b> is the classic white text with a black outline. <b>Caption bar</b> adds a white bar above the photo with black text, the format you see all over social media.</li>
 <li>Type your text and the preview updates as you go. Long lines wrap and shrink to fit.</li>
 <li>Press <b>Save PNG</b>, or on a phone use <b>Share</b> to send it straight to a chat.</li></ol>

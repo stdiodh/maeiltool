@@ -85,6 +85,39 @@ TYPING = dict(
          ("기록은 저장되나요?", "최고 기록만 이 기기의 브라우저에 저장됩니다. 친 내용은 저장하거나 서버로 보내지 않습니다.")],
 )
 
+# 밈 짤 예시: assets/meme-ex/의 그림(매일툴이 직접 그린 단순 도형)에 meme.js가 글자를 얹어 미리보기를 만듦
+MEME_EX = [  # (파일 번호, 너비, 높이, 한국어 이름, 영어 이름)
+    (1, 1080, 1080, "소파에서 충전 중인 감자", "A potato charging on the sofa"),
+    (2, 1080, 880, "알람 다섯 개를 이긴 사람", "Five alarms, all defeated"),
+    (3, 1080, 900, "단톡방 답을 기다리는 식빵", "Toast waiting for a reply"),
+    (4, 1080, 1080, "날개 달고 떠나는 월급", "Payday money flying away"),
+]
+
+def meme_gallery(en=False):
+    head = ("<b>Start from an example</b><span>Tap one to load the picture and text</span>" if en
+            else "<b>예시로 시작하기</b><span>누르면 그림과 글자를 그대로 불러옵니다</span>")
+    items = "".join(
+        f'<button type="button" class="mex-i" data-ex="{i}" aria-label="{("Example" if en else "예시")} {i + 1}: {e if en else k}">'
+        f'<img src="/assets/meme-ex/{n}.svg" data-ex-img="{i}" width="{w}" height="{h}" alt="" decoding="async"></button>'
+        for i, (n, w, h, k, e) in enumerate(MEME_EX))
+    return f'<div class="mex" id="mex"><p class="mex-h">{head}</p><div class="mex-list">{items}</div></div>'
+
+def meme_figs(en=False):
+    figs = [(0, "Outlined text", "글자 테두리",
+             "Set up the plan on top, then the twist at the bottom.", "위에는 계획이나 상황, 아래에는 반전을 씁니다.",
+             "A potato lying on a sofa, captioned 'Weekend plan: gym, reading, deep clean' and 'Current status: potato, charging'",
+             "소파에 누운 감자 그림 위아래에 '이번 주말 계획: 운동, 독서, 대청소'와 '현재 상태: 충전 중인 감자'를 쓴 짤"),
+            (2, "Caption bar", "위 캡션 띠",
+             "Write the situation in one sentence and let the picture answer.", "흰 띠에 상황을 한 문장으로 쓰고, 대답은 그림에 맡깁니다.",
+             "A slice of toast covered in cobwebs staring at a phone, captioned 'Three hours after asking the group chat: any thoughts, everyone?'",
+             "거미줄이 쳐진 식빵이 휴대폰을 보는 그림 위에 '팀플 단톡방에 다들 의견 주세요 보낸 지 3시간째'를 쓴 짤")]
+    out = ""
+    for i, te, tk, ce, ck, ae, ak in figs:
+        n, w, h = MEME_EX[i][:3]
+        out += (f'<figure><img src="/assets/meme-ex/{n}.svg" data-ex-img="{i}" width="{w}" height="{h}" alt="{ae if en else ak}" loading="lazy" decoding="async">'
+                f'<figcaption><b>{te if en else tk}</b>{ce if en else ck}</figcaption></figure>')
+    return f'<div class="mex-figs">{out}</div>'
+
 MEME = dict(
     slug="meme", path="/tools/meme/", short="밈 짤 만들기", icon="😂", blurb="내 사진에 글자 얹어 짤 완성",
     title="밈 짤 만들기 – 사진에 글자 넣어 바로 저장",
@@ -96,16 +129,20 @@ MEME = dict(
     ui=('<div class="drop" id="drop" role="button" tabindex="0"><b>🖼️ 사진을 선택하거나 끌어 놓으세요</b><span>붙여넣기(Ctrl+V)도 됩니다 · 사진 없이 단색 배경도 가능</span></div>'
         '<input type="file" id="pick" accept="image/*" hidden>'
         '<div class="chips" id="bgs" style="justify-content:center"><button class="chip" data-bg="#FFFFFF">흰 배경으로</button><button class="chip" data-bg="#0F172A">검은 배경으로</button></div>'
+        + meme_gallery() +
         '<div class="meme-box" id="mbox" hidden><canvas id="mcv" aria-label="만든 짤 미리보기"></canvas></div>'
         + seg("mstyle", [("classic", "글자 테두리"), ("caption", "위 캡션 띠")], "모양")
         + '<div class="field"><label for="top" id="top-lbl">위 글자</label><div class="inp"><input id="top" autocomplete="off" maxlength="80" placeholder="예: 월요일 아침의 나"></div></div>'
           '<div class="field" id="f-bot"><label for="bot">아래 글자</label><div class="inp"><input id="bot" autocomplete="off" maxlength="80" placeholder="예: 금요일 저녁의 나"></div></div>'
         + seg("msize", [("s", "작게"), ("m", "보통"), ("l", "크게")], "글자 크기")
-        + '<div class="btns"><button class="btn" id="msave" disabled>PNG 저장</button><button class="btn ghost" id="mshare" disabled>바로 공유</button><button class="btn ghost" id="mnew" hidden>다른 사진</button></div>'
+        + '<div class="btns"><button class="btn" id="msave" disabled>PNG 저장</button><button class="btn ghost" id="mshare" disabled>바로 공유</button><button class="btn ghost" id="mnext" hidden>다른 예시</button><button class="btn ghost" id="mnew" hidden>다른 사진</button></div>'
         '<p class="note center" id="mmsg"></p>'),
     content="""
+<h2>이런 짤이 만들어집니다</h2>
+""" + meme_figs() + """
+<p>예시 그림은 매일툴이 직접 그린 그림이라 저장해서 써도 됩니다. 위의 '예시로 시작하기'에서 하나를 누르면 그림과 글자가 편집 칸에 들어가니, 글자만 내 상황으로 바꿔 보세요.</p>
 <h2>이렇게 씁니다</h2>
-<ol><li>사진을 고르거나 끌어 놓습니다. 사진 없이 흰 배경·검은 배경으로 글자만 있는 짤도 만들 수 있습니다.</li>
+<ol><li>사진을 고르거나 끌어 놓습니다. 사진 없이 흰 배경·검은 배경으로 글자만 있는 짤을 만들거나, 예시 그림으로 시작할 수도 있습니다.</li>
 <li>모양을 고릅니다. <b>글자 테두리</b>는 사진 위아래에 흰 글자와 검은 테두리를 얹는 고전적인 밈이고, <b>위 캡션 띠</b>는 사진 위에 흰 띠를 붙이고 검은 글자를 쓰는 요즘 많이 쓰는 형식입니다.</li>
 <li>글자를 넣으면 바로 미리보기에 반영됩니다. 긴 글은 자동으로 줄을 바꾸고 크기를 맞춥니다.</li>
 <li>'PNG 저장'으로 받거나, 휴대폰에서는 '바로 공유'로 메신저에 보냅니다.</li></ol>

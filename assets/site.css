@@ -292,6 +292,22 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .ty-in:focus{outline:2px solid var(--pri);outline-offset:1px;border-color:var(--pri)}
 /* 밈 만들기 */
 .meme-box{background:var(--muted-bg);border-radius:16px;padding:12px;margin:4px 0 8px;display:grid;place-items:center}
+.mex{margin:14px 0 4px}
+.mex-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin:0 0 8px;font-size:15px}
+.mex-h span{color:var(--muted);font-size:13px}
+.mex-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mex-i{display:grid;place-items:center;aspect-ratio:1;padding:4px;border:1px solid var(--line-strong);border-radius:12px;background:var(--muted-bg);cursor:pointer;overflow:hidden;transition:border-color .15s}
+.mex-i:hover{border-color:var(--pri)}
+.mex-i:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.mex-i img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;display:block}
+@media (max-width:559px){.mex-list{grid-template-columns:repeat(2,1fr)}}
+.mex-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 12px}
+.mex-figs figure{margin:0}
+.mex-figs img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.mex-figs figcaption{font-size:14px;color:var(--sub);margin-top:8px;line-height:1.55}
+.mex-figs figcaption b{display:block;color:var(--text)}
+@media (max-width:420px){.mex-figs{grid-template-columns:1fr}}
+.meme-box{scroll-margin-top:72px}
 .meme-box canvas{max-width:100%;max-height:70vh;height:auto;width:auto;border-radius:8px;display:block}
 /* 이어서 쓰기 · 최근 쓴 도구 */
 .next-tools{margin-top:16px}
