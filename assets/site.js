@@ -38,12 +38,40 @@
   };
   W.setMoney = (el, v) => { el.value = Math.round(v).toLocaleString('ko-KR'); el.dispatchEvent(new Event('input', {bubbles: true})); };
   // 폼 상태를 주소에 담아 결과 링크를 공유할 수 있게
+  // 계산기 입력은 이 기기에도 기억해 두었다가, 주소에 값 없이 다시 들어오면 불러옴 (직접 값을 바꾼 뒤에만 저장)
+  const IK = 'maeiltool.in', inRead = () => { try { return JSON.parse(localStorage.getItem(IK)) || {}; } catch (e) { return {}; } };
+  const inWrite = all => { try { localStorage.setItem(IK, JSON.stringify(all)); } catch (e) {} };
+  let touched = false;
+  document.addEventListener('input', e => { if (e.isTrusted && e.target.closest('.page')) touched = true; }, true);
+  document.addEventListener('click', e => { if (e.isTrusted && e.target.closest('.page .seg, .page .chip, .page .chips')) touched = true; }, true);
   W.saveState = (obj) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(obj)) if (v !== '' && v != null) q.set(k, v);
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+    if (!touched) return;
+    const all = inRead(); delete all[location.pathname];
+    if (q.toString()) all[location.pathname] = q.toString();
+    const keys = Object.keys(all); keys.slice(0, Math.max(0, keys.length - 30)).forEach(k => delete all[k]);
+    inWrite(all);
   };
-  W.loadState = () => Object.fromEntries(new URLSearchParams(location.search));
+  W.loadState = () => {
+    const q = new URLSearchParams(location.search);
+    [...q.keys()].filter(k => /^utm_/.test(k)).forEach(k => q.delete(k));
+    if (q.toString()) return Object.fromEntries(q);
+    const saved = inRead()[location.pathname];
+    if (!saved) return {};
+    // 불러왔다는 것과 처음 값으로 되돌리는 버튼을 입력 칸 위에 작게 보여 줌
+    const card = W.$('.page .card');
+    if (card && !W.$('.restored', card)) {
+      const p = document.createElement('p'); p.className = 'hint restored';
+      p.innerHTML = '<span></span> <button type="button" class="linkbtn"></button>';
+      p.firstChild.textContent = W.L('지난번에 넣은 값을 불러왔습니다.', 'Your last inputs were restored.');
+      const btn = p.querySelector('button'); btn.textContent = W.L('처음 값으로', 'Start over');
+      btn.onclick = () => { const all = inRead(); delete all[location.pathname]; inWrite(all); location.replace(location.pathname); };
+      card.prepend(p);
+    }
+    return Object.fromEntries(new URLSearchParams(saved));
+  };
   // 확인 창: 브라우저 기본 confirm 대신 사이트 모양으로. await T.ask('…', '지우기') → true/false
   W.ask = (msg, ok, cancel) => new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'ask';
