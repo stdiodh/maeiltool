@@ -346,7 +346,6 @@
     $('#mk-rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 최고 ${me.score}점`, `You: #${me.rank} · today's best ${me.score}`) + T.rankMove('make10', d) : '';
     T.rankStrip($('#mk-rank-y'), d, v => L(`${v}점`, `${v}`), 'make10');
     T.yearBoard('mk', d, v => L(`${v}점`, `${v}`));
-    T.distBoard('mk', d, v => L(`${v}점`, `${v}`));
     rankBox._d = d;
     if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
   }

@@ -233,32 +233,6 @@
       li.append(Object.assign(document.createElement('i'), {textContent: i + 1}), W.rkName(x), Object.assign(document.createElement('b'), {textContent: fmt(x.s)})); return li; }));
     $('yr-me').textContent = y.me ? L(`올해 내 순위 ${y.me.rank}위 · ${fmt(y.me.score)}`, `Your rank this year: #${y.me.rank} · ${fmt(y.me.score)}`) : '';
   };
-  // 오늘 기록 분포 (8칸 막대) + 내 위치(상위 몇 %). 5명 미만이면 안내만
-  W.distBoard = (p, d, fmt) => {
-    const box = document.getElementById(p + '-dist'), L = W.L;
-    if (!box) return;
-    const x = d && d.dist, me = d && d.me;
-    if (!x) {   // 5명이 안 되면 흐린 빈 그래프와 함께 언제 보이는지 알려 줌
-      if (!d) return;
-      box.hidden = false;
-      const n = d.total || 0, head = Object.assign(document.createElement('p'), {className: 'gb-pct', textContent: L('기록 분포와 내 위치', 'Score spread and your position')});
-      const bars = document.createElement('div'); bars.className = 'gb-bars wait'; bars.setAttribute('aria-hidden', 'true');
-      [30, 55, 80, 100, 75, 50, 30, 15].forEach(h => { const b = document.createElement('i'); b.style.height = h + '%'; bars.append(b); });
-      const note = Object.assign(document.createElement('p'), {className: 'gb-sub', textContent: L(`5명부터 분포가 보입니다 (지금 ${n}명)`, `Shown from 5 players (now ${n})`)});
-      box.replaceChildren(head, bars, note); return;
-    }
-    box.hidden = false;
-    const max = Math.max(...x.n), at = me ? Math.min(7, Math.max(0, Math.floor((me.score - x.lo) / (x.hi - x.lo) * 8))) : -1;
-    const pct = me ? Math.max(1, Math.ceil(me.rank / d.total * 100)) : 0;
-    const head = document.createElement('p'); head.className = 'gb-pct';
-    head.textContent = me ? L(`상위 ${pct}% · ${d.total}명 중 ${me.rank}위`, `Top ${pct}% · #${me.rank} of ${d.total}`) : L(`오늘 ${d.total}명의 기록 분포`, `How ${d.total} players scored today`);
-    const bars = document.createElement('div'); bars.className = 'gb-bars'; bars.setAttribute('role', 'img');
-    bars.setAttribute('aria-label', L('오늘 기록 분포', 'Score spread today') + (me ? L(`, 내 기록은 ${at + 1}번째 칸`, `, yours is in bar ${at + 1}`) : ''));
-    x.n.forEach((n, i) => { const b = document.createElement('i'); b.style.height = Math.max(4, n / max * 100) + '%'; if (i === at) { b.className = 'me'; b.title = L('내 위치', 'You'); } bars.append(b); });
-    const axis = document.createElement('div'); axis.className = 'gb-axis';
-    axis.append(Object.assign(document.createElement('span'), {textContent: fmt(x.lo)}), Object.assign(document.createElement('span'), {textContent: d.asc ? L('← 왼쪽이 좋은 기록', '← better') : L('오른쪽이 좋은 기록 →', 'better →')}), Object.assign(document.createElement('span'), {textContent: fmt(x.hi)}));
-    box.replaceChildren(head, bars, axis);
-  };
   W.rankBoard = (p, o) => {
     const $ = s => document.getElementById(p + '-' + s), L = W.L, list = $('rank-list'), form = $('nick-form'), inp = $('nick-in'), err = $('nick-err');
     let data = null, all = false;
@@ -280,7 +254,6 @@
       $('rank-me').textContent = me ? L(`내 순위 ${me.rank}위 · 오늘 기록 ${o.fmt(me.score)}`, `You: #${me.rank} · today ${o.fmt(me.score)}`) + W.rankMove(o.g(), d) : '';
       W.rankStrip($('rank-y'), d, o.fmt, o.streak || o.g());
       W.yearBoard(p, d, o.fmt);
-      W.distBoard(p, d, o.fmt);
     };
     const load = () => fetch(`/api/rank?g=${o.g()}&d=${W.dev()}`).then(r => r.ok ? r.json() : null).then(d => d ? show(d) : 0)
       .catch(() => { $('rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); });

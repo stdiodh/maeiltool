@@ -7,7 +7,6 @@ def _rank_board(t, p="mk"):
     return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
             f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><p class="gb-strip" id="{p}-rank-y" hidden></p><ol id="{p}-rank-list"></ol>'
             f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
-            f'<div class="gb-dist" id="{p}-dist" hidden></div>'   # 오늘 기록 분포와 내 위치
             # 올해 최고 기록 (기기마다 올해 가장 좋은 기록 하나, 1월 1일에 새로 시작)
             f'<div class="gb-year" id="{p}-yr" hidden><h3 id="{p}-yr-h"></h3><ol id="{p}-yr-list"></ol><p class="gb-sub" id="{p}-yr-me"></p>'
             f'<p class="gb-note">{"Yearly records reset on January 1 (KST)." if t["save"] == "Save" else "올해 기록은 1월 1일에 새로 시작합니다."}</p></div>'

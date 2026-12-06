@@ -522,10 +522,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .mk-rank li.me{background:var(--pri-weak);color:var(--pri-text)}
 .st-dead{margin:12px 0 0;padding:12px 14px;border:1px solid var(--pri);border-radius:12px;background:var(--pri-weak);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .st-dead p{margin:0;flex:1 1 200px;font-size:14px;line-height:1.5;color:var(--text)}.st-dead .btn{min-height:40px}
-.gb-dist{margin-top:12px}.gb-pct{font-size:14px;font-weight:700;margin:0;color:var(--pri-text)}
-.gb-bars{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}
-.gb-bars i{flex:1;min-height:3px;border-radius:4px 4px 0 0;background:var(--line-strong)}.gb-bars i.me{background:var(--pri)}.gb-bars.wait{opacity:.35}.gb-bars.wait i{background:var(--line-strong)}
-.gb-axis{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .gb-year{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gb-year h3{font-size:15px;margin:0}.gb-year ol{margin-top:6px}.gb-year li{padding:6px 10px}.gb-year .gb-note{margin:6px 0 0}
 #mk-rank-more{width:100%;margin-top:10px}
 @media (max-width:359px){.nav a{padding:8px 5px;font-size:14.5px}.acts .ib{padding:0 7px;min-width:36px}.top .wrap{gap:4px}}
