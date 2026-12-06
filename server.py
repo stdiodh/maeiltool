@@ -446,7 +446,6 @@ def save_score(g, day, dev, name, score, now):
         else:
             c.execute("UPDATE yearly SET name=? WHERE g=? AND year=? AND dev=?", (name, g, day[:4], dev))
         stamp_check(c, day, dev)
-    _dist_cache.pop((g, day), None)
     return ranking(g, day, dev)
 
 CROWN_MIN = 3   # 참가자가 이보다 적은 판의 1위는 '그날의 정상'으로 세지 않음
