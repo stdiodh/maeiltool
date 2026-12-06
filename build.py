@@ -241,12 +241,12 @@ def home(rates):
             '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
-            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("힐링 게임", "/games/", GAMES, "s-game") + sec("기록 깨기·만들기", "/tools/", PLAY, "s-play") + sec("날짜·생활 계산", "/calc/", LIFE, "s-life") +
+            sec("매일 쓰는 도구", "/tools/", DAILY) + daily_strip() + sec("쉬는 시간 두뇌 게임", "/games/", GAMES, "s-game") + sec("기록 깨기·만들기", "/tools/", PLAY, "s-play") + sec("날짜·생활 계산", "/calc/", LIFE, "s-life") +
             sec("돈 계산", "/calc/", CALCS, "s-money") + sec("파일 도구", "/tools/", TOOLS, "s-file") +
             '<div hidden>' + tiles([dict(path="/rates/", icon="💱", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안 exchange rate", slug="rates"),
                                     dict(path="/calc/salary-table/", icon="📋", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table")]) + '</div>' +
             '</div>' + tick + ad("top") +   # 도구 타일·오늘의 도전 사이가 아니라 목록이 다 끝난 뒤에 (잘못 누름 방지)
-            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 연봉 실수령액·대출 이자 같은 돈 계산기, 글자수 세기·D-day·타이머 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 두뇌 게임을 한곳에 모은 무료 사이트입니다. '
+            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 연봉 실수령액·대출 이자 같은 돈 계산기, 글자수 세기·D-day·타이머 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 두뇌 게임을 한곳에 모은 무료 사이트입니다. 과제나 업무 중에 필요한 계산을 바로 하고, 공강이나 점심시간에는 게임 한 판으로 머리를 식힐 수 있습니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
             '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')
     return dict(path="/", h1="매일 쓰는 계산기·도구·게임", title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음",
@@ -331,10 +331,10 @@ def main():
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
-             hub_page("/games/", "힐링 게임", "두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "매일 자정 새 판이 나오는 스도쿠·네모 로직·단어 찾기·한붓그리기와 10 만들기, 색 정렬 같은 미니게임을 설치·가입 없이 바로 합니다.",
-                      "규칙은 간단하고 시간에 쫓기지 않는 미니게임입니다. 잠깐 머리를 식히세요.", [("힐링 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
+             hub_page("/games/", "쉬는 시간 두뇌 게임", "쉬는 시간 두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "공강 시간, 점심 먹고 남은 10분, 퇴근길 지하철에서 설치·가입 없이 바로 하는 두뇌 게임입니다. 매일 자정 스도쿠·네모 로직·단어 찾기 새 판이 나옵니다.",
+                      "한 판이 짧고 규칙이 간단해 공강·점심시간·퇴근길에 하기 좋습니다. 잠깐 머리를 식히세요.", [("모든 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
              hub_page("/en/games/", "Relaxing games", "Daily Puzzles – Sudoku, Nonogram, Word Search and More", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
-                      "Simple rules and no rush. Take a short break and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
+                      "Short rounds and simple rules, made for a coffee break or the ride home. Take a moment and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
              | {"lang": "en", "crumbs": [("/en/", "Home")], "alt": "/games/", "og_big": "Relaxing games", "og_small": " · ".join(g["short"] for g in EN_GAMES)}]
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기")], "FinanceApplication") | {"section": "/calc/"} for t in CALCS]
     pages += [tool_page(t, TOOLS, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in TOOLS]
