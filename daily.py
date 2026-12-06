@@ -361,7 +361,7 @@ QR = dict(
           '<div class="field"><label for="wpw">비밀번호 (없으면 비워 두세요)</label><div class="inp"><input id="wpw" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px"></div></div></div>'
         + '<div class="qr-box"><canvas id="qcv" aria-label="QR 코드"></canvas><span id="qempty">QR 코드가 여기에 나타납니다</span></div><p class="note center" id="qmsg"></p>'
         + '<div class="field" style="margin-top:12px"><label for="qsize">저장 크기</label><div class="inp"><select id="qsize"><option value="300">작게 (약 300px)</option><option value="600" selected>보통 (약 600px)</option><option value="1200">인쇄용 (약 1200px)</option></select></div></div>'
-        + '<div class="btns"><button class="btn" id="qsave">PNG 저장</button></div>'),
+        + '<div class="btns"><button class="btn" id="qsave">PNG 저장</button><button class="btn ghost" id="qsvg" type="button">SVG 저장 (인쇄용)</button></div>'),
     content="""
 <h2>이렇게 씁니다</h2>
 <ol><li>링크, 글, 와이파이 중 하나를 고르고 내용을 입력합니다. 입력하는 동안 QR 코드가 바로 바뀝니다.</li>

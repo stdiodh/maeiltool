@@ -23,14 +23,16 @@
     if (k === 'url' && v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
     return v;
   }
+  let last = null;
   function run() {
     const d = data();
-    $('#qsave').disabled = !d;
+    $('#qsave').disabled = $('#qsvg').disabled = !d;
     $('#qempty').hidden = !!d;
     if (!d) { cv.hidden = true; msg.textContent = ''; return; }
-    let q;
+    let q; last = null;
     try { q = qrcode(0, 'M'); q.addData(d); q.make(); }
     catch (e) { cv.hidden = true; $('#qempty').hidden = false; msg.textContent = L('내용이 너무 깁니다. 줄여 주세요.', 'Too long. Please shorten it.'); return; }
+    last = q;
     const m = q.getModuleCount(), px = +size.value, cell = Math.max(1, Math.floor(px / (m + 8))), side = cell * (m + 8);
     cv.width = cv.height = side;
     const g = cv.getContext('2d');
@@ -41,5 +43,17 @@
   }
   [txt, size, $('#ssid'), $('#wpw')].forEach(e => e.addEventListener('input', run));
   $('#qsave').addEventListener('click', () => cv.toBlob(b => download(b, 'qrcode.png')));
+  // SVG: 아무리 키워도 깨지지 않아 현수막·인쇄물에 좋음. 칸 하나를 1로 두고 가로로 이어진 칸은 한 줄로 묶음
+  $('#qsvg').addEventListener('click', () => {
+    if (!last) return;
+    const m = last.getModuleCount(), n = m + 8; let path = '';
+    for (let r = 0; r < m; r++) for (let c = 0; c < m; c++) {
+      if (!last.isDark(r, c)) continue;
+      let w = 1; while (c + w < m && last.isDark(r, c + w)) w++;
+      path += `M${c + 4} ${r + 4}h${w}v1h-${w}z`; c += w - 1;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${n * 10}" height="${n * 10}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+    download(new Blob([svg], {type: 'image/svg+xml'}), 'qrcode.svg');
+  });
   run();
 })();

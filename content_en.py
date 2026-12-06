@@ -154,7 +154,7 @@ EN_QR = dict(
           '<div class="field"><label for="wpw">Password (leave empty if none)</label><div class="inp"><input id="wpw" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px"></div></div></div>'
         + '<div class="qr-box"><canvas id="qcv" aria-label="QR code"></canvas><span id="qempty">Your QR code will appear here</span></div><p class="note center" id="qmsg"></p>'
         + '<div class="field" style="margin-top:12px"><label for="qsize">Download size</label><div class="inp"><select id="qsize"><option value="300">Small (about 300px)</option><option value="600" selected>Medium (about 600px)</option><option value="1200">Print (about 1200px)</option></select></div></div>'
-        + '<div class="btns"><button class="btn" id="qsave">Save PNG</button></div>'),
+        + '<div class="btns"><button class="btn" id="qsave">Save PNG</button><button class="btn ghost" id="qsvg" type="button">Save SVG (for print)</button></div>'),
     content="""
 <h2>How to use</h2>
 <ol><li>Choose Link, Text or Wi-Fi and fill in the details. The QR code updates as you type.</li>
