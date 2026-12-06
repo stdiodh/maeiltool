@@ -18,7 +18,10 @@ EN_IMAGE = dict(
         + '<div class="field"><label for="q">Quality <b id="qv">80%</b></label><input type="range" id="q" min="30" max="95" value="80"></div>'
         + '<div class="field"><label for="maxw">Max width</label><div class="inp"><select id="maxw"><option value="">Keep original size</option>'
           '<option value="3840">3840px (4K)</option><option value="1920" selected>1920px (web, blogs)</option><option value="1280">1280px</option>'
-          '<option value="800">800px (thumbnails)</option></select></div></div></div>'
+          '<option value="800">800px (thumbnails)</option></select></div></div>'
+          '<div class="field"><label for="cap">Target file size</label><div class="inp"><select id="cap"><option value="">No target</option>'
+          '<option value="1048576">Under 1 MB (forms, uploads)</option><option value="512000">Under 500 KB</option><option value="204800">Under 200 KB</option><option value="102400">Under 100 KB</option>'
+          '</select></div><div class="hint" style="color:var(--muted);font-weight:500">If a file is bigger, quality is lowered first, then the image is made smaller.</div></div></div>'
         + '<div id="res" hidden><div class="result"><div class="k">Result</div><div class="sub" id="sum" style="font-size:16px;font-weight:700;color:var(--text)"></div></div>'
           '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="all">Save all</button><button class="btn ghost" id="clear">Clear</button></div></div>'),
     content="""
@@ -35,7 +38,8 @@ EN_IMAGE = dict(
 <h2>Are my photos private?</h2>
 <p>Yes. Images are processed by your browser and are <b>never sent anywhere</b>, including our server, so ID cards and documents are safe to compress. It even works offline once the page is open. Location data (EXIF) is removed from the output.</p>
 """,
-    faq=[("Is there a limit on how many images?", "No fixed limit, but processing uses your device's memory. On phones, batches of about 30 images work best."),
+    faq=[("How do I get a photo under 1 MB or 200 KB?", "Pick a target file size. Files over it get lower quality first, then smaller dimensions until they fit. Handy for upload forms with a size limit."),
+         ("Is there a limit on how many images?", "No fixed limit, but processing uses your device's memory. On phones, batches of about 30 images work best."),
          ("Why did a file get bigger?", "Already well-compressed images, or PNG output, can come out larger. If the result is bigger with the same format and size, we keep your original file.")],
 )
 

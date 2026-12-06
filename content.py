@@ -225,7 +225,10 @@ IMAGE = dict(
         + '<div class="field"><label for="q">품질 <b id="qv">80%</b></label><input type="range" id="q" min="30" max="95" value="80"></div>'
         + '<div class="field"><label for="maxw">최대 가로 크기</label><div class="inp"><select id="maxw"><option value="">원본 크기 유지</option>'
           '<option value="3840">3840px (4K)</option><option value="1920" selected>1920px (웹·블로그)</option><option value="1280">1280px</option>'
-          '<option value="800">800px (썸네일)</option></select></div></div></div>'
+          '<option value="800">800px (썸네일)</option></select></div></div>'
+          '<div class="field"><label for="cap">목표 용량</label><div class="inp"><select id="cap"><option value="">정하지 않음</option>'
+          '<option value="1048576">1MB 이하 (서류 제출)</option><option value="512000">500KB 이하</option><option value="204800">200KB 이하</option><option value="102400">100KB 이하</option>'
+          '</select></div><div class="hint" style="color:var(--muted);font-weight:500">넘으면 품질을 낮추고, 그래도 크면 사진 크기를 줄여 맞춥니다.</div></div></div>'
         + '<div id="res" hidden><div class="result"><div class="k">결과</div><div class="sub" id="sum" style="font-size:16px;font-weight:700;color:var(--text)"></div></div>'
           '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="all">모두 저장</button><button class="btn ghost" id="clear">비우기</button></div></div>'),
     content="""
@@ -247,7 +250,8 @@ IMAGE = dict(
 <p>이 도구는 브라우저에 들어 있는 기능으로 이미지를 처리합니다. 사진이 매일툴 서버를 포함해 <b>어디로도 전송되지 않으므로</b> 신분증·서류 사진도 안심하고 줄일 수 있습니다. 인터넷이 끊겨도 페이지가 열려 있으면 동작합니다.</p>
 <p class="note">아이폰 HEIC 사진은 사파리에서는 바로 변환되지만, 다른 브라우저에서는 열리지 않을 수 있습니다. 이때는 사진 앱에서 '호환성 우선' 설정을 쓰거나 사파리를 이용하세요.</p>
 """,
-    faq=[("몇 장까지 한 번에 할 수 있나요?", "정해진 제한은 없습니다. 다만 기기 메모리를 쓰므로 스마트폰에서는 한 번에 30장 정도로 나눠 하는 것이 안정적입니다."),
+    faq=[("사진을 1MB나 200KB 이하로 줄이려면 어떻게 하나요?", "목표 용량에서 1MB·500KB·200KB·100KB 중 하나를 고르면 됩니다. 넘는 사진은 품질을 먼저 낮추고, 그래도 크면 가로세로를 조금씩 줄여 맞춥니다. 서류 제출이나 이력서 사진처럼 용량 제한이 있을 때 씁니다."),
+         ("몇 장까지 한 번에 할 수 있나요?", "정해진 제한은 없습니다. 다만 기기 메모리를 쓰므로 스마트폰에서는 한 번에 30장 정도로 나눠 하는 것이 안정적입니다."),
          ("사진의 위치 정보(EXIF)도 지워지나요?", "네. 다시 그려서 저장하기 때문에 촬영 위치나 기기 정보 같은 메타데이터가 함께 빠집니다. 개인정보 보호에도 도움이 됩니다."),
          ("용량이 오히려 커졌습니다.", "이미 많이 압축된 이미지나 PNG로 저장할 때 생길 수 있습니다. 같은 형식·크기에서 결과가 더 크면 원본을 그대로 돌려 드립니다. WebP나 낮은 품질을 골라 보세요.")],
 )
