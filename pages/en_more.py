@@ -1,6 +1,6 @@
 """English versions of the newer tools, written for visitors in Europe, the UK and elsewhere.
 Each page is hand-written for an international reader (WHO BMI bands, EU/UK VAT, any currency), not a translation of the Korean page."""
-from content import seg
+from pages.ui import seg
 
 def _f(id_, label, unit="", value="", mode="decimal", cur=False):
     u = f'<span class="unit cur-sym">€</span>' if cur else (f'<span class="unit">{unit}</span>' if unit else "")

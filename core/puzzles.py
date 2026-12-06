@@ -1,7 +1,7 @@
 """오늘의 퍼즐 (네모 로직 등): 서버가 날짜와 비밀 키로 오늘의 판을 만들어 내려 주고, 다 푼 답과 걸린 시간을 확인해 랭킹에 올림.
 자유 플레이 판은 브라우저(assets/nono.js)가 같은 방식으로 만들지만, 서버 판과 똑같을 필요는 없음 (오늘의 판은 늘 서버에서 받음)."""
 import functools
-from daily_games import Rng
+from core.daily_games import Rng
 
 
 # ---- 네모 로직 (노노그램) ----
@@ -170,7 +170,7 @@ def st_check(b, path):
 
 
 # ---- 단어 찾기: 글자판에 주제 낱말을 숨김 (→ ↓ ↘ ↗ 방향). 찾을 때는 거꾸로 끌어도 됨 ----
-import wordsearch_words as _WW
+from core import wordsearch_words as _WW
 
 WS_DIRS = ((0, 1), (1, 0), (1, 1), (-1, 1))
 WS_ALL = WS_DIRS + tuple((-a, -b) for a, b in WS_DIRS)

@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-import namefilter, typing_texts, daily_games, puzzles, dailyset
+from core import namefilter, typing_texts, daily_games, puzzles, dailyset
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024

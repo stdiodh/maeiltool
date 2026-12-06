@@ -1,6 +1,7 @@
 """English pages for the file tools (universal, so they can draw visitors from any country)."""
-from content import seg, DROP, IMAGE, PDF, GIF
-from daily import COUNTER, QR, TIMER
+from pages.ui import seg, DROP
+from pages.tools_file import IMAGE, PDF, GIF
+from pages.tools_daily import COUNTER, QR, TIMER
 
 SITE_NAME_EN = "MaeilTool"
 
@@ -208,8 +209,9 @@ EN_TIMER = dict(
 
 
 # ---------- 2026-12: everyday tools that work anywhere ----------
-from play import REACTION, TYPING, MEME, meme_gallery, meme_figs
-from daily import PERCENT, UNIT, RANDOM
+from pages.tools_play import REACTION, TYPING, MEME, meme_gallery, meme_figs
+from pages.calc_life import PERCENT, UNIT
+from pages.tools_daily import RANDOM
 
 EN_REACTION = dict(
     slug="en-reaction", path="/en/reaction-time-test/", alt=REACTION["path"], short="Reaction time test", icon="⚡",
@@ -429,15 +431,15 @@ EN_RANDOM = dict(
          ("Is there a limit?", "Lists can be as long as you like. Number ranges can hold up to 100,000 numbers.")],
 )
 
-from more_en import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
-from game import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
+from pages.en_more import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
+from pages.games import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
 EN_TYPING["board"] = _rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
-from game import _EN_YR
+from pages.games import _EN_YR
 EN_REACTION["board"] = _rank_board(dict(rankh="Today's reaction ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "rx")
 EN_REACTION["content"] += ("<h2>Daily ranking</h2><p>After all 5 rounds your average goes on today's ranking, and only your fastest average of the day is kept. The server checks that every round is between 100 and 1500 ms "
                            "and that enough real time passed for the waits and reactions, which filters out impossible results. Screen and touch delay differ between devices, so the same person may score a little differently on a phone and a computer.</p>" + _EN_YR)
 EN_TYPING["content"] += "<h2>Yearly best</h2>" + _EN_YR
-from icons import svg, hue, attrs
+from pages.icons import svg, hue, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES
 EN_GROUPS = [("Relaxing games", EN_GAMES), ("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),

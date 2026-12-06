@@ -20,7 +20,7 @@ DAUM_VERIFY = "#DaumWebMasterTool:30bbecbc85f0959aae7350aadcd5f95b7c048645b7543f
 VERIFY = {"google-site-verification": "", "naver-site-verification": "", "msvalidate.01": ""}
 # IndexNow(빙·네이버·얀덱스에 새 페이지 알림) 키. 공개돼도 되는 값
 INDEXNOW_KEY = "7dfc74fac3218cbced41a8671bfea331"
-# 연봉별·출생 연도별 개별 페이지(amounts.py)를 검색에 공개할지.
+# 연봉별·출생 연도별 개별 페이지(pages/value_pages.py)를 검색에 공개할지.
 # 애드센스 검토 중에는 False: 페이지는 열리지만 검색 제외(noindex)·광고 없음·사이트맵과 목록 링크에서 빠짐.
 # 승인 후 True로 바꾸고 다시 빌드하면 공개됩니다. VALUE_PAGES=1 python3 build.py 로도 켤 수 있습니다.
 VALUE_PAGES = os.environ.get("VALUE_PAGES") == "1"

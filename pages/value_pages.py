@@ -1,8 +1,9 @@
-# 사람들이 그대로 검색하는 값마다 만든 개별 페이지 ("연봉 3000 실수령액", "1995년생 나이")
-# 숫자만 바꾼 껍데기가 되지 않도록, 페이지마다 그 값으로 실제 계산한 표와 비교를 넣는다.
+"""사람들이 그대로 검색하는 값마다 만든 개별 페이지 ("연봉 3000 실수령액", "1995년생 나이")
+숫자만 바꾼 껍데기가 되지 않도록, 페이지마다 그 값으로 실제 계산한 표와 비교를 넣는다."""
 import datetime
-from content import SALARY, _salary, money_field, seg, stepper
-from daily import AGE
+from pages.calc_money import SALARY, _salary
+from pages.ui import money_field, seg, stepper
+from pages.calc_life import AGE
 
 MIN_WAGE = 10320            # 2026 최저시급
 MIN_HOURS = 209             # 주 40시간 + 주휴 기준 월 소정근로시간

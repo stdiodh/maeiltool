@@ -1,5 +1,5 @@
-"""힐링 미니게임 (10 만들기 등). 문체: 합니다/입니다 (DESIGN.md)"""
-from content import seg
+"""게임 (/games/): 10 만들기·색 정렬·블록·숫자 합치기·스도쿠·네모 로직·단어 찾기·한붓그리기·짝 맞추기와 오늘의 도전. 문체: 합니다/입니다 (GUIDE.md)"""
+from pages.ui import seg
 
 
 def _rank_board(t, p="mk"):
@@ -398,7 +398,6 @@ EN_SUDOKU = dict(
          ("Can a puzzle have two solutions?", "No. Every puzzle is checked to have exactly one.")],
 )
 
-GAME_NEXT = {"make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "roulette"], "blocks": ["merge", "sort", "make10"], "merge": ["blocks", "sudoku", "make10"], "sudoku": ["make10", "merge", "sort"]}
 EN_GAME_NEXT = {"en-make10": ["en-sort", "en-reaction", "en-typing"], "en-sort": ["en-blocks", "en-make10", "en-roulette"], "en-blocks": ["en-merge", "en-sort", "en-make10"], "en-merge": ["en-blocks", "en-sudoku", "en-make10"], "en-sudoku": ["en-make10", "en-merge", "en-sort"]}
 
 # 게임 화면 왼쪽(휴대폰은 판 아래)의 랭킹·기록판. '이어서 쓰기 좋은 도구' 대신 둠
@@ -422,8 +421,8 @@ EN_SUDOKU["board"] = _rank_board(dict(rankh="Today's sudoku ranking", loading="L
 GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]
 
-# 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 play.py·content_en.py
-from play import TYPING, REACTION
+# 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 pages/tools_play.py·pages/en.py
+from pages.tools_play import TYPING, REACTION
 TYPING["board"] = _rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")
 
 # 오늘의 판·올해 기록 안내 (블록 채우기·숫자 합치기·색 정렬)
@@ -556,8 +555,6 @@ NONO["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_NONO["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(NONO)
 EN_GAMES.append(EN_NONO)
-GAME_NEXT["nono"] = ["sudoku", "make10", "sort"]
-GAME_NEXT["sudoku"] = ["nono", "make10", "merge"]
 EN_GAME_NEXT["en-nono"] = ["en-sudoku", "en-make10", "en-sort"]
 EN_GAME_NEXT["en-sudoku"] = ["en-nono", "en-make10", "en-merge"]
 
@@ -726,7 +723,7 @@ EN_GAMES.append(EN_MATCH)
 
 # ---- 단어 찾기: 오늘의 판(주제 하나, 모두 같은 판, 시간 랭킹) + 자유 플레이 ----
 import json as _json
-import wordsearch_words as _WW
+from core import wordsearch_words as _WW
 
 
 def _ws_ui(t, data, sizes):
@@ -817,5 +814,5 @@ EN_GAMES.append(EN_WORDS)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),
              (BLOCKS, "blocks", BLOCKS["path"] + "?m=daily"), (MERGE, "merge", MERGE["path"] + "?m=daily"),
              (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (WORDS, "words-ko", WORDS["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
-import dailyset
+from core import dailyset
 assert [k for _, k, _ in DAILY_SET] == dailyset.KEYS, "오늘의 도전 순서는 dailyset.KEYS와 같아야 서버가 같은 3개를 고름"

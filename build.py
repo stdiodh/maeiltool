@@ -1,13 +1,15 @@
 """사이트 전체를 dist/에 만듭니다. python3 build.py"""
 import json, hashlib, shutil, pathlib, datetime, html, os, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, DAUM_VERIFY, INDEXNOW_KEY, VALUE_PAGES
-from daily import LIFE, DAILY
-from play import PLAY, NEXT
-from icons import svg, ikey, hue, attrs
-from content_en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
-from amounts import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
-from content import SALARY
-from daily import AGE
+# 페이지 묶음·순서·연결은 pages/catalog.py, 각 페이지의 문구와 화면은 pages/*.py (GUIDE.md)
+from pages.catalog import CALCS, LIFE, DAILY, PLAY, TOOLS, GAMES, EN_GAMES, DAILY_SET, HIDDEN_LIFE, HIDDEN_DAILY, NEXT
+from pages.icons import svg, ikey, hue, attrs
+from pages.en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
+from pages.value_pages import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
+from pages.calc_money import SALARY, salary_table_page
+from pages.calc_life import AGE
+from pages.rates import CURRENCIES, fx_page, fx_index
+from pages.static import STATIC_PAGES
 # 계산기 설명 끝에 금액·연도별 페이지로 가는 길을 둠 (검색엔진이 따라 들어올 수 있게)
 if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목록을 빼 둠
   SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
@@ -15,26 +17,6 @@ if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목
                       '<a href="/calc/salary-table/">전체 표</a></div>')
   AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
                    "".join(f'<a href="{age_path(y)}">{y}년생</a>' for y in reversed(BIRTH_YEARS)) + '</div>')
-from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
-from more import ROULETTE, BMI, LEAVE, VAT, SAVINGS, GPA, NEW_NEXT
-# 새 도구를 각 묶음에 끼움 (룰렛은 사다리·랜덤 뽑기 옆, 계산기는 비슷한 것 옆)
-DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
-LIFE += [BMI, LEAVE] + ([GPA] if VALUE_PAGES else [])   # 학점 계산기는 애드센스 승인 뒤 공개 (그 전에는 숨김)
-CALCS += [VAT, SAVINGS]
-NEXT.update(NEW_NEXT)
-# 일상 도구 묶음 2: 사진·PDF 도구는 지금 공개, 생활 계산 4종은 애드센스 승인 뒤 공개
-from tools2 import RESIZE, CONVERT, PDFSPLIT, NEXT2, HIDDEN_LIFE, HIDDEN_DAILY
-TOOLS.insert([t["slug"] for t in TOOLS].index("image") + 1, RESIZE)
-TOOLS.insert([t["slug"] for t in TOOLS].index("resize") + 1, CONVERT)
-TOOLS.insert([t["slug"] for t in TOOLS].index("pdf") + 1, PDFSPLIT)
-if VALUE_PAGES:
-    LIFE += HIDDEN_LIFE; DAILY += HIDDEN_DAILY
-NEXT.update(NEXT2)
-NEXT["image"] = ["resize", "convert", "pdf"]; NEXT["pdf"] = ["pdfsplit", "image", "counter"]
-# 힐링 미니게임은 따로 '게임' 묶음 (/games/)
-from game import GAMES, GAME_NEXT, EN_GAMES, DAILY_SET
-NEXT.update(GAME_NEXT)
-NEXT["reaction"] = ["make10", "typing", "ladder"]
 
 ROOT = pathlib.Path(__file__).parent
 LIVE = ROOT / "dist"
@@ -278,7 +260,7 @@ def og_images(pages):
         return ImageFont.truetype(font, size, index=6 if bold else 0)   # 6 = Bold
     (DIST / "og").mkdir(parents=True, exist_ok=True)
     for p in pages:
-        im = Image.new("RGB", (1200, 630), "#0F172A")   # DESIGN.md: Navy 바탕, 장식 그라데이션 없음
+        im = Image.new("RGB", (1200, 630), "#0F172A")   # GUIDE.md 디자인: Navy 바탕, 장식 그라데이션 없음
         d = ImageDraw.Draw(im)
         d.rectangle((0, 0, 1200, 10), fill="#2563EB")
         d.rounded_rectangle((80, 80, 152, 152), 16, fill="#2563EB")
@@ -360,7 +342,6 @@ def main():
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기"), ("/calc/salary/", "연봉 실수령액")], "FinanceApplication") | {"section": "/calc/"} for t in salary_pages()]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기"), ("/calc/age/", "만 나이")], "UtilitiesApplication") | {"section": "/calc/"} for t in age_pages(NOW.date())]
     if not VALUE_PAGES:   # 승인 전: 주소로만 열리고 광고·검색·목록에서 빠짐
-        pages.append(tool_page(GPA | {"value_page": True}, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"})
         pages += [tool_page(t | {"value_page": True}, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in HIDDEN_LIFE]
         pages += [tool_page(t | {"value_page": True}, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in HIDDEN_DAILY]
     pages.append(en_home() | {"alt": "/"})

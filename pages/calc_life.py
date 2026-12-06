@@ -1,13 +1,8 @@
-"""매일 쓰는 생활 계산기와 도구. 문체: 합니다/입니다 (DESIGN.md)"""
-from content import money_field, num_field, seg, stepper, result
+"""계산기 › 날짜·생활 계산: 만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 단위 변환, 평수, BMI, 연차,
+그리고 애드센스 승인 뒤 공개하는 학점·전기요금·주유비·수면 시간. 문체: 합니다/입니다"""
+from pages.ui import SHARE, date_field, money_field, num_field, result, seg, stepper
 
-def date_field(id_, label):
-    return f'<div class="field" id="f-{id_}"><label for="{id_}" id="{id_}-lbl">{label}</label><div class="inp"><input type="date" id="{id_}"></div></div>'
 
-SHARE = '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button></div>'
-SHARE_LATER = SHARE.replace('<div class="btns">', '<div class="btns" id="share-box" hidden>')   # 결과가 나온 뒤에만 보임
-
-# =================== 생활 계산 ===================
 AGE = dict(
     slug="age", path="/calc/age/", short="만 나이", icon="🎂", blurb="생년월일로 만 나이·띠·다음 생일",
     title="만 나이 계산기 – 생년월일로 만 나이·연 나이 확인",
@@ -260,173 +255,223 @@ PYEONG = dict(
          ("부동산 광고에 평을 써도 되나요?", "계량법상 평은 법정 단위가 아니어서 광고나 계약서에는 ㎡를 써야 합니다. 괄호로 평을 함께 적는 경우가 많습니다.")],
 )
 
-LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG]
-
-# =================== 매일 쓰는 도구 ===================
-COUNTER = dict(
-    slug="counter", path="/tools/counter/", short="글자수 세기", icon="✍️", blurb="자소서·SNS 글자수, 공백 제외·바이트",
-    title="글자수 세기 – 자소서 글자수 공백 포함·제외, 바이트 계산",
-    h1="글자수 세기",
-    desc="자기소개서, 리포트, SNS 글의 글자수를 공백 포함·공백 제외로 세고 바이트, 단어, 줄 수까지 보여 줍니다. 목표 글자수 대비 남은 글자도 바로 확인합니다.",
-    lead="글을 붙여 넣으면 <b>공백 포함·제외 글자수</b>와 바이트를 바로 셉니다. 글은 이 기기에만 임시로 저장됩니다.",
-    og_big="글자수 세기", og_small="자소서 · 공백 포함/제외 · 바이트",
-    scripts=["counter.js"],
-    ui=('<div class="cbar"><div class="live" aria-live="polite"><span><b id="l-all">0</b>자 <span class="sub">· 공백 제외 <span id="l-ns">0</span>자</span></span><span id="left"></span></div>'
-          '<div class="cacts"><button type="button" class="mini" id="copy">복사</button><button type="button" class="mini" id="clear">지우기</button></div>'
-          '<div class="meter" id="meter" hidden><i></i></div></div>'
-        + '<div class="field" style="margin-bottom:10px"><label for="txt" class="sr">글 입력</label><div class="inp"><textarea id="txt" class="doc" placeholder="여기에 글을 입력하거나 붙여 넣으세요"></textarea></div></div>'
-        + '<div class="goal"><label for="lim">목표 글자수</label><div class="chips"><button class="chip" data-lim="500">500</button><button class="chip" data-lim="1000">1,000</button><button class="chip" data-lim="1500">1,500</button><button class="chip" data-lim="2000">2,000</button><button class="chip" data-lim="">없음</button></div>'
-          '<div class="inp goal-in"><input id="lim" class="has-unit" inputmode="numeric" autocomplete="off" placeholder="직접"><span class="unit">자</span></div>'
-          '<button type="button" class="mini" id="trim">공백 정리</button>'
-          '<label class="lim-ns"><input type="checkbox" id="lim-ns"> 목표를 공백 제외로 세기 (일부 기업)</label></div>'
-        + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>공백 포함</small><b id="c-all">0</b></div><div class="stat"><small>공백 제외</small><b id="c-ns">0</b></div>'
-          '<div class="stat"><small>단어</small><b id="c-w">0</b></div><div class="stat"><small>바이트 (한글 2)</small><b id="c-b2">0</b></div>'
-          '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div><p class="note" id="c-more" hidden></p>'),
+BMI = dict(
+    slug="bmi", path="/calc/bmi/", short="BMI 계산", icon="⚖️", blurb="키·몸무게로 비만도와 정상 체중",
+    title="BMI 계산기 – 키·몸무게로 비만도·정상 체중 범위 확인",
+    h1="BMI 계산기",
+    desc="키와 몸무게를 넣으면 체질량지수(BMI)와 대한비만학회 기준 비만도 단계, 내 키의 정상 체중 범위를 바로 보여 줍니다.",
+    lead="키와 몸무게만 넣으면 <b>BMI와 비만도 단계</b>, 내 키의 정상 체중 범위를 보여 줍니다.",
+    og_big="BMI 계산기", og_small="비만도 단계 · 정상 체중 범위",
+    scripts=["bmi.js"],
+    ui=('<div class="row2">' + num_field("h", "키", "cm", "170") + num_field("w", "몸무게", "kg", "65") + '</div>'
+        + result("체질량지수 (BMI)")
+        .replace('<div class="lines" id="lines"></div>', '<div class="bmi-bar" id="bar" aria-hidden="true"><i></i><span>18.5</span><span>23</span><span>25</span><span>30</span><span>35</span></div><div class="lines" id="lines"></div>')),
     content="""
-<h2>자소서 글자수는 무엇을 기준으로 셀까요?</h2>
-<p>대부분의 채용 사이트와 기업은 <b>공백 포함</b> 글자수를 기준으로 제한합니다. 다만 일부 기업은 공백 제외나 바이트 기준을 쓰므로, 지원서 안내 문구를 꼭 확인하세요. 이 도구는 세 가지 기준을 모두 한 번에 보여 줍니다.</p>
-<h2>바이트는 왜 두 가지인가요?</h2>
+<h2>BMI란?</h2>
+<p>체질량지수(Body Mass Index)는 <b>몸무게(kg) ÷ 키(m)²</b>로 구합니다. 키 170cm, 몸무게 65kg이면 65 ÷ (1.7 × 1.7) = <b>22.5</b>입니다. 키에 비해 몸무게가 어느 정도인지 빠르게 가늠하는 지표로, 건강검진 결과표에도 들어갑니다.</p>
+<h2>비만도 기준 (대한비만학회, 성인)</h2>
+<div class="tscroll"><table><tr><th>BMI</th><th>단계</th></tr>
+<tr><td>18.5 미만</td><td>저체중</td></tr>
+<tr><td>18.5 ~ 22.9</td><td>정상</td></tr>
+<tr><td>23 ~ 24.9</td><td>비만 전단계 (과체중)</td></tr>
+<tr><td>25 ~ 29.9</td><td>1단계 비만</td></tr>
+<tr><td>30 ~ 34.9</td><td>2단계 비만</td></tr>
+<tr><td>35 이상</td><td>3단계 비만 (고도비만)</td></tr>
+</table></div>
+<p>세계보건기구(WHO)는 25부터 과체중, 30부터 비만으로 보지만, 아시아인은 같은 BMI에서도 당뇨병·고혈압 위험이 더 높아 국내에서는 23과 25를 기준으로 씁니다.</p>
+<h2>BMI만으로 알 수 없는 것</h2>
 <ul>
-<li><b>한글 2바이트</b>: 예전 한국어 인코딩(EUC-KR) 방식입니다. 한글·한자는 2바이트, 영문·숫자·공백은 1바이트, 줄바꿈은 2바이트로 셉니다. 일부 공공기관·채용 시스템과 문자메시지(SMS 90바이트) 제한이 이 방식입니다.</li>
-<li><b>UTF-8</b>: 요즘 웹의 표준 방식으로 한글 1자가 3바이트입니다. 데이터베이스 입력 제한을 확인할 때 씁니다.</li>
+<li><b>근육과 지방을 구분하지 못합니다</b>: 근육이 많은 사람은 BMI가 높게 나와도 체지방은 적을 수 있습니다.</li>
+<li><b>배둘레도 함께 보세요</b>: 허리둘레가 남성 90cm, 여성 85cm 이상이면 복부비만으로 봅니다.</li>
+<li><b>성장기 어린이·청소년</b>은 나이와 성별에 따른 성장도표(백분위수)로 판단해야 합니다. 이 계산기의 단계는 성인 기준입니다.</li>
 </ul>
-<h2>이런 기능이 있습니다</h2>
-<ul>
-<li><b>목표 글자수</b>를 정하면 남은 글자와 초과한 글자를 막대로 보여 줍니다.</li>
-<li><b>공백 정리</b>는 연속된 공백과 세 줄 이상 빈 줄을 정리합니다. 다른 곳에서 복사해 온 글을 다듬을 때 편합니다.</li>
-<li>쓰던 글은 이 기기의 브라우저에 자동 저장되어, 실수로 창을 닫아도 다시 열면 남아 있습니다. 서버로는 전송되지 않습니다.</li>
-</ul>
-<p class="note">이모지와 결합 문자(예: 👨‍👩‍👧)는 화면에 보이는 대로 1자로 셉니다. 사이트마다 이모지를 2자 이상으로 세는 경우가 있습니다.</p>
+<p>결과는 참고용입니다. 건강 상태는 의사와 상담해 판단하세요.</p>
 """,
-    faq=[("공용 PC에서 써도 되나요?", "글이 그 PC의 브라우저에 남을 수 있습니다. 다 쓰고 나서 '지우기'를 눌러 주세요."),
-         ("원고지 매수도 알 수 있나요?", "네. 글을 넣으면 통계 아래에 200자 원고지 기준 어림 매수가 나옵니다. 공백 포함 글자수를 200으로 나눈 값이라, 문단 들여쓰기와 줄바꿈 때문에 실제 원고지는 그보다 조금 더 많습니다."),
-         ("발표 시간은 어떻게 어림하나요?", "소리 내어 읽기는 1분에 약 300자(공백 제외)로 어림합니다. 3분 발표라면 900자 안팎이 알맞고, 말하는 빠르기에 따라 달라집니다.")],
+    faq=[("정상 체중 범위는 어떻게 구하나요?", "BMI 18.5~22.9에 해당하는 몸무게입니다. 키(m)² × 18.5부터 키(m)² × 22.9까지로, 170cm라면 약 53.5kg~66.2kg입니다."),
+         ("표준 체중과는 다른가요?", "표준 체중은 보통 키(m)² × 22로 구한 값 하나를 말합니다. 170cm면 약 63.6kg입니다. 이 계산기는 한 값보다 범위를 보여 주는 쪽이 실제에 가깝다고 보고 정상 범위를 함께 보여 줍니다.")],
 )
 
-LADDER = dict(
-    slug="ladder", path="/tools/ladder/", short="사다리타기", icon="🪜", blurb="내기·순서 정하기 온라인 사다리",
-    title="사다리타기 – 이름과 결과를 넣는 온라인 사다리 게임",
-    h1="사다리타기",
-    desc="참가자 이름과 결과를 넣고 온라인 사다리를 타 보세요. 최대 8명, 이름을 누르면 선을 따라 한 칸씩 내려가 바닥에 닿는 순간 결과가 열립니다. 커피 내기, 순서 정하기, 당번 뽑기에 씁니다.",
-    lead="이름과 결과를 넣고 <b>이름을 누르면</b> 사다리를 타고 내려가, 바닥에 닿는 순간 결과가 열립니다.",
-    og_big="사다리타기", og_small="커피 내기 · 순서 정하기 · 최대 8명",
-    scripts=["ladder.js"],
-    ui=(stepper("cnt", "인원", 4)
-        + '<div class="row2"><div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">참가자</span><div class="names" id="names" data-label="참가자"></div></div>'
-          '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">결과</span><div class="names" id="results" data-label="결과"></div></div></div>'
-        + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>옆으로 밀면 나머지 줄이 보입니다</p>'
-        + '<ul class="list" id="maps"></ul>'
-        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>' + SHARE_LATER),
+LEAVE = dict(
+    slug="leave", path="/calc/annual-leave/", short="연차 계산", icon="🏖️", blurb="입사일로 올해 연차 일수",
+    title="연차 계산기 – 입사일로 연차 일수·1년 미만 월차 계산",
+    h1="연차 계산기",
+    desc="입사일을 넣으면 근로기준법 기준으로 지금 생긴 연차 일수, 1년 미만 월 단위 연차, 다음 연차가 생기는 날과 앞으로의 연차를 계산합니다.",
+    lead="입사일만 넣으면 <b>지금까지 생긴 연차</b>와 다음 연차가 생기는 날을 근로기준법 기준으로 계산합니다.",
+    og_big="연차 계산기", og_small="입사일 기준 · 1년 미만 월차 · 근로기준법",
+    scripts=["leave.js"],
+    ui=('<div class="row2">' + date_field("join", "입사일") + date_field("base", "기준일 (오늘)") + '</div>'
+        + '<p class="hint" style="margin-top:-6px">1년 동안 80% 이상 출근했다고 보고 계산합니다.</p>'
+        + result("지금 쓸 수 있게 생긴 연차")),
     content="""
-<h2>이렇게 씁니다</h2>
+<h2>연차는 이렇게 생깁니다 (근로기준법 제60조)</h2>
+<ul>
+<li><b>입사 1년 미만</b>: 1개월 동안 개근할 때마다 1일씩 생깁니다. 첫해에 최대 <b>11일</b>입니다.</li>
+<li><b>1년 동안 80% 이상 출근</b>: 2년 차가 시작되는 날 <b>15일</b>이 생깁니다. 첫해의 11일과는 따로입니다.</li>
+<li><b>3년 이상 근무</b>: 처음 1년을 넘는 근무 2년마다 1일씩 더해집니다. 3년 차 16일, 5년 차 17일 … 최대 <b>25일</b>입니다.</li>
+</ul>
+<div class="tscroll"><table><tr><th>근속 기간</th><th>새로 생기는 연차</th></tr>
+<tr><td>1년 미만</td><td>매달 1일 (최대 11일)</td></tr>
+<tr><td>1년 ~ 2년</td><td>15일</td></tr>
+<tr><td>3년 ~ 4년</td><td>16일</td></tr>
+<tr><td>5년 ~ 6년</td><td>17일</td></tr>
+<tr><td>11년 ~ 12년</td><td>20일</td></tr>
+<tr><td>21년 이상</td><td>25일 (최대)</td></tr>
+</table></div>
+<h2>자주 헷갈리는 것</h2>
+<ul>
+<li><b>딱 1년 일하고 그만두면</b>: 1년(365일) 계약이 끝나는 날 퇴직하면 2년 차의 15일은 생기지 않고 첫해 11일만 인정됩니다(2021년 대법원 판결·고용노동부 해석). 1년을 넘겨 하루라도 더 일해야 15일이 생깁니다.</li>
+<li><b>상시 근로자 5명 미만 사업장</b>은 연차 규정이 적용되지 않습니다.</li>
+<li><b>주 15시간 미만</b> 일하는 초단시간 근로자도 연차가 생기지 않습니다.</li>
+<li><b>회계연도 기준</b>: 회사가 1월 1일 기준으로 연차를 한꺼번에 주는 경우가 많습니다. 이때도 퇴사할 때는 입사일 기준으로 다시 따져 근로자에게 불리하지 않게 정산해야 합니다.</li>
+</ul>
+<p>못 쓴 연차는 1년이 지나면 사라지지만, 회사가 사용 촉진을 하지 않았다면 남은 일수만큼 연차수당을 받을 수 있습니다. 결과는 참고용이며, 회사 규정과 근무 형태에 따라 다를 수 있습니다.</p>
+""",
+    faq=[("육아휴직 기간도 출근한 것으로 보나요?", "네. 육아휴직, 출산전후휴가, 업무상 부상·질병 휴업 기간은 출근한 것으로 봅니다(근로기준법 제60조 제6항)."),
+         ("연차수당은 얼마인가요?", "못 쓴 연차 1일당 통상임금 하루치(보통 8시간 × 통상시급)입니다. 시급이 궁금하면 <a href=\"/calc/wage/\">시급·주휴수당 계산기</a>를 함께 보세요.")],
+)
+
+GPA = dict(
+    slug="gpa", path="/calc/gpa/", short="학점 계산", icon="🎓", blurb="과목별 성적으로 평점 평균",
+    title="학점 계산기 – 4.5·4.3 만점 평점 평균과 목표 학점 계산",
+    h1="학점 계산기",
+    desc="과목별 학점과 성적(A+~F, P/NP)을 고르면 4.5·4.3·4.0 만점 기준 평점 평균을 바로 계산합니다. 목표 평점을 넣으면 다음 학기에 받아야 할 점수도 알려 줍니다.",
+    lead="과목마다 <b>학점과 성적</b>만 고르면 평점 평균이 바로 나옵니다. 입력한 성적은 이 기기에만 저장됩니다.",
+    og_big="학점 계산기", og_small="4.5 · 4.3 만점 평점 평균 · 목표 학점",
+    scripts=["gpa.js"],
+    ui=(seg("scale", [("4.5", "4.5 만점"), ("4.3", "4.3 만점"), ("4.0", "4.0 만점")], "만점 기준")
+        + '<div class="gpa-head" aria-hidden="true"><span>과목 (선택)</span><span>학점</span><span>성적</span><span></span></div>'
+        + '<ol class="gpa-rows" id="rows"></ol>'
+        + '<div class="btns gpa-btns"><button type="button" class="btn ghost" id="add">과목 추가</button><button type="button" class="linkbtn" id="reset">모두 지우기</button></div>'
+        + '<div class="field"><label class="ck-row"><input type="checkbox" id="incf"> F 학점을 평점에 넣기 (대부분의 학교)</label></div>'
+        + result("평점 평균")
+        + '<h2 class="sub-h">목표 평점까지 다음 학기에 몇 점이 필요할까요?</h2>'
+        + '<div class="row2">' + num_field("prev", "지금까지 평점", "점", "") + num_field("pc", "지금까지 학점", "학점", "", mode="numeric") + '</div>'
+        + '<div class="row2">' + num_field("goal", "목표 평점", "점", "") + num_field("nc", "다음 학기 학점", "학점", "", mode="numeric") + '</div>'
+        + '<p class="cap-out" id="need-out" role="status"></p>'),
+    content="""
+<h2>평점은 이렇게 계산합니다</h2>
+<p>과목마다 <b>학점 × 성적 점수</b>를 더한 뒤, 성적이 들어간 학점 수로 나눕니다. 3학점 A+(4.5)와 2학점 B0(3.0)이라면 (3 × 4.5 + 2 × 3.0) ÷ 5 = <b>3.90</b>입니다. 학점이 큰 과목일수록 평점에 더 크게 반영됩니다.</p>
+<h2>4.5 만점과 4.3 만점은 무엇이 다른가요?</h2>
+<div class="tscroll"><table><tr><th>성적</th><th>4.5 만점</th><th>4.3 만점</th></tr>
+<tr><td>A+</td><td>4.5</td><td>4.3</td></tr>
+<tr><td>A0 / A-</td><td>4.0</td><td>4.0 / 3.7</td></tr>
+<tr><td>B+ / B0 / B-</td><td>3.5 / 3.0</td><td>3.3 / 3.0 / 2.7</td></tr>
+<tr><td>C+ / C0 / C-</td><td>2.5 / 2.0</td><td>2.3 / 2.0 / 1.7</td></tr>
+<tr><td>D+ / D0 / D-</td><td>1.5 / 1.0</td><td>1.3 / 1.0 / 0.7</td></tr>
+<tr><td>F</td><td>0</td><td>0</td></tr>
+</table></div>
+<p>4.5 만점은 +와 0 두 단계로, 4.3 만점은 +, 0, − 세 단계로 나눕니다. 다니는 학교가 어느 쪽인지는 학사 규정이나 성적표 맨 아래에서 확인할 수 있습니다. 4.0 만점은 주로 해외 대학과 일부 대학원에서 씁니다.</p>
+<h2>F와 P/NP는 어떻게 들어가나요?</h2>
+<ul>
+<li><b>F</b>: 대부분의 학교는 평점 계산에 0점으로 넣어 평균을 낮춥니다. 학점은 취득하지 못합니다. 학교마다 다르니 규정을 확인하고 체크를 바꾸세요.</li>
+<li><b>P (통과)</b>: 취득 학점에는 들어가지만 평점 계산에서는 빠집니다.</li>
+<li><b>NP (미통과)</b>: 학점도 평점도 없습니다.</li>
+<li><b>재수강</b>: 보통 이전 성적이 지워지고 새 성적만 남습니다. 재수강한 과목은 새 성적 하나만 넣으세요.</li>
+</ul>
+<h2>목표 평점 계산</h2>
+<p>지금까지의 평점과 학점, 목표 평점, 다음 학기에 들을 학점을 넣으면 다음 학기에 평균 몇 점을 받아야 하는지 보여 줍니다. 계산식은 (목표 평점 × 전체 학점 − 지금까지의 학점 × 평점) ÷ 다음 학기 학점입니다.</p>
+<p>평점을 백분위(100점)로 바꾸는 식은 학교마다 달라 여기서는 계산하지 않습니다. 취업 지원서에 백분위를 적어야 한다면 학교 학사 안내의 환산표를 따르세요.</p>
+""",
+    faq=[("입력한 성적이 어디에 저장되나요?", "이 브라우저 안에만 저장되어 다음에 열어도 그대로 남습니다. 서버로 보내지 않고 주소에도 넣지 않습니다. 다른 사람과 같이 쓰는 컴퓨터라면 다 쓴 뒤 '모두 지우기'를 누르세요."),
+         ("학교 포털의 평점과 조금 달라요.", "학교마다 F·재수강·P 과목 처리와 소수점 반올림 방식이 다릅니다. 포털의 공식 평점이 기준이며, 이 계산기는 학기 중에 미리 가늠해 보는 용도로 쓰세요."),
+         ("0.5학점이나 6학점 과목도 넣을 수 있나요?", "네. 학점 칸에서 0.5학점부터 6학점까지 고를 수 있습니다.")],
+)
+
+ELECTRIC = dict(
+    slug="electric", path="/calc/electricity/", short="전기요금 계산", icon="⚡", blurb="사용량으로 누진 구간과 요금",
+    title="전기요금 계산기 – 주택용 누진 구간별 요금, 여름철 450kWh 기준",
+    h1="전기요금 계산기",
+    desc="한 달 전기 사용량(kWh)을 넣으면 주택용 누진 3단계 요금, 기후환경·연료비조정요금, 부가세와 전력기금까지 더한 청구 예상액을 계산합니다. 여름철(7~8월) 구간도 반영합니다.",
+    lead="한 달 사용량만 넣으면 <b>누진 구간과 청구 예상액</b>이 나옵니다. 고지서의 '사용량(kWh)'을 넣으세요.",
+    og_big="전기요금 계산기", og_small="주택용 누진 3단계 · 여름철 구간",
+    scripts=["electric.js"],
+    ui=(num_field("kwh", "한 달 사용량", "kWh", "350", mode="numeric")
+        + '<div class="chips dd-picks" style="margin:-6px 0 14px">' + "".join(f'<button type="button" class="chip" data-kwh="{v}">{v}</button>' for v in (200, 300, 400, 450, 600)) + '</div>'
+        + seg("season", [("sum", "7~8월 (여름)"), ("win", "12~2월 (겨울)"), ("etc", "그 밖의 달")], "계절")
+        + seg("volt", [("lo", "저압 (단독·빌라)"), ("hi", "고압 (아파트 대부분)")], "계약 종류")
+        + result("청구 예상액") + '<p class="hint" id="emore" style="color:var(--muted);font-weight:500"></p>'),
+    content="""
+<h2>주택용 전기요금 표 (저압)</h2>
+<div class="tscroll"><table><tr><th>구간 (그 밖의 달)</th><th>구간 (7~8월)</th><th>기본요금</th><th>1kWh당</th></tr>
+<tr><td>200kWh 이하</td><td>300kWh 이하</td><td>910원</td><td>120.0원</td></tr>
+<tr><td>201~400kWh</td><td>301~450kWh</td><td>1,600원</td><td>214.6원</td></tr>
+<tr><td>400kWh 초과</td><td>450kWh 초과</td><td>7,300원</td><td>307.3원</td></tr>
+</table></div>
+<p>고압(아파트 대부분)은 기본요금 730·1,260·6,060원, 1kWh당 105.0·174.0·242.3원입니다. 7~8월과 12~2월에 1,000kWh를 넘게 쓰면 넘은 만큼은 저압 736.2원, 고압 601.3원이 적용됩니다.</p>
+<h2>청구액은 이렇게 계산합니다</h2>
 <ol>
-<li>인원을 정하고 참가자 이름과 결과(당첨, 꽝, 커피 쏘기 등)를 적습니다.</li>
-<li>사다리 위의 <b>이름을 누르면</b> 그 사람의 말이 선을 따라 한 칸씩 내려갑니다. 바닥 결과는 <b>?</b>로 가려져 있다가 말이 닿는 순간 열립니다.</li>
-<li>'전체 결과'를 누르면 남은 사람이 차례로 출발하고, '사다리 새로 만들기'로 다시 섞을 수 있습니다.</li>
+<li>구간마다 나눠 전력량요금을 더합니다. 350kWh(그 밖의 달)라면 200kWh × 120원 + 150kWh × 214.6원입니다. 기본요금은 마지막 구간 하나만 붙습니다.</li>
+<li>기후환경요금(1kWh당 9.0원)과 연료비조정요금(1kWh당 5.0원, 2026년 4분기)을 더합니다.</li>
+<li>여기에 부가가치세 10%와 전력산업기반기금 2.7%를 더하고, 10원 미만은 버립니다.</li>
 </ol>
-<h2>공정한가요?</h2>
-<p>가로줄은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 매번 새로 만듭니다. 사다리 구조상 참가자와 결과는 항상 1:1로 연결되어, 두 사람이 같은 결과에 도착하는 일은 없습니다.</p>
-<p>결과를 먼저 보고 사다리를 다시 만들면 공정하지 않으니, 모두가 화면을 볼 때 한 번에 타는 것을 권합니다.</p>
-""",
-    faq=[("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 여러 명 중 당첨자를 뽑으세요."),
-         ("결과를 숨겨 둘 수 있나요?", "사다리 바닥의 결과는 ? 로 가려져 있다가, 누군가의 말이 그 칸에 도착해야 열립니다. 결과 입력칸은 위에 보이니 모두 함께 정한 뒤 타세요."),
-         ("결과가 미리 정해져 있나요?", "가로줄은 사다리를 만들 때 브라우저의 난수로 한 번 놓입니다. 그 뒤로는 누가 먼저 누르든 그려진 줄을 그대로 따라 내려가므로, 화면에 보이는 사다리가 곧 결과입니다. 다시 하려면 '사다리 새로 만들기'를 누르세요.")],
-)
-
-RANDOM = dict(
-    slug="random", path="/tools/random/", short="랜덤 뽑기", icon="🎲", blurb="제비뽑기·추첨·번호 뽑기",
-    title="랜덤 뽑기 – 제비뽑기, 경품 추첨, 랜덤 숫자·로또 번호",
-    h1="랜덤 뽑기",
-    desc="이름이나 항목 목록에서 원하는 수만큼 무작위로 뽑거나, 숫자 범위에서 중복 없이 랜덤 숫자를 뽑습니다. 경품 추첨, 발표 순서, 로또 번호에 씁니다.",
-    lead="목록이나 숫자 범위에서 <b>중복 없이 무작위로</b> 뽑습니다.",
-    og_big="랜덤 뽑기", og_small="제비뽑기 · 추첨 · 랜덤 숫자",
-    scripts=["random.js"],
-    ui=(seg("mode", [("items", "항목에서"), ("num", "숫자에서")])
-        + '<div id="f-items"><div class="field"><label for="items">항목 (한 줄에 하나, 또는 쉼표로 구분)</label><div class="inp"><textarea id="items" style="min-height:140px">김민준\n이서연\n박도윤\n최하은\n정시우</textarea></div><div class="hint" id="ic" style="color:var(--sub)"></div></div></div>'
-        + '<div id="f-num" hidden><div class="row2">' + num_field("lo", "최솟값", "", "1", mode="numeric") + num_field("hi", "최댓값", "", "45", mode="numeric") + '</div>'
-          '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> 작은 수부터 정렬</label>'
-          '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,45,6">로또 (1~45, 6개)</button><button class="chip" data-preset="num,1,6,1">주사위</button><button class="chip" data-preset="num,1,100,1">1~100</button></div></div>'
-        + stepper("cnt", "뽑을 개수", 1)
-        + '<div class="btns"><button class="btn" id="go">뽑기</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>' + SHARE_LATER),
-    content="""
-<h2>이렇게 씁니다</h2>
+<p>연료비조정요금은 분기마다 바뀌고, 복지 할인·대가족 할인·TV 수신료는 넣지 않았습니다. 실제 청구액과 몇백 원 차이가 날 수 있습니다.</p>
+<h2>누진 구간을 넘지 않으려면</h2>
 <ul>
-<li><b>항목에서</b>: 이름이나 메뉴를 한 줄에 하나씩(또는 쉼표로) 적고, 뽑을 개수를 정한 뒤 '뽑기'를 누릅니다. 적은 목록은 이 기기에 남아 다음에도 그대로 씁니다.</li>
-<li><b>숫자에서</b>: 최솟값과 최댓값 사이에서 중복 없이 뽑습니다. 로또 번호, 주사위, 좌석 번호 추첨에 씁니다.</li>
+<li>여름에는 <b>450kWh</b>, 그 밖의 달에는 <b>400kWh</b>를 넘는 순간 1kWh당 단가와 기본요금이 함께 오릅니다.</li>
+<li>한전 앱이나 스마트 계량기로 검침일 전 사용량을 확인해, 구간 경계 근처라면 사용을 조금 줄여 보세요.</li>
 </ul>
-<h2>공정한 추첨을 위해</h2>
-<p>무작위 값은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 만들고, 치우침이 없도록 범위를 맞춘 뒤 섞습니다(Fisher–Yates). 모든 항목이 뽑힐 확률은 같습니다.</p>
-<p>경품 추첨처럼 공정성이 중요하다면 화면을 공유한 상태에서 한 번만 뽑고, 결과 화면을 캡처해 두는 것을 권합니다.</p>
-<p class="note">로또 번호 추천은 재미용입니다. 어떤 번호든 1등 확률은 약 814만분의 1로 같습니다.</p>
 """,
-    faq=[("같은 사람이 두 번 뽑히나요?", "아니요. 한 번 뽑을 때는 중복 없이 뽑습니다. 목록에 같은 이름을 두 번 적으면 그 이름이 뽑힐 확률이 두 배가 됩니다."),
-         ("참가자가 수백 명이어도 되나요?", "네. 항목은 개수 제한이 없고, 숫자 범위는 10만 개까지 넣을 수 있습니다."),
-         ("정말 공정하게 뽑나요?", "브라우저가 제공하는 암호학용 난수(crypto.getRandomValues)를 쓰고, 항목 수로 나눌 때 특정 항목이 조금이라도 더 잘 나오지 않도록 치우침을 걸러 냅니다. 뽑기는 이 기기 안에서만 이루어지고 명단은 서버로 보내지 않습니다.")],
+    faq=[("우리 집이 저압인지 고압인지 어떻게 아나요?", "고지서의 '계약종별'에 '주택용 고압' 또는 '주택용 저압'으로 적혀 있습니다. 아파트는 대부분 고압, 단독주택·빌라는 대부분 저압입니다."),
+         ("아파트 관리비의 전기료와 다른 이유는?", "아파트는 단지 전체 계약 방식에 따라 세대 요금이 다르게 나뉘고, 공용 전기료가 따로 붙습니다. 이 계산기는 세대 사용량에 대한 주택용 요금을 어림합니다."),
+         ("검침일이 달 중간이면 계절은 어떻게 고르나요?", "요금은 사용 기간의 날수에 따라 계절 요금을 나눠 적용합니다. 7월 중순~8월 중순처럼 여름이 대부분이면 '7~8월'을 고르세요.")],
 )
 
-QR = dict(
-    slug="qr", path="/tools/qr/", short="QR 코드 만들기", icon="▦", blurb="링크·글·와이파이 QR 무료 생성",
-    title="QR 코드 만들기 – 링크·와이파이 QR, 기한 없이 무료",
-    h1="QR 코드 만들기",
-    desc="웹사이트 주소, 글, 와이파이 정보를 QR 코드로 바로 만들고 PNG로 저장합니다. 무료이고 만료 기한이 없으며, 입력한 내용은 서버로 보내지 않습니다.",
-    lead="링크나 와이파이 정보를 넣으면 <b>QR 코드가 바로</b> 만들어집니다. 만료 기한이 없습니다.",
-    og_big="QR 코드 만들기", og_small="링크 · 와이파이 · 기한 없는 무료 QR",
-    scripts=["vendor/qrcode.js", "qr.js"],
-    ui=(seg("qkind", [("url", "링크"), ("text", "글"), ("wifi", "와이파이")])
-        + '<div class="field" id="f-text"><label for="qtxt" id="qtxt-lbl">주소 (URL)</label><div class="inp"><input id="qtxt" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px" value=""></div></div>'
-        + '<div id="f-wifi" hidden><div class="field"><label for="ssid">와이파이 이름 (SSID)</label><div class="inp"><input id="ssid" autocomplete="off" autocapitalize="off" style="font-size:17px"></div></div>'
-          '<div class="field"><label for="wpw">비밀번호 (없으면 비워 두세요)</label><div class="inp"><input id="wpw" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px"></div></div></div>'
-        + '<div class="qr-box"><canvas id="qcv" aria-label="QR 코드"></canvas><span id="qempty">QR 코드가 여기에 나타납니다</span></div><p class="note center" id="qmsg"></p>'
-        + '<div class="field" style="margin-top:12px"><label for="qsize">저장 크기</label><div class="inp"><select id="qsize"><option value="300">작게 (약 300px)</option><option value="600" selected>보통 (약 600px)</option><option value="1200">인쇄용 (약 1200px)</option></select></div></div>'
-        + '<div class="btns"><button class="btn" id="qsave">PNG 저장</button><button class="btn ghost" id="qsvg" type="button">SVG 저장 (인쇄용)</button></div>'),
+_CK = '<label class="ck-row"><input type="checkbox" id="{id}"> {t}</label>'
+
+FUEL = dict(
+    slug="fuel", path="/calc/fuel-cost/", short="주유비 계산", icon="⛽", blurb="거리·연비로 기름값, 1인당",
+    title="주유비 계산기 – 거리와 연비로 기름값, 왕복·1인당 나누기",
+    h1="주유비 계산기",
+    desc="가는 거리와 차의 연비를 넣으면 기름값을 계산합니다. 왕복과 여럿이 나눈 1인당 금액까지 바로 나옵니다. 휘발유·경유 전국 평균 가격이 미리 들어 있습니다.",
+    lead="거리와 연비만 넣으면 <b>기름값과 1인당 금액</b>이 나옵니다.",
+    og_big="주유비 계산기", og_small="거리 · 연비 · 왕복 · 1인당",
+    scripts=["fuel.js"],
+    ui=('<div class="row2">' + num_field("dist", "가는 거리", "km", "150") + num_field("eff", "연비", "km/L", "12") + '</div>'
+        + '<div class="field">' + _CK.format(id="rt", t="왕복으로 계산") + '</div>'
+        + seg("kind", [("gas", "휘발유"), ("diesel", "경유"), ("own", "직접 입력")], "기름 종류")
+        + '<div class="row2">' + money_field("price", "1L 가격", hint=False) + num_field("ppl", "나눌 사람 수", "명", "1", mode="numeric") + '</div>'
+        + result("기름값")),
     content="""
-<h2>이렇게 씁니다</h2>
-<ol><li>링크, 글, 와이파이 중 하나를 고르고 내용을 입력합니다. 입력하는 동안 QR 코드가 바로 바뀝니다.</li>
-<li>휴대폰 카메라로 화면의 QR을 비춰 제대로 열리는지 확인합니다.</li>
-<li>'PNG 저장'을 눌러 이미지로 받습니다. 인쇄물에는 '인쇄용' 크기를 고르세요.</li></ol>
-<h2>만료되지 않는 QR</h2>
-<p>일부 QR 사이트는 단축 주소를 거치게 만들어, 무료 기간이 끝나면 QR이 작동하지 않습니다. 매일툴의 QR은 <b>입력한 내용을 그대로</b> 담은 정적 QR이라 기한이 없고, 매일툴이 없어져도 계속 작동합니다. 대신 만든 뒤에는 내용을 바꿀 수 없습니다.</p>
-<h2>와이파이 QR</h2>
-<p>카페·매장·집들이에서 손님이 카메라로 비추기만 하면 비밀번호 입력 없이 와이파이에 연결됩니다. 아이폰과 안드로이드 기본 카메라 모두 지원합니다. 입력한 비밀번호는 이 기기 안에서만 QR로 바뀌고 서버로 보내지 않습니다.</p>
-<h2>잘 읽히는 QR을 위해</h2>
-<ul><li>인쇄할 때는 한 변이 최소 2cm 이상이 되게 하세요.</li>
-<li>QR 주변의 흰 여백을 자르지 마세요. 카메라가 경계를 찾는 데 필요합니다.</li>
-<li>내용이 길수록 점이 촘촘해집니다. 긴 주소는 짧게 줄이면 더 잘 읽힙니다.</li></ul>
+<h2>계산 방법</h2>
+<p><b>기름값 = 거리 ÷ 연비 × 1L 가격</b>입니다. 150km를 연비 12km/L 차로 가면 12.5L가 들고, 휘발유 1,854원이면 약 23,175원입니다.</p>
+<h2>미리 들어 있는 가격</h2>
+<p>휘발유 1,854원, 경유 1,841원은 오피넷이 발표한 2026년 11월 넷째 주 전국 주유소 평균 판매가입니다. 지역과 주유소마다 다르니 실제 가격을 알면 직접 고쳐 넣으세요.</p>
+<h2>연비는 어디서 보나요?</h2>
+<ul>
+<li>계기판의 '평균 연비'가 실제 주행에 가장 가깝습니다.</li>
+<li>차를 살 때 표시된 공인 복합 연비는 실제보다 조금 높게 나오는 경우가 많습니다.</li>
+<li>고속도로 위주면 연비가 좋아지고, 막히는 시내 주행이 많으면 나빠집니다.</li>
+</ul>
+<p>통행료와 주차비는 들어가지 않습니다. 여행 경비를 나눌 때는 <a href="/calc/dutch/">더치페이 계산기</a>에 함께 넣어 정산 메시지를 만들 수 있습니다.</p>
 """,
-    faq=[("상업적으로 써도 되나요?", "네. 만든 QR 코드는 자유롭게 쓸 수 있습니다. QR 코드는 덴소웨이브의 등록상표이지만 코드 자체는 누구나 쓸 수 있도록 공개되어 있습니다."),
-         ("로고를 넣을 수 있나요?", "지금은 지원하지 않습니다. 로고를 가운데 덮으면 인식률이 떨어질 수 있습니다.")],
+    faq=[("전기차는 어떻게 계산하나요?", "연비 칸에 전비(km/kWh)를, 1L 가격 칸에 1kWh당 충전 요금을 넣으면 같은 방식으로 계산됩니다. 기름 종류는 '직접 입력'을 고르세요."),
+         ("1인당 금액은 왜 100원 단위로 올리나요?", "송금하기 편하도록 100원 단위로 올렸습니다. 모은 돈이 실제 기름값보다 조금 많을 수 있습니다.")],
 )
 
-TIMER = dict(
-    slug="timer", path="/tools/timer/", short="타이머·스톱워치", icon="⏰", blurb="라면 3분, 공부 25분, 랩 기록",
-    title="온라인 타이머 – 라면 타이머, 뽀모도로 25분, 스톱워치",
-    h1="타이머 · 스톱워치",
-    desc="큰 숫자로 보이는 온라인 타이머와 스톱워치입니다. 1분·3분·5분·25분 버튼 한 번으로 시작하고, 시간이 끝나면 소리와 진동으로 알려 줍니다.",
-    lead="버튼 한 번으로 시작합니다. 시간이 끝나면 <b>소리와 진동</b>으로 알려 줍니다.",
-    og_big="타이머 · 스톱워치", og_small="라면 3분 · 뽀모도로 25분 · 랩 기록",
-    scripts=["timer.js"],
-    ui=(seg("tmode", [("tm", "타이머"), ("pm", "뽀모도로"), ("sw", "스톱워치")])
-        + '<p class="pomo" id="pomo" hidden></p><div class="big-time" id="disp" aria-live="off">00:00</div>'
-        + '<div class="chips" id="presets" style="justify-content:center"><button class="chip" data-min="1">1분</button><button class="chip" data-min="3">3분 🍜</button><button class="chip" data-min="5">5분</button><button class="chip" data-min="10">10분</button><button class="chip" data-min="25">25분 📚</button><button class="chip" data-min="60">60분</button></div>'
-        + '<div class="row2" id="f-set" style="margin-top:16px"><div class="field"><label for="mm">분</label><div class="inp"><input id="mm" inputmode="numeric" value="3"></div></div><div class="field"><label for="ss">초</label><div class="inp"><input id="ss" inputmode="numeric" value="0"></div></div></div>'
-        + '<div class="btns"><button class="btn" id="start">시작</button><button class="btn ghost" id="lap" hidden>랩</button><button class="btn ghost" id="reset">초기화</button></div>'
-        + '<ul class="list" id="laps"></ul>'),
+SLEEP = dict(
+    slug="sleep", path="/calc/sleep/", short="수면 시간 계산", icon="🌙", blurb="일어날 시간으로 잠들 시간",
+    title="수면 시간 계산기 – 일어날 시간으로 잠들 시간, 90분 수면 주기",
+    h1="수면 시간 계산기",
+    desc="일어날 시간을 넣으면 90분 수면 주기에 맞춰 개운하게 깰 수 있는 잠들 시간을 알려 줍니다. 지금 누우면 몇 시에 일어나면 좋은지도 계산합니다.",
+    lead="일어날 시간을 넣으면 <b>90분 수면 주기에 맞춘 잠들 시간</b>을 보여 줍니다.",
+    og_big="수면 시간 계산기", og_small="90분 수면 주기 · 잠들 시간 · 일어날 시간",
+    scripts=["sleep.js"],
+    ui=(seg("smode", [("wake", "일어날 시간으로"), ("now", "지금 자면")], "무엇을 알고 싶나요?")
+        + '<div class="field" id="stime-f"><label for="stime">일어날 시간</label><div class="inp"><input type="time" id="stime" value="07:00"></div></div>'
+        + '<p class="sl-head" id="shead"></p><ul class="sl-list" id="slist"></ul>'
+        + '<p class="hint">잠드는 데 걸리는 약 15분을 더해 계산합니다.</p>'),
     content="""
-<h2>이렇게 씁니다</h2>
-<ul><li><b>타이머</b>: 1·3·5·10·25·60분 버튼을 누르면 바로 시작합니다. 원하는 시간은 분·초를 직접 넣고 '시작'을 누르세요.</li>
-<li><b>스톱워치</b>: '시작'을 누르고, 구간 기록이 필요하면 '랩'을 누릅니다.</li>
-<li><b>뽀모도로</b>: '시작'을 누르면 25분 집중 뒤 5분 휴식이 저절로 이어집니다. 집중 4번째 뒤에는 15분 쉽니다.</li>
-<li>컴퓨터에서는 <b>스페이스바</b>로 시작·일시정지할 수 있습니다.</li></ul>
-<h2>다른 탭을 봐도 정확한가요?</h2>
-<p>시간은 매 순간 시작 시각과의 차이로 다시 계산하므로, 다른 탭을 보다가 돌아와도 밀리지 않습니다. 남은 시간은 브라우저 탭 제목에도 표시됩니다. 지원하는 휴대폰에서는 타이머가 도는 동안 화면이 꺼지지 않게 합니다.</p>
-<h2>알림이 안 울릴 때</h2>
-<ul><li>휴대폰이 무음 모드이면 소리가 나지 않을 수 있습니다. 진동은 안드로이드에서만 지원합니다.</li>
-<li>화면을 끄거나 브라우저를 완전히 닫으면 알림이 울리지 않습니다. 이 페이지를 열어 둔 채로 쓰세요.</li></ul>
-<h2>뽀모도로 공부법</h2>
-<p>25분 집중하고 5분 쉬는 것을 한 세트로, 네 세트마다 15~30분 길게 쉬는 시간 관리법입니다. '25분' 버튼으로 집중을 시작하고, 끝나면 '5분'으로 쉬는 시간을 재 보세요.</p>
+<h2>왜 90분 단위인가요?</h2>
+<p>잠은 얕은 잠, 깊은 잠, 꿈을 꾸는 렘수면이 한 바퀴 도는 <b>수면 주기</b>를 밤새 4~6번 되풀이합니다. 한 주기는 평균 약 90분입니다. 깊은 잠 한가운데에서 깨면 더 피곤하게 느끼기 쉬워서, 주기가 끝나는 무렵에 맞춰 일어나면 개운하다고 알려져 있습니다.</p>
+<h2>몇 시간 자야 하나요?</h2>
+<p>미국수면재단은 18~64세 성인에게 하루 7~9시간을 권합니다. 그래서 5주기(7시간 30분)나 6주기(9시간)를 '권장'으로 표시했습니다.</p>
+<h2>참고하세요</h2>
+<ul>
+<li>수면 주기 길이는 사람마다, 밤마다 70~120분으로 다릅니다. 계산은 어림값이니 내 몸에 맞게 조금씩 조정하세요.</li>
+<li>잠들기 전 1시간은 휴대폰 화면을 멀리하고, 일어나는 시각을 매일 비슷하게 지키는 것이 도움이 됩니다.</li>
+<li>오래 잠을 이루지 못하거나 낮에도 계속 졸리다면 전문의와 상담하세요.</li>
+</ul>
 """,
-    faq=[("라면은 몇 분 끓여야 하나요?", "대부분 봉지에 4분 30초 안팎이 적혀 있습니다. 꼬들한 면을 좋아하면 30초~1분 짧게 끓여 보세요. 컵라면은 보통 3~4분입니다."),
-         ("앱을 깔지 않아도 되나요?", "네. 이 페이지를 즐겨찾기나 홈 화면에 추가해 두면 앱처럼 바로 열 수 있습니다.")],
+    faq=[("잠드는 시간 15분은 바꿀 수 있나요?", "보통 성인이 잠드는 데 10~20분이 걸려 15분으로 계산합니다. 금방 잠드는 편이라면 나온 시간보다 조금 늦게 누우면 됩니다."),
+         ("낮잠은 얼마나 자는 게 좋나요?", "20분 안팎의 짧은 낮잠은 깊은 잠에 들기 전에 깨어 개운합니다. 한 주기를 다 채우려면 약 90분을 자야 합니다.")],
 )
-
-DAILY = [COUNTER, LADDER, RANDOM, QR, TIMER]

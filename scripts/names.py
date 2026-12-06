@@ -16,7 +16,7 @@
 import sys, pathlib, sqlite3, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import namefilter
+from core import namefilter
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 GAMES = {"make10": "10 만들기", "sudoku-easy": "스도쿠 쉬움", "sudoku-normal": "스도쿠 보통", "sudoku-hard": "스도쿠 어려움"}
@@ -56,7 +56,7 @@ elif args[0] in ("block", "unblock") and len(args) >= 2:
         if w in ws: print(f"'{w}'은(는) 이미 막혀 있습니다.")
         else: save(ws + [w]); print(f"'{w}'을(를) 막았습니다. 이 말이 들어간 이름은 랭킹에서 바로 가려집니다.")
     else:
-        if w not in ws: print(f"'{w}'은(는) 따로 막은 말에 없습니다. 기본 목록에 있는 말은 namefilter.py에서 고칩니다.")
+        if w not in ws: print(f"'{w}'은(는) 따로 막은 말에 없습니다. 기본 목록에 있는 말은 core/namefilter.py에서 고칩니다.")
         else: save([x for x in ws if x != w]); print(f"'{w}'을(를) 풀었습니다.")
 else:
     print(__doc__)

@@ -1,5 +1,6 @@
-"""기록 깨기·만들기 도구 (반응속도, 타자 연습, 밈 만들기). 문체: 합니다/입니다 (DESIGN.md)"""
-from content import seg
+"""도구 › 기록 깨기·만들기: 반응속도 테스트, 타자 연습, 밈 짤 만들기. 문체: 합니다/입니다"""
+from pages.ui import seg
+
 
 REACTION = dict(
     slug="reaction", path="/tools/reaction/", short="반응속도 테스트", icon="⚡", blurb="화면이 바뀌는 순간 터치, 내 기록은?",
@@ -162,16 +163,3 @@ MEME = dict(
          ("움직이는 GIF로도 만들 수 있나요?", "지금은 사진(PNG)만 만들 수 있습니다. 동영상을 GIF로 바꾸려면 '동영상 GIF 변환' 도구를 쓰세요."),
          ("아이폰에서 저장이 안 돼요", "'바로 공유'를 누른 뒤 '이미지 저장'을 고르면 사진 앱에 저장됩니다.")],
 )
-
-PLAY = [REACTION, TYPING, MEME]
-
-# 결과를 본 뒤 이어서 쓰기 좋은 도구 (slug → slug 목록)
-NEXT = {
-    "salary": ["yearend", "loan", "severance"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"], "severance": ["salary", "dday", "wage"],
-    "rent": ["pyeong", "loan", "percent"], "image": ["pdf", "meme", "qr"], "pdf": ["image", "counter", "qr"], "gif": ["meme", "image", "timer"],
-    "age": ["dday", "reaction", "unit"], "dday": ["age", "timer", "counter"], "wage": ["salary", "severance", "percent"],
-    "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"],
-    "pyeong": ["rent", "unit", "loan"], "counter": ["typing", "qr", "dday"], "ladder": ["random", "dutch", "reaction"],
-    "random": ["ladder", "reaction", "dutch"], "qr": ["counter", "meme", "image"], "timer": ["typing", "reaction", "dday"],
-    "reaction": ["typing", "ladder", "age"], "typing": ["reaction", "counter", "timer"], "meme": ["gif", "image", "qr"],
-}

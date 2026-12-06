@@ -1,5 +1,5 @@
 """오늘의 도전: 매일 새 판이 나오는 게임 목록과 하루 3개 고르기, 도장 칭호.
-순서가 중요합니다. 화면(game.py DAILY_SET → site.js)과 서버(server.py 도장 확인)가 같은 순서로 같은 3개를 고릅니다"""
+순서가 중요합니다. 화면(pages/games.py DAILY_SET → site.js)과 서버(server.py 도장 확인)가 같은 순서로 같은 3개를 고릅니다"""
 import datetime
 
 KEYS = ["make10", "sudoku", "sort", "blocks", "merge", "nono", "stroke", "match", "words-ko", "typing", "reaction"]

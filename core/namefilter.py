@@ -14,7 +14,7 @@ shown(n) → 랭킹에 보여 줄 이름. 지금 기준에 걸리는 예전 이�
 import pathlib, re, unicodedata
 
 HIDDEN = "숨긴 이름"
-BLOCK_FILE = pathlib.Path(__file__).parent / "data" / "name_block.txt"
+BLOCK_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "name_block.txt"
 
 # 한글: 펴진 모양(된소리·비슷한 모음을 모은 것)으로 비교하므로 변형은 한 번만 적으면 됨 (씨발·씨빨·싀발 → 시발)
 KO = (

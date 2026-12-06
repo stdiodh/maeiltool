@@ -1,0 +1,239 @@
+"""도구 › 매일 쓰는 도구: 글자수 세기, 사다리타기, 랜덤 뽑기, 룰렛, QR 코드, 타이머, (승인 뒤 공개) 세계 시간. 문체: 합니다/입니다"""
+from pages.ui import SHARE_LATER, num_field, seg, stepper
+
+
+COUNTER = dict(
+    slug="counter", path="/tools/counter/", short="글자수 세기", icon="✍️", blurb="자소서·SNS 글자수, 공백 제외·바이트",
+    title="글자수 세기 – 자소서 글자수 공백 포함·제외, 바이트 계산",
+    h1="글자수 세기",
+    desc="자기소개서, 리포트, SNS 글의 글자수를 공백 포함·공백 제외로 세고 바이트, 단어, 줄 수까지 보여 줍니다. 목표 글자수 대비 남은 글자도 바로 확인합니다.",
+    lead="글을 붙여 넣으면 <b>공백 포함·제외 글자수</b>와 바이트를 바로 셉니다. 글은 이 기기에만 임시로 저장됩니다.",
+    og_big="글자수 세기", og_small="자소서 · 공백 포함/제외 · 바이트",
+    scripts=["counter.js"],
+    ui=('<div class="cbar"><div class="live" aria-live="polite"><span><b id="l-all">0</b>자 <span class="sub">· 공백 제외 <span id="l-ns">0</span>자</span></span><span id="left"></span></div>'
+          '<div class="cacts"><button type="button" class="mini" id="copy">복사</button><button type="button" class="mini" id="clear">지우기</button></div>'
+          '<div class="meter" id="meter" hidden><i></i></div></div>'
+        + '<div class="field" style="margin-bottom:10px"><label for="txt" class="sr">글 입력</label><div class="inp"><textarea id="txt" class="doc" placeholder="여기에 글을 입력하거나 붙여 넣으세요"></textarea></div></div>'
+        + '<div class="goal"><label for="lim">목표 글자수</label><div class="chips"><button class="chip" data-lim="500">500</button><button class="chip" data-lim="1000">1,000</button><button class="chip" data-lim="1500">1,500</button><button class="chip" data-lim="2000">2,000</button><button class="chip" data-lim="">없음</button></div>'
+          '<div class="inp goal-in"><input id="lim" class="has-unit" inputmode="numeric" autocomplete="off" placeholder="직접"><span class="unit">자</span></div>'
+          '<button type="button" class="mini" id="trim">공백 정리</button>'
+          '<label class="lim-ns"><input type="checkbox" id="lim-ns"> 목표를 공백 제외로 세기 (일부 기업)</label></div>'
+        + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>공백 포함</small><b id="c-all">0</b></div><div class="stat"><small>공백 제외</small><b id="c-ns">0</b></div>'
+          '<div class="stat"><small>단어</small><b id="c-w">0</b></div><div class="stat"><small>바이트 (한글 2)</small><b id="c-b2">0</b></div>'
+          '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div><p class="note" id="c-more" hidden></p>'),
+    content="""
+<h2>자소서 글자수는 무엇을 기준으로 셀까요?</h2>
+<p>대부분의 채용 사이트와 기업은 <b>공백 포함</b> 글자수를 기준으로 제한합니다. 다만 일부 기업은 공백 제외나 바이트 기준을 쓰므로, 지원서 안내 문구를 꼭 확인하세요. 이 도구는 세 가지 기준을 모두 한 번에 보여 줍니다.</p>
+<h2>바이트는 왜 두 가지인가요?</h2>
+<ul>
+<li><b>한글 2바이트</b>: 예전 한국어 인코딩(EUC-KR) 방식입니다. 한글·한자는 2바이트, 영문·숫자·공백은 1바이트, 줄바꿈은 2바이트로 셉니다. 일부 공공기관·채용 시스템과 문자메시지(SMS 90바이트) 제한이 이 방식입니다.</li>
+<li><b>UTF-8</b>: 요즘 웹의 표준 방식으로 한글 1자가 3바이트입니다. 데이터베이스 입력 제한을 확인할 때 씁니다.</li>
+</ul>
+<h2>이런 기능이 있습니다</h2>
+<ul>
+<li><b>목표 글자수</b>를 정하면 남은 글자와 초과한 글자를 막대로 보여 줍니다.</li>
+<li><b>공백 정리</b>는 연속된 공백과 세 줄 이상 빈 줄을 정리합니다. 다른 곳에서 복사해 온 글을 다듬을 때 편합니다.</li>
+<li>쓰던 글은 이 기기의 브라우저에 자동 저장되어, 실수로 창을 닫아도 다시 열면 남아 있습니다. 서버로는 전송되지 않습니다.</li>
+</ul>
+<p class="note">이모지와 결합 문자(예: 👨‍👩‍👧)는 화면에 보이는 대로 1자로 셉니다. 사이트마다 이모지를 2자 이상으로 세는 경우가 있습니다.</p>
+""",
+    faq=[("공용 PC에서 써도 되나요?", "글이 그 PC의 브라우저에 남을 수 있습니다. 다 쓰고 나서 '지우기'를 눌러 주세요."),
+         ("원고지 매수도 알 수 있나요?", "네. 글을 넣으면 통계 아래에 200자 원고지 기준 어림 매수가 나옵니다. 공백 포함 글자수를 200으로 나눈 값이라, 문단 들여쓰기와 줄바꿈 때문에 실제 원고지는 그보다 조금 더 많습니다."),
+         ("발표 시간은 어떻게 어림하나요?", "소리 내어 읽기는 1분에 약 300자(공백 제외)로 어림합니다. 3분 발표라면 900자 안팎이 알맞고, 말하는 빠르기에 따라 달라집니다.")],
+)
+
+LADDER = dict(
+    slug="ladder", path="/tools/ladder/", short="사다리타기", icon="🪜", blurb="내기·순서 정하기 온라인 사다리",
+    title="사다리타기 – 이름과 결과를 넣는 온라인 사다리 게임",
+    h1="사다리타기",
+    desc="참가자 이름과 결과를 넣고 온라인 사다리를 타 보세요. 최대 8명, 이름을 누르면 선을 따라 한 칸씩 내려가 바닥에 닿는 순간 결과가 열립니다. 커피 내기, 순서 정하기, 당번 뽑기에 씁니다.",
+    lead="이름과 결과를 넣고 <b>이름을 누르면</b> 사다리를 타고 내려가, 바닥에 닿는 순간 결과가 열립니다.",
+    og_big="사다리타기", og_small="커피 내기 · 순서 정하기 · 최대 8명",
+    scripts=["ladder.js"],
+    ui=(stepper("cnt", "인원", 4)
+        + '<div class="row2"><div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">참가자</span><div class="names" id="names" data-label="참가자"></div></div>'
+          '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">결과</span><div class="names" id="results" data-label="결과"></div></div></div>'
+        + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>옆으로 밀면 나머지 줄이 보입니다</p>'
+        + '<ul class="list" id="maps"></ul>'
+        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>' + SHARE_LATER),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ol>
+<li>인원을 정하고 참가자 이름과 결과(당첨, 꽝, 커피 쏘기 등)를 적습니다.</li>
+<li>사다리 위의 <b>이름을 누르면</b> 그 사람의 말이 선을 따라 한 칸씩 내려갑니다. 바닥 결과는 <b>?</b>로 가려져 있다가 말이 닿는 순간 열립니다.</li>
+<li>'전체 결과'를 누르면 남은 사람이 차례로 출발하고, '사다리 새로 만들기'로 다시 섞을 수 있습니다.</li>
+</ol>
+<h2>공정한가요?</h2>
+<p>가로줄은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 매번 새로 만듭니다. 사다리 구조상 참가자와 결과는 항상 1:1로 연결되어, 두 사람이 같은 결과에 도착하는 일은 없습니다.</p>
+<p>결과를 먼저 보고 사다리를 다시 만들면 공정하지 않으니, 모두가 화면을 볼 때 한 번에 타는 것을 권합니다.</p>
+""",
+    faq=[("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 여러 명 중 당첨자를 뽑으세요."),
+         ("결과를 숨겨 둘 수 있나요?", "사다리 바닥의 결과는 ? 로 가려져 있다가, 누군가의 말이 그 칸에 도착해야 열립니다. 결과 입력칸은 위에 보이니 모두 함께 정한 뒤 타세요."),
+         ("결과가 미리 정해져 있나요?", "가로줄은 사다리를 만들 때 브라우저의 난수로 한 번 놓입니다. 그 뒤로는 누가 먼저 누르든 그려진 줄을 그대로 따라 내려가므로, 화면에 보이는 사다리가 곧 결과입니다. 다시 하려면 '사다리 새로 만들기'를 누르세요.")],
+)
+
+RANDOM = dict(
+    slug="random", path="/tools/random/", short="랜덤 뽑기", icon="🎲", blurb="제비뽑기·추첨·번호 뽑기",
+    title="랜덤 뽑기 – 제비뽑기, 경품 추첨, 랜덤 숫자·로또 번호",
+    h1="랜덤 뽑기",
+    desc="이름이나 항목 목록에서 원하는 수만큼 무작위로 뽑거나, 숫자 범위에서 중복 없이 랜덤 숫자를 뽑습니다. 경품 추첨, 발표 순서, 로또 번호에 씁니다.",
+    lead="목록이나 숫자 범위에서 <b>중복 없이 무작위로</b> 뽑습니다.",
+    og_big="랜덤 뽑기", og_small="제비뽑기 · 추첨 · 랜덤 숫자",
+    scripts=["random.js"],
+    ui=(seg("mode", [("items", "항목에서"), ("num", "숫자에서")])
+        + '<div id="f-items"><div class="field"><label for="items">항목 (한 줄에 하나, 또는 쉼표로 구분)</label><div class="inp"><textarea id="items" style="min-height:140px">김민준\n이서연\n박도윤\n최하은\n정시우</textarea></div><div class="hint" id="ic" style="color:var(--sub)"></div></div></div>'
+        + '<div id="f-num" hidden><div class="row2">' + num_field("lo", "최솟값", "", "1", mode="numeric") + num_field("hi", "최댓값", "", "45", mode="numeric") + '</div>'
+          '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> 작은 수부터 정렬</label>'
+          '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,45,6">로또 (1~45, 6개)</button><button class="chip" data-preset="num,1,6,1">주사위</button><button class="chip" data-preset="num,1,100,1">1~100</button></div></div>'
+        + stepper("cnt", "뽑을 개수", 1)
+        + '<div class="btns"><button class="btn" id="go">뽑기</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>' + SHARE_LATER),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ul>
+<li><b>항목에서</b>: 이름이나 메뉴를 한 줄에 하나씩(또는 쉼표로) 적고, 뽑을 개수를 정한 뒤 '뽑기'를 누릅니다. 적은 목록은 이 기기에 남아 다음에도 그대로 씁니다.</li>
+<li><b>숫자에서</b>: 최솟값과 최댓값 사이에서 중복 없이 뽑습니다. 로또 번호, 주사위, 좌석 번호 추첨에 씁니다.</li>
+</ul>
+<h2>공정한 추첨을 위해</h2>
+<p>무작위 값은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 만들고, 치우침이 없도록 범위를 맞춘 뒤 섞습니다(Fisher–Yates). 모든 항목이 뽑힐 확률은 같습니다.</p>
+<p>경품 추첨처럼 공정성이 중요하다면 화면을 공유한 상태에서 한 번만 뽑고, 결과 화면을 캡처해 두는 것을 권합니다.</p>
+<p class="note">로또 번호 추천은 재미용입니다. 어떤 번호든 1등 확률은 약 814만분의 1로 같습니다.</p>
+""",
+    faq=[("같은 사람이 두 번 뽑히나요?", "아니요. 한 번 뽑을 때는 중복 없이 뽑습니다. 목록에 같은 이름을 두 번 적으면 그 이름이 뽑힐 확률이 두 배가 됩니다."),
+         ("참가자가 수백 명이어도 되나요?", "네. 항목은 개수 제한이 없고, 숫자 범위는 10만 개까지 넣을 수 있습니다."),
+         ("정말 공정하게 뽑나요?", "브라우저가 제공하는 암호학용 난수(crypto.getRandomValues)를 쓰고, 항목 수로 나눌 때 특정 항목이 조금이라도 더 잘 나오지 않도록 치우침을 걸러 냅니다. 뽑기는 이 기기 안에서만 이루어지고 명단은 서버로 보내지 않습니다.")],
+)
+
+ROULETTE = dict(
+    slug="roulette", path="/tools/roulette/", short="룰렛 돌리기", icon="🎡", blurb="점심 메뉴·벌칙·순서 정하는 돌림판",
+    title="룰렛 돌리기 – 온라인 돌림판으로 점심 메뉴·벌칙 정하기",
+    h1="룰렛 돌리기",
+    desc="항목을 적고 돌리면 온라인 돌림판이 천천히 멈추며 하나를 고릅니다. 점심 메뉴, 벌칙, 발표 순서, 경품 추첨에 씁니다. 결과는 매번 브라우저의 암호학적 난수로 정합니다.",
+    lead="항목을 적고 <b>돌리기</b>를 누르면 돌림판이 천천히 멈추며 하나를 고릅니다.",
+    og_big="룰렛 돌리기", og_small="점심 메뉴 · 벌칙 · 순서 정하기",
+    scripts=["roulette.js"],
+    ui=('<div class="wheel-box"><div class="wheel-pin" aria-hidden="true"></div><svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="돌림판"></svg></div>'
+        '<p class="wheel-res" id="wres" aria-live="polite"></p>'
+        '<div class="btns"><button class="btn" id="spin">돌리기</button></div>'
+        '<div class="field" style="margin-top:14px"><label for="items">항목 (한 줄에 하나, 또는 쉼표로 구분 · 2~16개)</label>'
+        '<div class="inp"><textarea id="items" style="min-height:120px" autocomplete="off">짜장면\n짬뽕\n김치찌개\n돈가스\n제육볶음\n국밥</textarea></div>'
+        '<div class="hint" id="ic"></div>'
+        '<div class="chips" style="margin-top:8px"><button class="chip" data-set="lunch">점심 메뉴</button><button class="chip" data-set="yn">예 / 아니오</button>'
+        '<button class="chip" data-set="num">1~6 번호</button><button class="chip" data-set="fine">벌칙</button></div></div>'
+        '<label class="check"><input type="checkbox" id="drop"> 뽑힌 항목은 다음 판에서 빼기</label>'
+        '<ul class="list" id="hist" aria-label="이번에 나온 결과"></ul>'
+        + SHARE_LATER),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ol>
+<li>항목 칸에 고를 것들을 한 줄에 하나씩 적습니다. 쉼표로 나눠 적어도 됩니다. 아래 버튼으로 점심 메뉴, 예·아니오, 번호, 벌칙 목록을 바로 채울 수도 있습니다.</li>
+<li><b>돌리기</b>를 누르면 돌림판이 빠르게 돌다가 점점 느려지며 멈춥니다. 위쪽 화살표가 가리키는 칸이 결과입니다.</li>
+<li>'뽑힌 항목은 다음 판에서 빼기'를 켜면 한 번 나온 것은 다음 판에서 빠집니다. 발표 순서나 경품 여러 개를 정할 때 편합니다.</li>
+</ol>
+<h2>공정한가요?</h2>
+<p>멈출 칸은 돌리기 시작할 때 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 먼저 정하고, 돌림판은 그 칸에 멈추도록 움직일 뿐입니다. 칸마다 뽑힐 확률은 똑같이 '1 ÷ 항목 수'이며, 칸의 순서나 이전 결과는 다음 결과에 영향을 주지 않습니다.</p>
+<p>적어 둔 항목은 다음에 다시 쓰기 편하도록 이 기기의 브라우저에만 저장되고, 서버로 보내지 않습니다.</p>
+<h2>사다리타기, 랜덤 뽑기와는 무엇이 다른가요?</h2>
+<ul>
+<li><b>룰렛</b>: 여럿 중 <b>하나</b>를 모두가 함께 지켜보며 고를 때 좋습니다. 점심 메뉴처럼 한 번에 정할 때 씁니다.</li>
+<li><b><a href="/tools/ladder/">사다리타기</a></b>: 사람과 결과를 <b>1:1로 짝지을</b> 때 씁니다. 누가 커피를 살지, 누가 어떤 역할을 맡을지 정할 때 좋습니다.</li>
+<li><b><a href="/tools/random/">랜덤 뽑기</a></b>: 항목이 많거나 <b>여러 개를 한 번에</b> 뽑을 때, 또는 숫자 범위에서 뽑을 때 씁니다.</li>
+</ul>
+""",
+    faq=[("항목은 몇 개까지 넣을 수 있나요?", "2개부터 16개까지 돌림판에 올릴 수 있습니다. 16개가 넘으면 칸이 너무 좁아 글씨를 읽기 어려워서, 그때는 <a href=\"/tools/random/\">랜덤 뽑기</a>를 쓰세요."),
+         ("같은 항목을 두 번 적으면 어떻게 되나요?", "두 칸이 되어 그만큼 뽑힐 확률이 두 배가 됩니다. 일부러 확률을 높이고 싶을 때 쓸 수 있습니다."),
+         ("멈추기 전에 결과를 알 수 있나요?", "화면에는 멈출 때까지 나타나지 않습니다. 돌림판이 다 멈춰야 결과가 보이고, 화면 읽기 프로그램에도 그때 알려 줍니다.")],
+)
+
+QR = dict(
+    slug="qr", path="/tools/qr/", short="QR 코드 만들기", icon="▦", blurb="링크·글·와이파이 QR 무료 생성",
+    title="QR 코드 만들기 – 링크·와이파이 QR, 기한 없이 무료",
+    h1="QR 코드 만들기",
+    desc="웹사이트 주소, 글, 와이파이 정보를 QR 코드로 바로 만들고 PNG로 저장합니다. 무료이고 만료 기한이 없으며, 입력한 내용은 서버로 보내지 않습니다.",
+    lead="링크나 와이파이 정보를 넣으면 <b>QR 코드가 바로</b> 만들어집니다. 만료 기한이 없습니다.",
+    og_big="QR 코드 만들기", og_small="링크 · 와이파이 · 기한 없는 무료 QR",
+    scripts=["vendor/qrcode.js", "qr.js"],
+    ui=(seg("qkind", [("url", "링크"), ("text", "글"), ("wifi", "와이파이")])
+        + '<div class="field" id="f-text"><label for="qtxt" id="qtxt-lbl">주소 (URL)</label><div class="inp"><input id="qtxt" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px" value=""></div></div>'
+        + '<div id="f-wifi" hidden><div class="field"><label for="ssid">와이파이 이름 (SSID)</label><div class="inp"><input id="ssid" autocomplete="off" autocapitalize="off" style="font-size:17px"></div></div>'
+          '<div class="field"><label for="wpw">비밀번호 (없으면 비워 두세요)</label><div class="inp"><input id="wpw" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:17px"></div></div></div>'
+        + '<div class="qr-box"><canvas id="qcv" aria-label="QR 코드"></canvas><span id="qempty">QR 코드가 여기에 나타납니다</span></div><p class="note center" id="qmsg"></p>'
+        + '<div class="field" style="margin-top:12px"><label for="qsize">저장 크기</label><div class="inp"><select id="qsize"><option value="300">작게 (약 300px)</option><option value="600" selected>보통 (약 600px)</option><option value="1200">인쇄용 (약 1200px)</option></select></div></div>'
+        + '<div class="btns"><button class="btn" id="qsave">PNG 저장</button><button class="btn ghost" id="qsvg" type="button">SVG 저장 (인쇄용)</button></div>'),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ol><li>링크, 글, 와이파이 중 하나를 고르고 내용을 입력합니다. 입력하는 동안 QR 코드가 바로 바뀝니다.</li>
+<li>휴대폰 카메라로 화면의 QR을 비춰 제대로 열리는지 확인합니다.</li>
+<li>'PNG 저장'을 눌러 이미지로 받습니다. 인쇄물에는 '인쇄용' 크기를 고르세요.</li></ol>
+<h2>만료되지 않는 QR</h2>
+<p>일부 QR 사이트는 단축 주소를 거치게 만들어, 무료 기간이 끝나면 QR이 작동하지 않습니다. 매일툴의 QR은 <b>입력한 내용을 그대로</b> 담은 정적 QR이라 기한이 없고, 매일툴이 없어져도 계속 작동합니다. 대신 만든 뒤에는 내용을 바꿀 수 없습니다.</p>
+<h2>와이파이 QR</h2>
+<p>카페·매장·집들이에서 손님이 카메라로 비추기만 하면 비밀번호 입력 없이 와이파이에 연결됩니다. 아이폰과 안드로이드 기본 카메라 모두 지원합니다. 입력한 비밀번호는 이 기기 안에서만 QR로 바뀌고 서버로 보내지 않습니다.</p>
+<h2>잘 읽히는 QR을 위해</h2>
+<ul><li>인쇄할 때는 한 변이 최소 2cm 이상이 되게 하세요.</li>
+<li>QR 주변의 흰 여백을 자르지 마세요. 카메라가 경계를 찾는 데 필요합니다.</li>
+<li>내용이 길수록 점이 촘촘해집니다. 긴 주소는 짧게 줄이면 더 잘 읽힙니다.</li></ul>
+""",
+    faq=[("상업적으로 써도 되나요?", "네. 만든 QR 코드는 자유롭게 쓸 수 있습니다. QR 코드는 덴소웨이브의 등록상표이지만 코드 자체는 누구나 쓸 수 있도록 공개되어 있습니다."),
+         ("로고를 넣을 수 있나요?", "지금은 지원하지 않습니다. 로고를 가운데 덮으면 인식률이 떨어질 수 있습니다.")],
+)
+
+TIMER = dict(
+    slug="timer", path="/tools/timer/", short="타이머·스톱워치", icon="⏰", blurb="라면 3분, 공부 25분, 랩 기록",
+    title="온라인 타이머 – 라면 타이머, 뽀모도로 25분, 스톱워치",
+    h1="타이머 · 스톱워치",
+    desc="큰 숫자로 보이는 온라인 타이머와 스톱워치입니다. 1분·3분·5분·25분 버튼 한 번으로 시작하고, 시간이 끝나면 소리와 진동으로 알려 줍니다.",
+    lead="버튼 한 번으로 시작합니다. 시간이 끝나면 <b>소리와 진동</b>으로 알려 줍니다.",
+    og_big="타이머 · 스톱워치", og_small="라면 3분 · 뽀모도로 25분 · 랩 기록",
+    scripts=["timer.js"],
+    ui=(seg("tmode", [("tm", "타이머"), ("pm", "뽀모도로"), ("sw", "스톱워치")])
+        + '<p class="pomo" id="pomo" hidden></p><div class="big-time" id="disp" aria-live="off">00:00</div>'
+        + '<div class="chips" id="presets" style="justify-content:center"><button class="chip" data-min="1">1분</button><button class="chip" data-min="3">3분 🍜</button><button class="chip" data-min="5">5분</button><button class="chip" data-min="10">10분</button><button class="chip" data-min="25">25분 📚</button><button class="chip" data-min="60">60분</button></div>'
+        + '<div class="row2" id="f-set" style="margin-top:16px"><div class="field"><label for="mm">분</label><div class="inp"><input id="mm" inputmode="numeric" value="3"></div></div><div class="field"><label for="ss">초</label><div class="inp"><input id="ss" inputmode="numeric" value="0"></div></div></div>'
+        + '<div class="btns"><button class="btn" id="start">시작</button><button class="btn ghost" id="lap" hidden>랩</button><button class="btn ghost" id="reset">초기화</button></div>'
+        + '<ul class="list" id="laps"></ul>'),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ul><li><b>타이머</b>: 1·3·5·10·25·60분 버튼을 누르면 바로 시작합니다. 원하는 시간은 분·초를 직접 넣고 '시작'을 누르세요.</li>
+<li><b>스톱워치</b>: '시작'을 누르고, 구간 기록이 필요하면 '랩'을 누릅니다.</li>
+<li><b>뽀모도로</b>: '시작'을 누르면 25분 집중 뒤 5분 휴식이 저절로 이어집니다. 집중 4번째 뒤에는 15분 쉽니다.</li>
+<li>컴퓨터에서는 <b>스페이스바</b>로 시작·일시정지할 수 있습니다.</li></ul>
+<h2>다른 탭을 봐도 정확한가요?</h2>
+<p>시간은 매 순간 시작 시각과의 차이로 다시 계산하므로, 다른 탭을 보다가 돌아와도 밀리지 않습니다. 남은 시간은 브라우저 탭 제목에도 표시됩니다. 지원하는 휴대폰에서는 타이머가 도는 동안 화면이 꺼지지 않게 합니다.</p>
+<h2>알림이 안 울릴 때</h2>
+<ul><li>휴대폰이 무음 모드이면 소리가 나지 않을 수 있습니다. 진동은 안드로이드에서만 지원합니다.</li>
+<li>화면을 끄거나 브라우저를 완전히 닫으면 알림이 울리지 않습니다. 이 페이지를 열어 둔 채로 쓰세요.</li></ul>
+<h2>뽀모도로 공부법</h2>
+<p>25분 집중하고 5분 쉬는 것을 한 세트로, 네 세트마다 15~30분 길게 쉬는 시간 관리법입니다. '25분' 버튼으로 집중을 시작하고, 끝나면 '5분'으로 쉬는 시간을 재 보세요.</p>
+""",
+    faq=[("라면은 몇 분 끓여야 하나요?", "대부분 봉지에 4분 30초 안팎이 적혀 있습니다. 꼬들한 면을 좋아하면 30초~1분 짧게 끓여 보세요. 컵라면은 보통 3~4분입니다."),
+         ("앱을 깔지 않아도 되나요?", "네. 이 페이지를 즐겨찾기나 홈 화면에 추가해 두면 앱처럼 바로 열 수 있습니다.")],
+)
+
+WORLDTIME = dict(
+    slug="worldtime", path="/tools/world-time/", short="세계 시간", icon="🌐", blurb="서울 몇 시가 뉴욕·런던 몇 시",
+    title="세계 시간 변환 – 서울 시각을 뉴욕·런던·도쿄 시간으로",
+    h1="세계 시간 변환",
+    desc="서울 오후 3시가 뉴욕, 런던, 파리, 도쿄, 시드니에서는 몇 시인지 한 번에 보여 줍니다. 서머타임도 날짜에 맞춰 반영해 회의·통화 시간을 정하기 좋습니다.",
+    lead="도시와 시각을 고르면 <b>세계 주요 도시의 시각</b>이 한 번에 나옵니다. 서머타임도 반영합니다.",
+    og_big="세계 시간 변환", og_small="서울 · 뉴욕 · 런던 · 도쿄 · 서머타임 반영",
+    scripts=["worldtime.js"],
+    ui=('<div class="field"><label for="wfrom">기준 도시</label><div class="inp"><select id="wfrom"></select></div></div>'
+        + '<div class="row2"><div class="field"><label for="wdate">날짜</label><div class="inp"><input type="date" id="wdate" min="1970-01-01" max="2100-12-31"></div></div>'
+          '<div class="field"><label for="wtime">시각</label><div class="inp"><input type="time" id="wtime"></div></div></div>'
+        + '<div class="btns" style="margin-top:0"><button type="button" class="btn ghost" id="wnow">지금 시각으로</button></div>'
+        + '<ul class="wlist" id="wlist" aria-live="polite"></ul>'),
+    content="""
+<h2>이렇게 씁니다</h2>
+<p>기준 도시와 날짜·시각을 고르면 다른 도시의 시각이 아래에 나옵니다. '다음 날', '전날' 표시로 날짜가 바뀌는지도 바로 알 수 있고, 밤 10시부터 아침 7시 사이는 '밤'으로 표시해 연락하기 어려운 시간을 피할 수 있습니다.</p>
+<h2>서머타임이란?</h2>
+<p>미국·유럽 등은 여름에 시계를 1시간 앞당깁니다. 미국은 3월 둘째 일요일부터 11월 첫째 일요일까지, 유럽은 3월 마지막 일요일부터 10월 마지막 일요일까지입니다. 그래서 서울과 뉴욕의 시차는 여름에는 13시간, 겨울에는 14시간입니다. 이 도구는 고른 날짜의 서머타임 여부를 반영합니다.</p>
+<h2>서울 기준 시차 (겨울)</h2>
+<div class="tscroll"><table><tr><th>도시</th><th>시차</th></tr>
+<tr><td>도쿄</td><td>같은 시각</td></tr><tr><td>베이징·홍콩·싱가포르</td><td>−1시간</td></tr>
+<tr><td>런던</td><td>−9시간</td></tr><tr><td>뉴욕</td><td>−14시간</td></tr>
+<tr><td>로스앤젤레스</td><td>−17시간</td></tr><tr><td>시드니</td><td>+2시간 (호주 여름 기준)</td></tr>
+</table></div>
+""",
+    faq=[("시간대 정보는 어디서 가져오나요?", "기기 브라우저에 들어 있는 세계 시간대 정보(IANA)를 씁니다. 인터넷 연결 없이도 계산되며, 각 나라의 서머타임 규칙이 반영되어 있습니다."),
+         ("고른 기준 도시는 기억되나요?", "네. 마지막에 고른 기준 도시는 이 기기에 저장되어 다음에 열면 그대로 나옵니다.")],
+)
