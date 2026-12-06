@@ -3,7 +3,7 @@ from pages.ui import DROP, num_field, seg
 
 
 IMAGE = dict(
-    slug="image", path="/tools/image-compress/", short="이미지 압축", icon="🖼️", blurb="사진 용량 줄이기·WebP 변환",
+    slug="image", path="/tools/image-compress/", short="이미지 압축", blurb="사진 용량 줄이기·WebP 변환",
     title="이미지 용량 줄이기 – 사진 압축, JPG·PNG·WebP 변환",
     h1="이미지 용량 줄이기",
     desc="사진과 이미지 용량을 화질은 거의 그대로, 크기는 확 줄여 드립니다. JPG·PNG·WebP 변환과 크기 줄이기를 여러 장 한 번에. 파일은 서버로 보내지 않고 내 기기에서 처리합니다.",
@@ -48,7 +48,7 @@ IMAGE = dict(
 )
 
 RESIZE = dict(
-    slug="resize", path="/tools/image-resize/", short="사진 크기 바꾸기", icon="✂️", blurb="증명사진·프로필 픽셀·비율 맞추기",
+    slug="resize", path="/tools/image-resize/", short="사진 크기 바꾸기", blurb="증명사진·프로필 픽셀·비율 맞추기",
     title="사진 크기 바꾸기 – 증명사진·프로필 픽셀과 비율 맞춰 자르기",
     h1="사진 크기 바꾸기 · 자르기",
     desc="사진을 증명사진(3.5×4.5cm), 반명함, 정사각형 프로필, 16:9처럼 정해진 픽셀과 비율로 자르고 줄입니다. 끌어서 위치를 맞추고, 파일은 서버로 보내지 않고 내 기기에서 처리합니다.",
@@ -97,7 +97,7 @@ RESIZE = dict(
 )
 
 CONVERT = dict(
-    slug="convert", path="/tools/image-convert/", short="사진 형식 바꾸기", icon="🔄", blurb="HEIC·PNG·WebP를 JPG로",
+    slug="convert", path="/tools/image-convert/", short="사진 형식 바꾸기", blurb="HEIC·PNG·WebP를 JPG로",
     title="사진 형식 바꾸기 – 아이폰 HEIC·PNG·WebP를 JPG로 변환",
     h1="사진 형식 바꾸기",
     desc="아이폰 사진(HEIC), PNG, WebP를 JPG로, 또는 JPG를 PNG·WebP로 바꿉니다. 여러 장을 한 번에, 크기는 그대로. 파일은 서버로 보내지 않고 내 기기에서 처리합니다.",
@@ -132,7 +132,7 @@ CONVERT = dict(
 )
 
 PDF = dict(
-    slug="pdf", path="/tools/pdf-merge/", short="PDF 합치기", icon="📄", blurb="여러 PDF를 하나로, 순서 조절",
+    slug="pdf", path="/tools/pdf-merge/", short="PDF 합치기", blurb="여러 PDF를 하나로, 순서 조절",
     title="PDF 합치기 – 여러 PDF를 한 파일로, 업로드 없이",
     h1="PDF 합치기",
     desc="여러 개의 PDF를 원하는 순서대로 하나의 파일로 합칩니다. 설치·회원가입 없이 무료, 파일은 서버로 보내지 않고 내 기기에서 처리해 안전합니다.",
@@ -165,7 +165,7 @@ PDF = dict(
 )
 
 PDFSPLIT = dict(
-    slug="pdfsplit", path="/tools/pdf-split/", short="PDF 나누기", icon="📑", blurb="필요한 쪽만 저장, 쪽 빼기",
+    slug="pdfsplit", path="/tools/pdf-split/", short="PDF 나누기", blurb="필요한 쪽만 저장, 쪽 빼기",
     title="PDF 나누기 – 필요한 쪽만 저장, 쪽 빼기, 한 쪽씩 분리",
     h1="PDF 나누기 · 쪽 빼기",
     desc="PDF에서 필요한 쪽만 골라 새 PDF로 저장하거나, 빼고 싶은 쪽을 지우거나, 한 쪽씩 따로 나눕니다. 설치·회원가입 없이 무료, 파일은 서버로 보내지 않고 내 기기에서 처리합니다.",
@@ -212,7 +212,7 @@ PDFSPLIT = dict(
 )
 
 GIF = dict(
-    slug="gif", path="/tools/video-to-gif/", short="동영상 → GIF", icon="🎞️", blurb="영상 구간을 움짤 GIF로",
+    slug="gif", path="/tools/video-to-gif/", short="동영상 → GIF", blurb="영상 구간을 움짤 GIF로",
     title="동영상 GIF 변환 – MP4·MOV를 움짤로 만들기",
     h1="동영상을 GIF로 바꾸기",
     desc="MP4, MOV, WebM 영상의 원하는 구간을 고화질 GIF 움짤로 바꿉니다. 시작 시간, 길이, 크기, 프레임을 조절할 수 있고 변환 후 파일은 바로 삭제됩니다.",

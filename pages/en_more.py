@@ -6,7 +6,7 @@ CUR = seg("cur", [("€", "€ Euro"), ("£", "£ Pound"), ("$", "$ Dollar")], "
 
 # ---------------- Ladder game ----------------
 EN_LADDER = dict(
-    slug="en-ladder", path="/en/ladder-game/", alt="/tools/ladder/", short="Ladder game", icon="🪜", blurb="Pair names with prizes or chores",
+    slug="en-ladder", path="/en/ladder-game/", alt="/tools/ladder/", short="Ladder game", blurb="Pair names with prizes or chores",
     title="Ladder Game Online – Draw Lots for Prizes, Chores and Turns",
     h1="Ladder game",
     desc="An online ladder lottery (Amidakuji) for up to 8 people. Enter names and results, then tap a name to see where it lands. Great for chores and prizes.",
@@ -35,7 +35,7 @@ EN_LADDER = dict(
 
 # ---------------- Spin the wheel ----------------
 EN_ROULETTE = dict(
-    slug="en-roulette", path="/en/spin-the-wheel/", alt="/tools/roulette/", short="Spin the wheel", icon="🎡", blurb="Random picker wheel for food, games, prizes",
+    slug="en-roulette", path="/en/spin-the-wheel/", alt="/tools/roulette/", short="Spin the wheel", blurb="Random picker wheel for food, games, prizes",
     title="Spin the Wheel – Random Name Picker Wheel",
     h1="Spin the wheel",
     desc="Type your options and spin the wheel to pick one: lunch, a winner, a forfeit or whose turn it is. Up to 16 slices, with fair cryptographic randomness.",
@@ -72,7 +72,7 @@ EN_ROULETTE = dict(
 
 # ---------------- BMI ----------------
 EN_BMI = dict(
-    slug="en-bmi", path="/en/bmi-calculator/", alt="/calc/bmi/", short="BMI calculator", icon="⚖️", blurb="Metric or imperial, healthy weight range",
+    slug="en-bmi", path="/en/bmi-calculator/", alt="/calc/bmi/", short="BMI calculator", blurb="Metric or imperial, healthy weight range",
     title="BMI Calculator – Metric or Imperial, Healthy Weight Range",
     h1="BMI calculator",
     desc="Work out your body mass index in kg and cm or in pounds, feet and inches. See your WHO weight category and the healthy weight range for your height.",
@@ -115,7 +115,7 @@ VAT_RATES = [("AT", "Austria", 20), ("BE", "Belgium", 21), ("BG", "Bulgaria", 20
 VAT_OTHER = [("GB", "United Kingdom", 20), ("CH", "Switzerland", 8.1), ("NO", "Norway", 25)]
 _opt = lambda c, n, r: f'<option value="{c}" data-r="{r}">{n} – {r:g}%</option>'
 EN_VAT = dict(
-    slug="en-vat", path="/en/vat-calculator/", alt="/calc/vat/", short="VAT calculator", icon="🧾", blurb="Add or remove VAT, all EU rates",
+    slug="en-vat", path="/en/vat-calculator/", alt="/calc/vat/", short="VAT calculator", blurb="Add or remove VAT, all EU rates",
     title="VAT Calculator – Add or Remove VAT, EU and UK Rates",
     h1="VAT calculator",
     desc="Add VAT to a net price or take VAT out of a gross price. Standard rates for all 27 EU countries, the UK, Switzerland and Norway are built in, or type your own rate.",
@@ -149,7 +149,7 @@ EN_VAT = dict(
 
 # ---------------- Compound interest ----------------
 EN_COMPOUND = dict(
-    slug="en-compound", path="/en/compound-interest-calculator/", alt="/calc/savings/", short="Compound interest", icon="📈", blurb="Savings growth with monthly deposits",
+    slug="en-compound", path="/en/compound-interest-calculator/", alt="/calc/savings/", short="Compound interest", blurb="Savings growth with monthly deposits",
     title="Compound Interest Calculator – Savings Growth with Monthly Deposits",
     h1="Compound interest calculator",
     desc="See how savings or investments grow with compound interest. Add a starting amount and a monthly deposit, choose how often interest compounds and see the balance year by year.",
@@ -179,7 +179,7 @@ EN_COMPOUND = dict(
 
 # ---------------- Loan / mortgage ----------------
 EN_LOAN = dict(
-    slug="en-loan", path="/en/loan-calculator/", alt="/calc/loan/", short="Loan calculator", icon="🏦", blurb="Monthly payment and total interest",
+    slug="en-loan", path="/en/loan-calculator/", alt="/calc/loan/", short="Loan calculator", blurb="Monthly payment and total interest",
     title="Loan Calculator – Monthly Payment and Total Interest",
     h1="Loan calculator",
     desc="Work out the monthly payment and total interest of a mortgage, car loan or personal loan with fixed repayments. Enter the amount, interest rate and term.",
@@ -208,7 +208,7 @@ EN_LOAN = dict(
 
 # ---------------- Age ----------------
 EN_AGE = dict(
-    slug="en-age", path="/en/age-calculator/", alt="/calc/age/", short="Age calculator", icon="🎂", blurb="Exact age in years, months, days",
+    slug="en-age", path="/en/age-calculator/", alt="/calc/age/", short="Age calculator", blurb="Exact age in years, months, days",
     title="Age Calculator – Exact Age in Years, Months and Days",
     h1="Age calculator",
     desc="Find your exact age in years, months and days from your date of birth, the day of the week you were born, how many days you have lived and how long until your next birthday.",
@@ -232,7 +232,7 @@ EN_AGE = dict(
 
 # ---------------- Days between dates ----------------
 EN_DAYS = dict(
-    slug="en-days", path="/en/days-between-dates/", alt="/calc/dday/", short="Days between dates", icon="📅", blurb="Count days, weeks and weekdays",
+    slug="en-days", path="/en/days-between-dates/", alt="/calc/dday/", short="Days between dates", blurb="Count days, weeks and weekdays",
     title="Days Between Dates Calculator – Count Days, Weeks and Working Days",
     h1="Days between dates",
     desc="Count the days between two dates, with weeks, months and the number of weekdays (Monday to Friday). Count down to a holiday, a trip or a deadline.",
@@ -259,7 +259,7 @@ EN_DAYS = dict(
 
 # ---------------- Split the bill ----------------
 EN_SPLIT = dict(
-    slug="en-split", path="/en/split-bill-calculator/", alt="/calc/dutch/", short="Split the bill", icon="🍽️", blurb="Tip and share per person",
+    slug="en-split", path="/en/split-bill-calculator/", alt="/calc/dutch/", short="Split the bill", blurb="Tip and share per person",
     title="Split the Bill Calculator – Tip and Amount per Person",
     h1="Split the bill",
     desc="Split a restaurant bill between friends with or without a tip. Choose the tip percentage and the number of people, and round up each share if you like.",

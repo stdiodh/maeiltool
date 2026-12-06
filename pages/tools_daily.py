@@ -3,7 +3,7 @@ from pages.ui import SHARE_LATER, num_field, seg, stepper
 
 
 COUNTER = dict(
-    slug="counter", path="/tools/counter/", short="글자수 세기", icon="✍️", blurb="자소서·SNS 글자수, 공백 제외·바이트",
+    slug="counter", path="/tools/counter/", short="글자수 세기", blurb="자소서·SNS 글자수, 공백 제외·바이트",
     title="글자수 세기 – 자소서 글자수 공백 포함·제외, 바이트 계산",
     h1="글자수 세기",
     desc="자기소개서, 리포트, SNS 글의 글자수를 공백 포함·공백 제외로 세고 바이트, 단어, 줄 수까지 보여 줍니다. 목표 글자수 대비 남은 글자도 바로 확인합니다.",
@@ -43,7 +43,7 @@ COUNTER = dict(
 )
 
 LADDER = dict(
-    slug="ladder", path="/tools/ladder/", short="사다리타기", icon="🪜", blurb="내기·순서 정하기 온라인 사다리",
+    slug="ladder", path="/tools/ladder/", short="사다리타기", blurb="내기·순서 정하기 온라인 사다리",
     title="사다리타기 – 이름과 결과를 넣는 온라인 사다리 게임",
     h1="사다리타기",
     desc="참가자 이름과 결과를 넣고 온라인 사다리를 타 보세요. 최대 8명, 이름을 누르면 선을 따라 한 칸씩 내려가 바닥에 닿는 순간 결과가 열립니다. 커피 내기, 순서 정하기, 당번 뽑기에 씁니다.",
@@ -73,7 +73,7 @@ LADDER = dict(
 )
 
 RANDOM = dict(
-    slug="random", path="/tools/random/", short="랜덤 뽑기", icon="🎲", blurb="제비뽑기·추첨·번호 뽑기",
+    slug="random", path="/tools/random/", short="랜덤 뽑기", blurb="제비뽑기·추첨·번호 뽑기",
     title="랜덤 뽑기 – 제비뽑기, 경품 추첨, 랜덤 숫자·로또 번호",
     h1="랜덤 뽑기",
     desc="이름이나 항목 목록에서 원하는 수만큼 무작위로 뽑거나, 숫자 범위에서 중복 없이 랜덤 숫자를 뽑습니다. 경품 추첨, 발표 순서, 로또 번호에 씁니다.",
@@ -104,7 +104,7 @@ RANDOM = dict(
 )
 
 ROULETTE = dict(
-    slug="roulette", path="/tools/roulette/", short="룰렛 돌리기", icon="🎡", blurb="점심 메뉴·벌칙·순서 정하는 돌림판",
+    slug="roulette", path="/tools/roulette/", short="룰렛 돌리기", blurb="점심 메뉴·벌칙·순서 정하는 돌림판",
     title="룰렛 돌리기 – 온라인 돌림판으로 점심 메뉴·벌칙 정하기",
     h1="룰렛 돌리기",
     desc="항목을 적고 돌리면 온라인 돌림판이 천천히 멈추며 하나를 고릅니다. 점심 메뉴, 벌칙, 발표 순서, 경품 추첨에 씁니다. 결과는 매번 브라우저의 암호학적 난수로 정합니다.",
@@ -145,7 +145,7 @@ ROULETTE = dict(
 )
 
 QR = dict(
-    slug="qr", path="/tools/qr/", short="QR 코드 만들기", icon="▦", blurb="링크·글·와이파이 QR 무료 생성",
+    slug="qr", path="/tools/qr/", short="QR 코드 만들기", blurb="링크·글·와이파이 QR 무료 생성",
     title="QR 코드 만들기 – 링크·와이파이 QR, 기한 없이 무료",
     h1="QR 코드 만들기",
     desc="웹사이트 주소, 글, 와이파이 정보를 QR 코드로 바로 만들고 PNG로 저장합니다. 무료이고 만료 기한이 없으며, 입력한 내용은 서버로 보내지 않습니다.",
@@ -178,7 +178,7 @@ QR = dict(
 )
 
 TIMER = dict(
-    slug="timer", path="/tools/timer/", short="타이머·스톱워치", icon="⏰", blurb="라면 3분, 공부 25분, 랩 기록",
+    slug="timer", path="/tools/timer/", short="타이머·스톱워치", blurb="라면 3분, 공부 25분, 랩 기록",
     title="온라인 타이머 – 라면 타이머, 뽀모도로 25분, 스톱워치",
     h1="타이머 · 스톱워치",
     desc="큰 숫자로 보이는 온라인 타이머와 스톱워치입니다. 1분·3분·5분·25분 버튼 한 번으로 시작하고, 시간이 끝나면 소리와 진동으로 알려 줍니다.",
@@ -210,7 +210,7 @@ TIMER = dict(
 )
 
 WORLDTIME = dict(
-    slug="worldtime", path="/tools/world-time/", short="세계 시간", icon="🌐", blurb="서울 몇 시가 뉴욕·런던 몇 시",
+    slug="worldtime", path="/tools/world-time/", short="세계 시간", blurb="서울 몇 시가 뉴욕·런던 몇 시",
     title="세계 시간 변환 – 서울 시각을 뉴욕·런던·도쿄 시간으로",
     h1="세계 시간 변환",
     desc="서울 오후 3시가 뉴욕, 런던, 파리, 도쿄, 시드니에서는 몇 시인지 한 번에 보여 줍니다. 서머타임도 날짜에 맞춰 반영해 회의·통화 시간을 정하기 좋습니다.",

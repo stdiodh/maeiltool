@@ -46,3 +46,18 @@ NEXT = {
     "make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "roulette"], "blocks": ["merge", "sort", "make10"],
     "merge": ["blocks", "sudoku", "make10"], "sudoku": ["nono", "make10", "merge"], "nono": ["sudoku", "make10", "sort"],
 }
+
+# 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
+KW = {"image": "사진 용량 줄이기 사진 압축 이미지 압축 heic 아이폰 사진 용량 webp 변환 첨부 용량", "pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
+      "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
+      "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
+      "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
+      "salary": "월급 세후 4대보험 연봉", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
+      "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품",
+      "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
+      "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
+      "unit": "단위 인치 센치 파운드", "pyeong": "제곱미터 평수 아파트", "percent": "할인 퍼센트 비율 증가율",
+      "make10": "게임 미니게임 숫자 퍼즐 덧셈 두뇌 심심풀이 사과게임 사과 게임 합 10",
+      "sort": "물 정렬 볼 소트 공 정렬 워터 소트 색깔 퍼즐", "blocks": "블록 퍼즐 블록 맞추기 줄 지우기",
+      "merge": "2048 숫자 퍼즐 합치기", "sudoku": "수도쿠 넘버 플레이스 숫자 퍼즐", "nono": "노노그램 일러스트 로직 그림 로직",
+      "onestroke": "한 붓 그리기 원 라인 선 잇기", "match": "메모리 게임 카드 뒤집기 같은 그림 찾기 기억력", "words": "낱말 찾기 워드 서치 단어 퍼즐"}

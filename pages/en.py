@@ -6,7 +6,7 @@ from pages.tools_daily import COUNTER, QR, TIMER
 SITE_NAME_EN = "MaeilTool"
 
 EN_IMAGE = dict(
-    slug="en-image", path="/en/image-compress/", alt=IMAGE["path"], short="Compress images", icon="🖼️",
+    slug="en-image", path="/en/image-compress/", alt=IMAGE["path"], short="Compress images",
     blurb="Shrink photos, convert to WebP/JPG",
     title="Compress Images – Reduce JPG, PNG, WebP Size",
     h1="Compress images",
@@ -46,7 +46,7 @@ EN_IMAGE = dict(
 )
 
 EN_PDF = dict(
-    slug="en-pdf", path="/en/pdf-merge/", alt=PDF["path"], short="Merge PDF", icon="📄", blurb="Combine PDFs in any order",
+    slug="en-pdf", path="/en/pdf-merge/", alt=PDF["path"], short="Merge PDF", blurb="Combine PDFs in any order",
     title="Merge PDF Files – Combine PDFs Without Uploading",
     h1="Merge PDF files",
     desc="Combine several PDF files into one, in the order you choose. Free, no sign-up, and your files never leave your device.",
@@ -71,7 +71,7 @@ EN_PDF = dict(
 )
 
 EN_GIF = dict(
-    slug="en-gif", path="/en/video-to-gif/", alt=GIF["path"], short="Video to GIF", icon="🎞️", blurb="Turn a video clip into a GIF",
+    slug="en-gif", path="/en/video-to-gif/", alt=GIF["path"], short="Video to GIF", blurb="Turn a video clip into a GIF",
     title="Video to GIF Converter – MP4, MOV and WebM to GIF",
     h1="Convert video to GIF",
     desc="Turn any part of an MP4, MOV or WebM video into a high-quality GIF. Choose start time, length, size and frame rate. Files are deleted right after conversion.",
@@ -110,7 +110,7 @@ EN_GIF = dict(
 )
 
 EN_COUNTER = dict(
-    slug="en-counter", path="/en/word-counter/", alt=COUNTER["path"], short="Word counter", icon="✍️",
+    slug="en-counter", path="/en/word-counter/", alt=COUNTER["path"], short="Word counter",
     blurb="Characters, words, lines as you type",
     title="Word Counter – Characters With & Without Spaces",
     h1="Word & character counter",
@@ -147,7 +147,7 @@ EN_COUNTER = dict(
 )
 
 EN_QR = dict(
-    slug="en-qr", path="/en/qr-code-generator/", alt=QR["path"], short="QR code generator", icon="🔳",
+    slug="en-qr", path="/en/qr-code-generator/", alt=QR["path"], short="QR code generator",
     blurb="Links, text and Wi-Fi, never expires",
     title="QR Code Generator – Link, Text or Wi-Fi, No Expiry",
     h1="QR code generator",
@@ -177,7 +177,7 @@ EN_QR = dict(
 )
 
 EN_TIMER = dict(
-    slug="en-timer", path="/en/online-timer/", alt=TIMER["path"], short="Timer & stopwatch", icon="⏱️",
+    slug="en-timer", path="/en/online-timer/", alt=TIMER["path"], short="Timer & stopwatch",
     blurb="One tap timers, alarm sound, laps",
     title="Online Timer & Stopwatch – 1, 5, 25 Min with Alarm",
     h1="Online timer & stopwatch",
@@ -214,7 +214,7 @@ from pages.calc_life import PERCENT, UNIT
 from pages.tools_daily import RANDOM
 
 EN_REACTION = dict(
-    slug="en-reaction", path="/en/reaction-time-test/", alt=REACTION["path"], short="Reaction time test", icon="⚡",
+    slug="en-reaction", path="/en/reaction-time-test/", alt=REACTION["path"], short="Reaction time test",
     blurb="Tap when it turns green. How fast are you?",
     title="Reaction Time Test – Tap When It Turns Green (ms)",
     h1="Reaction time test",
@@ -253,7 +253,7 @@ EN_REACTION = dict(
 )
 
 EN_TYPING = dict(
-    slug="en-typing", path="/en/typing-test/", alt=TYPING["path"], short="Typing test", icon="⌨️",
+    slug="en-typing", path="/en/typing-test/", alt=TYPING["path"], short="Typing test",
     blurb="Words per minute and accuracy",
     title="Typing Test – Check Your WPM and Accuracy",
     h1="Typing speed test",
@@ -292,7 +292,7 @@ EN_TYPING = dict(
 )
 
 EN_MEME = dict(
-    slug="en-meme", path="/en/meme-generator/", alt=MEME["path"], short="Meme generator", icon="😂",
+    slug="en-meme", path="/en/meme-generator/", alt=MEME["path"], short="Meme generator",
     blurb="Add top and bottom text to your photo",
     title="Meme Generator – Add Text to Your Photo, No Watermark",
     h1="Meme generator",
@@ -350,7 +350,7 @@ def _pct_ui():
         for k, t, a, b, va, vb in rows)
 
 EN_PERCENT = dict(
-    slug="en-percent", path="/en/percentage-calculator/", alt=PERCENT["path"], short="Percentage calculator", icon="％",
+    slug="en-percent", path="/en/percentage-calculator/", alt=PERCENT["path"], short="Percentage calculator",
     blurb="% of a number, percent change, discounts",
     title="Percentage Calculator – Percent of, Percent Change, Discounts",
     h1="Percentage calculator",
@@ -375,7 +375,7 @@ EN_PERCENT = dict(
 )
 
 EN_UNIT = dict(
-    slug="en-unit", path="/en/unit-converter/", alt=UNIT["path"], short="Unit converter", icon="📏",
+    slug="en-unit", path="/en/unit-converter/", alt=UNIT["path"], short="Unit converter",
     blurb="Length, weight, temperature and more",
     title="Unit Converter – Length, Weight, Temperature, Speed, Data",
     h1="Unit converter",
@@ -403,7 +403,7 @@ EN_UNIT = dict(
 )
 
 EN_RANDOM = dict(
-    slug="en-random", path="/en/random-picker/", alt=RANDOM["path"], short="Random picker", icon="🎲",
+    slug="en-random", path="/en/random-picker/", alt=RANDOM["path"], short="Random picker",
     blurb="Pick names or numbers fairly",
     title="Random Picker – Pick a Random Name or Number",
     h1="Random name & number picker",

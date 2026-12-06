@@ -84,7 +84,7 @@ def salary_page(man):
            ("연말정산을 하면 달라지나요?",
             "매달 떼는 소득세는 간이세액표에 따른 예상치입니다. 연말정산에서 카드 사용액, 의료비, 교육비 공제 등을 반영해 실제 세금이 확정되고, 차액을 돌려받거나 더 냅니다.")]
     return dict(
-        slug=f"salary-{man}", path=salary_path(man), short=f"연봉 {short} 실수령액", icon="💵",
+        slug=f"salary-{man}", path=salary_path(man), short=f"연봉 {short} 실수령액",
         blurb=f"월 {manwon(net)}", title=f"연봉 {short} 실수령액 – 2026년 월 {manwon(net)} (공제 내역·조건별 비교)",
         h1=f"연봉 {label} 실수령액",
         desc=f"2026년 기준 연봉 {label}의 월 실수령액은 {won(net)}입니다. 국민연금·건강보험·고용보험·소득세 공제 내역과 부양가족·퇴직금 포함 여부에 따른 차이를 확인하세요.",
@@ -144,7 +144,7 @@ def age_page(y, today):
            (f"{y}년생은 무슨 띠인가요?", f"{ganji}년, {ani}띠입니다. 다만 1~2월생은 설날 전이면 한 해 앞 띠로 보기도 합니다.")]
     ui = AGE["ui"].replace('<input type="date" id="birth">', f'<input type="date" id="birth" data-def="{y}-01-01">', 1)
     return dict(
-        slug=f"age-{y}", path=age_path(y), short=f"{y}년생 나이", icon="🎂", blurb=f"{t}년 만 {before}~{after}세",
+        slug=f"age-{y}", path=age_path(y), short=f"{y}년생 나이", blurb=f"{t}년 만 {before}~{after}세",
         title=f"{y}년생 나이 – {t}년 만 나이 {after}세(생일 전 {before}세), {ani}띠, {yy:02d}년생",
         h1=f"{y}년생 나이 ({t}년 기준)",
         desc=f"{y}년생({yy:02d}년생)은 {t}년에 생일이 지났으면 만 {after}세, 생일 전이면 만 {before}세입니다. 연 나이·띠·학번과 초등학교 입학·국민연금 수령 연도까지 확인하세요.",

@@ -4,7 +4,7 @@ from pages.ui import SHARE, check, date_field, money_field, num_field, result, s
 
 
 AGE = dict(
-    slug="age", path="/calc/age/", short="만 나이", icon="🎂", blurb="생년월일로 만 나이·띠·다음 생일",
+    slug="age", path="/calc/age/", short="만 나이", blurb="생년월일로 만 나이·띠·다음 생일",
     title="만 나이 계산기 – 생년월일로 만 나이·연 나이 확인",
     h1="만 나이 계산기",
     desc="생년월일을 넣으면 만 나이, 연 나이, 세는 나이와 다음 생일까지 남은 날, 띠, 별자리를 바로 계산합니다. 2023년 만 나이 통일법 기준입니다.",
@@ -32,7 +32,7 @@ AGE = dict(
 )
 
 DDAY = dict(
-    slug="dday", path="/calc/dday/", short="D-day·날짜 계산", icon="📅", blurb="디데이, 100일, 두 날짜 사이 일수",
+    slug="dday", path="/calc/dday/", short="D-day·날짜 계산", blurb="디데이, 100일, 두 날짜 사이 일수",
     title="D-day 계산기 – 디데이, 100일·기념일, 날짜 사이 일수 계산",
     h1="D-day · 날짜 계산기",
     desc="시험·여행 디데이, 만난 지 100일·1주년 같은 기념일, 오늘부터 며칠 뒤 날짜, 두 날짜 사이의 일수를 한 번에 계산합니다.",
@@ -73,7 +73,7 @@ DDAY = dict(
 )
 
 WAGE = dict(
-    slug="wage", path="/calc/wage/", short="시급·주휴수당", icon="⏱️", blurb="알바 시급으로 주급·월급 계산",
+    slug="wage", path="/calc/wage/", short="시급·주휴수당", blurb="알바 시급으로 주급·월급 계산",
     title="주휴수당 계산기 – 2026·2027 최저시급으로 알바 월급 계산",
     h1="시급 · 주휴수당 계산기",
     desc="시급과 근무 시간을 넣으면 주휴수당을 포함한 주급과 월급을 계산합니다. 2026년 최저시급 10,320원, 2027년 10,700원 기준이며 3.3% 공제 후 금액도 볼 수 있습니다.",
@@ -113,7 +113,7 @@ WAGE = dict(
 )
 
 PERCENT = dict(
-    slug="percent", path="/calc/percent/", short="퍼센트 계산", icon="％", blurb="몇 %, 증감률, 할인가 한 번에",
+    slug="percent", path="/calc/percent/", short="퍼센트 계산", blurb="몇 %, 증감률, 할인가 한 번에",
     title="퍼센트 계산기 – 몇 퍼센트, 증감률, 할인 가격 계산",
     h1="퍼센트 계산기",
     desc="A의 B%, A가 B의 몇 %인지, 증가율·감소율, 할인·인상 후 가격을 한 화면에서 바로 계산합니다.",
@@ -157,7 +157,7 @@ PERCENT = dict(
 )
 
 DUTCH = dict(
-    slug="dutch", path="/calc/dutch/", short="더치페이", icon="🍻", blurb="N빵 금액과 정산 메시지",
+    slug="dutch", path="/calc/dutch/", short="더치페이", blurb="N빵 금액과 정산 메시지",
     title="더치페이 계산기 – N빵 1인당 금액·정산 메시지 바로 만들기",
     h1="더치페이 계산기",
     desc="총금액과 인원을 넣으면 1인당 금액을 100원·1,000원 단위로 깔끔하게 나누고, 단톡방에 보낼 정산 메시지를 만들어 줍니다.",
@@ -188,7 +188,7 @@ DUTCH = dict(
 )
 
 UNIT = dict(
-    slug="unit", path="/calc/unit/", short="단위 변환", icon="📏", blurb="길이·무게·넓이·온도 한 번에",
+    slug="unit", path="/calc/unit/", short="단위 변환", blurb="길이·무게·넓이·온도 한 번에",
     title="단위 변환기 – 길이·무게·평수·온도·용량 한 번에 변환",
     h1="단위 변환기",
     desc="cm·인치·피트, kg·파운드·근, ㎡·평, 섭씨·화씨, 리터·갤런, km/h·mph, MB·GB를 숫자 하나로 모든 단위에 한 번에 변환합니다.",
@@ -220,7 +220,7 @@ UNIT = dict(
 )
 
 PYEONG = dict(
-    slug="pyeong", path="/calc/pyeong/", short="평수 계산", icon="🏢", blurb="㎡ ↔ 평, 아파트 평형 환산",
+    slug="pyeong", path="/calc/pyeong/", short="평수 계산", blurb="㎡ ↔ 평, 아파트 평형 환산",
     title="평수 계산기 – ㎡ 평 변환, 아파트 전용면적 평형 환산",
     h1="평수 계산기 (㎡ ↔ 평)",
     desc="제곱미터(㎡)를 평으로, 평을 ㎡로 바로 변환합니다. 59㎡·84㎡ 아파트가 몇 평인지, 전용면적과 공급면적의 차이까지 정리했습니다.",
@@ -256,7 +256,7 @@ PYEONG = dict(
 )
 
 BMI = dict(
-    slug="bmi", path="/calc/bmi/", short="BMI 계산", icon="⚖️", blurb="키·몸무게로 비만도와 정상 체중",
+    slug="bmi", path="/calc/bmi/", short="BMI 계산", blurb="키·몸무게로 비만도와 정상 체중",
     title="BMI 계산기 – 키·몸무게로 비만도·정상 체중 범위 확인",
     h1="BMI 계산기",
     desc="키와 몸무게를 넣으면 체질량지수(BMI)와 대한비만학회 기준 비만도 단계, 내 키의 정상 체중 범위를 바로 보여 줍니다.",
@@ -292,7 +292,7 @@ BMI = dict(
 )
 
 LEAVE = dict(
-    slug="leave", path="/calc/annual-leave/", short="연차 계산", icon="🏖️", blurb="입사일로 올해 연차 일수",
+    slug="leave", path="/calc/annual-leave/", short="연차 계산", blurb="입사일로 올해 연차 일수",
     title="연차 계산기 – 입사일로 연차 일수·1년 미만 월차 계산",
     h1="연차 계산기",
     desc="입사일을 넣으면 근로기준법 기준으로 지금 생긴 연차 일수, 1년 미만 월 단위 연차, 다음 연차가 생기는 날과 앞으로의 연차를 계산합니다.",
@@ -331,7 +331,7 @@ LEAVE = dict(
 )
 
 GPA = dict(
-    slug="gpa", path="/calc/gpa/", short="학점 계산", icon="🎓", blurb="과목별 성적으로 평점 평균",
+    slug="gpa", path="/calc/gpa/", short="학점 계산", blurb="과목별 성적으로 평점 평균",
     title="학점 계산기 – 4.5·4.3 만점 평점 평균과 목표 학점 계산",
     h1="학점 계산기",
     desc="과목별 학점과 성적(A+~F, P/NP)을 고르면 4.5·4.3·4.0 만점 기준 평점 평균을 바로 계산합니다. 목표 평점을 넣으면 다음 학기에 받아야 할 점수도 알려 줍니다.",
@@ -378,7 +378,7 @@ GPA = dict(
 )
 
 ELECTRIC = dict(
-    slug="electric", path="/calc/electricity/", short="전기요금 계산", icon="⚡", blurb="사용량으로 누진 구간과 요금",
+    slug="electric", path="/calc/electricity/", short="전기요금 계산", blurb="사용량으로 누진 구간과 요금",
     title="전기요금 계산기 – 주택용 누진 구간별 요금, 여름철 450kWh 기준",
     h1="전기요금 계산기",
     desc="한 달 전기 사용량(kWh)을 넣으면 주택용 누진 3단계 요금, 기후환경·연료비조정요금, 부가세와 전력기금까지 더한 청구 예상액을 계산합니다. 여름철(7~8월) 구간도 반영합니다.",
@@ -417,7 +417,7 @@ ELECTRIC = dict(
 )
 
 FUEL = dict(
-    slug="fuel", path="/calc/fuel-cost/", short="주유비 계산", icon="⛽", blurb="거리·연비로 기름값, 1인당",
+    slug="fuel", path="/calc/fuel-cost/", short="주유비 계산", blurb="거리·연비로 기름값, 1인당",
     title="주유비 계산기 – 거리와 연비로 기름값, 왕복·1인당 나누기",
     h1="주유비 계산기",
     desc="가는 거리와 차의 연비를 넣으면 기름값을 계산합니다. 왕복과 여럿이 나눈 1인당 금액까지 바로 나옵니다. 휘발유·경유 전국 평균 가격이 미리 들어 있습니다.",
@@ -447,7 +447,7 @@ FUEL = dict(
 )
 
 SLEEP = dict(
-    slug="sleep", path="/calc/sleep/", short="수면 시간 계산", icon="🌙", blurb="일어날 시간으로 잠들 시간",
+    slug="sleep", path="/calc/sleep/", short="수면 시간 계산", blurb="일어날 시간으로 잠들 시간",
     title="수면 시간 계산기 – 일어날 시간으로 잠들 시간, 90분 수면 주기",
     h1="수면 시간 계산기",
     desc="일어날 시간을 넣으면 90분 수면 주기에 맞춰 개운하게 깰 수 있는 잠들 시간을 알려 줍니다. 지금 누우면 몇 시에 일어나면 좋은지도 계산합니다.",

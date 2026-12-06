@@ -9,7 +9,7 @@ RENT_RATE = 5.25          # 전월세 전환율 상한 = 기준금리 3.25%(2026
 BASE_RATE_NOTE = "한국은행 기준금리 연 3.25% (2026년 11월 26일 인상)"
 
 SALARY = dict(
-    slug="salary", path="/calc/salary/", short="연봉 실수령액", icon="💵", blurb="4대보험·세금 빼고 매달 받는 돈",
+    slug="salary", path="/calc/salary/", short="연봉 실수령액", blurb="4대보험·세금 빼고 매달 받는 돈",
     title="2026·2027 연봉 실수령액 계산기 – 4대보험·소득세 자동 계산",
     h1="연봉 실수령액 계산기",
     desc="2026년과 2027년 4대보험 요율(국민연금 4.75%→5%, 건강보험 3.595%)과 근로소득 간이세액표로 연봉·월급의 실수령액을 바로 계산합니다. 두 연봉을 나란히 비교할 수도 있습니다.",
@@ -67,7 +67,7 @@ SALARY = dict(
 )
 
 LOAN = dict(
-    slug="loan", path="/calc/loan/", short="대출 이자", icon="🏦", blurb="원리금균등·원금균등 월 상환액 비교",
+    slug="loan", path="/calc/loan/", short="대출 이자", blurb="원리금균등·원금균등 월 상환액 비교",
     title="대출 이자 계산기 – 원리금균등·원금균등·만기일시 비교",
     h1="대출 이자 계산기",
     desc="대출 금액, 금리, 기간을 넣으면 원리금균등·원금균등·만기일시 상환 방식별 월 상환액과 총 이자를 비교하고 회차별 상환 스케줄까지 보여 줍니다.",
@@ -114,7 +114,7 @@ LOAN = dict(
 )
 
 SEVERANCE = dict(
-    slug="severance", path="/calc/severance/", short="퇴직금", icon="📦", blurb="입사일·퇴사일로 예상 퇴직금",
+    slug="severance", path="/calc/severance/", short="퇴직금", blurb="입사일·퇴사일로 예상 퇴직금",
     title="퇴직금 계산기 – 입사일과 월급으로 예상 퇴직금 계산",
     h1="퇴직금 계산기",
     desc="입사일, 마지막 근무일, 월급을 넣으면 근로자퇴직급여 보장법의 평균임금 산식으로 예상 퇴직금을 계산합니다. 상여금·연차수당 반영, 1일 평균임금까지 보여 줍니다.",
@@ -152,7 +152,7 @@ SEVERANCE = dict(
 )
 
 RENT = dict(
-    slug="rent", path="/calc/rent/", short="전월세 전환", icon="🏠", blurb="전세↔월세 바꿀 때 적정 금액",
+    slug="rent", path="/calc/rent/", short="전월세 전환", blurb="전세↔월세 바꿀 때 적정 금액",
     title="전월세 전환 계산기 – 전환율 5.25%로 월세·보증금 계산",
     h1="전월세 전환 계산기",
     desc=f"전세를 월세로, 월세를 전세로 바꿀 때 법정 전월세 전환율 상한(기준금리+2%p, 현재 {RENT_RATE}%)으로 적정 월세와 보증금을 계산합니다.",
@@ -188,7 +188,7 @@ def _grp(id_, title, body, open_=False):
     return f'<details class="ye-g" id="{id_}"{" open" if open_ else ""}><summary>{title}<em></em></summary><div class="ye-in">{body}</div></details>'
 
 YEAREND = dict(
-    slug="yearend", path="/calc/year-end-tax/", short="연말정산", icon="🧾", blurb="2026년 귀속 환급액 미리 계산",
+    slug="yearend", path="/calc/year-end-tax/", short="연말정산", blurb="2026년 귀속 환급액 미리 계산",
     title="연말정산 계산기 – 2026년 귀속 환급액 미리 계산",
     h1="연말정산 계산기 (2026년 귀속)",
     desc="2027년 1~2월에 하는 2026년 귀속 연말정산을 미리 계산합니다. 총급여, 부양가족, 카드 사용액, 월세·연금저축·의료비·교육비를 넣으면 결정세액과 예상 환급액이 나옵니다.",
@@ -277,7 +277,7 @@ YEAREND = dict(
 )
 
 VAT = dict(
-    slug="vat", path="/calc/vat/", short="부가세 계산", icon="🧾", blurb="공급가액·부가세 10% 나누기",
+    slug="vat", path="/calc/vat/", short="부가세 계산", blurb="공급가액·부가세 10% 나누기",
     title="부가세 계산기 – 공급가액과 부가세 10% 바로 계산",
     h1="부가세 계산기",
     desc="합계 금액에서 공급가액과 부가가치세 10%를 나누거나, 공급가액에 부가세를 더한 합계를 바로 계산합니다. 견적서·세금계산서 작성 전에 확인하세요.",
@@ -308,7 +308,7 @@ VAT = dict(
 )
 
 SAVINGS = dict(
-    slug="savings", path="/calc/savings/", short="예금·적금 이자", icon="🏦", blurb="만기에 받을 돈과 세후 이자",
+    slug="savings", path="/calc/savings/", short="예금·적금 이자", blurb="만기에 받을 돈과 세후 이자",
     title="적금 이자 계산기 – 예금·적금 만기 금액과 세후 이자",
     h1="예금 · 적금 이자 계산기",
     desc="적금 월 납입액이나 예금 원금, 금리, 기간을 넣으면 만기에 받을 돈과 이자소득세 15.4%를 뺀 세후 이자를 단리·월복리로 계산합니다.",
