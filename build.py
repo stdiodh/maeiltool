@@ -1,9 +1,9 @@
 """사이트 전체를 dist/에 만듭니다. python3 build.py"""
-import json, hashlib, shutil, pathlib, datetime, html, os, re
+import json, hashlib, shutil, pathlib, datetime, html, re
 from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVIEW, CONTACT_EMAIL, VERIFY, DAUM_VERIFY, INDEXNOW_KEY, VALUE_PAGES
 # 페이지 묶음·순서·연결은 pages/catalog.py, 각 페이지의 문구와 화면은 pages/*.py (GUIDE.md)
 from pages.catalog import CALCS, LIFE, DAILY, PLAY, TOOLS, GAMES, EN_GAMES, DAILY_SET, HIDDEN_LIFE, HIDDEN_DAILY, NEXT
-from pages.icons import svg, ikey, hue, attrs
+from pages.icons import svg, ikey, attrs
 from pages.en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
 from pages.value_pages import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from pages.calc_money import SALARY, salary_table_page

@@ -1,26 +1,5 @@
 """게임 (/games/): 10 만들기·색 정렬·블록·숫자 합치기·스도쿠·네모 로직·단어 찾기·한붓그리기·짝 맞추기와 오늘의 도전. 문체: 합니다/입니다 (GUIDE.md)"""
-from pages.ui import seg
-
-
-def _rank_board(t, p="mk"):
-    """10 만들기: 오늘의 랭킹과 내 닉네임 (넓은 화면에서는 판 왼쪽, 휴대폰에서는 판 아래)"""
-    return (f'<section class="gb-box mk-rank" id="{p}-rank" aria-labelledby="{p}-rank-h"><h2 id="{p}-rank-h">{t["rankh"]}</h2>'
-            f'<p class="gb-sub" id="{p}-rank-n">{t["loading"]}</p><p class="gb-strip" id="{p}-rank-y" hidden></p><ol id="{p}-rank-list"></ol>'
-            f'<button type="button" class="btn ghost" id="{p}-rank-more" hidden>{t["more"]}</button>'
-            # 올해 최고 기록 (기기마다 올해 가장 좋은 기록 하나, 1월 1일에 새로 시작)
-            f'<div class="gb-year" id="{p}-yr" hidden><h3 id="{p}-yr-h"></h3><ol id="{p}-yr-list"></ol><p class="gb-sub" id="{p}-yr-me"></p>'
-            f'<p class="gb-note">{"Yearly records reset on January 1 (KST)." if t["save"] == "Save" else "올해 기록은 1월 1일에 새로 시작합니다."}</p></div>'
-            f'<div class="gb-nick"><small>{t["nickl"]}</small><div class="gb-nick-row"><b id="{p}-nick"></b>'
-            f'<button type="button" class="btn ghost" id="{p}-rename"></button></div><p class="gb-me" id="{p}-rank-me"></p>'
-            f'<form id="{p}-nick-form" hidden><label class="sr" for="{p}-nick-in">{t["nickl"]}</label><div class="mk-namerow">'
-            f'<input id="{p}-nick-in" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
-            f'<button class="btn">{t["save"]}</button></div><p class="hint" id="{p}-nick-err" role="alert"></p></form></div></section>')
-
-
-def _rec_board(h, note):
-    """랭킹이 없는 게임: 이 기기에 저장된 내 기록"""
-    return (f'<section class="gb-box" aria-labelledby="gb-h"><h2 id="gb-h">{h}</h2><dl class="gb-rec" id="gb-rec"></dl>'
-            f'<p class="gb-note">{note}</p></section>')
+from pages.ui import seg, rank_board, rec_board, g_vs, g_mode, g_top, g_stat, g_cover, g_live, g_btn, g_tools, g_result
 
 
 def _ui(t):
@@ -117,19 +96,14 @@ EN_MAKE10 = dict(
 )
 
 
-def _mode(p, t):
-    """오늘의 판(모두 같은 판, 랭킹) / 자유 플레이(내 기록만)"""
-    return seg(f"{p}-mode", [("daily", t["daily"]), ("free", t["free"])])
-
-
 def _sort_ui(t):
-    return (_mode("st", t) + f'<div class="g-top"><div><small>{t["lv"]}</small><b id="st-level">1</b></div><div class="r"><small>{t["mv"]}</small><b id="st-moves">0</b></div></div>'
-            f'<div class="st" id="st" role="group" aria-label="{t["aria"]}"></div>'
-            '<p class="sr" id="st-live" aria-live="polite"></p>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="st-undo">↶ {t["undo"]}</button><button type="button" class="btn ghost" id="st-extra">＋ {t["extra"]}</button>'
-            f'<button type="button" class="btn ghost" id="st-reset">↺ {t["reset"]}</button></div>'
-            f'<div class="result g-win" id="st-win" hidden><div class="big" id="st-win-t"></div><div class="sub" id="st-win-s"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="st-next">{t["next"]}</button><button type="button" class="btn ghost" id="st-share">{t["share"]}</button></div></div>'
+    return (g_mode("st", t) + g_top(g_stat(t["lv"], "st-level", 1), g_stat(t["mv"], "st-moves", 0))
+            + f'<div class="st" id="st" role="group" aria-label="{t["aria"]}"></div>'
+            + g_live("st")
+            + g_tools(g_btn("st-undo", f'↶ {t["undo"]}'), g_btn("st-extra", f'＋ {t["extra"]}'), g_btn("st-reset", f'↺ {t["reset"]}'))
+            # 색 정렬은 단계마다 다음 판으로 넘어가서 결과 상자 모양이 다름
+            + f'<div class="result g-win" id="st-win" hidden><div class="big" id="st-win-t"></div><div class="sub" id="st-win-s"></div>'
+            f'<div class="btns">{g_btn("st-next", t["next"], ghost=False)}{g_btn("st-share", t["share"])}</div></div>'
             f'<p class="note center"><button type="button" class="linkbtn" id="st-shapes" aria-pressed="false">{t["shapes"]}</button></p>')
 
 
@@ -192,13 +166,12 @@ EN_SORT = dict(
 
 
 def _bl_ui(t):
-    return (_mode("bl", t) + f'<div class="g-top"><div><small>{t["score"]}</small><b id="bl-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="bl-best">0</b></div></div>'
-            f'<div class="bl" id="bl" tabindex="0" role="application" aria-label="{t["aria"]}"><div class="bl-cells" id="bl-cells"></div></div>'
+    return (g_mode("bl", t) + g_top(g_stat(t["score"], "bl-score", 0), g_stat(t["best"], "bl-best", 0))
+            + f'<div class="bl" id="bl" tabindex="0" role="application" aria-label="{t["aria"]}"><div class="bl-cells" id="bl-cells"></div></div>'
             f'<div class="bl-tray" id="bl-tray" role="group" aria-label="{t["tray"]}"></div>'
-            '<p class="sr" id="bl-live" aria-live="polite"></p>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="bl-swap"></button><button type="button" class="btn ghost" id="bl-new">↺ {t["new"]}</button></div>'
-            f'<div class="result g-win" id="bl-out" hidden><div class="k" id="bl-k"></div><div class="big" id="bl-big"></div><div class="sub" id="bl-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="bl-again">{t["again"]}</button><button type="button" class="btn ghost" id="bl-share">{t["share"]}</button></div></div>')
+            + g_live("bl")
+            + g_tools(g_btn("bl-swap"), g_btn("bl-new", f'↺ {t["new"]}'))
+            + g_result("bl", t, again=t["again"], card=False))
 
 
 BLOCKS = dict(
@@ -262,13 +235,12 @@ EN_BLOCKS = dict(
 
 
 def _mg_ui(t):
-    return (_mode("mg", t) + f'<div class="g-top"><div><small>{t["score"]}</small><b id="mg-score">0</b></div><div class="r"><small>{t["best"]}</small><b id="mg-best">0</b></div></div>'
-            '<div class="mg" id="mg" tabindex="0" role="img"><div class="mg-bg" aria-hidden="true">' + '<span></span>' * 16 + '</div><div class="mg-tiles" id="mg-tiles" aria-hidden="true"></div></div>'
-            '<p class="sr" id="mg-live" aria-live="polite"></p>'
-            f'<p class="note center">{t["how"]}</p>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="mg-undo"></button><button type="button" class="btn ghost" id="mg-new">↺ {t["new"]}</button></div>'
-            f'<div class="result g-win" id="mg-out" hidden><div class="k" id="mg-k"></div><div class="big" id="mg-big"></div><div class="sub" id="mg-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="mg-again">{t["again"]}</button><button type="button" class="btn ghost" id="mg-share">{t["share"]}</button></div></div>')
+    return (g_mode("mg", t) + g_top(g_stat(t["score"], "mg-score", 0), g_stat(t["best"], "mg-best", 0))
+            + '<div class="mg" id="mg" tabindex="0" role="img"><div class="mg-bg" aria-hidden="true">' + '<span></span>' * 16 + '</div><div class="mg-tiles" id="mg-tiles" aria-hidden="true"></div></div>'
+            + g_live("mg")
+            + f'<p class="note center">{t["how"]}</p>'
+            + g_tools(g_btn("mg-undo"), g_btn("mg-new", f'↺ {t["new"]}'))
+            + g_result("mg", t, again=t["again"], card=False))
 
 
 MERGE = dict(
@@ -324,18 +296,15 @@ EN_MERGE = dict(
 
 def _sd_ui(t):
     pad = "".join(f'<button type="button" data-n="{n}"><b>{n}</b><small></small></button>' for n in range(1, 10))
-    return ('<p class="challenge" id="sd-vs" hidden></p>' + seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
-            + f'<div class="g-top"><div><small id="sd-kind"></small><b id="sd-time">0:00</b></div><div class="r"><small>{t["miss"]}</small><b id="sd-miss">0</b></div></div>'
-            f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div>'
-            f'<div class="mk-cover sd-cover" id="sd-cover"><button type="button" class="btn" id="sd-start">{t["start"]}</button><p id="sd-cover-p"></p></div></div>'
-            '<p class="sr" id="sd-live" aria-live="polite"></p>'
-            f'<div class="sd-tools"><button type="button" class="btn ghost" id="sd-undo">{t["undo"]}</button><button type="button" class="btn ghost" id="sd-erase">{t["erase"]}</button>'
-            f'<button type="button" class="btn ghost" id="sd-memo" aria-pressed="false">{t["memo"]}</button><button type="button" class="btn ghost" id="sd-hint"></button></div>'
-            f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
-            f'<div class="result g-win" id="sd-out" hidden><div class="k" id="sd-k"></div><div class="big" id="sd-big"></div><div class="sub" id="sd-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn ghost" id="sd-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="sd-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="sd-today">{t["today"]}</button><button type="button" class="btn ghost" id="sd-new">{t["new"]}</button>'
-            f'<button type="button" class="btn ghost" id="sd-reset">{t["reset"]}</button></div>')
+    return (g_vs("sd") + seg("sd-diff", [("easy", t["easy"]), ("normal", t["normal"]), ("hard", t["hard"])])
+            + g_top(g_stat("", "sd-time", "0:00", label_id="sd-kind"), g_stat(t["miss"], "sd-miss", 0))
+            + f'<div class="sd-wrap"><div class="sd" id="sd" role="group" aria-label="{t["aria"]}"></div><div class="sd-box" aria-hidden="true">' + '<i></i>' * 9 + '</div>'
+            + g_cover("sd", t) + '</div>'
+            + g_live("sd")
+            + g_tools(g_btn("sd-undo", t["undo"]), g_btn("sd-erase", t["erase"]), g_btn("sd-memo", t["memo"], attrs='aria-pressed="false"'), g_btn("sd-hint"), cls="sd-tools")
+            + f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
+            + g_result("sd", t)
+            + g_tools(g_btn("sd-today", t["today"]), g_btn("sd-new", t["new"]), g_btn("sd-reset", t["reset"])))
 
 
 SUDOKU = dict(
@@ -401,29 +370,29 @@ EN_SUDOKU = dict(
 EN_GAME_NEXT = {"en-make10": ["en-sort", "en-reaction", "en-typing"], "en-sort": ["en-blocks", "en-make10", "en-roulette"], "en-blocks": ["en-merge", "en-sort", "en-make10"], "en-merge": ["en-blocks", "en-sudoku", "en-make10"], "en-sudoku": ["en-make10", "en-merge", "en-sort"]}
 
 # 게임 화면 왼쪽(휴대폰은 판 아래)의 랭킹·기록판. '이어서 쓰기 좋은 도구' 대신 둠
-MAKE10["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"))
-EN_MAKE10["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
+MAKE10["board"] = rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"))
+EN_MAKE10["board"] = rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"))
 # 블록 채우기·숫자 합치기·색 정렬: 오늘의 판 랭킹(모두 같은 판) + 내 기록
 _RK = dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장")
 _EN_RK = dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save")
 for _g, _p, _n in ((SORT, "st", "오늘의 판은 모두에게 같은 병 배치가 나오고, 적게 옮겨 다 모을수록 위입니다. 빈 병을 더 놓으면 5번 옮긴 것으로 셉니다."),
                    (BLOCKS, "bl", "오늘의 판은 모두에게 같은 순서로 조각이 나오고, 끝났을 때의 점수로 순위를 매깁니다."),
                    (MERGE, "mg", "오늘의 판은 모두에게 같은 자리에 같은 숫자가 나오고, 끝났을 때의 점수로 순위를 매깁니다.")):
-    _g["board"] = _rank_board(_RK, _p) + _rec_board("내 기록", _n + " 자유 플레이 기록은 이 기기에만 저장됩니다.")
+    _g["board"] = rank_board(_RK, _p) + rec_board("내 기록", _n + " 자유 플레이 기록은 이 기기에만 저장됩니다.")
 for _g, _p, _n in ((EN_SORT, "st", "Everyone gets the same tubes on the daily board. Fewer moves rank higher. Adding a tube counts as 5 moves."),
                    (EN_BLOCKS, "bl", "Everyone gets the same pieces in the same order on the daily board. Ranked by final score."),
                    (EN_MERGE, "mg", "Everyone gets the same new tiles on the daily board. Ranked by final score.")):
-    _g["board"] = _rank_board(_EN_RK, _p) + _rec_board("My records", _n + " Free play records stay on this device.")
+    _g["board"] = rank_board(_EN_RK, _p) + rec_board("My records", _n + " Free play records stay on this device.")
 # 스도쿠: 오늘의 퍼즐(고른 난이도) 완료 시간 랭킹 + 내 기록
-SUDOKU["board"] = _rank_board(dict(rankh="오늘의 스도쿠 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "sd") + _rec_board("내 기록", "오늘의 퍼즐을 풀면 걸린 시간으로 순위가 매겨집니다. 연습 퍼즐은 랭킹에 올라가지 않습니다.")
-EN_SUDOKU["board"] = _rank_board(dict(rankh="Today's sudoku ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "sd") + _rec_board("My records", "Solve today's puzzle to be ranked by time. Practice puzzles are not ranked.")
+SUDOKU["board"] = rank_board(dict(rankh="오늘의 스도쿠 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "sd") + rec_board("내 기록", "오늘의 퍼즐을 풀면 걸린 시간으로 순위가 매겨집니다. 연습 퍼즐은 랭킹에 올라가지 않습니다.")
+EN_SUDOKU["board"] = rank_board(dict(rankh="Today's sudoku ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "sd") + rec_board("My records", "Solve today's puzzle to be ranked by time. Practice puzzles are not ranked.")
 
 GAMES = [MAKE10, SORT, BLOCKS, MERGE, SUDOKU]
 EN_GAMES = [EN_MAKE10, EN_SORT, EN_BLOCKS, EN_MERGE, EN_SUDOKU]
 
 # 타자 연습 '오늘의 글' 랭킹 (한글·영문 따로). 페이지 정의는 pages/tools_play.py·pages/en.py
 from pages.tools_play import TYPING, REACTION
-TYPING["board"] = _rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")
+TYPING["board"] = rank_board(dict(rankh="오늘의 글 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ty")
 
 # 오늘의 판·올해 기록 안내 (블록 채우기·숫자 합치기·색 정렬)
 _YR = "<p>랭킹 옆의 <b>올해 최고 기록</b>은 한 해 동안 가장 좋았던 기록을 모으고, 매년 1월 1일(한국 시간)에 새로 시작합니다. 이 기기에 저장되는 내 기록은 그대로 남습니다.</p>"
@@ -454,7 +423,7 @@ EN_SUDOKU["content"] += ("<h2>Daily ranking rules</h2><p>From the December 6, 20
                          "<b>Practice puzzles</b> keep mistake marks and hints.</p>")
 
 # 반응속도 테스트: 오늘의 랭킹 (5판 평균, 빠를수록 위)
-REACTION["board"] = _rank_board(dict(rankh="오늘의 반응속도 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "rx")
+REACTION["board"] = rank_board(dict(rankh="오늘의 반응속도 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "rx")
 REACTION["content"] += ("<h2>오늘의 랭킹</h2><p>5번을 다 재면 평균이 오늘의 랭킹에 올라가고, 하루 동안 가장 빠른 평균만 남습니다. 서버는 다섯 판이 모두 100~1500ms 안인지, "
                         "시작한 뒤 실제로 흐른 시간이 기다림과 반응 시간을 더한 것보다 긴지를 확인해 사람이 낼 수 없는 기록을 거릅니다. 다만 화면과 터치의 지연은 기기마다 달라 "
                         "같은 사람도 휴대폰과 컴퓨터에서 기록이 조금 다를 수 있습니다.</p>" + _YR)
@@ -467,19 +436,19 @@ EN_SORT["content"] += ("<h2>No dead ends</h2><p>Every board is checked to be sol
 
 # ---- 네모 로직 (노노그램): 오늘의 판(모두 같은 10×10, 시간 랭킹) + 자유 플레이(5·8·12) ----
 def _nn_ui(t):
-    return ('<p class="challenge" id="nn-vs" hidden></p>' + seg("nn-mode", [("daily", t["daily"]), ("free", t["free"])])
+    return (g_vs("nn") + g_mode("nn", t)
             + seg("nn-size", [("5", "5×5"), ("8", "8×8"), ("12", "12×12")])
-            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="nn-time">0:00</b></div><div class="nn-mid"><span class="g-life" id="nn-life" role="img" hidden></span><small id="nn-miss" hidden></small></div><div class="r"><small>{t["fill"]}</small><b id="nn-fill">0</b></div></div>'
-            f'<div class="nn-wrap" id="nn-wrap"><div class="nn" id="nn" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
-            f'<div class="mk-cover nn-cover" id="nn-cover"><button type="button" class="btn" id="nn-start">{t["start"]}</button><p id="nn-cover-p"></p></div></div>'
-            '<p class="sr" id="nn-live" aria-live="polite"></p>'
-            f'<div class="nn-tools"><div class="seg nn-tool" id="nn-tool" role="group" aria-label="{t["tool"]}"><button type="button" data-v="1"><i class="nn-sw on" aria-hidden="true"></i>{t["paint"]}</button>'
+            + g_top(g_stat(t["time"], "nn-time", "0:00"), g_stat(t["fill"], "nn-fill", 0),
+                    mid='<div class="nn-mid"><span class="g-life" id="nn-life" role="img" hidden></span><small id="nn-miss" hidden></small></div>')
+            + f'<div class="nn-wrap" id="nn-wrap"><div class="nn" id="nn" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
+            + g_cover("nn", t) + '</div>'
+            + g_live("nn")
+            + f'<div class="nn-tools"><div class="seg nn-tool" id="nn-tool" role="group" aria-label="{t["tool"]}"><button type="button" data-v="1"><i class="nn-sw on" aria-hidden="true"></i>{t["paint"]}</button>'
             f'<button type="button" data-v="2"><i class="nn-sw x" aria-hidden="true"></i>{t["mark"]}</button></div>'
             f'<button type="button" class="btn ghost" id="nn-undo">{t["undo"]}</button></div>'
             f'<p class="nn-how">{t["how"]}</p>'
-            f'<div class="result g-win" id="nn-out" hidden><div class="k" id="nn-k"></div><div class="big" id="nn-big"></div><div class="sub" id="nn-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="nn-again"></button><button type="button" class="btn ghost" id="nn-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="nn-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="nn-new" hidden>{t["new"]}</button><button type="button" class="btn ghost" id="nn-reset">{t["reset"]}</button></div>')
+            + g_result("nn", t, again="")
+            + g_tools(g_btn("nn-new", t["new"], hidden=True), g_btn("nn-reset", t["reset"])))
 
 
 NONO = dict(
@@ -549,8 +518,8 @@ EN_NONO = dict(
          ("Is my progress saved?", "Yes, in this browser after every move."),
          ("Does it tell me when I am wrong?", "Yes. A wrong cell costs a heart right away and is marked with a red ✕, so guessing costs time and lives.")],
 )
-NONO["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "nn") + _rec_board("내 기록", "오늘의 판을 풀면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
-EN_NONO["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "nn") + _rec_board("My records", "Solve today's board to be ranked by time. Free play records stay on this device.")
+NONO["board"] = rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "nn") + rec_board("내 기록", "오늘의 판을 풀면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
+EN_NONO["board"] = rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "nn") + rec_board("My records", "Solve today's board to be ranked by time. Free play records stay on this device.")
 NONO["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_NONO["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(NONO)
@@ -560,17 +529,17 @@ EN_GAME_NEXT["en-sudoku"] = ["en-nono", "en-make10", "en-merge"]
 
 # ---- 한붓그리기: 오늘의 판(세 판 이어서, 합친 시간 랭킹) + 자유 플레이(단계마다 판이 커짐) ----
 def _os_ui(t):
-    return ('<p class="challenge" id="os-vs" hidden></p>' + seg("os-mode", [("daily", t["daily"]), ("free", t["free"])])
-            + f'<div class="g-top"><div><small id="os-kind"></small><b id="os-time">0:00</b></div><div class="nn-mid"><span class="g-life" id="os-life" role="img" hidden></span></div><div class="r"><small>{t["left"]}</small><b id="os-left">0</b></div></div>'
-            f'<div class="os-wrap" id="os-wrap"><div class="os" id="os" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
-            f'<div class="mk-cover os-cover" id="os-cover"><button type="button" class="btn" id="os-start">{t["start"]}</button><p id="os-cover-p"></p></div></div>'
-            f'<p class="os-warn" id="os-warn" hidden>{t["warn"]}</p>'
-            '<p class="sr" id="os-live" aria-live="polite"></p>'
-            f'<div class="os-tools"><button type="button" class="btn ghost" id="os-undo">{t["undo"]}</button><button type="button" class="btn ghost" id="os-reset">{t["reset"]}</button></div>'
-            f'<p class="nn-how">{t["how"]}</p>'
-            f'<div class="result g-win" id="os-out" hidden><div class="k" id="os-k"></div><div class="big" id="os-big"></div><div class="sub" id="os-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="os-again"></button><button type="button" class="btn ghost" id="os-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="os-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="os-new" hidden>{t["new"]}</button></div>')
+    return (g_vs("os") + g_mode("os", t)
+            + g_top(g_stat("", "os-time", "0:00", label_id="os-kind"), g_stat(t["left"], "os-left", 0),
+                    mid='<div class="nn-mid"><span class="g-life" id="os-life" role="img" hidden></span></div>')
+            + f'<div class="os-wrap" id="os-wrap"><div class="os" id="os" tabindex="0" role="application" aria-label="{t["aria"]}"></div>'
+            + g_cover("os", t) + '</div>'
+            + f'<p class="os-warn" id="os-warn" hidden>{t["warn"]}</p>'
+            + g_live("os")
+            + g_tools(g_btn("os-undo", t["undo"]), g_btn("os-reset", t["reset"]), cls="os-tools")
+            + f'<p class="nn-how">{t["how"]}</p>'
+            + g_result("os", t, again="")
+            + g_tools(g_btn("os-new", t["new"], hidden=True)))
 
 
 STROKE = dict(
@@ -639,8 +608,8 @@ EN_STROKE = dict(
          ("Is the end cell fixed?", "No. Only the start is fixed. Cover every cell once and you're done."),
          ("Can a board be impossible?", "No. Every board is checked to have a full line from the start.")],
 )
-STROKE["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "os") + _rec_board("내 기록", "오늘의 판 세 판을 풀면 합친 시간으로 순위가 매겨집니다. 자유 플레이 단계는 이 기기에만 저장됩니다.")
-EN_STROKE["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "os") + _rec_board("My records", "Solve today's three boards to be ranked by total time. Free play levels stay on this device.")
+STROKE["board"] = rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "os") + rec_board("내 기록", "오늘의 판 세 판을 풀면 합친 시간으로 순위가 매겨집니다. 자유 플레이 단계는 이 기기에만 저장됩니다.")
+EN_STROKE["board"] = rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "os") + rec_board("My records", "Solve today's three boards to be ranked by total time. Free play levels stay on this device.")
 STROKE["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_STROKE["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(STROKE)
@@ -648,16 +617,15 @@ EN_GAMES.append(EN_STROKE)
 
 # ---- 짝 맞추기: 랭킹 판(20장, 서버가 섞고 한 장씩 알려 줌) + 자유 플레이(12·16·20·30장) ----
 def _mt_ui(t):
-    return ('<p class="challenge" id="mt-vs" hidden></p>' + seg("mt-mode", [("daily", t["daily"]), ("free", t["free"])])
+    return (g_vs("mt") + g_mode("mt", t)
             + seg("mt-size", [("12", t["c"].format(12)), ("16", t["c"].format(16)), ("20", t["c"].format(20)), ("30", t["c"].format(30))])
-            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="mt-time">0:00</b></div><div class="mt-mid"><small id="mt-pairs"></small></div><div class="r"><small>{t["moves"]}</small><b id="mt-moves">0</b></div></div>'
-            '<div class="mk-track" aria-hidden="true"><i id="mt-bar"></i></div>'
-            f'<div class="mt-wrap" id="mt-wrap"><div class="mt" id="mt" role="group" aria-label="{t["aria"]}"></div>'
-            f'<div class="mk-cover mt-cover" id="mt-cover"><button type="button" class="btn" id="mt-start">{t["start"]}</button><p id="mt-cover-p"></p></div></div>'
-            '<p class="sr" id="mt-live" aria-live="polite"></p>'
-            f'<div class="result g-win" id="mt-out" hidden><div class="k" id="mt-k"></div><div class="big" id="mt-big"></div><div class="sub" id="mt-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="mt-again"></button><button type="button" class="btn ghost" id="mt-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="mt-card">{t["card"]}</button></div></div>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="mt-new"></button></div>')
+            + g_top(g_stat(t["time"], "mt-time", "0:00"), g_stat(t["moves"], "mt-moves", 0), mid='<div class="mt-mid"><small id="mt-pairs"></small></div>')
+            + '<div class="mk-track" aria-hidden="true"><i id="mt-bar"></i></div>'
+            + f'<div class="mt-wrap" id="mt-wrap"><div class="mt" id="mt" role="group" aria-label="{t["aria"]}"></div>'
+            + g_cover("mt", t) + '</div>'
+            + g_live("mt")
+            + g_result("mt", t, again="")
+            + g_tools(g_btn("mt-new")))
 
 
 MATCH = dict(
@@ -714,8 +682,8 @@ EN_MATCH = dict(
          ("How many times can I play?", "As many as you like. Only your best ranked result of the day is kept."),
          ("Are the pictures color-blind friendly?", "Each picture has its own shape as well as its own color.")],
 )
-MATCH["board"] = _rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "mt") + _rec_board("내 기록", "랭킹 판은 적게 뒤집을수록, 같으면 빨리 끝낼수록 위입니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
-EN_MATCH["board"] = _rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "mt") + _rec_board("My records", "Ranked by fewest tries, then time. Free play records stay on this device.")
+MATCH["board"] = rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "mt") + rec_board("내 기록", "랭킹 판은 적게 뒤집을수록, 같으면 빨리 끝낼수록 위입니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
+EN_MATCH["board"] = rank_board(dict(rankh="Today's ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "mt") + rec_board("My records", "Ranked by fewest tries, then time. Free play records stay on this device.")
 MATCH["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_MATCH["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(MATCH)
@@ -727,21 +695,20 @@ from core import wordsearch_words as _WW
 
 
 def _ws_ui(t, data, sizes):
-    return ('<p class="challenge" id="ws-vs" hidden></p>' + seg("ws-mode", [("daily", t["daily"]), ("free", t["free"])])
+    return (g_vs("ws") + g_mode("ws", t)
             + seg("ws-size", [(str(n), f"{n}×{n}") for n in sizes])
             + f'<p class="ws-theme" id="ws-theme"></p>'
-            + f'<div class="g-top"><div><small>{t["time"]}</small><b id="ws-time">0:00</b></div><div class="r"><small>{t["found"]}</small><b id="ws-count">0</b></div></div>'
-            '<div class="ws-main">'
-            f'<div class="ws-wrap" id="ws-wrap"><div class="ws" id="ws" role="application" aria-label="{t["aria"]}"></div>'
-            f'<div class="mk-cover ws-cover" id="ws-cover"><button type="button" class="btn" id="ws-start">{t["start"]}</button><p id="ws-cover-p"></p></div></div>'
-            '<div class="ws-side"><p class="sr" id="ws-live" aria-live="polite"></p>'
-            f'<ul class="ws-words" id="ws-words" aria-label="{t["list"]}"></ul>'
+            + g_top(g_stat(t["time"], "ws-time", "0:00"), g_stat(t["found"], "ws-count", 0))
+            + '<div class="ws-main">'
+            + f'<div class="ws-wrap" id="ws-wrap"><div class="ws" id="ws" role="application" aria-label="{t["aria"]}"></div>'
+            + g_cover("ws", t) + '</div>'
+            + '<div class="ws-side">' + g_live("ws")
+            + f'<ul class="ws-words" id="ws-words" aria-label="{t["list"]}"></ul>'
             f'<form class="ws-type" id="ws-type" hidden><label class="sr" for="ws-type-in">{t["type"]}</label><input id="ws-type-in" autocomplete="off" enterkeyhint="done" placeholder="{t["type"]}"><button class="btn ghost">{t["ok"]}</button></form>'
             f'<p class="nn-how">{t["how"]}</p>'
-            f'<div class="g-tools"><button type="button" class="btn ghost" id="ws-new" hidden>{t["new"]}</button></div></div>'
-            f'<div class="result g-win ws-res" id="ws-out" hidden><div class="k" id="ws-k"></div><div class="big" id="ws-big"></div><div class="sub" id="ws-sub"></div>'
-            f'<div class="btns"><button type="button" class="btn" id="ws-again"></button><button type="button" class="btn ghost" id="ws-share">{t["share"]}</button><button type="button" class="btn ghost card-btn" id="ws-card">{t["card"]}</button></div></div></div>'
-            f'<script type="application/json" id="ws-data">{_json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script>')
+            + g_tools(g_btn("ws-new", t["new"], hidden=True)) + '</div>'
+            + g_result("ws", t, again="", cls="ws-res") + '</div>'
+            + f'<script type="application/json" id="ws-data">{_json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script>')
 
 
 WORDS = dict(
@@ -802,8 +769,8 @@ EN_WORDS = dict(
          ("Can a word appear twice?", "No. Every board is checked so each word appears exactly once."),
          ("Dragging is hard on my phone.", "Tap the first letter, then the last letter. In free play you can also type the word.")],
 )
-WORDS["board"] = _rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ws") + _rec_board("내 기록", "오늘의 판 낱말을 다 찾으면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
-EN_WORDS["board"] = _rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ws") + _rec_board("My records", "Find all of today's words to be ranked by time. Free play records stay on this device.")
+WORDS["board"] = rank_board(dict(rankh="오늘의 판 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "ws") + rec_board("내 기록", "오늘의 판 낱말을 다 찾으면 걸린 시간으로 순위가 매겨집니다. 자유 플레이 기록은 이 기기에만 저장됩니다.")
+EN_WORDS["board"] = rank_board(dict(rankh="Today's board ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ws") + rec_board("My records", "Find all of today's words to be ranked by time. Free play records stay on this device.")
 WORDS["content"] += "<h2>올해 최고 기록</h2>" + _YR
 EN_WORDS["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(WORDS)

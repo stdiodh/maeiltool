@@ -1,6 +1,6 @@
 """계산기 › 날짜·생활 계산: 만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 단위 변환, 평수, BMI, 연차,
 그리고 애드센스 승인 뒤 공개하는 학점·전기요금·주유비·수면 시간. 문체: 합니다/입니다"""
-from pages.ui import SHARE, date_field, money_field, num_field, result, seg, stepper
+from pages.ui import SHARE, check, date_field, money_field, num_field, result, seg, stepper
 
 
 AGE = dict(
@@ -342,7 +342,7 @@ GPA = dict(
         + '<div class="gpa-head" aria-hidden="true"><span>과목 (선택)</span><span>학점</span><span>성적</span><span></span></div>'
         + '<ol class="gpa-rows" id="rows"></ol>'
         + '<div class="btns gpa-btns"><button type="button" class="btn ghost" id="add">과목 추가</button><button type="button" class="linkbtn" id="reset">모두 지우기</button></div>'
-        + '<div class="field"><label class="ck-row"><input type="checkbox" id="incf"> F 학점을 평점에 넣기 (대부분의 학교)</label></div>'
+        + '<div class="field">' + check("incf", "F 학점을 평점에 넣기 (대부분의 학교)") + '</div>'
         + result("평점 평균")
         + '<h2 class="sub-h">목표 평점까지 다음 학기에 몇 점이 필요할까요?</h2>'
         + '<div class="row2">' + num_field("prev", "지금까지 평점", "점", "") + num_field("pc", "지금까지 학점", "학점", "", mode="numeric") + '</div>'
@@ -416,8 +416,6 @@ ELECTRIC = dict(
          ("검침일이 달 중간이면 계절은 어떻게 고르나요?", "요금은 사용 기간의 날수에 따라 계절 요금을 나눠 적용합니다. 7월 중순~8월 중순처럼 여름이 대부분이면 '7~8월'을 고르세요.")],
 )
 
-_CK = '<label class="ck-row"><input type="checkbox" id="{id}"> {t}</label>'
-
 FUEL = dict(
     slug="fuel", path="/calc/fuel-cost/", short="주유비 계산", icon="⛽", blurb="거리·연비로 기름값, 1인당",
     title="주유비 계산기 – 거리와 연비로 기름값, 왕복·1인당 나누기",
@@ -427,7 +425,7 @@ FUEL = dict(
     og_big="주유비 계산기", og_small="거리 · 연비 · 왕복 · 1인당",
     scripts=["fuel.js"],
     ui=('<div class="row2">' + num_field("dist", "가는 거리", "km", "150") + num_field("eff", "연비", "km/L", "12") + '</div>'
-        + '<div class="field">' + _CK.format(id="rt", t="왕복으로 계산") + '</div>'
+        + '<div class="field">' + check("rt", "왕복으로 계산") + '</div>'
         + seg("kind", [("gas", "휘발유"), ("diesel", "경유"), ("own", "직접 입력")], "기름 종류")
         + '<div class="row2">' + money_field("price", "1L 가격", hint=False) + num_field("ppl", "나눌 사람 수", "명", "1", mode="numeric") + '</div>'
         + result("기름값")),

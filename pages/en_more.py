@@ -1,26 +1,8 @@
 """English versions of the newer tools, written for visitors in Europe, the UK and elsewhere.
 Each page is hand-written for an international reader (WHO BMI bands, EU/UK VAT, any currency), not a translation of the Korean page."""
-from pages.ui import seg
-
-def _f(id_, label, unit="", value="", mode="decimal", cur=False):
-    u = f'<span class="unit cur-sym">€</span>' if cur else (f'<span class="unit">{unit}</span>' if unit else "")
-    return (f'<div class="field"><label for="{id_}" id="{id_}-lbl">{label}</label><div class="inp">'
-            f'<input id="{id_}" class="{"has-unit" if u else ""}" type="text" inputmode="{mode}" autocomplete="off" value="{value}">{u}</div></div>')
-
-def _date(id_, label):
-    return f'<div class="field"><label for="{id_}">{label}</label><div class="inp"><input type="date" id="{id_}"></div></div>'
-
-def _result(k=""):
-    return (f'<div class="result" id="out" hidden><div class="k" id="k">{k}</div><div class="big" id="big"></div>'
-            '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>'
-            '<div class="btns"><button class="btn ghost" id="share" data-share="">Share result</button></div>')
-
-def _stepper(id_, label, value):
-    return (f'<div class="field"><span class="lbl">{label}</span><div class="stepper" id="{id_}" data-value="{value}">'
-            f'<button type="button" aria-label="Fewer">−</button><output>{value}</output><button type="button" aria-label="More">+</button></div></div>')
+from pages.ui import seg, text_field, date_field, stepper, result, SHARE_LATER_EN
 
 CUR = seg("cur", [("€", "€ Euro"), ("£", "£ Pound"), ("$", "$ Dollar")], "Currency")
-SHARE_LATER = '<div class="btns" id="share-box" hidden><button class="btn ghost" id="share" data-share="">Share result</button></div>'
 
 # ---------------- Ladder game ----------------
 EN_LADDER = dict(
@@ -31,12 +13,12 @@ EN_LADDER = dict(
     lead="Type the names and the results, then <b>tap a name</b> to follow its line down the ladder.",
     og_big="Ladder game", og_small="Amidakuji · up to 8 players",
     scripts=["ladder.js"],
-    ui=(_stepper("cnt", "Players", 4)
+    ui=(stepper("cnt", "Players", 4, lang="en")
         + '<div class="row2"><div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">Players</span><div class="names" id="names" data-label="Player"></div></div>'
           '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">Results</span><div class="names" id="results" data-label="Result"></div></div></div>'
         + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>Swipe sideways to see the rest</p>'
         + '<ul class="list" id="maps"></ul>'
-        + '<div class="btns"><button class="btn" id="all">Show all results</button><button class="btn ghost" id="again">New ladder</button></div>' + SHARE_LATER),
+        + '<div class="btns"><button class="btn" id="all">Show all results</button><button class="btn ghost" id="again">New ladder</button></div>' + SHARE_LATER_EN),
     content="""
 <h2>How to play</h2>
 <ol><li>Choose how many players there are (2 to 8).</li>
@@ -69,7 +51,7 @@ EN_ROULETTE = dict(
         '<div class="chips" style="margin-top:8px"><button class="chip" data-set="lunch">Food</button><button class="chip" data-set="yn">Yes / No</button>'
         '<button class="chip" data-set="num">Numbers 1–6</button><button class="chip" data-set="fine">Forfeits</button></div></div>'
         '<label class="check"><input type="checkbox" id="drop"> Remove the picked option for the next spin</label>'
-        '<ul class="list" id="hist" aria-label="Results so far"></ul>' + SHARE_LATER),
+        '<ul class="list" id="hist" aria-label="Results so far"></ul>' + SHARE_LATER_EN),
     content="""
 <h2>How to use</h2>
 <ol><li>Type your options, one per line or separated by commas. The buttons below fill in food, yes/no, numbers or forfeits.</li>
@@ -98,9 +80,9 @@ EN_BMI = dict(
     og_big="BMI calculator", og_small="kg · cm · lb · ft · WHO categories",
     scripts=["encalc.js"],
     ui=('<div id="app" data-calc="bmi">' + seg("unit", [("met", "Metric (cm, kg)"), ("imp", "Imperial (ft, lb)")])
-        + '<div class="row2" id="f-met">' + _f("h", "Height", "cm", "170") + _f("w", "Weight", "kg", "68") + '</div>'
-        + '<div id="f-imp" hidden><div class="row2">' + _f("ft", "Height (feet)", "ft", "5", "numeric") + _f("in", "and inches", "in", "7") + '</div>' + _f("lb", "Weight", "lb", "150") + '</div>'
-        + _result("Body mass index (BMI)").replace('<div class="lines" id="lines"></div>', '<div class="bmi-bar en" id="bar" aria-hidden="true"><i></i><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span></div><div class="lines" id="lines"></div>')
+        + '<div class="row2" id="f-met">' + text_field("h", "Height", "cm", "170") + text_field("w", "Weight", "kg", "68") + '</div>'
+        + '<div id="f-imp" hidden><div class="row2">' + text_field("ft", "Height (feet)", "ft", "5", "numeric") + text_field("in", "and inches", "in", "7") + '</div>' + text_field("lb", "Weight", "lb", "150") + '</div>'
+        + result("Body mass index (BMI)", lang="en").replace('<div class="lines" id="lines"></div>', '<div class="bmi-bar en" id="bar" aria-hidden="true"><i></i><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span></div><div class="lines" id="lines"></div>')
         + '</div>'),
     content="""
 <h2>How BMI is calculated</h2>
@@ -144,10 +126,10 @@ EN_VAT = dict(
         + '<div><div class="field"><label for="country">Country</label><div class="inp"><select id="country">'
         + '<optgroup label="European Union">' + "".join(_opt(*x) for x in VAT_RATES) + '</optgroup>'
         + '<optgroup label="Outside the EU">' + "".join(_opt(*x) for x in VAT_OTHER) + '</optgroup></select></div></div>'
-        + '</div><div class="row2">' + _f("rate", "VAT rate", "%", "19") + '<div></div></div>'
+        + '</div><div class="row2">' + text_field("rate", "VAT rate", "%", "19") + '<div></div></div>'
         + seg("mode", [("add", "Add VAT"), ("remove", "Remove VAT")])
-        + _f("amt", "Net amount (before VAT)", value="100", cur=True) + CUR
-        + _result() + '</div>'),
+        + text_field("amt", "Net amount (before VAT)", value="100", cur=True) + CUR
+        + result(lang="en") + '</div>'),
     content="""
 <h2>The formulas</h2>
 <div class="tscroll"><table><tr><th>You have</th><th>You want</th><th>Formula (20% example)</th></tr>
@@ -175,11 +157,11 @@ EN_COMPOUND = dict(
     og_big="Compound interest", og_small="Monthly deposits · year by year",
     scripts=["encalc.js"],
     ui=('<div id="app" data-calc="compound">'
-        + '<div class="row2">' + _f("p", "Starting amount", value="1000", cur=True) + _f("pm", "Monthly deposit", value="200", cur=True) + '</div>'
-        + '<div class="row2">' + _f("rate", "Interest rate per year", "%", "5") + _f("years", "Years", "yrs", "10") + '</div>'
+        + '<div class="row2">' + text_field("p", "Starting amount", value="1000", cur=True) + text_field("pm", "Monthly deposit", value="200", cur=True) + '</div>'
+        + '<div class="row2">' + text_field("rate", "Interest rate per year", "%", "5") + text_field("years", "Years", "yrs", "10") + '</div>'
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-y="5">5 years</button><button class="chip" data-y="10">10</button><button class="chip" data-y="20">20</button><button class="chip" data-y="30">30</button></div>'
         + seg("freq", [("12", "Monthly"), ("4", "Quarterly"), ("1", "Yearly")], "Interest compounds")
-        + CUR + _result("Balance at the end") + '</div>'),
+        + CUR + result("Balance at the end", lang="en") + '</div>'),
     content="""
 <h2>What compound interest means</h2>
 <p>With compound interest you earn interest on your interest. €1,000 at 5% a year becomes €1,050 after one year; in the second year the 5% is paid on €1,050, giving €1,102.50, and so on. Over long periods this snowball effect matters more than the rate itself.</p>
@@ -205,10 +187,10 @@ EN_LOAN = dict(
     og_big="Loan calculator", og_small="Monthly payment · total interest",
     scripts=["encalc.js"],
     ui=('<div id="app" data-calc="loan">'
-        + _f("p", "Loan amount", value="200000", cur=True)
-        + '<div class="row2">' + _f("rate", "Interest rate per year", "%", "4") + _f("years", "Term", "yrs", "25") + '</div>'
+        + text_field("p", "Loan amount", value="200000", cur=True)
+        + '<div class="row2">' + text_field("rate", "Interest rate per year", "%", "4") + text_field("years", "Term", "yrs", "25") + '</div>'
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-y="5">5 years</button><button class="chip" data-y="15">15</button><button class="chip" data-y="25">25</button><button class="chip" data-y="30">30</button></div>'
-        + CUR + _result("Monthly payment") + '</div>'),
+        + CUR + result("Monthly payment", lang="en") + '</div>'),
     content="""
 <h2>How the payment is worked out</h2>
 <p>Most mortgages and loans are <b>repayment (annuity) loans</b>: you pay the same amount every month, and each payment covers that month's interest plus a slice of the loan. Early payments are mostly interest; later ones are mostly principal.</p>
@@ -233,7 +215,7 @@ EN_AGE = dict(
     lead="Enter a date of birth to see the <b>exact age</b> and the countdown to the next birthday.",
     og_big="Age calculator", og_small="Years · months · days · next birthday",
     scripts=["encalc.js"],
-    ui=('<div id="app" data-calc="age"><div class="row2">' + _date("dob", "Date of birth") + _date("on", "Age on (today)") + '</div>' + _result("Age") + '</div>'),
+    ui=('<div id="app" data-calc="age"><div class="row2">' + date_field("dob", "Date of birth", ids=False) + date_field("on", "Age on (today)", ids=False) + '</div>' + result("Age", lang="en") + '</div>'),
     content="""
 <h2>How age is counted</h2>
 <p>Your age goes up by one on each birthday. Between birthdays, the calculator counts whole months since your last birthday and then the remaining days. Someone born on 15 June 1995 is 31 years, 5 months and 20 days old on 5 December 2026.</p>
@@ -257,10 +239,10 @@ EN_DAYS = dict(
     lead="Pick two dates to count the <b>days, weeks and weekdays</b> between them.",
     og_big="Days between dates", og_small="Days · weeks · weekdays · countdown",
     scripts=["encalc.js"],
-    ui=('<div id="app" data-calc="days"><div class="row2">' + _date("d1", "Start date") + _date("d2", "End date") + '</div>'
+    ui=('<div id="app" data-calc="days"><div class="row2">' + date_field("d1", "Start date", ids=False) + date_field("d2", "End date", ids=False) + '</div>'
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-add="7">+1 week</button><button class="chip" data-add="30">+30 days</button><button class="chip" data-add="90">+90 days</button><button class="chip" data-add="100">+100 days</button><button class="chip" data-add="365">+1 year</button></div>'
         + '<label class="check"><input type="checkbox" id="inc"> Count the end date too</label>'
-        + _result("Days between") + '</div>'),
+        + result("Days between", lang="en") + '</div>'),
     content="""
 <h2>How days are counted</h2>
 <p>By default the calculator counts the days from the start date up to, but not including, the end date: from Monday to Friday is 4 days. Tick <b>Count the end date too</b> when both days should count, for example for a hotel stay or leave from Monday to Friday inclusive (5 days).</p>
@@ -284,12 +266,12 @@ EN_SPLIT = dict(
     lead="Enter the bill, the tip and the number of people to see <b>what each person pays</b>.",
     og_big="Split the bill", og_small="Tip · per person · round up",
     scripts=["encalc.js"],
-    ui=('<div id="app" data-calc="split">' + _f("bill", "Bill amount", value="86.40", cur=True)
-        + _f("tip", "Tip", "%", "10")
+    ui=('<div id="app" data-calc="split">' + text_field("bill", "Bill amount", value="86.40", cur=True)
+        + text_field("tip", "Tip", "%", "10")
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-tip="0">No tip</button><button class="chip" data-tip="5">5%</button><button class="chip" data-tip="10">10%</button><button class="chip" data-tip="15">15%</button><button class="chip" data-tip="20">20%</button></div>'
-        + _stepper("ppl", "People", 2)
+        + stepper("ppl", "People", 2, lang="en")
         + '<label class="check"><input type="checkbox" id="round"> Round each share up to a whole amount</label>'
-        + CUR + _result("Each person pays") + '</div>'),
+        + CUR + result("Each person pays", lang="en") + '</div>'),
     content="""
 <h2>How much to tip in Europe</h2>
 <p>Tipping customs differ a lot. Use these as a rough guide and check the bill first: if it says <b>service included</b> (service compris, servizio incluso, Bedienung inbegriffen), no extra tip is expected.</p>

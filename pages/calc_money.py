@@ -1,7 +1,7 @@
 """계산기 › 돈 계산: 연봉 실수령액, 대출 이자, 퇴직금, 전월세 전환, 연말정산, 부가세, 예금·적금 이자, 연봉별 실수령액 표.
 요율·기준이 바뀌면 이 파일과 assets/*.js의 상수를 같이 고칩니다. 문체: 합니다/입니다"""
 import json, math, pathlib
-from pages.ui import money_field, num_field, result, seg, stepper, versus_box
+from pages.ui import SHARE, money_field, num_field, result, seg, stepper, versus_box
 
 
 RENT_RATE = 5.25          # 전월세 전환율 상한 = 기준금리 3.25%(2026.11.26) + 2%p
@@ -231,7 +231,7 @@ YEAREND = dict(
         + '<div class="result" id="out" hidden><div class="k" id="k"></div><div class="big" id="big"></div><div class="sub" id="sub"></div>'
           '<div class="lines" id="lines"></div></div>'
           '<div class="ye-tips" id="tips-box" hidden><b>알아 두면 좋은 점</b><ul id="tips"></ul></div>'
-          '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button></div>'),
+          + SHARE),
     content="""
 <h2>계산 순서</h2>
 <ol><li><b>근로소득금액</b> = 총급여 − 근로소득공제(총급여 구간별 70%~2%, 최대 2천만 원)</li>

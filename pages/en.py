@@ -1,5 +1,5 @@
 """English pages for the file tools (universal, so they can draw visitors from any country)."""
-from pages.ui import seg, DROP
+from pages.ui import seg, stepper, DROP
 from pages.tools_file import IMAGE, PDF, GIF
 from pages.tools_daily import COUNTER, QR, TIMER
 
@@ -417,7 +417,7 @@ EN_RANDOM = dict(
         '<div class="field"><label for="hi">To</label><div class="inp"><input id="hi" inputmode="numeric" autocomplete="off" value="100"></div></div></div>'
         '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> Sort from smallest</label>'
         '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,6,1">Dice</button><button class="chip" data-preset="num,1,100,1">1–100</button><button class="chip" data-preset="num,1,49,6">6 of 49</button></div></div>'
-        '<div class="field"><span class="lbl">How many to draw</span><div class="stepper" id="cnt" data-value="1"><button type="button" aria-label="Fewer">−</button><output>1</output><button type="button" aria-label="More">+</button></div></div>'
+        + stepper("cnt", "How many to draw", 1, lang="en") +
         '<div class="btns"><button class="btn" id="go">Draw</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>'),
     content="""
 <h2>How it works</h2>
@@ -432,14 +432,15 @@ EN_RANDOM = dict(
 )
 
 from pages.en_more import EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT
-from pages.games import EN_MAKE10, EN_GAMES, EN_GAME_NEXT, _rank_board
-EN_TYPING["board"] = _rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
+from pages.games import EN_GAMES, EN_GAME_NEXT
+from pages.ui import rank_board
+EN_TYPING["board"] = rank_board(dict(rankh="Daily passage ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "ty")
 from pages.games import _EN_YR
-EN_REACTION["board"] = _rank_board(dict(rankh="Today's reaction ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "rx")
+EN_REACTION["board"] = rank_board(dict(rankh="Today's reaction ranking", loading="Loading the ranking", more="Show top 50", nickl="Your name on the ranking", nameph="2–10 characters", save="Save"), "rx")
 EN_REACTION["content"] += ("<h2>Daily ranking</h2><p>After all 5 rounds your average goes on today's ranking, and only your fastest average of the day is kept. The server checks that every round is between 100 and 1500 ms "
                            "and that enough real time passed for the waits and reactions, which filters out impossible results. Screen and touch delay differ between devices, so the same person may score a little differently on a phone and a computer.</p>" + _EN_YR)
 EN_TYPING["content"] += "<h2>Yearly best</h2>" + _EN_YR
-from pages.icons import svg, hue, attrs
+from pages.icons import svg, attrs
 EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES
 EN_GROUPS = [("Relaxing games", EN_GAMES), ("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),

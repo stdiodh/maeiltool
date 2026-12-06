@@ -2,7 +2,6 @@
 숫자만 바꾼 껍데기가 되지 않도록, 페이지마다 그 값으로 실제 계산한 표와 비교를 넣는다."""
 import datetime
 from pages.calc_money import SALARY, _salary
-from pages.ui import money_field, seg, stepper
 from pages.calc_life import AGE
 
 MIN_WAGE = 10320            # 2026 최저시급
