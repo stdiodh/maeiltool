@@ -43,7 +43,7 @@
   function redo() { items.forEach(it => { it.out = null; it.err = null; }); render(); pending(); }
   async function convert(it) {
     try {
-      const bmp = await createImageBitmap(it.file);
+      const bmp = await T.decodeImage(it.file);   // 아이폰 HEIC도 (필요할 때만 변환 프로그램을 내려받음)
       const lim = +maxw.value || Infinity, sc = Math.min(1, lim / bmp.width);
       const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -72,7 +72,7 @@
       if (blob.size >= it.file.size && sc === 1 && cw === w && it.file.type === type) blob = it.file;
       it.out = blob; it.dim = `${cw}×${ch}`;
       it.over = lim2 && blob.size > lim2;
-      it.name = it.file.name.replace(/\.[^.]+$/, '') + '.' + (fmt.get() === 'jpeg' ? 'jpg' : fmt.get());
+      it.name = T.outName(items, it, fmt.get() === 'jpeg' ? 'jpg' : fmt.get());
       it.err = null;
     } catch (e) { it.err = L('이 브라우저에서 열 수 없는 형식입니다', 'This browser cannot open this format'); }
   }

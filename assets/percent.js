@@ -21,4 +21,18 @@
     [a, b].forEach(e => e.addEventListener('input', run));
     run();
   });
+  // 할인 가격: 할인 뒤 추가 할인은 남은 금액에 다시 적용 (30% + 10% = 37% 할인)
+  const sa = document.getElementById('sa');
+  if (sa) {
+    const sb = document.getElementById('sb'), sc = document.getElementById('sc'), out = document.getElementById('sres'), note = document.getElementById('snote');
+    T.money(sa);
+    const run = () => {
+      const a = T.num(sa), b = N(sb), c = sc.value.trim() ? N(sc) : 0;
+      if (!(a > 0) || isNaN(b) || isNaN(c) || b < 0 || c < 0 || b > 100 || c > 100) { out.textContent = '-'; note.textContent = a > 0 ? L('할인율은 0~100% 사이로 넣어 주세요', 'Use 0 to 100%') : ''; return; }
+      const fin = Math.round(a * (1 - b / 100) * (1 - c / 100)), rate = (1 - fin / a) * 100;
+      out.textContent = fin.toLocaleString('ko-KR') + L('원', '');
+      note.textContent = L(`${(a - fin).toLocaleString('ko-KR')}원 할인 · 실제 할인율 ${f(rate)}%`, `${(a - fin).toLocaleString()} off · ${f(rate)}% total`);
+    };
+    [sa, sb, sc].forEach(e => e.addEventListener('input', run)); run();
+  }
 })();

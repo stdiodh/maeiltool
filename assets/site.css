@@ -1088,3 +1088,21 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 .ck-row input{width:20px;height:20px;accent-color:var(--pri)}
 @media (max-width:560px){.gpa-head{display:none}.gpa-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}
 .gpa-row .gpa-n{grid-column:1/-1}.col>.card .gpa-row .gpa-n input{min-height:42px;height:42px;padding:8px 10px;font-size:16px}}
+.rp-chips{gap:6px}.rp-chips .chip{min-height:38px;font-size:14px;padding:0 12px}
+.range{width:100%;accent-color:var(--pri);height:28px}
+.rs-stage{display:flex;justify-content:center;padding:14px;border-radius:16px;background:var(--muted-bg);margin:4px 0 8px}
+#pv{max-width:100%;max-height:min(60vh,520px);height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line-strong);touch-action:none;background:#fff}
+#pv.drag{cursor:grab}#pv.drag:active{cursor:grabbing}
+#rh-f.off{opacity:.55}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:4px 0 12px;max-height:320px;overflow:auto;padding:2px}
+.pgrid .pg{font:inherit;font-weight:700;font-size:15px;min-height:52px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--card);color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+.pgrid .pg[aria-pressed=true]{background:var(--pri-weak);border-color:var(--pri);color:var(--pri-text)}
+.pgrid .pg.x{background:var(--muted-bg);border-color:var(--bad-text);color:var(--bad-text);text-decoration:line-through}
+.wlist,.sl-list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.wlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.wlist .wc{font-weight:700}.wlist .wt{text-align:right}.wlist .wt b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.wlist .wt small{color:var(--muted);font-size:13px}.wlist li.night .wt b{color:var(--sub)}
+.sl-head{font-weight:700;margin:16px 0 0}
+.sl-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.sl-list li b{font-size:20px;font-variant-numeric:tabular-nums}.sl-list li span{color:var(--sub);font-size:14px}
+.sl-list li.good b{color:var(--pri-text)}

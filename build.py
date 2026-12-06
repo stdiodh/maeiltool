@@ -22,6 +22,15 @@ DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
 LIFE += [BMI, LEAVE] + ([GPA] if VALUE_PAGES else [])   # 학점 계산기는 애드센스 승인 뒤 공개 (그 전에는 숨김)
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
+# 일상 도구 묶음 2: 사진·PDF 도구는 지금 공개, 생활 계산 4종은 애드센스 승인 뒤 공개
+from tools2 import RESIZE, CONVERT, PDFSPLIT, NEXT2, HIDDEN_LIFE, HIDDEN_DAILY
+TOOLS.insert([t["slug"] for t in TOOLS].index("image") + 1, RESIZE)
+TOOLS.insert([t["slug"] for t in TOOLS].index("resize") + 1, CONVERT)
+TOOLS.insert([t["slug"] for t in TOOLS].index("pdf") + 1, PDFSPLIT)
+if VALUE_PAGES:
+    LIFE += HIDDEN_LIFE; DAILY += HIDDEN_DAILY
+NEXT.update(NEXT2)
+NEXT["image"] = ["resize", "convert", "pdf"]; NEXT["pdf"] = ["pdfsplit", "image", "counter"]
 # 힐링 미니게임은 따로 '게임' 묶음 (/games/)
 from game import GAMES, GAME_NEXT, EN_GAMES, DAILY_SET
 NEXT.update(GAME_NEXT)
@@ -189,7 +198,10 @@ def tool_page(t, group, crumbs, app):
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
 
 # 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
-KW = {"pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
+KW = {"pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
+      "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
+      "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
+      "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
       "salary": "월급 세후 4대보험 연봉", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품",
       "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
@@ -348,6 +360,8 @@ def main():
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기"), ("/calc/age/", "만 나이")], "UtilitiesApplication") | {"section": "/calc/"} for t in age_pages(NOW.date())]
     if not VALUE_PAGES:   # 승인 전: 주소로만 열리고 광고·검색·목록에서 빠짐
         pages.append(tool_page(GPA | {"value_page": True}, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"})
+        pages += [tool_page(t | {"value_page": True}, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"} for t in HIDDEN_LIFE]
+        pages += [tool_page(t | {"value_page": True}, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in HIDDEN_DAILY]
     pages.append(en_home() | {"alt": "/"})
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS if t not in EN_GAMES]
     pages += [tool_page(t | {"lang": "en"}, EN_GAMES, [("/en/", "Home"), ("/en/games/", "Games")], "GameApplication") | {"section": "/en/games/"} for t in EN_GAMES]

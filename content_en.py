@@ -12,7 +12,7 @@ EN_IMAGE = dict(
     desc="Make photos and images much smaller with almost no visible quality loss. Convert to WebP, JPG or PNG and resize many images at once. Files never leave your device.",
     lead="Add as many images as you like. <b>Nothing is uploaded</b>: everything runs in your browser.",
     og_big="Compress images", og_small="JPG · PNG · WebP · nothing uploaded",
-    scripts=["image.js"],
+    scripts=["imgload.js", "image.js"],
     ui=(DROP.format(t="📷 Choose images or drop them here", s="Multiple files OK · you can also paste (Ctrl+V)", a='accept="image/*" multiple')
         + '<div style="margin-top:16px">' + seg("fmt", [("webp", "WebP"), ("jpeg", "JPG"), ("png", "PNG")], "Output format")
         + '<div id="q-wrap">' + seg("q", [("90", "Sharper"), ("80", "Balanced"), ("60", "Smaller")], "Quality")
@@ -51,7 +51,7 @@ EN_PDF = dict(
     desc="Combine several PDF files into one, in the order you choose. Free, no sign-up, and your files never leave your device.",
     lead="Put your PDFs in order and merge them into one file. <b>Nothing is uploaded.</b>",
     og_big="Merge PDF files", og_small="Reorder · nothing uploaded",
-    scripts=["pdf.js"],
+    scripts=["imgload.js", "pdf.js"],
     ui=(DROP.format(t="📄 Choose PDFs or photos, or drop them here", s="Several at once · photos (JPG, PNG) become A4 pages", a='accept="application/pdf,.pdf,image/*" multiple')
         + '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="go" disabled></button></div>'
         + '<p class="note" id="msg" role="status" style="font-weight:600"></p>'),

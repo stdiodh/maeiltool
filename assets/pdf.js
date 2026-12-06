@@ -19,15 +19,30 @@
   }
   const isImg = f => !(f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   // 사진 한 장을 A4 한 쪽에 여백 24pt로 가운데 맞춤 (가로 사진은 가로 A4). JPG·PNG가 아니면 JPG로 바꿔 넣음
+  // JPG의 EXIF 회전 값(1~8). 1이 아니면 그대로 넣으면 옆으로 누운 채 들어감
+  function orient(buf) {
+    const v = new DataView(buf); if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return 1;
+    for (let o = 2; o + 4 < v.byteLength;) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, n = v.getUint16(t + v.getUint32(t + 4, le), le);
+        for (let i = 0; i < n; i++) { const e = t + v.getUint32(t + 4, le) + 2 + i * 12; if (e + 10 > v.byteLength) break; if (v.getUint16(e, le) === 0x0112) return v.getUint16(e + 8, le); }
+        return 1;
+      }
+      if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) break;
+      o += 2 + len;
+    }
+    return 1;
+  }
   async function addImage(out, f) {
     const PDFLib = await loadLib();
     let buf = await f.arrayBuffer(), img;
     try {
       if (f.type === 'image/png' || /\.png$/i.test(f.name)) img = await out.embedPng(buf);
-      else if (f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name)) img = await out.embedJpg(buf);
+      else if ((f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name)) && orient(buf) === 1) img = await out.embedJpg(buf);   // 세로로 찍은 휴대폰 사진(회전 정보 있음)은 아래에서 바로 세워 넣음
     } catch (e) { img = null; }
     if (!img) {
-      const bmp = await createImageBitmap(f), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const bmp = await T.decodeImage(f), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0);
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); img = await out.embedJpg(await b.arrayBuffer());
     }

@@ -49,6 +49,7 @@ DDAY = dict(
         + '<div class="chips dd-picks" id="picks" role="group" aria-label="자주 찾는 날"></div>'
         + '<div class="field" id="f-n"><label for="n">더할 일수</label><div class="inp"><input id="n" class="has-unit" inputmode="numeric" value="100"><span class="unit">일</span></div>'
           '<div class="chips"><button class="chip" data-n="7">7일</button><button class="chip" data-n="30">30일</button><button class="chip" data-n="100">100일</button><button class="chip" data-n="365">365일</button><button class="chip" data-n="1000">1000일</button></div></div>'
+        + '<div class="field" id="f-biz"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub)"><input type="checkbox" id="biz" style="width:20px;height:20px;accent-color:var(--pri)"> 영업일로 세기 (주말·공휴일 빼고)</label></div>'
         + '<div class="field" id="f-inc"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub)"><input type="checkbox" id="inc" style="width:20px;height:20px;accent-color:var(--pri)"> 시작일을 1일로 셈 (기념일 방식)</label></div>'
         + '<div class="result" id="out" hidden><div class="k">결과</div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>'
         + '<ul class="list" id="lst" hidden></ul>' + SHARE.replace('</div>', '<button class="btn ghost" id="ics" type="button" hidden>캘린더에 추가</button></div>')),
@@ -58,7 +59,8 @@ DDAY = dict(
 <li><b>디데이</b>: 시험, 여행, 전역일까지 며칠 남았는지 D-숫자로 보여 줍니다. 지난 날짜는 D+로 표시합니다. 수능·설날·추석·크리스마스는 버튼 한 번으로 고를 수 있습니다.</li>
 <li><b>기념일</b>: 처음 만난 날을 넣으면 오늘이 며칠째인지, 100일·200일·1주년이 언제인지 목록으로 보여 줍니다.</li>
 <li><b>며칠 뒤</b>: 기준일에서 정해진 일수가 지난 날짜를 구합니다. 음수를 넣으면 며칠 전입니다.</li>
-<li><b>날짜 사이</b>: 두 날짜가 며칠 차이인지 일·주·개월·년으로 보여 줍니다.</li>
+<li><b>날짜 사이</b>: 두 날짜가 며칠 차이인지 일·주·개월·년으로 보여 주고, 주말과 공휴일을 뺀 <b>영업일 수</b>도 함께 셉니다.</li>
+<li><b>영업일로 세기</b>: '며칠 뒤'에서 켜면 주말과 공휴일을 건너뛰고 셉니다. 영업일 기준 7일 뒤 같은 마감일을 구할 때 씁니다. 공휴일은 2026~2027년 관공서 공휴일(대체공휴일·선거일 포함)을 반영합니다.</li>
 </ul>
 <h2>'시작일을 1일로 셈'은 언제 켜나요?</h2>
 <p>연인 기념일이나 아기 태어난 날처럼 <b>첫날을 1일째로 세는 경우</b>에 켭니다. 예를 들어 1월 1일에 사귀기 시작했다면 100일은 4월 10일(평년 기준)입니다. 계약 기간이나 시험 디데이처럼 하루 차이를 세는 경우에는 끕니다.</p>
@@ -120,7 +122,7 @@ PERCENT = dict(
     title="퍼센트 계산기 – 몇 퍼센트, 증감률, 할인 가격 계산",
     h1="퍼센트 계산기",
     desc="A의 B%, A가 B의 몇 %인지, 증가율·감소율, 할인·인상 후 가격을 한 화면에서 바로 계산합니다.",
-    lead="자주 쓰는 퍼센트 계산 네 가지를 <b>한 화면에서</b> 바로 계산합니다.",
+    lead="자주 쓰는 퍼센트 계산 네 가지와 <b>중복 할인 가격</b>을 한 화면에서 바로 계산합니다.",
     og_big="퍼센트 계산기", og_small="몇 % · 증감률 · 할인 가격",
     scripts=["percent.js"],
     ui="".join(
@@ -134,7 +136,12 @@ PERCENT = dict(
             ("ratio", "A는 B의 몇 %?", "A (부분)", "B (전체)", "30", "120"),
             ("change", "A에서 B로 몇 % 변했나? (증감률)", "A (이전)", "B (이후)", "80000", "92000"),
             ("up", "A를 B% 올리거나 내리면?", "A (원래 값)", "B (%)", "39000", "20"),
-        ]),
+        ])
+        + '<div data-sale style="padding:4px 0 6px"><div class="lbl" style="font-weight:700;margin-bottom:8px">할인 가격 (추가 할인까지)</div>'
+          '<div class="field" style="margin:0 0 10px"><label for="sa">원래 가격</label><div class="inp"><input id="sa" inputmode="numeric" value="89,000"></div></div>'
+          '<div class="row2"><div class="field" style="margin:0"><label for="sb">할인율 (%)</label><div class="inp"><input id="sb" inputmode="decimal" value="30"></div></div>'
+          '<div class="field" style="margin:0"><label for="sc">추가 할인 (%, 없으면 비움)</label><div class="inp"><input id="sc" inputmode="decimal" value="10"></div></div></div>'
+          '<div style="margin-top:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="res" id="sres" style="font-size:26px;font-variant-numeric:tabular-nums">-</b><span class="res-note" id="snote" style="color:var(--sub);font-size:14px"></span></div></div>',
     content="""
 <h2>공식 정리</h2>
 <div class="tscroll"><table><tr><th>알고 싶은 것</th><th>공식</th><th>예시</th></tr>
@@ -147,7 +154,7 @@ PERCENT = dict(
 <ul>
 <li><b>%와 %p(퍼센트포인트)</b>: 금리가 3%에서 4%가 되면 1%p 오른 것이고, 비율로는 33% 오른 것입니다.</li>
 <li><b>올랐다가 같은 비율로 내리면 원래 값이 아닙니다</b>: 100을 20% 올리면 120, 다시 20% 내리면 96입니다.</li>
-<li><b>할인을 두 번 받으면</b>: 20% 할인 후 10% 추가 할인은 30%가 아니라 28% 할인입니다(0.8 × 0.9 = 0.72).</li>
+<li><b>할인을 두 번 받으면</b>: 20% 할인 후 10% 추가 할인은 30%가 아니라 28% 할인입니다(0.8 × 0.9 = 0.72). 맨 아래 '할인 가격' 칸에 넣으면 최종 가격과 실제 할인율을 바로 볼 수 있습니다.</li>
 </ul>
 """,
     faq=[("부가세 10%를 빼려면 어떻게 하나요?", "부가세 포함 가격을 1.1로 나누면 공급가액입니다. 11,000원이면 공급가액 10,000원, 부가세 1,000원입니다. 10%를 빼는 것(9,900원)과 다르니 주의하세요."),

@@ -20,7 +20,7 @@ HUE = {
     "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "sky",
     "roulette": "violet", "qr": "slate", "timer": "red", "reaction": "red", "typing": "blue", "meme": "pink",
     "image": "teal", "pdf": "red", "gif": "violet", "make10": "blue", "sort": "teal", "blocks": "orange",
-    "merge": "amber", "sudoku": "indigo", "nono": "violet", "onestroke": "green", "match": "pink", "words": "sky", "compound": "green", "rates": "sky", "salary-table": "green", "gpa": "indigo",
+    "merge": "amber", "sudoku": "indigo", "nono": "violet", "onestroke": "green", "match": "pink", "words": "sky", "compound": "green", "rates": "sky", "salary-table": "green", "gpa": "indigo", "resize": "sky", "convert": "amber", "pdfsplit": "rose", "electric": "amber", "fuel": "orange", "worldtime": "sky", "sleep": "indigo",
 }
 assert ICONS <= set(HUE), f"색이 없는 아이콘: {ICONS - set(HUE)}"
 
