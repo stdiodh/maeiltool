@@ -3,6 +3,8 @@
   const {$, comma, L} = T;
   const ta = $('#txt'), lim = $('#lim'), KEY = 'maeiltool.counter';
   try { ta.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+  const nsBox = $('#lim-ns'), LKEY = KEY + '.lim';   // 목표 글자수와 기준(공백 제외)은 다음에 와도 그대로
+  try { const v = (localStorage.getItem(LKEY) || '').split('|'); if (v[0]) lim.value = v[0]; if (nsBox) nsBox.checked = v[1] === '1'; } catch (e) {}
   const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ko', {granularity: 'grapheme'}) : null;
   const chars = s => seg ? [...seg.segment(s)].length : [...s].length;   // 이모지·결합 문자도 1자로
   function run() {
@@ -25,15 +27,16 @@
     }
     const limit = +String(lim.value).replace(/[^\d]/g, '');
     const m = $('#meter'), lf = $('#left');
+    const byNs = !!(nsBox && nsBox.checked), cnt = byNs ? noSpace : all, tag = byNs ? ' (공백 제외)' : '';
     if (limit) {
-      m.hidden = false; m.classList.toggle('over', all > limit);
-      $('#meter i').style.width = Math.min(100, all / limit * 100) + '%';
-      lf.className = all > limit ? 'over-msg' : ''; lf.textContent = all > limit ? L(`${comma(all - limit)}자 초과`, `${comma(all - limit)} over`) : L(`${comma(limit - all)}자 남음`, `${comma(limit - all)} left`);
+      m.hidden = false; m.classList.toggle('over', cnt > limit);
+      $('#meter i').style.width = Math.min(100, cnt / limit * 100) + '%';
+      lf.className = cnt > limit ? 'over-msg' : ''; lf.textContent = cnt > limit ? L(`${comma(cnt - limit)}자 초과${tag}`, `${comma(cnt - limit)} over`) : L(`${comma(limit - cnt)}자 남음${tag}`, `${comma(limit - cnt)} left`);
     } else { m.hidden = true; lf.textContent = ''; }
     document.querySelectorAll('[data-lim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lim === String(limit || '') ? 'true' : 'false'));   // 고른 목표 표시
-    try { localStorage.setItem(KEY, s); } catch (e) {}
+    try { localStorage.setItem(KEY, s); localStorage.setItem(LKEY, (limit || '') + '|' + (byNs ? 1 : '')); } catch (e) {}
   }
-  ta.addEventListener('input', run); lim.addEventListener('input', run);
+  ta.addEventListener('input', run); lim.addEventListener('input', run); nsBox?.addEventListener('change', run);
   document.querySelectorAll('[data-lim]').forEach(b => b.addEventListener('click', () => { lim.value = b.dataset.lim; run(); }));
   $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); T.toast(L('복사했습니다', 'Copied')); } catch (e) { ta.select(); } });
   $('#trim').addEventListener('click', () => { ta.value = ta.value.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim(); run(); });

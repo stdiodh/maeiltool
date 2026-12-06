@@ -24,7 +24,21 @@
     $('#d1-lbl').textContent = {dday: '오늘 (기준일)', add: '시작일', diff: '시작일', anniv: '처음 만난 날 · 시작일'}[m];
     $('#d2-lbl').textContent = m === 'dday' ? '목표일' : '종료일';
     $('#lst').hidden = m !== 'anniv';
+    const pk = $('#picks'); if (pk) pk.hidden = m !== 'dday';
   }
+  // 자주 찾는 날: 누르면 목표일이 바로 바뀜. 음력·시험일은 발표된 날짜만 (해마다 추가)
+  const EV = {'수능': ['2027-11-18', '2028-11-16'], '설날': ['2027-02-07', '2028-01-26'], '추석': ['2027-09-15']};
+  const yr = new Date().getFullYear(), after = v => v >= today;
+  const PICKS = [
+    ['수능', EV['수능'].find(after)], ['설날', EV['설날'].find(after)], ['추석', EV['추석'].find(after)],
+    ['크리스마스', after(`${yr}-12-25`) ? `${yr}-12-25` : `${yr + 1}-12-25`], ['새해 첫날', `${yr + 1}-01-01`]].filter(x => x[1]);
+  let picked = '';
+  $('#picks').replaceChildren(...PICKS.map(([k, v]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k; b.dataset.d = v;
+    b.addEventListener('click', () => { if (mode.get() !== 'dday') mode.set('dday'); d2.value = v; picked = k; sync(); run(); });
+    return b;
+  }));
+  d2.addEventListener('input', () => { picked = ''; });
   sync();
   // 하루 종일 일정 한 개짜리 .ics 파일을 만들어 내려받음. 휴대폰에서는 캘린더 앱이 열림
   const cal = {list: [], ev: null, clear() { this.list = []; }, get(li) { return this.list[+li.dataset.i]; }};
@@ -48,7 +62,7 @@
     if (m === 'dday') {
       const k = diff(d1.value, d2.value);
       big = k === 0 ? 'D-day' : k > 0 ? `D-${comma(k)}` : `D+${comma(-k)}`;
-      sub = `${fmt(parse(d2.value))}${k > 0 ? `까지 ${comma(k)}일 남았습니다` : k < 0 ? `부터 ${comma(-k)}일 지났습니다` : ' 바로 오늘입니다'}`;
+      sub = `${picked ? picked + ' · ' : ''}${fmt(parse(d2.value))}${k > 0 ? `까지 ${comma(k)}일 남았습니다` : k < 0 ? `부터 ${comma(-k)}일 지났습니다` : ' 바로 오늘입니다'}`;
     } else if (m === 'add') {
       const k = Math.round(+n.value || 0), t = parse(d1.value);
       t.setDate(t.getDate() + k - (one && k > 0 ? 1 : one && k < 0 ? -1 : 0));
@@ -84,12 +98,13 @@
     $('#big').textContent = big; $('#sub').textContent = sub;
     // 캘린더에 넣을 날: 디데이는 목표일, 며칠 뒤는 결과 날짜, 기념일은 다가오는 가장 가까운 날
     let ev = null;
-    if (m === 'dday' && d2.value) ev = [parse(d2.value), 'D-day'];
+    if (m === 'dday' && d2.value) ev = [parse(d2.value), picked || 'D-day'];
     else if (m === 'add' && !/NaN/.test(big)) { const t = parse(d1.value), k = Math.round(+n.value || 0); t.setDate(t.getDate() + k - (one && k > 0 ? 1 : one && k < 0 ? -1 : 0)); ev = [t, `${comma(k)}일${k < 0 ? ' 전' : one ? '째 되는 날' : ' 뒤'}`]; }
     else if (m === 'anniv' && $('#lst li:not(.past)')) { const li = $('#lst li:not(.past)'); ev = [cal.get(li), li.firstChild.textContent + ' 기념일']; }
     cal.ev = ev; $('#ics').hidden = !ev || isNaN(ev[0]);
     saveState({m, a: d1.value === today ? '' : d1.value, b: (m === 'dday' || m === 'diff') ? d2.value : '', n: m === 'add' ? n.value : '', i: inc.checked ? 1 : ''});
     $('#share').dataset.share = `${big} · ${sub}`;
+    document.querySelectorAll('#picks .chip').forEach(b => b.setAttribute('aria-pressed', m === 'dday' && b.dataset.d === d2.value && b.textContent === picked ? 'true' : 'false'));
   }
   d1.addEventListener('input', () => { s.a = d1.value; });
   [d1, d2, n, inc].forEach(e => e.addEventListener('input', run));

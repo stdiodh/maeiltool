@@ -46,6 +46,7 @@ DDAY = dict(
     scripts=["dday.js"],
     ui=(seg("mode", [("dday", "디데이"), ("anniv", "기념일"), ("add", "며칠 뒤"), ("diff", "날짜 사이")])
         + '<div class="row2">' + date_field("d1", "오늘 (기준일)") + date_field("d2", "목표일") + '</div>'
+        + '<div class="chips dd-picks" id="picks" role="group" aria-label="자주 찾는 날"></div>'
         + '<div class="field" id="f-n"><label for="n">더할 일수</label><div class="inp"><input id="n" class="has-unit" inputmode="numeric" value="100"><span class="unit">일</span></div>'
           '<div class="chips"><button class="chip" data-n="7">7일</button><button class="chip" data-n="30">30일</button><button class="chip" data-n="100">100일</button><button class="chip" data-n="365">365일</button><button class="chip" data-n="1000">1000일</button></div></div>'
         + '<div class="field" id="f-inc"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub)"><input type="checkbox" id="inc" style="width:20px;height:20px;accent-color:var(--pri)"> 시작일을 1일로 셈 (기념일 방식)</label></div>'
@@ -54,7 +55,7 @@ DDAY = dict(
     content="""
 <h2>네 가지 계산</h2>
 <ul>
-<li><b>디데이</b>: 시험, 여행, 전역일까지 며칠 남았는지 D-숫자로 보여 줍니다. 지난 날짜는 D+로 표시합니다.</li>
+<li><b>디데이</b>: 시험, 여행, 전역일까지 며칠 남았는지 D-숫자로 보여 줍니다. 지난 날짜는 D+로 표시합니다. 수능·설날·추석·크리스마스는 버튼 한 번으로 고를 수 있습니다.</li>
 <li><b>기념일</b>: 처음 만난 날을 넣으면 오늘이 며칠째인지, 100일·200일·1주년이 언제인지 목록으로 보여 줍니다.</li>
 <li><b>며칠 뒤</b>: 기준일에서 정해진 일수가 지난 날짜를 구합니다. 음수를 넣으면 며칠 전입니다.</li>
 <li><b>날짜 사이</b>: 두 날짜가 며칠 차이인지 일·주·개월·년으로 보여 줍니다.</li>
@@ -269,7 +270,8 @@ COUNTER = dict(
         + '<div class="field" style="margin-bottom:10px"><label for="txt" class="sr">글 입력</label><div class="inp"><textarea id="txt" class="doc" placeholder="여기에 글을 입력하거나 붙여 넣으세요"></textarea></div></div>'
         + '<div class="goal"><label for="lim">목표 글자수</label><div class="chips"><button class="chip" data-lim="500">500</button><button class="chip" data-lim="1000">1,000</button><button class="chip" data-lim="1500">1,500</button><button class="chip" data-lim="2000">2,000</button><button class="chip" data-lim="">없음</button></div>'
           '<div class="inp goal-in"><input id="lim" class="has-unit" inputmode="numeric" autocomplete="off" placeholder="직접"><span class="unit">자</span></div>'
-          '<button type="button" class="mini" id="trim">공백 정리</button></div>'
+          '<button type="button" class="mini" id="trim">공백 정리</button>'
+          '<label class="lim-ns"><input type="checkbox" id="lim-ns"> 목표를 공백 제외로 세기 (일부 기업)</label></div>'
         + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>공백 포함</small><b id="c-all">0</b></div><div class="stat"><small>공백 제외</small><b id="c-ns">0</b></div>'
           '<div class="stat"><small>단어</small><b id="c-w">0</b></div><div class="stat"><small>바이트 (한글 2)</small><b id="c-b2">0</b></div>'
           '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div><p class="note" id="c-more" hidden></p>'),
@@ -396,8 +398,8 @@ TIMER = dict(
     lead="버튼 한 번으로 시작합니다. 시간이 끝나면 <b>소리와 진동</b>으로 알려 줍니다.",
     og_big="타이머 · 스톱워치", og_small="라면 3분 · 뽀모도로 25분 · 랩 기록",
     scripts=["timer.js"],
-    ui=(seg("tmode", [("tm", "타이머"), ("sw", "스톱워치")])
-        + '<div class="big-time" id="disp" aria-live="off">00:00</div>'
+    ui=(seg("tmode", [("tm", "타이머"), ("pm", "뽀모도로"), ("sw", "스톱워치")])
+        + '<p class="pomo" id="pomo" hidden></p><div class="big-time" id="disp" aria-live="off">00:00</div>'
         + '<div class="chips" id="presets" style="justify-content:center"><button class="chip" data-min="1">1분</button><button class="chip" data-min="3">3분 🍜</button><button class="chip" data-min="5">5분</button><button class="chip" data-min="10">10분</button><button class="chip" data-min="25">25분 📚</button><button class="chip" data-min="60">60분</button></div>'
         + '<div class="row2" id="f-set" style="margin-top:16px"><div class="field"><label for="mm">분</label><div class="inp"><input id="mm" inputmode="numeric" value="3"></div></div><div class="field"><label for="ss">초</label><div class="inp"><input id="ss" inputmode="numeric" value="0"></div></div></div>'
         + '<div class="btns"><button class="btn" id="start">시작</button><button class="btn ghost" id="lap" hidden>랩</button><button class="btn ghost" id="reset">초기화</button></div>'
@@ -406,6 +408,7 @@ TIMER = dict(
 <h2>이렇게 씁니다</h2>
 <ul><li><b>타이머</b>: 1·3·5·10·25·60분 버튼을 누르면 바로 시작합니다. 원하는 시간은 분·초를 직접 넣고 '시작'을 누르세요.</li>
 <li><b>스톱워치</b>: '시작'을 누르고, 구간 기록이 필요하면 '랩'을 누릅니다.</li>
+<li><b>뽀모도로</b>: '시작'을 누르면 25분 집중 뒤 5분 휴식이 저절로 이어집니다. 집중 4번째 뒤에는 15분 쉽니다.</li>
 <li>컴퓨터에서는 <b>스페이스바</b>로 시작·일시정지할 수 있습니다.</li></ul>
 <h2>다른 탭을 봐도 정확한가요?</h2>
 <p>시간은 매 순간 시작 시각과의 차이로 다시 계산하므로, 다른 탭을 보다가 돌아와도 밀리지 않습니다. 남은 시간은 브라우저 탭 제목에도 표시됩니다. 지원하는 휴대폰에서는 타이머가 도는 동안 화면이 꺼지지 않게 합니다.</p>

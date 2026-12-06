@@ -184,8 +184,8 @@ EN_TIMER = dict(
     lead="Start with one tap. You get a <b>sound and vibration</b> when time is up.",
     og_big="Timer & stopwatch", og_small="One tap · alarm · laps",
     scripts=["timer.js"],
-    ui=(seg("tmode", [("tm", "Timer"), ("sw", "Stopwatch")])
-        + '<div class="big-time" id="disp" aria-live="off">00:00</div>'
+    ui=(seg("tmode", [("tm", "Timer"), ("pm", "Pomodoro"), ("sw", "Stopwatch")])
+        + '<p class="pomo" id="pomo" hidden></p><div class="big-time" id="disp" aria-live="off">00:00</div>'
         + '<div class="chips" id="presets" style="justify-content:center"><button class="chip" data-min="1">1 min</button><button class="chip" data-min="3">3 min</button><button class="chip" data-min="5">5 min</button>'
           '<button class="chip" data-min="10">10 min</button><button class="chip" data-min="25">25 min</button><button class="chip" data-min="60">60 min</button></div>'
         + '<div class="row2" id="f-set" style="margin-top:16px"><div class="field"><label for="mm">Minutes</label><div class="inp"><input id="mm" inputmode="numeric" value="3"></div></div>'
@@ -195,6 +195,7 @@ EN_TIMER = dict(
 <h2>How to use</h2>
 <ul><li><b>Timer</b>: tap 1, 3, 5, 10, 25 or 60 minutes to start right away, or type minutes and seconds and press Start.</li>
 <li><b>Stopwatch</b>: press Start, and Lap to record split times.</li>
+<li><b>Pomodoro</b>: press Start for 25 minutes of focus followed by a 5-minute break, repeating on its own. Every fourth break is 15 minutes.</li>
 <li>On a computer, the <b>space bar</b> starts and pauses.</li></ul>
 <h2>Will it ring if I switch tabs?</h2>
 <p>Yes. The time is measured from the clock, not by counting ticks, so it stays accurate in the background. The remaining time also shows in the tab title. While a timer runs, the screen is kept awake on supported phones.</p>

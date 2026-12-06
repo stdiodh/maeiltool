@@ -16,10 +16,10 @@ if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목
   AGE["content"] += ('<h2>출생 연도별 나이</h2><div class="related">' +
                    "".join(f'<a href="{age_path(y)}">{y}년생</a>' for y in reversed(BIRTH_YEARS)) + '</div>')
 from content import CALCS, TOOLS, STATIC_PAGES, CURRENCIES, fx_page, fx_index, salary_table_page
-from more import ROULETTE, BMI, LEAVE, VAT, SAVINGS, NEW_NEXT
+from more import ROULETTE, BMI, LEAVE, VAT, SAVINGS, GPA, NEW_NEXT
 # 새 도구를 각 묶음에 끼움 (룰렛은 사다리·랜덤 뽑기 옆, 계산기는 비슷한 것 옆)
 DAILY.insert([t["slug"] for t in DAILY].index("random") + 1, ROULETTE)
-LIFE += [BMI, LEAVE]
+LIFE += [BMI, LEAVE] + ([GPA] if VALUE_PAGES else [])   # 학점 계산기는 애드센스 승인 뒤 공개 (그 전에는 숨김)
 CALCS += [VAT, SAVINGS]
 NEXT.update(NEW_NEXT)
 # 힐링 미니게임은 따로 '게임' 묶음 (/games/)
@@ -346,6 +346,8 @@ def main():
     # 사람들이 그대로 검색하는 값별 페이지 (연봉 3000 실수령액, 1995년생 나이)
     pages += [tool_page(t, CALCS, [("/", "홈"), ("/calc/", "계산기"), ("/calc/salary/", "연봉 실수령액")], "FinanceApplication") | {"section": "/calc/"} for t in salary_pages()]
     pages += [tool_page(t, LIFE, [("/", "홈"), ("/calc/", "계산기"), ("/calc/age/", "만 나이")], "UtilitiesApplication") | {"section": "/calc/"} for t in age_pages(NOW.date())]
+    if not VALUE_PAGES:   # 승인 전: 주소로만 열리고 광고·검색·목록에서 빠짐
+        pages.append(tool_page(GPA | {"value_page": True}, LIFE, [("/", "홈"), ("/calc/", "계산기")], "UtilitiesApplication") | {"section": "/calc/"})
     pages.append(en_home() | {"alt": "/"})
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS if t not in EN_GAMES]
     pages += [tool_page(t | {"lang": "en"}, EN_GAMES, [("/en/", "Home"), ("/en/games/", "Games")], "GameApplication") | {"section": "/en/games/"} for t in EN_GAMES]
