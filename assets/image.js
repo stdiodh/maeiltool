@@ -1,13 +1,23 @@
 // 이미지 압축·변환: 브라우저 안에서 처리 (파일이 서버로 가지 않음)
 (function(){
   const {$, bytes, download, seg, L} = T;
-  const drop = $('#drop'), pick = $('#pick'), list = $('#list'), q = $('#q'), qv = $('#qv'), maxw = $('#maxw'), cap = $('#cap');
-  const fmt = seg($('#fmt'), redo);
+  const drop = $('#drop'), pick = $('#pick'), list = $('#list'), maxw = $('#maxw'), cap = $('#cap');
+  // 화질은 숫자 끌기 대신 세 가지 중 고르기. PNG는 화질 손실이 없는 형식이라 화질 고르기를 숨기고 그 이유를 알려 줌
+  const qs = seg($('#q'), redo);
+  qs.set('80');
+  const q = {get value() { return +qs.get() || 80; }};
+  const syncQ = () => {
+    const png = fmt.get() === 'png';
+    $('#q').closest('.field').hidden = png;
+    $('#q-hint').textContent = png ? L('PNG는 화질 손실 없이 저장하므로 화질을 고르지 않습니다. 용량을 많이 줄이려면 WebP나 JPG를 고르세요.', 'PNG is lossless, so there is no quality setting. Choose WebP or JPG to make files much smaller.')
+      : L('보통은 눈으로 보기에 차이가 거의 없으면서 용량이 크게 줄어듭니다.', 'Balanced looks almost the same and makes files much smaller.');
+  };
+  const fmt = seg($('#fmt'), () => { syncQ(); redo(); });
   const webpOk = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
   if (!webpOk) { fmt.set('jpeg'); $('#fmt [data-v=webp]').disabled = true; }
   let items = [];
-  q.addEventListener('input', () => { qv.textContent = q.value + '%'; });
-  q.addEventListener('change', redo); maxw.addEventListener('change', redo); if (cap) cap.addEventListener('change', redo);
+  syncQ();
+  maxw.addEventListener('change', redo); if (cap) cap.addEventListener('change', redo);
   drop.addEventListener('click', () => pick.click());
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.click(); } });
   pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });

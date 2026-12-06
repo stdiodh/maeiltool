@@ -15,7 +15,8 @@ EN_IMAGE = dict(
     scripts=["image.js"],
     ui=(DROP.format(t="📷 Choose images or drop them here", s="Multiple files OK · you can also paste (Ctrl+V)", a='accept="image/*" multiple')
         + '<div style="margin-top:16px">' + seg("fmt", [("webp", "WebP"), ("jpeg", "JPG"), ("png", "PNG")], "Output format")
-        + '<div class="field"><label for="q">Quality <b id="qv">80%</b></label><input type="range" id="q" min="30" max="95" value="80"></div>'
+        + '<div id="q-wrap">' + seg("q", [("90", "Sharper"), ("80", "Balanced"), ("60", "Smaller")], "Quality")
+        + '<p class="hint" id="q-hint" style="color:var(--muted);font-weight:500;margin-top:-6px">Balanced looks almost the same and makes files much smaller.</p></div>'
         + '<div class="field"><label for="maxw">Max width</label><div class="inp"><select id="maxw"><option value="">Keep original size</option>'
           '<option value="3840">3840px (4K)</option><option value="1920" selected>1920px (web, blogs)</option><option value="1280">1280px</option>'
           '<option value="800">800px (thumbnails)</option></select></div></div>'
@@ -33,8 +34,8 @@ EN_IMAGE = dict(
 <ul><li><b>WebP</b> is usually 25–35% smaller than JPG at the same quality. Best for websites, blogs and online stores.</li>
 <li><b>JPG</b> opens everywhere. Transparent areas become white. Good for email attachments and forms.</li>
 <li><b>PNG</b> is lossless, so it barely shrinks unless you also resize. Use it for logos, screenshots and transparency.</li></ul>
-<h2>What quality should I use?</h2>
-<p>For photos, <b>75–85%</b> is hard to tell apart from the original and often cuts the file to 20–40% of its size. Phone photos are often 4000px wide; resizing to 1920px alone saves a lot. Keep the original size for printing.</p>
+<h2>Which quality should I pick?</h2>
+<p><b>Balanced</b> suits most photos: it is hard to tell apart from the original and often cuts the file to 20–40% of its size. Pick <b>Sharper</b> for photos people will zoom into, and <b>Smaller</b> for messaging or tight upload limits. Phone photos are often 4000px wide; resizing to 1920px alone saves a lot. Keep the original size for printing.</p>
 <h2>Are my photos private?</h2>
 <p>Yes. Images are processed by your browser and are <b>never sent anywhere</b>, including our server, so ID cards and documents are safe to compress. It even works offline once the page is open. Location data (EXIF) is removed from the output.</p>
 """,

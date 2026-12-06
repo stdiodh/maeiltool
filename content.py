@@ -113,7 +113,10 @@ LOAN = dict(
         + '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("대출")
         + '<h3>상환 방식별 비교</h3><div class="tscroll"><table><thead><tr><th>방식</th><th>첫 달 납입</th><th>총 이자</th></tr></thead><tbody id="cmp"></tbody></table></div>'
         + '<h3>회차별 상환 스케줄</h3><div class="tscroll"><table><thead><tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody id="sched"></tbody></table></div>'
-        + '<button class="btn ghost block" id="more" style="margin-top:10px"></button>'),
+        + '<button class="btn ghost block" id="more" style="margin-top:10px"></button>'
+        + '<h3>매달 이만큼 갚을 수 있다면 얼마까지 빌릴 수 있을까요?</h3>'
+        + money_field("cap", "매달 갚을 수 있는 돈", value="1000000")
+        + '<p class="cap-out" id="cap-out" role="status"></p>'),
     content="""
 <h2>상환 방식 3가지, 무엇이 다를까요?</h2>
 <h3>원리금균등상환</h3>
@@ -223,20 +226,21 @@ IMAGE = dict(
     scripts=["image.js"],
     ui=(DROP.format(t="📷 이미지를 선택하거나 끌어 놓으세요", s="여러 장 가능 · 붙여넣기(Ctrl+V)도 됩니다", a='accept="image/*" multiple')
         + '<div style="margin-top:16px">' + seg("fmt", [("webp", "WebP"), ("jpeg", "JPG"), ("png", "PNG")], "저장 형식")
-        + '<div class="field"><label for="q">품질 <b id="qv">80%</b></label><input type="range" id="q" min="30" max="95" value="80"></div>'
+        + '<div id="q-wrap">' + seg("q", [("90", "선명하게"), ("80", "보통 (추천)"), ("60", "더 작게")], "화질")
+        + '<p class="hint" id="q-hint" style="color:var(--muted);font-weight:500;margin-top:-6px">보통은 눈으로 보기에 차이가 거의 없으면서 용량이 크게 줄어듭니다.</p></div>'
         + '<div class="field"><label for="maxw">최대 가로 크기</label><div class="inp"><select id="maxw"><option value="">원본 크기 유지</option>'
           '<option value="3840">3840px (4K)</option><option value="1920" selected>1920px (웹·블로그)</option><option value="1280">1280px</option>'
           '<option value="800">800px (썸네일)</option></select></div></div>'
           '<div class="field"><label for="cap">목표 용량</label><div class="inp"><select id="cap"><option value="">정하지 않음</option>'
           '<option value="1048576">1MB 이하 (서류 제출)</option><option value="512000">500KB 이하</option><option value="204800">200KB 이하</option><option value="102400">100KB 이하</option>'
-          '</select></div><div class="hint" style="color:var(--muted);font-weight:500">넘으면 품질을 낮추고, 그래도 크면 사진 크기를 줄여 맞춥니다.</div></div></div>'
+          '</select></div><div class="hint" style="color:var(--muted);font-weight:500">넘으면 화질을 낮추고, 그래도 크면 사진 크기를 줄여 맞춥니다.</div></div></div>'
         + '<div id="res" hidden><div class="result"><div class="k">결과</div><div class="sub" id="sum" style="font-size:16px;font-weight:700;color:var(--text)"></div></div>'
           '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="all">모두 저장</button><button class="btn ghost" id="clear">비우기</button></div></div>'),
     content="""
 <h2>이렇게 씁니다</h2>
 <ol>
 <li>이미지를 고르거나 이 영역에 끌어 놓습니다. 스마트폰에서는 사진첩에서 여러 장을 고를 수 있습니다.</li>
-<li>저장 형식과 품질, 최대 가로 크기를 고르면 바로 다시 계산합니다.</li>
+<li>저장 형식과 화질, 최대 가로 크기를 고르면 바로 다시 계산합니다.</li>
 <li>'저장'을 눌러 한 장씩, 또는 '모두 저장'으로 한꺼번에 받습니다.</li>
 </ol>
 <h2>어떤 형식을 골라야 할까요?</h2>
@@ -245,16 +249,16 @@ IMAGE = dict(
 <li><b>JPG</b>: 어디서나 열리는 가장 무난한 형식입니다. 투명 배경은 흰색으로 바뀝니다. 메일 첨부나 서류 제출용으로 쓰세요.</li>
 <li><b>PNG</b>: 화질 손실이 없는 형식이라 용량은 거의 줄지 않습니다. 대신 크기를 줄이면 용량도 줄어듭니다. 로고·캡처·투명 배경이 필요할 때 쓰세요.</li>
 </ul>
-<h2>품질은 몇으로 할까요?</h2>
-<p>사진은 <b>75~85%</b>에서 눈으로 차이를 느끼기 어렵고 용량은 원본의 20~40%로 줄어드는 경우가 많습니다. 스마트폰 사진(4000px 이상)은 가로 1920px로 줄이기만 해도 용량이 크게 줄어듭니다. 인쇄용이라면 원본 크기를 유지하세요.</p>
+<h2>화질은 무엇을 고를까요?</h2>
+<p>대부분은 <b>보통</b>이면 됩니다. 눈으로 차이를 느끼기 어렵고 용량은 원본의 20~40%로 줄어드는 경우가 많습니다. 확대해서 볼 사진은 <b>선명하게</b>, 메신저로 보내거나 용량을 더 줄이고 싶으면 <b>더 작게</b>를 고르세요. 스마트폰 사진(4000px 이상)은 가로 1920px로 줄이기만 해도 용량이 크게 줄어듭니다. 인쇄용이라면 원본 크기를 유지하세요.</p>
 <h2>내 사진이 안전한가요?</h2>
 <p>이 도구는 브라우저에 들어 있는 기능으로 이미지를 처리합니다. 사진이 매일툴 서버를 포함해 <b>어디로도 전송되지 않으므로</b> 신분증·서류 사진도 안심하고 줄일 수 있습니다. 인터넷이 끊겨도 페이지가 열려 있으면 동작합니다.</p>
 <p class="note">아이폰 HEIC 사진은 사파리에서는 바로 변환되지만, 다른 브라우저에서는 열리지 않을 수 있습니다. 이때는 사진 앱에서 '호환성 우선' 설정을 쓰거나 사파리를 이용하세요.</p>
 """,
-    faq=[("사진을 1MB나 200KB 이하로 줄이려면 어떻게 하나요?", "목표 용량에서 1MB·500KB·200KB·100KB 중 하나를 고르면 됩니다. 넘는 사진은 품질을 먼저 낮추고, 그래도 크면 가로세로를 조금씩 줄여 맞춥니다. 서류 제출이나 이력서 사진처럼 용량 제한이 있을 때 씁니다."),
+    faq=[("사진을 1MB나 200KB 이하로 줄이려면 어떻게 하나요?", "목표 용량에서 1MB·500KB·200KB·100KB 중 하나를 고르면 됩니다. 넘는 사진은 화질을 먼저 낮추고, 그래도 크면 가로세로를 조금씩 줄여 맞춥니다. 서류 제출이나 이력서 사진처럼 용량 제한이 있을 때 씁니다."),
          ("몇 장까지 한 번에 할 수 있나요?", "정해진 제한은 없습니다. 다만 기기 메모리를 쓰므로 스마트폰에서는 한 번에 30장 정도로 나눠 하는 것이 안정적입니다."),
          ("사진의 위치 정보(EXIF)도 지워지나요?", "네. 다시 그려서 저장하기 때문에 촬영 위치나 기기 정보 같은 메타데이터가 함께 빠집니다. 개인정보 보호에도 도움이 됩니다."),
-         ("용량이 오히려 커졌습니다.", "이미 많이 압축된 이미지나 PNG로 저장할 때 생길 수 있습니다. 같은 형식·크기에서 결과가 더 크면 원본을 그대로 돌려 드립니다. WebP나 낮은 품질을 골라 보세요.")],
+         ("용량이 오히려 커졌습니다.", "이미 많이 압축된 이미지나 PNG로 저장할 때 생길 수 있습니다. 같은 형식·크기에서 결과가 더 크면 원본을 그대로 돌려 드립니다. WebP나 '더 작게'를 골라 보세요.")],
 )
 
 PDF = dict(
