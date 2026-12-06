@@ -51,12 +51,12 @@ EN_PDF = dict(
     lead="Put your PDFs in order and merge them into one file. <b>Nothing is uploaded.</b>",
     og_big="Merge PDF files", og_small="Reorder · nothing uploaded",
     scripts=["pdf.js"],
-    ui=(DROP.format(t="📄 Choose PDF files or drop them here", s="You can select several at once", a='accept="application/pdf,.pdf" multiple')
+    ui=(DROP.format(t="📄 Choose PDFs or photos, or drop them here", s="Several at once · photos (JPG, PNG) become A4 pages", a='accept="application/pdf,.pdf,image/*" multiple')
         + '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="go" disabled></button></div>'
         + '<p class="note" id="msg" role="status" style="font-weight:600"></p>'),
     content="""
 <h2>How to use</h2>
-<ol><li>Choose all the PDFs you want to combine. You can add more later.</li>
+<ol><li>Choose all the PDFs or photos you want to combine. You can add more later. A single photo can be turned into a PDF too.</li>
 <li>Use ↑ ↓ to set the order. The top file becomes the first pages.</li>
 <li>Tap <b>Merge</b> to save <b>merged.pdf</b>.</li></ol>
 <h2>Is it safe?</h2>
@@ -64,6 +64,7 @@ EN_PDF = dict(
 <p class="note">Password-protected PDFs must be unlocked first. Fillable form fields may stop working after merging.</p>
 """,
     faq=[("Does merging reduce quality?", "No. Pages are copied as they are, so text and images stay identical to the originals."),
+         ("Can I add JPG photos?", "Yes. Each JPG or PNG photo becomes one A4 page, landscape photos on a landscape page, in the order you set."),
          ("Is there a size limit?", "No fixed limit, but your device's memory is used. On phones we suggest a total under 200MB.")],
 )
 

@@ -14,8 +14,26 @@
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => add(e.dataTransfer.files));
   function add(fs) {
-    for (const f of fs) if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) files.push(f);
+    for (const f of fs) if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name) || f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) files.push(f);
     loadLib(); render();
+  }
+  const isImg = f => !(f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+  // 사진 한 장을 A4 한 쪽에 여백 24pt로 가운데 맞춤 (가로 사진은 가로 A4). JPG·PNG가 아니면 JPG로 바꿔 넣음
+  async function addImage(out, f) {
+    const PDFLib = await loadLib();
+    let buf = await f.arrayBuffer(), img;
+    try {
+      if (f.type === 'image/png' || /\.png$/i.test(f.name)) img = await out.embedPng(buf);
+      else if (f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name)) img = await out.embedJpg(buf);
+    } catch (e) { img = null; }
+    if (!img) {
+      const bmp = await createImageBitmap(f), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); img = await out.embedJpg(await b.arrayBuffer());
+    }
+    const land = img.width > img.height, W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89, M = 24;
+    const sc = Math.min((W - 2 * M) / img.width, (H - 2 * M) / img.height), w = img.width * sc, h = img.height * sc;
+    const page = out.addPage([W, H]); page.drawImage(img, {x: (W - w) / 2, y: (H - h) / 2, width: w, height: h});
   }
   function render() {
     list.innerHTML = '';
@@ -32,8 +50,9 @@
       x.onclick = () => { files.splice(i, 1); render(); }; li.appendChild(x);
       list.appendChild(li);
     });
-    go.disabled = files.length < 2;
-    go.textContent = files.length < 2 ? L('PDF를 2개 이상 추가하세요', 'Add 2 or more PDFs') : L(`${files.length}개 합치기`, `Merge ${files.length} files`);
+    const ok = files.length >= 2 || files.some(isImg);   // 사진은 한 장만 있어도 PDF로 만들 수 있음
+    go.disabled = !ok;
+    go.textContent = !ok ? L('PDF나 사진을 2개 이상 추가하세요', 'Add 2 or more files') : files.length === 1 ? L('PDF로 만들기', 'Make a PDF') : L(`${files.length}개 합치기`, `Merge ${files.length} files`);
     $('#msg').textContent = '';
   }
   go.addEventListener('click', async () => {
@@ -43,6 +62,10 @@
       const out = await PDFDocument.create();
       for (const [i, f] of files.entries()) {
         msg.textContent = L(`합치는 중… (${i + 1}/${files.length})`, `Merging… (${i + 1}/${files.length})`);
+        if (isImg(f)) {
+          try { await addImage(out, f); } catch (e) { throw new Error(L(`"${f.name}" 사진을 열 수 없습니다. 이 브라우저에서 지원하지 않는 형식일 수 있습니다.`, `Cannot open "${f.name}". This browser may not support that image format.`)); }
+          continue;
+        }
         let src;
         try { src = await PDFDocument.load(await f.arrayBuffer(), {ignoreEncryption: true}); }
         catch (e) { throw new Error(L(`"${f.name}" 파일을 열 수 없습니다. 암호가 걸렸거나 손상된 PDF일 수 있습니다.`, `Cannot open "${f.name}". It may be password-protected or damaged.`)); }
@@ -53,7 +76,7 @@
       download(blob, 'merged.pdf');
       msg.textContent = L(`완료! ${out.getPageCount()}쪽, ${bytes(blob.size)} 파일을 저장했습니다.`, `Done! Saved ${out.getPageCount()} pages (${bytes(blob.size)}).`);
     } catch (e) { msg.textContent = e.message || L('합치지 못했습니다.', 'Could not merge the files.'); }
-    go.disabled = files.length < 2;
+    go.disabled = !(files.length >= 2 || files.some(isImg));
   });
   render();
 })();

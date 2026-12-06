@@ -189,7 +189,7 @@ def tool_page(t, group, crumbs, app):
     return dict(t, body=body, crumbs=crumbs, app=app, og=t["slug"], wide=True, noindex=hidden, fav=not en and not hidden)
 
 # 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
-KW = {"yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
+KW = {"pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
       "salary": "월급 세후 4대보험 연봉", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품",
       "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",

@@ -264,13 +264,13 @@ PDF = dict(
     lead="PDF 여러 개를 순서대로 놓고 하나로 합칩니다. <b>파일은 서버로 올라가지 않습니다.</b>",
     og_big="PDF 합치기", og_small="순서 바꾸기 · 업로드 없이 내 기기에서",
     scripts=["pdf.js"],
-    ui=(DROP.format(t="📄 PDF 파일을 선택하거나 끌어 놓으세요", s="여러 개를 한꺼번에 고를 수 있습니다", a='accept="application/pdf,.pdf" multiple')
+    ui=(DROP.format(t="📄 PDF나 사진을 선택하거나 끌어 놓으세요", s="여러 개 가능 · 사진(JPG·PNG)은 A4 한 쪽으로 들어갑니다", a='accept="application/pdf,.pdf,image/*" multiple')
         + '<ul class="files" id="list"></ul><div class="btns"><button class="btn" id="go" disabled></button></div>'
         + '<p class="note" id="msg" role="status" style="font-weight:600"></p>'),
     content="""
 <h2>이렇게 씁니다</h2>
 <ol>
-<li>합칠 PDF 파일을 모두 고릅니다. 나중에 더 추가할 수도 있습니다.</li>
+<li>합칠 PDF 파일이나 사진을 모두 고릅니다. 나중에 더 추가할 수도 있습니다. 사진은 한 장만 넣어도 PDF로 만들 수 있습니다.</li>
 <li>↑ ↓ 버튼으로 순서를 정합니다. 위에 있는 파일이 앞쪽 페이지가 됩니다.</li>
 <li>'합치기'를 누르면 <b>merged.pdf</b> 파일이 저장됩니다.</li>
 </ol>
@@ -285,7 +285,7 @@ PDF = dict(
 <p class="note">암호가 걸린 PDF는 먼저 암호를 풀어야 합니다. 일부 양식(입력 칸) 기능은 합친 뒤 동작하지 않을 수 있습니다.</p>
 """,
     faq=[("파일 크기나 개수 제한이 있나요?", "정해진 제한은 없지만 기기 메모리를 사용합니다. 스마트폰에서는 합계 200MB 이하를 권합니다."),
-         ("이미지(JPG)를 PDF로 합칠 수도 있나요?", "지금은 PDF 파일끼리만 합칠 수 있습니다. 이미지는 스마트폰의 '프린트 → PDF로 저장' 기능으로 먼저 PDF로 만든 뒤 합쳐 보세요."),
+         ("사진(JPG)을 PDF로 합칠 수도 있나요?", "네. JPG·PNG 사진을 PDF와 함께 넣으면 사진 한 장이 A4 한 쪽이 되어 순서대로 들어갑니다. 가로 사진은 가로 A4로 들어가고, 사진 한 장만 넣어 PDF로 만들 수도 있습니다."),
          ("합친 PDF의 화질이 떨어지나요?", "아니요. 페이지를 그대로 옮겨 붙이기 때문에 화질과 글자는 원본과 같습니다.")],
 )
 
