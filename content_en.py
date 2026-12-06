@@ -445,10 +445,16 @@ for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en
     _by[_s]["next"] = [_by[x] for x in _n]
 
 def en_home():
+    from html import escape as _e
+    # 한국어 홈과 같은 도구 찾기: data-k(이름·설명·제목)로 걸러 보여 줌 (site.js가 처리)
     tiles = lambda items: '<div class="grid">' + "".join(
-        f'<a class="tile" href="{i["path"]}"><span class="ic" {attrs(i)}>{svg(i, "")}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
+        f'<a class="tile" href="{i["path"]}" data-k="{_e((i["short"] + " " + i["blurb"] + " " + i["title"] + " " + i["slug"].replace("-", " ")).lower())}" data-n="{_e(i["short"])}">'
+        f'<span class="ic" {attrs(i)}>{svg(i, "")}</span><b>{i["short"]}</b><span>{i["blurb"]}</span></a>'
         for i in items) + "</div>"
-    body = ("".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS)
+    search = ('<div class="search"><label class="sr" for="tool-q">Search tools</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+              '<input id="tool-q" type="search" placeholder="Find a tool (e.g. PDF, sudoku, timer)" autocomplete="off" enterkeyhint="go"></div>'
+              '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>No tool matches that. Try another word, or tell us what you need on the <a href="/en/about/">contact page</a>.</p></div>')
+    body = (search + '<div id="home-list">' + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS) + '</div>'
             + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '
             'percentages and unit conversion, date and age calculators, a spin-the-wheel picker and ladder game, VAT, loan, compound interest, '
             'bill-splitting and BMI calculators, a reaction time test, a typing test, a meme generator, file tools, and daily puzzles: a new sudoku, nonogram, '

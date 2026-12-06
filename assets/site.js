@@ -614,6 +614,8 @@
       res.hidden = !words.length; list.hidden = !!words.length;
       if (!words.length) return;
       const hit = all.filter(t => words.every(w => isCho(w) ? t.dataset.c.includes(w) : t.dataset.k.includes(w)));
+      const inName = t => words.every(w => isCho(w) || t.dataset.n.toLowerCase().includes(w));   // 이름에 든 것을 먼저 (설명에만 든 것은 뒤로)
+      hit.sort((x, y) => inName(y) - inName(x));
       res.querySelector('.grid').replaceChildren(...hit.map(t => t.cloneNode(true)));
       document.getElementById('qnone').hidden = !!hit.length;
     };
@@ -621,6 +623,12 @@
     q.addEventListener('keydown', e => {
       if (e.key === 'Enter') { const a = res.querySelector('.tile'); if (a && !res.hidden) location.href = a.getAttribute('href'); }
       if (e.key === 'Escape') { q.value = ''; run(); }
+    });
+    // 컴퓨터에서는 어디서든 '/'를 누르면 바로 도구 찾기로 (입력 중일 때는 그대로 글자)
+    document.addEventListener('keydown', e => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault(); q.focus(); q.select();
     });
     run();
   }
