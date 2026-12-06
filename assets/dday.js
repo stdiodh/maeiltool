@@ -26,9 +26,23 @@
     $('#lst').hidden = m !== 'anniv';
   }
   sync();
+  // 하루 종일 일정 한 개짜리 .ics 파일을 만들어 내려받음. 휴대폰에서는 캘린더 앱이 열림
+  const cal = {list: [], ev: null, clear() { this.list = []; }, get(li) { return this.list[+li.dataset.i]; }};
+  const ymd = d => iso(d).replace(/-/g, '');
+  $('#ics').addEventListener('click', () => {
+    if (!cal.ev) return;
+    const [d, name] = cal.ev, e = new Date(d); e.setDate(e.getDate() + 1);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//maeiltool//dday//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      `UID:${ymd(d)}-${Date.now()}@maeiltool.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,
+      `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`, `SUMMARY:${name.replace(/[,;\\]/g, ' ')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar;charset=utf-8'}));
+    a.download = `dday-${ymd(d)}.ics`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
   function run() {
     const m = mode.get(), out = $('#out'), one = inc.checked ? 1 : 0;
-    if (!d1.value || (!d2.value && (m === 'dday' || m === 'diff'))) { out.hidden = true; return; }
+    if (!d1.value || (!d2.value && (m === 'dday' || m === 'diff'))) { out.hidden = true; cal.ev = null; $('#ics').hidden = true; return; }
     out.hidden = false;
     let big = '', sub = '';
     if (m === 'dday') {
@@ -60,12 +74,20 @@
       for (let y = 1; y <= 10; y++) { const t = parse(d1.value); t.setFullYear(t.getFullYear() + y); items.push([`${y}주년`, t]); }
       items.sort((a, b) => a[1] - b[1]);
       const now = parse(today);
+      cal.clear();
       $('#lst').innerHTML = items.map(([k, t]) => {
         const left = Math.round((t - now) / D);
-        return `<li class="${left < 0 ? 'past' : ''}"><span>${k}</span><span>${fmt(t)} · ${left === 0 ? '오늘' : left > 0 ? `D-${comma(left)}` : '지남'}</span></li>`;
+        cal.list.push(t);
+        return `<li class="${left < 0 ? 'past' : ''}" data-i="${cal.list.length - 1}"><span>${k}</span><span>${fmt(t)} · ${left === 0 ? '오늘' : left > 0 ? `D-${comma(left)}` : '지남'}</span></li>`;
       }).join('');
     }
     $('#big').textContent = big; $('#sub').textContent = sub;
+    // 캘린더에 넣을 날: 디데이는 목표일, 며칠 뒤는 결과 날짜, 기념일은 다가오는 가장 가까운 날
+    let ev = null;
+    if (m === 'dday' && d2.value) ev = [parse(d2.value), 'D-day'];
+    else if (m === 'add' && !/NaN/.test(big)) { const t = parse(d1.value), k = Math.round(+n.value || 0); t.setDate(t.getDate() + k - (one && k > 0 ? 1 : one && k < 0 ? -1 : 0)); ev = [t, `${comma(k)}일${k < 0 ? ' 전' : one ? '째 되는 날' : ' 뒤'}`]; }
+    else if (m === 'anniv' && $('#lst li:not(.past)')) { const li = $('#lst li:not(.past)'); ev = [cal.get(li), li.firstChild.textContent + ' 기념일']; }
+    cal.ev = ev; $('#ics').hidden = !ev || isNaN(ev[0]);
     saveState({m, a: d1.value === today ? '' : d1.value, b: (m === 'dday' || m === 'diff') ? d2.value : '', n: m === 'add' ? n.value : '', i: inc.checked ? 1 : ''});
     $('#share').dataset.share = `${big} · ${sub}`;
   }

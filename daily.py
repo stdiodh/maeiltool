@@ -50,7 +50,7 @@ DDAY = dict(
           '<div class="chips"><button class="chip" data-n="7">7일</button><button class="chip" data-n="30">30일</button><button class="chip" data-n="100">100일</button><button class="chip" data-n="365">365일</button><button class="chip" data-n="1000">1000일</button></div></div>'
         + '<div class="field" id="f-inc"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub)"><input type="checkbox" id="inc" style="width:20px;height:20px;accent-color:var(--pri)"> 시작일을 1일로 셈 (기념일 방식)</label></div>'
         + '<div class="result" id="out" hidden><div class="k">결과</div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>'
-        + '<ul class="list" id="lst" hidden></ul>' + SHARE),
+        + '<ul class="list" id="lst" hidden></ul>' + SHARE.replace('</div>', '<button class="btn ghost" id="ics" type="button" hidden>캘린더에 추가</button></div>')),
     content="""
 <h2>네 가지 계산</h2>
 <ul>
