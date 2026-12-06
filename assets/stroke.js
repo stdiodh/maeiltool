@@ -47,7 +47,7 @@
 
   // ---- 판 그리기 ----
   const SVG = 'http://www.w3.org/2000/svg';
-  let cells = [], line = null, head = null, startDot = null;
+  let cells = [], line = null, head = null, halo = null, startDot = null;
   function build() {
     const {w, h} = b;
     board.style.setProperty('--w', w); board.style.setProperty('--h', h);
@@ -59,8 +59,9 @@
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'os-svg');
     startDot = document.createElementNS(SVG, 'circle'); startDot.setAttribute('r', .2); startDot.setAttribute('class', 'os-start');
     line = document.createElementNS(SVG, 'polyline'); line.setAttribute('class', 'os-line');
-    head = document.createElementNS(SVG, 'circle'); head.setAttribute('r', .27); head.setAttribute('class', 'os-head');
-    svg.append(line, startDot, head);
+    head = document.createElementNS(SVG, 'circle'); head.setAttribute('r', .3); head.setAttribute('class', 'os-head');
+    halo = document.createElementNS(SVG, 'circle'); halo.setAttribute('r', .42); halo.setAttribute('class', 'os-halo');   // 길 끝이 어디인지 잔잔하게 퍼지는 원
+    svg.append(line, startDot, halo, head);
     board.replaceChildren(...kids, svg);
     render();
   }
@@ -88,6 +89,7 @@
     const [sx, sy] = xy(b.start), [hx, hy] = xy(tip);
     startDot.setAttribute('cx', sx); startDot.setAttribute('cy', sy);
     head.setAttribute('cx', hx); head.setAttribute('cy', hy); head.style.display = g.done ? 'none' : '';
+    halo.setAttribute('cx', hx); halo.setAttribute('cy', hy); halo.style.display = g.done ? 'none' : '';
     const left = openCount() - g.path.length;
     $('#os-left').textContent = left;
     $('#os-kind').textContent = mode === 'daily' ? L(`오늘의 판 ${(g.stage || 0) + 1} / 3`, `Daily ${(g.stage || 0) + 1} / 3`) : L(`${store.lv}단계`, `Level ${store.lv}`);
