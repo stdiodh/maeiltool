@@ -16,6 +16,13 @@
     $('#c-all').textContent = $('#l-all').textContent = comma(all); $('#c-ns').textContent = $('#l-ns').textContent = comma(noSpace);
     $('#c-b2').textContent = comma(b2); $('#c-b3').textContent = comma(b3);
     $('#c-w').textContent = comma(words); $('#c-l').textContent = comma(lines) + ' / ' + comma(paras);
+    // 원고지 매수(200자 원고지, 글자수 기준 어림)와 읽기·말하기 시간 어림: 한국어 분당 약 500자 읽기·300자 말하기, 영어 분당 230·150단어
+    const more = $('#c-more'), mins = x => x < 1 ? L('1분 안', 'under a minute') : L(`약 ${Math.round(x)}분`, `about ${Math.round(x)} min`);
+    if (more) {
+      more.hidden = !noSpace;
+      more.textContent = !noSpace ? '' : L(`원고지(200자) 약 ${comma(Math.ceil(all / 200))}매 · 눈으로 읽기 ${mins(noSpace / 500)} · 소리 내어 읽기 ${mins(noSpace / 300)}`,
+        `Reading time ${mins(words / 230)} · speaking time ${mins(words / 150)}`);
+    }
     const limit = +String(lim.value).replace(/[^\d]/g, '');
     const m = $('#meter'), lf = $('#left');
     if (limit) {

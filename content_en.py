@@ -124,7 +124,7 @@ EN_COUNTER = dict(
           '<button type="button" class="mini" id="trim">Clean spaces</button></div>'
         + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>Characters</small><b id="c-all">0</b></div><div class="stat"><small>No spaces</small><b id="c-ns">0</b></div>'
           '<div class="stat"><small>Words</small><b id="c-w">0</b></div><div class="stat"><small>Bytes (UTF-8)</small><b id="c-b3">0</b></div>'
-          '<div class="stat"><small>Lines / paragraphs</small><b id="c-l">0</b></div><div class="stat" hidden><b id="c-b2">0</b></div></div>'),
+          '<div class="stat"><small>Lines / paragraphs</small><b id="c-l">0</b></div><div class="stat" hidden><b id="c-b2">0</b></div></div><p class="note" id="c-more" hidden></p>'),
     content="""
 <h2>How characters are counted</h2>
 <ul><li><b>Characters</b> includes spaces and line breaks, which is how most forms, social networks and essay limits count.</li>

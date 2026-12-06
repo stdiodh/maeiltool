@@ -267,7 +267,7 @@ COUNTER = dict(
           '<button type="button" class="mini" id="trim">공백 정리</button></div>'
         + '<div class="stats" style="margin-top:16px"><div class="stat main"><small>공백 포함</small><b id="c-all">0</b></div><div class="stat"><small>공백 제외</small><b id="c-ns">0</b></div>'
           '<div class="stat"><small>단어</small><b id="c-w">0</b></div><div class="stat"><small>바이트 (한글 2)</small><b id="c-b2">0</b></div>'
-          '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div>'),
+          '<div class="stat"><small>바이트 (UTF-8)</small><b id="c-b3">0</b></div><div class="stat"><small>줄 / 문단</small><b id="c-l">0</b></div></div><p class="note" id="c-more" hidden></p>'),
     content="""
 <h2>자소서 글자수는 무엇을 기준으로 셀까요?</h2>
 <p>대부분의 채용 사이트와 기업은 <b>공백 포함</b> 글자수를 기준으로 제한합니다. 다만 일부 기업은 공백 제외나 바이트 기준을 쓰므로, 지원서 안내 문구를 꼭 확인하세요. 이 도구는 세 가지 기준을 모두 한 번에 보여 줍니다.</p>
@@ -285,7 +285,8 @@ COUNTER = dict(
 <p class="note">이모지와 결합 문자(예: 👨‍👩‍👧)는 화면에 보이는 대로 1자로 셉니다. 사이트마다 이모지를 2자 이상으로 세는 경우가 있습니다.</p>
 """,
     faq=[("공용 PC에서 써도 되나요?", "글이 그 PC의 브라우저에 남을 수 있습니다. 다 쓰고 나서 '지우기'를 눌러 주세요."),
-         ("원고지 매수도 알 수 있나요?", "200자 원고지 기준으로 대략 공백 포함 글자수를 200으로 나누면 됩니다. 문단 들여쓰기와 줄바꿈 때문에 실제 원고지는 그보다 조금 더 많습니다.")],
+         ("원고지 매수도 알 수 있나요?", "네. 글을 넣으면 통계 아래에 200자 원고지 기준 어림 매수가 나옵니다. 공백 포함 글자수를 200으로 나눈 값이라, 문단 들여쓰기와 줄바꿈 때문에 실제 원고지는 그보다 조금 더 많습니다."),
+         ("발표 시간은 어떻게 어림하나요?", "소리 내어 읽기는 1분에 약 300자(공백 제외)로 어림합니다. 3분 발표라면 900자 안팎이 알맞고, 말하는 빠르기에 따라 달라집니다.")],
 )
 
 LADDER = dict(
