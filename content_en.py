@@ -302,6 +302,7 @@ EN_MEME = dict(
         '<input type="file" id="pick" accept="image/*" hidden>'
         '<div class="chips" id="bgs" style="justify-content:center"><button class="chip" data-bg="#FFFFFF">White background</button><button class="chip" data-bg="#0F172A">Black background</button></div>'
         + meme_gallery(True) +
+        '<button type="button" class="mback" id="mback" hidden>← Choose another photo or example</button>'
         '<div class="meme-box" id="mbox" hidden><canvas id="mcv" aria-label="Meme preview"></canvas></div>'
         + seg("mstyle", [("classic", "Outlined text"), ("caption", "Caption bar")], "Style")
         + '<div class="field"><label for="top" id="top-lbl">Top text</label><div class="inp"><input id="top" autocomplete="off" maxlength="80" placeholder="e.g. Me on Monday morning"></div></div>'
@@ -312,7 +313,7 @@ EN_MEME = dict(
     content="""
 <h2>What you can make</h2>
 """ + meme_figs(True) + """
-<p>We drew these example pictures ourselves, so feel free to save and use them. Tap one under <b>Start from an example</b> above to load the picture and text into the editor, then rewrite the text for your own situation.</p>
+<p>We drew these example pictures ourselves, so feel free to save and use them. Tap one under <b>Or start from an example</b> above to load the picture and text into the editor, then rewrite the text for your own situation.</p>
 <h2>How to make a meme</h2>
 <ol><li>Choose or drop a photo. You can also start from a plain white or black background for a text-only meme, or from one of the example pictures.</li>
 <li>Pick a style. <b>Outlined text</b> is the classic white text with a black outline. <b>Caption bar</b> adds a white bar above the photo with black text, the format you see all over social media.</li>

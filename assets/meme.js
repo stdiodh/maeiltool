@@ -81,7 +81,8 @@
         cx.font = `800 ${fs}px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.lineJoin = 'round';
         cx.lineWidth = Math.max(2, fs / 7); cx.strokeStyle = light ? '#FFFFFF' : '#000000'; cx.fillStyle = light ? '#0F172A' : '#FFFFFF';
         const y0 = atTop ? pad : ih - pad - lines.length * lh;
-        lines.forEach((l, i) => { const y = y0 + i * lh; if (!light) cx.strokeText(l, W / 2, y); cx.fillText(l, W / 2, y); });
+        if (!light) lines.forEach((l, i) => cx.strokeText(l, W / 2, y0 + i * lh));   // 테두리를 먼저 다 그리고 글자를 얹어 줄끼리 겹쳐도 또렷하게
+        lines.forEach((l, i) => cx.fillText(l, W / 2, y0 + i * lh));
       };
       put(t1, true); put(t2, false);
     }
@@ -92,11 +93,25 @@
     else { cx.fillStyle = bg; cx.fillRect(x, y, w, h); }
   }
   function show() {
-    $('#mbox').hidden = false; drop.hidden = true; $('#bgs').hidden = true; $('#mnew').hidden = false;
+    $('#mbox').hidden = false; drop.hidden = true; $('#bgs').hidden = true; $('#mnew').hidden = false; $('#mback').hidden = false;
     if ($('#mex')) $('#mex').hidden = true;
     $('#mnext').hidden = cur < 0;
     msg.textContent = ''; draw();
+    // 휴대폰 뒤로 가기를 누르면 페이지를 떠나지 않고 처음(사진·예시 고르기) 화면으로 돌아감
+    if (!(history.state && history.state.memeEdit)) history.pushState(Object.assign({}, history.state, {memeEdit: 1}), '');
   }
+  function reset() {
+    if (img) URL.revokeObjectURL(img.src);
+    if (cur >= 0) { top.value = ''; bot.value = ''; }   // 예시 글자는 지우고, 직접 쓴 글자는 남김
+    img = null; bg = null; cur = -1;
+    $('#mbox').hidden = true; $('#mback').hidden = true; $('#mnew').hidden = true; $('#mnext').hidden = true;
+    drop.hidden = false; $('#bgs').hidden = false; if ($('#mex')) $('#mex').hidden = false;
+    $('#msave').disabled = $('#mshare').disabled = true; msg.textContent = '';
+    if (drop.getBoundingClientRect().top < 70) drop.scrollIntoView({block: 'start'});
+    drop.focus({preventScroll: true});
+  }
+  addEventListener('popstate', () => { if (!$('#mbox').hidden && !(history.state && history.state.memeEdit)) reset(); });
+  $('#mback').addEventListener('click', () => { if (history.state && history.state.memeEdit) history.back(); else reset(); });
   async function useEx(i) {
     let im;
     try { im = await exLoad(i); } catch (e) { msg.textContent = L('예시 그림을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'Could not load the example. Please try again.'); return; }
@@ -105,7 +120,7 @@
     img = im; bg = null; cur = i;
     style.set(e.s); syncStyle(); top.value = e.t; bot.value = e.b;
     show();
-    const box = $('#mbox');
+    const box = $('#mback');
     if (box.getBoundingClientRect().top < 70) box.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
   // 예시 미리보기: 실제 편집기와 같은 방식으로 글자를 얹어 작은 그림으로 만듦
@@ -155,5 +170,6 @@
     } else { download(file, file.name); toast(L('이 브라우저는 바로 공유를 지원하지 않아 저장했습니다', 'Sharing is not supported here, so it was saved')); }
   });
   syncStyle();
+  if (history.state && history.state.memeEdit) { const st = Object.assign({}, history.state); delete st.memeEdit; history.replaceState(st, ''); }   // 새로 고침하면 처음 화면이므로 남은 표시를 지움
   (window.requestIdleCallback || setTimeout)(thumbs);
 })();

@@ -94,11 +94,12 @@ MEME_EX = [  # (파일 번호, 너비, 높이, 한국어 이름, 영어 이름)
 ]
 
 def meme_gallery(en=False):
-    head = ("<b>Start from an example</b><span>Tap one to load the picture and text</span>" if en
-            else "<b>예시로 시작하기</b><span>누르면 그림과 글자를 그대로 불러옵니다</span>")
+    head = ("<b>Or start from an example</b><span>Tap one to load the picture and text, then change the words</span>" if en
+            else "<b>또는 예시로 시작하기</b><span>누르면 그림과 글자를 불러오고, 글자만 바꾸면 됩니다</span>")
     items = "".join(
         f'<button type="button" class="mex-i" data-ex="{i}" aria-label="{("Example" if en else "예시")} {i + 1}: {e if en else k}">'
-        f'<img src="/assets/meme-ex/{n}.svg" data-ex-img="{i}" width="{w}" height="{h}" alt="" decoding="async"></button>'
+        f'<span class="mex-p"><img src="/assets/meme-ex/{n}.svg" data-ex-img="{i}" width="{w}" height="{h}" alt="" decoding="async"></span>'
+        f'<span class="mex-t">{e if en else k}</span></button>'
         for i, (n, w, h, k, e) in enumerate(MEME_EX))
     return f'<div class="mex" id="mex"><p class="mex-h">{head}</p><div class="mex-list">{items}</div></div>'
 
@@ -130,6 +131,7 @@ MEME = dict(
         '<input type="file" id="pick" accept="image/*" hidden>'
         '<div class="chips" id="bgs" style="justify-content:center"><button class="chip" data-bg="#FFFFFF">흰 배경으로</button><button class="chip" data-bg="#0F172A">검은 배경으로</button></div>'
         + meme_gallery() +
+        '<button type="button" class="mback" id="mback" hidden>← 사진·예시 다시 고르기</button>'
         '<div class="meme-box" id="mbox" hidden><canvas id="mcv" aria-label="만든 짤 미리보기"></canvas></div>'
         + seg("mstyle", [("classic", "글자 테두리"), ("caption", "위 캡션 띠")], "모양")
         + '<div class="field"><label for="top" id="top-lbl">위 글자</label><div class="inp"><input id="top" autocomplete="off" maxlength="80" placeholder="예: 월요일 아침의 나"></div></div>'
@@ -140,7 +142,7 @@ MEME = dict(
     content="""
 <h2>이런 짤이 만들어집니다</h2>
 """ + meme_figs() + """
-<p>예시 그림은 매일툴이 직접 그린 그림이라 저장해서 써도 됩니다. 위의 '예시로 시작하기'에서 하나를 누르면 그림과 글자가 편집 칸에 들어가니, 글자만 내 상황으로 바꿔 보세요.</p>
+<p>예시 그림은 매일툴이 직접 그린 그림이라 저장해서 써도 됩니다. 위의 '또는 예시로 시작하기'에서 하나를 누르면 그림과 글자가 편집 칸에 들어가니, 글자만 내 상황으로 바꿔 보세요.</p>
 <h2>이렇게 씁니다</h2>
 <ol><li>사진을 고르거나 끌어 놓습니다. 사진 없이 흰 배경·검은 배경으로 글자만 있는 짤을 만들거나, 예시 그림으로 시작할 수도 있습니다.</li>
 <li>모양을 고릅니다. <b>글자 테두리</b>는 사진 위아래에 흰 글자와 검은 테두리를 얹는 고전적인 밈이고, <b>위 캡션 띠</b>는 사진 위에 흰 띠를 붙이고 검은 글자를 쓰는 요즘 많이 쓰는 형식입니다.</li>
