@@ -54,6 +54,15 @@ GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
 SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 
+def lang_menu(p, en):
+    """위 오른쪽 언어 단추: 지금 언어(한국어/English)를 보여 주고, 누르면 두 언어 중 고름"""
+    other = p.get("alt") or ("/" if en else "/en/")
+    ko, enp = (other, p["path"]) if en else (p["path"], other)
+    cur = lambda on: ' aria-current="page"' if on else ""
+    return (f'<details class="lang"><summary class="ib" aria-label="{"Language: English" if en else "언어: 한국어"}">{GLOBE}<span>{"English" if en else "한국어"}</span></summary>'
+            f'<div class="lang-menu"><a href="{ko}" hreflang="ko" lang="ko"{cur(not en)}>한국어</a>'
+            f'<a href="{enp}" hreflang="en" lang="en"{cur(en)}>English</a></div></details>')
+
 def layout(p):
     """p: path, title, desc, h1, lead, body, crumbs, scripts, og, jsonld, section"""
     url = SITE_URL + p["path"]
@@ -119,7 +128,7 @@ def layout(p):
 <body>
 <a class="skip" href="#main">{"Skip to content" if en else "본문으로 건너뛰기"}</a>
 <header class="top"><div class="wrap"><a class="logo" href="{"/en/" if en else "/"}" aria-label="{name}"><i>M</i><span>{name}</span></a><nav class="nav">{nav}</nav>
-<div class="acts"><a class="ib" href="{p.get("alt") or ("/" if en else "/en/")}" hreflang="{"ko" if en else "en"}" lang="{"ko" if en else "en"}" aria-label="{"KO 한국어" if en else "EN English"}">{GLOBE}{"KO" if en else "EN"}</a>
+<div class="acts">{lang_menu(p, en)}
 <button class="ib" type="button" id="theme" aria-label="{"Dark mode" if en else "다크 모드"}">{MOON}{SUN}</button></div></div></header>
 <main id="main" tabindex="-1" class="{"wide" if p.get("wide") else "narrow"}"><div class="wrap">
 {crumbs}{f'<div class="h1row"><h1>{esc(p["h1"])}</h1><button class="fav" id="fav" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>즐겨찾기</span></button></div>' if p.get('fav') else '<h1>' + esc(p['h1']) + '</h1>'}

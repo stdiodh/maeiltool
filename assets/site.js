@@ -475,6 +475,12 @@
     const b = e.target.closest('[data-share]');
     if (b) { e.preventDefault(); W.share(b.dataset.share); }
   });
+  // 언어 고르기 메뉴: 바깥을 누르거나 Esc를 누르면 닫힘
+  const lm = document.querySelector('details.lang');
+  if (lm) {
+    document.addEventListener('click', e => { if (lm.open && !lm.contains(e.target)) lm.open = false; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lm.open) { lm.open = false; lm.querySelector('summary').focus(); } });
+  }
   // 다크 모드: 처음엔 기기 설정을 따르고, 버튼을 누르면 이 기기에 기억
   const root = document.documentElement, tb = document.getElementById('theme');
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
