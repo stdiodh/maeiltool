@@ -411,18 +411,20 @@ EN_RANDOM = dict(
     lead="Paste a list or set a range, then draw. <b>No repeats</b> in a single draw.",
     og_big="Random picker", og_small="Names · numbers · giveaways",
     scripts=["random.js"],
-    ui=('<div class="field" id="mode-field"><div class="seg" id="mode" role="group"><button type="button" data-v="items">From a list</button><button type="button" data-v="num">Numbers</button></div></div>'
+    ui=('<div class="field" id="mode-field"><div class="seg" id="mode" role="group"><button type="button" data-v="items">From a list</button><button type="button" data-v="num">Numbers</button><button type="button" data-v="team">Teams</button></div></div>'
         '<div id="f-items"><div class="field"><label for="items">Items (one per line, or separated by commas)</label><div class="inp"><textarea id="items" style="min-height:140px">Alex\nSam\nJordan\nTaylor\nRiley</textarea></div><div class="hint" id="ic" style="color:var(--sub)"></div></div></div>'
         '<div id="f-num" hidden><div class="row2"><div class="field"><label for="lo">From</label><div class="inp"><input id="lo" inputmode="numeric" autocomplete="off" value="1"></div></div>'
         '<div class="field"><label for="hi">To</label><div class="inp"><input id="hi" inputmode="numeric" autocomplete="off" value="100"></div></div></div>'
         '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> Sort from smallest</label>'
         '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,6,1">Dice</button><button class="chip" data-preset="num,1,100,1">1–100</button><button class="chip" data-preset="num,1,49,6">6 of 49</button></div></div>'
-        + stepper("cnt", "How many to draw", 1, lang="en") +
+        + '<div id="f-cnt">' + stepper("cnt", "How many to draw", 1, lang="en") + '</div>'
+        + '<div id="f-team" hidden>' + stepper("teams", "Number of teams", 2, lang="en") + '</div>' +
         '<div class="btns"><button class="btn" id="go">Draw</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>'),
     content="""
 <h2>How it works</h2>
 <ul><li><b>From a list</b>: type or paste names, one per line or separated by commas, then press <b>Draw</b>. Your list is kept on this device for next time.</li>
 <li><b>Numbers</b>: set a range, choose how many to draw and press <b>Draw</b>. The presets cover a dice roll, 1 to 100 and a 6-of-49 lottery style draw.</li>
+<li><b>Teams</b>: list everyone, choose the number of teams and press <b>Make teams</b>. Players are shuffled and team sizes differ by one at most, so 10 players in 2 teams is always 5 v 5.</li>
 <li>Within a single draw nobody is picked twice.</li></ul>
 <h2>Is it really random?</h2>
 <p>Yes. Picks use your browser's cryptographic random number generator, the same kind used for security keys, and every item has exactly the same chance. Listing a name twice doubles its chance, which is useful for weighted draws.</p>

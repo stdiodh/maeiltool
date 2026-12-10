@@ -1,19 +1,30 @@
-// 랜덤 뽑기: 항목 또는 숫자. 브라우저의 암호학적 난수(crypto) 사용
+// 랜덤 뽑기: 항목 또는 숫자, 팀 나누기. 브라우저의 암호학적 난수(crypto) 사용
 (function(){
   const {$, seg, stepper, L} = T;
   const rnd = n => { const a = new Uint32Array(1); const lim = Math.floor(2 ** 32 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; };
   const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const mode = seg($('#mode'), sync), cnt = stepper($('#cnt'), 1, 100);
+  const mode = seg($('#mode'), sync), cnt = stepper($('#cnt'), 1, 100), teams = stepper($('#teams'), 2, 20, saveTeams);
+  const TKEY = 'maeiltool.teams';
+  function saveTeams() { try { localStorage.setItem(TKEY, teams.get()); } catch (e) {} }
+  try { const t = +localStorage.getItem(TKEY); if (t >= 2) teams.set(t); } catch (e) {}
+  let stop = null;   // 연출 중이면 바로 끝내는 함수
   const items = $('#items'), lo = $('#lo'), hi = $('#hi'), res = $('#res'), go = $('#go');
   const KEY = L('maeiltool.random', 'maeiltool.random.en');   // 언어별로 따로 저장 (영문 페이지에 한글 명단이 뜨지 않게)
   try { const v = localStorage.getItem(KEY); if (v) items.value = v; } catch (e) {}
-  function sync() { $('#f-items').hidden = mode.get() !== 'items'; $('#f-num').hidden = mode.get() !== 'num'; }
-  sync();
+  function sync() {
+    const m = mode.get(), team = m === 'team';
+    $('#f-items').hidden = m === 'num'; $('#f-num').hidden = m !== 'num';
+    $('#f-cnt').hidden = team; $('#f-team').hidden = !team;
+    if (!stop) go.textContent = team ? L('팀 나누기', 'Make teams') : L('뽑기', 'Draw');
+    count();
+  }
   const list = () => items.value.split(/[\n,]/).map(x => x.trim()).filter(Boolean);
-  items.addEventListener('input', () => { $('#ic').textContent = L(`${list().length}개 항목`, `${list().length} items`); try { localStorage.setItem(KEY, items.value); } catch (e) {} });
-  items.dispatchEvent(new Event('input'));
+  function count() { const n = list().length, team = mode.get() === 'team'; $('#ic').textContent = L(team ? `${n}명` : `${n}개 항목`, team ? `${n} players` : `${n} items`); }
+  items.addEventListener('input', () => { count(); try { localStorage.setItem(KEY, items.value); } catch (e) {} });
+  sync();
   go.addEventListener('click', () => {
     if (stop) return;
+    if (mode.get() === 'team') return makeTeams();
     let pool;
     if (mode.get() === 'items') pool = list();
     else {
@@ -29,7 +40,6 @@
     reveal(pool, picked, sorted);
   });
   // 뽑기 연출: 한 칸씩 이름이 빠르게 돌다가 점점 느려지며 멈춤. 화면을 누르면 바로 결과
-  let stop = null;
   function reveal(pool, picked, sorted) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, k = picked.length;
     // 한 칸에 쓰는 시간: 마지막 칸은 길게 끌어 긴장감을 주고, 앞 칸들은 짧게 (움직임 줄이기 설정이면 절반)
@@ -80,6 +90,32 @@
       tick();
     };
     land(slots[0], 0);
+  }
+  // 팀 나누기: 모두 섞은 뒤 차례로 한 명씩 팀에 넣음 (인원 차이는 많아야 1명, 한 명 더 많은 팀도 무작위)
+  function makeTeams() {
+    const names = list(), t = teams.get();
+    if (names.length < 2) { res.innerHTML = `<p class="center">${L('이름을 두 명 이상 입력하세요.', 'Enter at least two names.')}</p>`; return; }
+    if (t > names.length) { res.innerHTML = `<p class="center">${L(`${names.length}명은 ${t}팀으로 나눌 수 없습니다. 팀 수를 줄여 주세요.`, `${names.length} people can't make ${t} teams. Use fewer teams.`)}</p>`; return; }
+    const order = shuffle([...Array(t).keys()]), out = Array.from({length: t}, () => []);
+    shuffle(names).forEach((n, i) => out[order[i % t]].push(n));
+    const label = i => L(`${i + 1}팀`, `Team ${i + 1}`);
+    res.innerHTML = '<div class="teams">' + out.map((m, i) => `<section class="team"><h3>${label(i)} <small>${L(m.length + '명', m.length + (m.length === 1 ? ' player' : ' players'))}</small></h3><ol></ol></section>`).join('') + '</div>';
+    const lists = [...res.querySelectorAll('.team ol')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const deal = [];   // 카드 돌리듯 한 명씩 차례로 (1팀 1번째, 2팀 1번째, ...)
+    for (let r = 0; r < Math.max(...out.map(m => m.length)); r++) out.forEach((m, i) => { if (m[r] !== undefined) deal.push([i, m[r]]); });
+    const put = ([i, n]) => { const li = document.createElement('li'); li.textContent = n; lists[i].append(li); };
+    const done = () => {
+      stop = null; res.removeEventListener('click', skip); go.disabled = false; go.textContent = L('다시 나누기', 'Shuffle again');
+      if ($('#share-box')) { $('#share').dataset.share = L('팀 나누기 결과', 'Teams') + '\n' + out.map((m, i) => `${label(i)}: ${m.join(', ')}`).join('\n'); $('#share-box').hidden = false; }
+    };
+    let timer = null, k = 0;
+    const skip = () => { clearTimeout(timer); while (k < deal.length) put(deal[k++]); done(); };
+    const r = res.getBoundingClientRect(); if (r.bottom > innerHeight - 90) res.scrollIntoView({behavior: 'smooth', block: 'center'});
+    if (calm || deal.length > 60) { skip(); return; }
+    go.disabled = true; stop = skip; res.addEventListener('click', skip);
+    const gap = Math.max(60, Math.min(220, 2600 / deal.length));   // 모두 돌리는 데 3초를 넘지 않게
+    const step = () => { put(deal[k++]); if (k < deal.length) timer = setTimeout(step, gap); else done(); };
+    step();
   }
   document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
     const [m, a, z, c] = b.dataset.preset.split(','); mode.set(m); sync(); lo.value = a; hi.value = z; cnt.set(+c); go.click();

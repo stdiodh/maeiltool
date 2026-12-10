@@ -51,6 +51,7 @@ main.narrow .wrap{max-width:880px}
 .lang-menu a[aria-current]{color:var(--pri)}
 .lang-menu a[aria-current]::after{content:"✓";font-weight:700}
 @media (max-width:380px){.lang>summary svg{display:none}}   /* 좁은 휴대폰: 글자만 (한국어/English) */
+@media (max-width:430px){html[lang=en] .lang>summary svg{display:none}}   /* 영문은 메뉴 낱말과 'English'가 길어서 더 넓은 폭부터 */
 .ib svg{width:18px;height:18px;flex:none}
 .ib .sun{display:none}:root[data-theme=dark] .ib .moon{display:none}:root[data-theme=dark] .ib .sun{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib .moon{display:none}:root:not([data-theme=light]) .ib .sun{display:block}}
@@ -269,6 +270,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .pick span{background:var(--text);color:var(--card);border-radius:12px;padding:10px 16px;font-size:20px;font-weight:800;animation:pop .35s ease both}
 .pick span:only-child{font-size:28px;padding:14px 28px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px}
+.team{border:1px solid var(--line-strong);border-radius:12px;background:var(--card);padding:12px 14px}
+.team h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:17px;color:var(--pri)}
+.team h3 small{font-size:13.5px;font-weight:600;color:var(--sub)}
+.team ol{margin:0;padding-left:20px;min-height:24px}
+.team li{font-size:16.5px;font-weight:700;padding:3px 0;animation:pop .3s ease both;word-break:keep-all;overflow-wrap:anywhere}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .names{display:grid;gap:6px;margin-top:8px}
 .ladder-wrap{overflow-x:auto;margin-top:12px}

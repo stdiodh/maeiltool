@@ -73,25 +73,27 @@ LADDER = dict(
 )
 
 RANDOM = dict(
-    slug="random", path="/tools/random/", short="랜덤 뽑기", blurb="제비뽑기·추첨·번호 뽑기",
+    slug="random", path="/tools/random/", short="랜덤 뽑기", blurb="제비뽑기·추첨·번호 뽑기·팀 나누기",
     title="랜덤 뽑기 – 제비뽑기, 경품 추첨, 랜덤 숫자·로또 번호",
     h1="랜덤 뽑기",
-    desc="이름이나 항목 목록에서 원하는 수만큼 무작위로 뽑거나, 숫자 범위에서 중복 없이 랜덤 숫자를 뽑습니다. 경품 추첨, 발표 순서, 로또 번호에 씁니다.",
+    desc="이름이나 항목 목록에서 원하는 수만큼 무작위로 뽑거나, 숫자 범위에서 중복 없이 랜덤 숫자를 뽑습니다. 경품 추첨, 발표 순서, 로또 번호, 무작위 팀 나누기에 씁니다.",
     lead="목록이나 숫자 범위에서 <b>중복 없이 무작위로</b> 뽑습니다.",
     og_big="랜덤 뽑기", og_small="제비뽑기 · 추첨 · 랜덤 숫자",
     scripts=["random.js"],
-    ui=(seg("mode", [("items", "항목에서"), ("num", "숫자에서")])
+    ui=(seg("mode", [("items", "항목에서"), ("num", "숫자에서"), ("team", "팀 나누기")])
         + '<div id="f-items"><div class="field"><label for="items">항목 (한 줄에 하나, 또는 쉼표로 구분)</label><div class="inp"><textarea id="items" style="min-height:140px">김민준\n이서연\n박도윤\n최하은\n정시우</textarea></div><div class="hint" id="ic" style="color:var(--sub)"></div></div></div>'
         + '<div id="f-num" hidden><div class="row2">' + num_field("lo", "최솟값", "", "1", mode="numeric") + num_field("hi", "최댓값", "", "45", mode="numeric") + '</div>'
           '<label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin-bottom:12px"><input type="checkbox" id="sort" checked style="width:20px;height:20px;accent-color:var(--pri)"> 작은 수부터 정렬</label>'
           '<div class="chips" style="margin-bottom:16px"><button class="chip" data-preset="num,1,45,6">로또 (1~45, 6개)</button><button class="chip" data-preset="num,1,6,1">주사위</button><button class="chip" data-preset="num,1,100,1">1~100</button></div></div>'
-        + stepper("cnt", "뽑을 개수", 1)
+        + '<div id="f-cnt">' + stepper("cnt", "뽑을 개수", 1) + '</div>'
+        + '<div id="f-team" hidden>' + stepper("teams", "팀 수", 2) + '</div>'
         + '<div class="btns"><button class="btn" id="go">뽑기</button></div><div id="res" aria-live="polite" style="min-height:64px;margin-top:12px"></div>' + SHARE_LATER),
     content="""
 <h2>이렇게 씁니다</h2>
 <ul>
 <li><b>항목에서</b>: 이름이나 메뉴를 한 줄에 하나씩(또는 쉼표로) 적고, 뽑을 개수를 정한 뒤 '뽑기'를 누릅니다. 적은 목록은 이 기기에 남아 다음에도 그대로 씁니다.</li>
 <li><b>숫자에서</b>: 최솟값과 최댓값 사이에서 중복 없이 뽑습니다. 로또 번호, 주사위, 좌석 번호 추첨에 씁니다.</li>
+<li><b>팀 나누기</b>: 이름을 적고 팀 수를 정하면 모두를 무작위로 섞어 팀을 짭니다. 팀마다 인원 차이는 많아야 1명입니다. 10명을 2팀으로 나누면 5대5, 9명을 3팀으로 나누면 3명씩입니다.</li>
 </ul>
 <h2>공정한 추첨을 위해</h2>
 <p>무작위 값은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 만들고, 치우침이 없도록 범위를 맞춘 뒤 섞습니다(Fisher–Yates). 모든 항목이 뽑힐 확률은 같습니다.</p>
@@ -99,6 +101,7 @@ RANDOM = dict(
 <p class="note">로또 번호 추천은 재미용입니다. 어떤 번호든 1등 확률은 약 814만분의 1로 같습니다.</p>
 """,
     faq=[("같은 사람이 두 번 뽑히나요?", "아니요. 한 번 뽑을 때는 중복 없이 뽑습니다. 목록에 같은 이름을 두 번 적으면 그 이름이 뽑힐 확률이 두 배가 됩니다."),
+         ("팀을 나눌 때 인원이 딱 나누어떨어지지 않으면요?", "남는 사람을 앞 팀부터 한 명씩 더 넣어, 팀끼리 인원 차이가 1명을 넘지 않게 합니다. 예를 들어 11명을 2팀으로 나누면 6명과 5명이 됩니다. 어느 팀이 한 명 더 많아질지도 무작위로 정합니다."),
          ("참가자가 수백 명이어도 되나요?", "네. 항목은 개수 제한이 없고, 숫자 범위는 10만 개까지 넣을 수 있습니다."),
          ("정말 공정하게 뽑나요?", "브라우저가 제공하는 암호학용 난수(crypto.getRandomValues)를 쓰고, 항목 수로 나눌 때 특정 항목이 조금이라도 더 잘 나오지 않도록 치우침을 걸러 냅니다. 뽑기는 이 기기 안에서만 이루어지고 명단은 서버로 보내지 않습니다.")],
 )
