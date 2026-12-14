@@ -32,6 +32,8 @@ function schedule(P, ratePct, n, method, grace) {
     const p = num(P), r = num(rate), n = Math.round(num(term) * (unit.get() === 'y' ? 12 : 1));
     const g = Math.min(Math.max(0, Math.round(num(grace))), Math.max(0, n - 1));
     const out = $('#out');
+    T.chk(unit.get() === 'y' && num(term) > 50 ? `기간 ${num(term)}년이 맞나요? 개월이라면 기간 단위를 '개월'로 바꾸세요.`
+      : r > 25 ? `연 금리 ${r}%가 맞나요?` : '');
     if (!p || !n || r < 0) { out.hidden = true; last = null; vs(); return; }
     out.hidden = false;
     const mt = method.get(), res = schedule(p, r, n, mt, g);
@@ -85,4 +87,5 @@ function schedule(P, ratePct, n, method, grace) {
   let last = null;
   const vs = T.versus('loan', () => last);
   run(); capRun();
+  T.opts(() => `${names[method.get()]} · ${Math.round(num(grace)) > 0 ? '거치 ' + Math.round(num(grace)) + '개월' : '거치 없음'}`);
 })();

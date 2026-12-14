@@ -13,6 +13,7 @@
   function run() {
     chips();
     const out = $('#out'), M = num(amt), r = R(rate), n = Math.round(R(mon));
+    T.chk(r > 10 && r <= 30 ? `연 이자율 ${r}%가 맞나요?` : kind.get() === 'save' && M >= 100000000 ? `매달 ${kor(M)}씩 넣는 적금이 맞나요? 한 번에 맡기는 돈이면 '예금'을 고르세요.` : '');
     if (!M || !(r >= 0 && r <= 30) || !(n >= 1 && n <= 600)) {
       out.hidden = !M;
       if (M) { $('#big').textContent = '-'; $('#sub').textContent = '이자율은 0~30%, 기간은 1~600개월로 넣어 주세요.'; $('#lines').innerHTML = ''; }
@@ -59,4 +60,5 @@
   [goal, rate, mon].forEach(e => e.addEventListener('input', goalRun));
   $$('#kind button, #calc button, #tax button').forEach(x => x.addEventListener('click', goalRun));
   run(); goalRun();
+  T.opts(() => `${calc.get() === 'comp' ? '월복리' : '단리'} · ${{154: '일반과세 15.4%', 14: '조합 예탁금 1.4%', 0: '비과세'}[tax.get()]}`);
 })();

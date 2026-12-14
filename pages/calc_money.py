@@ -1,7 +1,7 @@
 """계산기 › 돈 계산: 연봉 실수령액, 대출 이자, 퇴직금, 전월세 전환, 연말정산, 부가세, 예금·적금 이자, 연봉별 실수령액 표.
 요율·기준이 바뀌면 이 파일과 assets/*.js의 상수를 같이 고칩니다. 문체: 합니다/입니다"""
 import json, math, pathlib
-from pages.ui import SHARE, money_field, num_field, result, seg, stepper, versus_box
+from pages.ui import SHARE, check_warn, money_field, num_field, opts, result, seg, stepper, versus_box
 
 
 RENT_RATE = 5.25          # 전월세 전환율 상한 = 기준금리 3.25%(2026.11.26) + 2%p
@@ -81,9 +81,10 @@ LOAN = dict(
                     extra='<div class="chips"><button class="chip" data-add="10000000">+1,000만</button><button class="chip" data-add="50000000">+5,000만</button><button class="chip" data-add="100000000">+1억</button></div>')
         + '<div class="row2">' + num_field("rate", "연 금리", "%", "4.5") + num_field("term", "기간", "", "30") + "</div>"
         + seg("unit", [("y", "년"), ("m", "개월")], "기간 단위")
-        + seg("method", [("eq", "원리금균등"), ("prin", "원금균등"), ("bullet", "만기일시")], "상환 방식")
-        + num_field("grace", "거치 기간 (이자만 내는 기간)", "개월", "0", mode="numeric")
-        + result()
+        + check_warn()
+        + opts(seg("method", [("eq", "원리금균등"), ("prin", "원금균등"), ("bullet", "만기일시")], "상환 방식")
+               + num_field("grace", "거치 기간 (이자만 내는 기간)", "개월", "0", mode="numeric"), "원리금균등 · 거치 없음")
+        + result(src="원리금균등·원금균등·만기일시 표준 산식 · 은행마다 이자 계산 일수·수수료가 달라 조금 다를 수 있음 · 참고용")
         + '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("대출")
         + '<h2 class="sub-h">상환 방식별 비교</h2><div class="tscroll"><table><thead><tr><th>방식</th><th>첫 달 납입</th><th>총 이자</th></tr></thead><tbody id="cmp"></tbody></table></div>'
         + '<h2 class="sub-h">회차별 상환 스케줄</h2><div class="tscroll"><table><thead><tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody id="sched"></tbody></table></div>'
@@ -127,10 +128,9 @@ SEVERANCE = dict(
     ui=('<div class="row2"><div class="field"><label for="start">입사일</label><div class="inp"><input type="date" id="start"></div></div>'
         '<div class="field"><label for="end">마지막 근무일</label><div class="inp"><input type="date" id="end"></div></div></div>'
         + money_field("pay", "월 평균 급여 (세전, 수당 포함)", value="3000000")
-        + money_field("bonus", "연간 상여금 (선택)")
-        + money_field("leave", "연간 연차수당 (선택)")
-        + '<div class="warn" id="warn" hidden>계속 근로 기간이 1년 미만이면 법정 퇴직금 대상이 아닙니다.</div>'
-        + result("예상 퇴직금 (세전)")),
+        + '<div class="warn" id="warn" hidden>계속 근로 기간이 1년 미만이면 법정 퇴직금 대상이 아닙니다.</div>' + check_warn()
+        + opts(money_field("bonus", "연간 상여금 (선택)") + money_field("leave", "연간 연차수당 (선택)"), "상여금 없음 · 연차수당 없음")
+        + result("예상 퇴직금 (세전)", src="근로자퇴직급여 보장법 제8조 · 평균임금 × 30일 × 재직일수 ÷ 365 · 세전 · 참고용")),
     content="""
 <h2>퇴직금 계산 공식</h2>
 <p>퇴직금은 <b>1일 평균임금 × 30일 × (재직일수 ÷ 365)</b>입니다. 1년 일할 때마다 30일치 평균임금을 받는 셈입니다.</p>
@@ -166,9 +166,10 @@ RENT = dict(
         + money_field("dep", "현재 전세 보증금", value="300000000")
         + '<div id="f-dep2">' + money_field("dep2", "바꾼 뒤 보증금", value="100000000") + '</div>'
         + '<div id="f-rent" hidden>' + money_field("rent", "현재 월세", value="500000") + '</div>'
-        + f'<div class="field"><label for="rate">전월세 전환율</label><div class="inp"><input id="rate" class="has-unit" inputmode="decimal" data-def="{RENT_RATE}"><span class="unit">%</span></div>'
-          f'<div class="note">법정 상한: 기준금리 3.25% + 2%p = {RENT_RATE}%</div></div>'
-        + result()),
+        + check_warn()
+        + opts(f'<div class="field"><label for="rate">전월세 전환율</label><div class="inp"><input id="rate" class="has-unit" inputmode="decimal" data-def="{RENT_RATE}"><span class="unit">%</span></div>'
+               f'<div class="note">법정 상한: 기준금리 3.25% + 2%p = {RENT_RATE}%</div></div>', f"전환율 {RENT_RATE}% (법정 상한)")
+        + result(src=f"주택임대차보호법 시행령 제9조 상한 = 기준금리 3.25% + 2%p = {RENT_RATE}% · 참고용")),
     content=f"""
 <h2>전월세 전환율이란?</h2>
 <p>전세 보증금의 일부를 월세로 바꿀 때 적용하는 연 이율입니다. 예를 들어 보증금 2억 원을 월세로 돌리고 전환율이 {RENT_RATE}%라면 월세는 <b>2억 × {RENT_RATE}% ÷ 12 = 약 {200_000_000 * RENT_RATE / 100 / 12:,.0f}원</b>입니다.</p>
@@ -322,9 +323,10 @@ SAVINGS = dict(
         + money_field("amt", "월 납입액", value="500000")
         + '<div class="row2">' + num_field("rate", "연 이자율", "%", "3.5") + num_field("mon", "기간", "개월", "12", mode="numeric") + '</div>'
         + '<div class="chips" style="margin:-4px 0 12px"><button class="chip" data-m="6">6개월</button><button class="chip" data-m="12">1년</button><button class="chip" data-m="24">2년</button><button class="chip" data-m="36">3년</button></div>'
-        + seg("calc", [("simple", "단리"), ("comp", "월복리")], "이자 계산 방식")
-        + seg("tax", [("154", "일반과세 15.4%"), ("14", "조합 예탁금 1.4%"), ("0", "비과세")], "세금")
-        + result("만기에 받는 돈 (세후)")
+        + check_warn()
+        + opts(seg("calc", [("simple", "단리"), ("comp", "월복리")], "이자 계산 방식")
+               + seg("tax", [("154", "일반과세 15.4%"), ("14", "조합 예탁금 1.4%"), ("0", "비과세")], "세금"), "단리 · 일반과세 15.4%")
+        + result("만기에 받는 돈 (세후)", src="이자소득세 15.4% (소득세 14% + 지방소득세 1.4%) 기준 · 은행 우대금리·중도해지 제외 · 참고용")
         + '<h2 class="sub-h" id="goal-h">목표 금액을 모으려면 매달 얼마씩 넣어야 할까요?</h2>'
         + money_field("goal", "모으고 싶은 돈 (만기, 세후)", value="10000000")
         + '<p class="cap-out" id="goal-out" role="status"></p>'),

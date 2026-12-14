@@ -386,6 +386,15 @@
     set(box.dataset.value || bs[0].dataset.v);
     return {get: () => box.dataset.value, set};
   };
+  // 접힌 조건(ui.opts)의 요약 한 줄: 안의 값이 바뀔 때마다 fn()으로 다시 씀
+  W.opts = (fn, id = 'opts') => {
+    const box = W.$('#' + id), sum = W.$('#' + id + '-sum'); if (!box || !sum) return () => {};
+    const upd = () => { sum.textContent = fn(); };
+    box.addEventListener('input', upd); box.addEventListener('click', () => setTimeout(upd, 0));
+    upd(); return upd;
+  };
+  // 입력 실수 안내 (ui.check_warn): 글이 없으면 숨김
+  W.chk = (t, id = 'chk') => { const e = W.$('#' + id); if (!e) return; e.textContent = t || ''; e.hidden = !t; };
   W.stepper = (box, min, max, onChange) => {
     const out = W.$('output', box);
     const [dec, inc] = W.$$('button', box);

@@ -1171,7 +1171,7 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 /* 환율 빠른 금액은 큰 수도 한 줄로. 휴대폰 고르기 단추는 좌우 여백을 줄이고 줄바꿈은 띄어쓰기에서만 (네 개 이상이면 글자를 조금 작게) */
 .chips:has([data-fa]) .chip{font-size:13px;white-space:nowrap}
 @media (max-width:430px){.seg button,.col>.card .seg button{padding-left:3px;padding-right:3px;word-break:keep-all}.col>.card .seg:has(>button:nth-child(4)) button{font-size:15px}}
-/* 연봉 실수령액: 접힌 조건 한 줄, 실수령/공제 두 칸 막대, 결과 아래 기준 한 줄 */
+/* 접힌 조건 한 줄(ui.opts), 결과 아래 기준 한 줄(result src), 연봉 실수령/공제 두 칸 막대 */
 details.opts{border:1px solid var(--line-strong);border-radius:12px;padding:0 14px;margin:14px 0 12px}
 .opts>summary{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 30px 8px 0;line-height:1.4}
 .opts>summary::after{top:50%;transform:translateY(-50%)}

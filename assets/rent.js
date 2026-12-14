@@ -19,6 +19,8 @@
     const out = $('#out'), r = num(rate) / 100, D = num(dep);
     if (!D || !r) { out.hidden = true; return; }
     out.hidden = false;
+    T.chk(mode.get() === 'r' && num(dep2) > D ? '바꾼 뒤 보증금이 지금 보증금보다 큽니다. 월세로 바뀌는 돈이 없어 0원으로 계산했습니다.'
+      : r > 0.1 ? `전환율 ${(r * 100).toFixed(2)}%는 법정 상한(${rate.dataset.def}%)보다 높습니다.` : '');
     if (mode.get() === 'r') {
       const D2 = Math.min(num(dep2), D), m = (D - D2) * r / 12;
       $('#k').textContent = '전환되는 월세';
@@ -37,4 +39,5 @@
     saveState({o: mode.get(), d: D, d2: num(dep2) || '', m: num(rent) || '', r: rate.value !== rate.dataset.def ? rate.value : ''});
   }
   run();
+  T.opts(() => `전환율 ${rate.value || '-'}%` + (rate.value === rate.dataset.def ? ' (법정 상한)' : ''));
 })();

@@ -12,7 +12,10 @@
   const D = 864e5;
   function run() {
     const out = $('#out'), a = new Date(start.value), b = new Date(end.value);
-    if (isNaN(a) || isNaN(b) || !num(pay)) { out.hidden = true; return; }
+    // 흔한 실수: 날짜 순서가 뒤바뀜, 월급 칸에 연봉
+    T.chk(!isNaN(a) && !isNaN(b) && b < a ? '마지막 근무일이 입사일보다 빠릅니다. 두 날짜를 확인하세요.'
+      : num(pay) >= 30000000 ? `월 급여 ${kor(num(pay))}은 아주 큰 금액입니다. 연봉이라면 12로 나눈 ${kor(Math.round(num(pay) / 12 / 10000) * 10000)}쯤을 넣으세요.` : '');
+    if (isNaN(a) || isNaN(b) || b < a || !num(pay)) { out.hidden = true; $('#warn').hidden = true; return; }
     out.hidden = false;
     const quit = new Date(b.getTime() + D);                          // 퇴직일 = 마지막 근무일 다음 날
     const days = Math.round((quit - a) / D);                         // 재직일수
@@ -33,4 +36,5 @@
     $('#share').dataset.share = `예상 퇴직금 ${kor(sev)}`;
   }
   run();
+  T.opts(() => `상여금 ${num(bonus) ? '연 ' + kor(num(bonus)) : '없음'} · 연차수당 ${num(leave) ? '연 ' + kor(num(leave)) : '없음'}`);
 })();

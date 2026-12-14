@@ -16,6 +16,7 @@
   const WEEKS = 365 / 7 / 12;   // 한 달 평균 4.345주
   function run() {
     const w = num(wage), h = Math.min(24, Math.max(0, num(hrs))), wk = h * days.get(), out = $('#out');
+    T.chk(num(hrs) > 24 ? '하루는 24시간까지만 계산합니다. 하루 근무시간을 확인하세요.' : w >= 1000000 ? `시급 ${T.comma(w)}원이 맞나요? 월급이라면 아래 '받는 월급을 시급으로'에 넣으세요.` : '');
     if (!w || !wk) { out.hidden = true; return; }
     out.hidden = false;
     const paidH = wk >= 15 ? Math.min(wk, 40) / 40 * 8 : 0;          // 주휴시간

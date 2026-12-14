@@ -2,7 +2,7 @@
 
 - 입력: money_field(금액), num_field(숫자+단위), text_field(영문 페이지용 숫자칸, 통화 기호), date_field, seg(고르기 단추),
   stepper(− 숫자 +), check(체크 상자), DROP(파일 놓는 곳)
-- 결과: result(결과 상자+공유), SHARE·SHARE_LATER(공유 단추만), versus_box(A/B 비교)
+- 결과: result(결과 상자+공유, src=기준 한 줄), opts(접는 조건), check_warn(입력 실수 안내), SHARE·SHARE_LATER(공유 단추만), versus_box(A/B 비교)
 - 게임: rank_board(랭킹), rec_board(내 기록), g_vs, g_mode, g_top·g_stat, g_cover, g_live, g_btn, g_tools, g_result (id 앞머리 p로 assets/<게임>.js와 이어짐)
 
 lang="en"을 주면 단추·읽어 주는 글이 영어로 나옵니다. id는 assets/site.js·각 페이지 JS가 찾는 이름이라 바꾸면 안 됩니다."""
@@ -69,10 +69,21 @@ def share_box(lang="ko", later=False):
 SHARE, SHARE_LATER = share_box(), share_box(later=True)
 SHARE_EN, SHARE_LATER_EN = share_box("en"), share_box("en", later=True)
 
-def result(extra="", lang="ko"):
-    """계산 결과 상자 (k 제목, big 큰 숫자, sub 한 줄, lines 자세히) + 공유 단추"""
-    return (f'<div class="result" id="out" hidden><div class="k" id="k">{extra}</div><div class="big" id="big"></div>'
-            '<div class="sub" id="sub"></div><div class="lines" id="lines"></div></div>' + share_box(lang))
+def result(extra="", lang="ko", src=""):
+    """계산 결과 상자 (k 제목, big 큰 숫자, sub 한 줄, lines 자세히) + 공유 단추.
+    k·big·sub는 바뀔 때 화면 읽기 프로그램이 읽어 줌. src: 결과 아래 '무엇을 기준으로 계산했는지' 한 줄"""
+    s = f'<p class="note src">{src}</p>' if src else ""
+    return (f'<div class="result" id="out" hidden><div aria-live="polite" aria-atomic="true"><div class="k" id="k">{extra}</div><div class="big" id="big"></div>'
+            f'<div class="sub" id="sub"></div></div><div class="lines" id="lines"></div>{s}</div>' + share_box(lang))
+
+def opts(inner, summary, id_="opts"):
+    """자주 안 바꾸는 조건을 한 줄 요약으로 접어 둠 → 결과가 첫 화면에 보이게. 요약은 페이지 JS에서 T.opts(함수)로 갱신"""
+    return (f'<details class="opts" id="{id_}"><summary><b>조건 바꾸기</b><span id="{id_}-sum">{summary}</span></summary>'
+            f'<div class="opts-in">{inner}</div></details>')
+
+def check_warn(id_="chk"):
+    """입력 실수 안내 한 줄 (JS가 글을 넣고 hidden을 풂)"""
+    return f'<p class="warn" id="{id_}" hidden></p>'
 
 def versus_box(what):
     """결과 비교 상자 (assets/site.js T.versus). what: '연봉', '대출' 등"""
