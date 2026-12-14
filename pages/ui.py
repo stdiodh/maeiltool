@@ -7,6 +7,8 @@
 
 lang="en"을 주면 단추·읽어 주는 글이 영어로 나옵니다. id는 assets/site.js·각 페이지 JS가 찾는 이름이라 바꾸면 안 됩니다."""
 
+import re
+
 _T = {"ko": dict(share="결과 공유", less="줄이기", more="늘리기"),
       "en": dict(share="Share result", less="Fewer", more="More")}
 
@@ -45,8 +47,10 @@ def seg(id_, opts, label=None):
 def stepper(id_, label, value, lang="ko"):
     """− 숫자 + 단추 (인원 수 등)"""
     t = _T[lang]
+    name = re.sub(r"\s*\(.*?\)", "", label)   # 읽어 주는 이름: '부양가족 수 줄이기' / 'Fewer: People' (괄호 설명은 뺌)
+    lab = lambda verb: f"{name} {verb}" if lang == "ko" else f"{verb}: {name}"
     return (f'<div class="field"><span class="lbl">{label}</span><div class="stepper" id="{id_}" data-value="{value}">'
-            f'<button type="button" aria-label="{t["less"]}">−</button><output>{value}</output><button type="button" aria-label="{t["more"]}">+</button></div></div>')
+            f'<button type="button" aria-label="{lab(t["less"])}">−</button><output>{value}</output><button type="button" aria-label="{lab(t["more"])}">+</button></div></div>')
 
 def check(id_, text):
     """체크 상자 한 줄 (칸으로 감쌀 때는 '<div class="field">' + check(...) + '</div>')"""
@@ -72,7 +76,7 @@ def result(extra="", lang="ko"):
 
 def versus_box(what):
     """결과 비교 상자 (assets/site.js T.versus). what: '연봉', '대출' 등"""
-    return (f'<section class="vs" id="vs" hidden aria-label="{what} 비교"><div class="vs-h"><h3>A와 지금(B) 비교</h3>'
+    return (f'<section class="vs" id="vs" hidden aria-label="{what} 비교"><div class="vs-h"><h2>A와 지금(B) 비교</h2>'
             '<button type="button" class="btn ghost sm" id="vs-x">비교 끝내기</button></div>'
             '<div class="tscroll"><table class="vs-t"><thead><tr><th></th><th scope="col">A (고정)</th><th scope="col">B (지금)</th></tr></thead>'
             '<tbody id="vs-body"></tbody></table></div><p class="hint" id="vs-note"></p></section>')
