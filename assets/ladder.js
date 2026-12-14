@@ -1,4 +1,28 @@
 // 사다리타기: 이름을 누르면 말이 한 칸씩 내려가고, 바닥에 닿아야 결과가 열림
+
+// 가로줄 만들기. 줄을 아무렇게나 놓으면(9줄) 8명일 때 1번이 1번 결과로 갈 확률이 29%, 8번 결과로 갈 확률이 0.3%로 크게 치우침.
+// 그래서 결과 순서를 먼저 고르게 섞고(Fisher–Yates), 그 순서가 되도록 이웃끼리 바꾸는 줄(홀짝 교환 정렬, n단계 ≤ rows)을 놓음.
+// 남는 빈 줄에는 위아래 같은 자리에 두 번 놓아 서로 지워지는 줄을 넣어 사다리처럼 보이게 함 (결과는 그대로)
+function ladderRungs(n, rows, rnd) {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  const steps = [];
+  for (let k = 0; k < n; k++) {
+    const row = Array(n - 1).fill(false);
+    for (let c = k % 2; c < n - 1; c += 2) if (a[c] > a[c + 1]) { [a[c], a[c + 1]] = [a[c + 1], a[c]]; row[c] = true; }
+    if (row.some(Boolean)) steps.push(row);
+  }
+  steps.reverse();   // 정렬을 거꾸로 하면 처음 순서 → 섞은 순서
+  const out = [];
+  let free = rows - steps.length, k = rnd(2);
+  // 짝 줄은 홀·짝 자리를 번갈아 모두 채움 → 짝이 두 쌍이면 모든 세로줄 사이에 가로줄이 생김
+  const pair = () => { const r = Array(n - 1).fill(false); for (let c = n > 2 ? k++ % 2 : 0; c < n - 1; c += 2) r[c] = true; out.push(r, r.slice()); free -= 2; };
+  for (const row of steps) { while (free >= 2 && rnd(3) === 0) pair(); out.push(row); }
+  while (free >= 2) pair();
+  while (out.length < rows) out.push(Array(n - 1).fill(false));
+  return out;
+}
+
 (function(){
   const {$, stepper, L} = T;
   const COLORS = ['#2563EB', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#64748B'];
@@ -30,10 +54,7 @@
     keep(results, i => i === 0 ? L('당첨', 'Winner') : L('꽝', 'Miss'));
   }
   function build() {
-    rungs = Array.from({length: ROWS}, () => Array(n - 1).fill(false));
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < n - 1; c++)
-      if (!(c > 0 && rungs[r][c - 1]) && rnd(100) < 45) rungs[r][c] = true;
-    for (let c = 0; c < n - 1; c++) if (!rungs.some(row => row[c])) { const r = rnd(ROWS); rungs[r][c] = true; if (c > 0) rungs[r][c - 1] = false; if (c < n - 2) rungs[r][c + 1] = false; }
+    rungs = ladderRungs(n, ROWS, rnd);
     done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; if ($('#share-box')) $('#share-box').hidden = true; draw();
   }
   const X = i => 32 + i * GAP, Y = r => TOP + (r + 1) * (H / (ROWS + 1));

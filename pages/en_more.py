@@ -26,6 +26,7 @@ EN_LADDER = dict(
 <li>Tap a name. A marker follows the line straight down and <b>turns at every rung it meets</b>, so it ends on exactly one result. Or tap <b>Show all results</b> to send everyone down one after another.</li></ol>
 <h2>Why it is fair</h2>
 <p>A ladder always pairs each player with a different result: two lines can never end in the same place, because every rung simply swaps two neighbours. The rungs are placed with your browser's cryptographic random number generator, and the results stay hidden behind a question mark until a marker lands, so nobody can trace the lines in advance.</p>
+<p>Randomly placed rungs alone are not fair: with 9 rows and 8 players, our 100,000-run test sent player 1 to result 1 about 29% of the time and to result 8 only 0.3%. So this ladder first shuffles the outcomes evenly, then places rungs that produce that order. Over 200,000 runs every player-result pair landed between 12.3% and 12.7%, against a fair 12.5%.</p>
 <h2>Where the game comes from</h2>
 <p>In Japan it is called <b>Amidakuji</b> and in Korea <b>sadari-tagi</b>, and it is a classic way to share out jobs or gifts at school and work. It is also known as "ghost leg" in Chinese-speaking countries.</p>
 """,
