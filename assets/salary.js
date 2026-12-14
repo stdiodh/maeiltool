@@ -90,25 +90,46 @@ function salary({monthly, nontax, fam, kids}) {
       monthly = hi;
     }
     const r = salary({monthly, ...opt});
-    const out = $('#out');
-    if (!a) { out.hidden = true; last = null; vs(); return; }
-    out.hidden = false;
+    const per12 = sev.get() === 'in' ? '퇴직금 포함' : '퇴직금 별도';
+    $('#opts-sum').textContent = [mode.get() !== 'm' ? per12 : '', num(nontax) ? `비과세 ${kor(num(nontax)).replace(/원$/, '')}` : '비과세 없음',
+      `가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : ''), `${yr.get()}년`].filter(Boolean).join(' · ');
+    warn(a, monthly);
+    if (!a) {   // 빈 칸: 결과 자리는 남겨 두고 무엇을 하면 되는지 알려 줌
+      $('#net-k').textContent = rev ? '필요한 세전 연봉' : '월 예상 실수령액'; $('#net').textContent = '-';
+      $('#net-sub').textContent = '금액을 넣으면 바로 계산합니다.';
+      ['#bar', '#legend', '#lines', '#src'].forEach(q => $(q).replaceChildren());
+      last = null; vs(); return;
+    }
     $('#net-k').textContent = rev ? `필요한 세전 연봉${per === 13 ? ' (퇴직금 포함)' : ''}` : '월 예상 실수령액';
     $('#net').textContent = rev ? won(Math.ceil(monthly * per / 10000) * 10000) : won(r.net);
     $('#net-sub').textContent = rev ? `세전 월급 ${won(monthly)} → 실수령 ${won(r.net)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`
       : `연 ${kor(r.net * 12)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`;
-    const rows = [['국민연금', r.pension, '#8b5cf6'], ['건강보험', r.health, '#0a9c6a'], ['장기요양보험', r.ltc, '#3ec7a1'],
-                  ['고용보험', r.employ, '#f5a524'], ['소득세', r.tax, '#e5484d'], ['지방소득세', r.local, '#f28b8e']];
+    const rows = [['국민연금', r.pension], ['건강보험', r.health], ['장기요양보험', r.ltc], ['고용보험', r.employ], ['소득세', r.tax], ['지방소득세', r.local]];
     $('#lines').innerHTML = `<div class="line"><span>월 지급액</span><span>${won(monthly)}</span></div>` +
       rows.map(([k, v]) => `<div class="line"><span>${k}</span><span>-${won(v)}</span></div>`).join('') +
       `<div class="line total"><span>공제 합계</span><span>-${won(r.total)}</span></div>`;
-    $('#bar').innerHTML = `<i style="width:${r.net / monthly * 100}%;background:var(--pri)"></i>` + rows.map(([, v, c]) => `<i style="width:${v / monthly * 100}%;background:${c}"></i>`).join('');
-    $('#legend').innerHTML = `<span><b style="background:var(--pri)"></b>실수령</span>` + rows.map(([k, , c]) => `<span><b style="background:${c}"></b>${k}</span>`).join('');
+    // 막대는 실수령과 공제 두 칸만: 1% 안 되는 항목은 막대로 보이지 않아 자세한 금액은 아래 표가 맡음
+    const np = r.net / monthly * 100, dp = 100 - np;
+    $('#bar').innerHTML = `<i class="net" style="width:${np}%"></i><i class="ded" style="width:${dp}%"></i>`;
+    $('#legend').innerHTML = `<span><b class="net"></b>실수령 ${np.toFixed(1)}%</span><span><b class="ded"></b>공제 ${dp.toFixed(1)}%</span>`;
+    $('#src').textContent = `${yr.get()}년 4대보험 요율 · 소득세법 시행령 별표2 근로소득 간이세액표 기준 · 참고용`;
     saveState({y: yr.get(), m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() !== 'm' ? sev.get() : ''});
     $('#share').dataset.share = rev ? `월 실수령 ${kor(a)}을 받으려면 세전 연봉 약 ${kor(Math.ceil(monthly * per / 10000) * 10000)}` : `월 실수령액 ${won(r.net)}`;
     last = {t: `${{y: '연봉', m: '월급', n: '실수령'}[mode.get()]} ${kor(a).replace(/원$/, '')}${mode.get() === 'y' && sev.get() === 'in' ? '(퇴직금 포함)' : ''} · ${yr.get()}년` + (fam.get() > 1 || kids.get() ? ` · 가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') : ''),
       v: [{k: '월 실수령액', n: r.net, up: true}, {k: '4대보험', n: r.pension + r.health + r.ltc + r.employ, up: false}, {k: '세금', n: r.tax + r.local, up: false}, {k: '연 실수령액', n: r.net * 12, up: true}]};
     vs();
+  }
+  // 흔한 실수: 연봉 칸에 월급, 월급 칸에 연봉. 한 번 누르면 맞는 쪽으로 바꿔 계산
+  const fix = $('#amt-fix');
+  let fixTo = null;
+  fix.addEventListener('click', () => { if (!fixTo) return; mode.set(fixTo); prevMode = fixTo; sync(); run(); amt.focus(); });
+  function warn(a, monthly) {
+    const m = mode.get(); let t = '', to = null;
+    if (m === 'y' && a > 0 && a < 12000000) { t = `연봉 ${kor(a)}은 월 ${kor(Math.floor(a / 120000) * 10000)}쯤입니다. 월급을 넣으셨나요?`; to = 'm'; }
+    else if ((m === 'm' || m === 'n') && a >= 30000000) { t = `한 달에 ${kor(a)}은 아주 큰 금액입니다. 연봉을 넣으셨나요?`; to = 'y'; }
+    else if (a > 0 && m !== 'n' && num(nontax) >= monthly) t = '비과세액이 월급보다 큽니다. 조건 바꾸기에서 비과세액을 확인하세요.';
+    fixTo = to; fix.hidden = !to; fix.textContent = to === 'm' ? '월급으로 계산' : '연봉으로 계산';
+    $('#amt-warn-t').textContent = t; $('#amt-warn').hidden = !t;
   }
   let last = null;
   const vs = T.versus('salary', () => last);

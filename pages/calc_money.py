@@ -21,13 +21,16 @@ SALARY = dict(
                       extra='<div class="chips"><button class="chip" data-y="1000000" data-m="100000" data-n="100000"></button>'
                             '<button class="chip" data-y="5000000" data-m="500000" data-n="500000"></button>'
                             '<button class="chip" data-y="10000000" data-m="1000000" data-n="1000000"></button></div>')
+        + '<p class="warn" id="amt-warn" hidden><span id="amt-warn-t"></span> <button type="button" class="chip" id="amt-fix"></button></p>'
+        # 대부분은 금액만 바꿈: 나머지 조건은 한 줄 요약으로 접어 두고 결과를 금액 바로 아래에 (휴대폰 첫 화면에서 답이 보이게)
+        + '<details class="opts" id="opts"><summary><b>조건 바꾸기</b><span id="opts-sum">퇴직금 별도 · 비과세 20만 · 가족 1명 · 2026년</span></summary><div class="opts-in">'
         + seg("sev", [("out", "퇴직금 별도"), ("in", "퇴직금 포함")], "연봉에 퇴직금이 포함돼 있나요?")
-        + money_field("nontax", "비과세액 (월) · 식대 등", value="200000")
+        + money_field("nontax", "비과세액 (월) · 식대 등, 없으면 0", value="200000")
         + '<div class="row2">' + stepper("fam", "부양가족 수 (본인 포함)", 1) + stepper("kids", "8~20세 자녀 수", 0) + "</div>"
-        + seg("yr", [("2026", "2026년 요율"), ("2027", "2027년 요율")], "기준 연도") + '<p class="hint yr-note" id="yr-note"></p>'
-        + '<div class="result" id="out" hidden><div class="k" id="net-k">월 예상 실수령액</div><div class="big" id="net"></div>'
-          '<div class="sub" id="net-sub"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div>'
-          '<div class="lines" id="lines"></div></div>'
+        + seg("yr", [("2026", "2026년 요율"), ("2027", "2027년 요율")], "기준 연도") + '<p class="hint yr-note" id="yr-note"></p></div></details>'
+        + '<div class="result" id="out"><div aria-live="polite" aria-atomic="true"><div class="k" id="net-k">월 예상 실수령액</div><div class="big" id="net">-</div>'
+          '<div class="sub" id="net-sub">금액을 넣으면 바로 계산합니다.</div></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div>'
+          '<div class="lines" id="lines"></div><p class="note src" id="src"></p></div>'
           '<div class="btns"><button class="btn ghost" id="share" data-share="">결과 공유</button><a class="btn ghost" href="/calc/salary-table/">연봉별 표 보기</a></div>'
           '<button type="button" class="btn ghost block vs-pin" id="vs-pin" hidden>이 결과 고정하고 비교</button>' + versus_box("연봉")),
     content="""
