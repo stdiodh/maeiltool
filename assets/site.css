@@ -129,6 +129,7 @@ th{color:var(--sub);font-weight:600;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1040px){#home-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* 홈 묶음은 6·9·3개라 3칸이면 빈칸 없이 맞음 */
 .tile{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--text);transition:border-color .12s}
 .tile:hover{text-decoration:none}
 /* 마우스가 있는 기기에서만: 휴대폰은 누른 뒤 돌아와도 강조가 남는 문제(눌린 채 멈춘 hover)가 있어 뺌 */
