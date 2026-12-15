@@ -1243,3 +1243,7 @@ h1{font-family:var(--display);font-weight:400;letter-spacing:-.2px;line-height:1
 .dc-next i{color:var(--text)}
 .mk .mk-cover{background:rgba(20,20,20,.6)}
 .line.head,.line.head span:first-child{font-size:14px;color:var(--muted)}
+/* 10 만들기 숫자는 판 너비에 맞춰 커지게 (PC 넓은 판에서도 칸의 절반 넘게) */
+.mk{container-type:inline-size}
+.mk .mk-cells span{font-size:clamp(20px,6.8cqi,40px)}
+.mk.wide .mk-cells span{font-size:clamp(18px,4.6cqi,52px)}
