@@ -1186,3 +1186,5 @@ details.opts{border:1px solid var(--line-strong);border-radius:12px;padding:0 14
 #amt-warn{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #amt-warn[hidden]{display:none}
 #amt-warn .chip{background:var(--card);color:var(--text)}
+/* 마감 플래너: 어제보다 늘어난 양 (빨강·초록 대신 차분한 글자색) */
+.dl-diff{color:var(--muted);font-weight:600}

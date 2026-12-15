@@ -11,6 +11,8 @@ W = "#FFFFFF"; Y = "#FDE047"; R = "#FB7185"; G = "#34D399"; B = "#60A5FA"; P = "
 
 line = {
 "salary": f'<rect x="2.5" y="6" width="19" height="12" rx="2.5" {T}/><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8" {S}/><path d="M6 12h.01M18 12h.01" stroke-width="2.6"/>',
+"payday": f'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" {T}/><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="3" {S}/>',
+"deadline": f'<path d="M6 3.5h12M6 20.5h12" stroke-width="2"/><path d="M7.5 3.5c0 4 4.5 5.5 4.5 8.5s-4.5 4.5-4.5 8.5h9c0-4-4.5-5.5-4.5-8.5s4.5-4.5 4.5-8.5z" {T}/><path d="M7.5 3.5c0 4 4.5 5.5 4.5 8.5s-4.5 4.5-4.5 8.5M16.5 3.5c0 4-4.5 5.5-4.5 8.5s4.5 4.5 4.5 8.5"/><path d="M9 20.5c.6-1.8 1.8-2.8 3-3.2 1.2.4 2.4 1.4 3 3.2z" {S}/>',
 "loan": f'<path d="M3.5 9 12 4l8.5 5z" {T}/><path d="M3.5 9 12 4l8.5 5z"/><path d="M4 20.5h16M6.5 11.5v6M10.2 11.5v6M13.8 11.5v6M17.5 11.5v6"/><circle cx="12" cy="7.2" r="1" {S}/>',
 "savings": f'<path d="M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4z" {T}/><ellipse cx="12" cy="6" rx="7" ry="2.6" {S} fill-opacity=".45"/><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 10v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4"/>',
 "yearend": f'<path d="M6 3h9l4 4v14H6z" {T}/><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 9h4M9 12.5h6"/><circle cx="14.5" cy="17" r="2.6" {S}/><path d="M8.6 16.6h2.2"/>',

@@ -1,5 +1,5 @@
 """도구 › 매일 쓰는 도구: 글자수 세기, 사다리타기, 랜덤 뽑기, 룰렛, QR 코드, 타이머, (승인 뒤 공개) 세계 시간. 문체: 합니다/입니다"""
-from pages.ui import SHARE_LATER, num_field, seg, stepper
+from pages.ui import SHARE_LATER, check_warn, date_field, num_field, opts, result, seg, stepper
 
 
 COUNTER = dict(
@@ -217,6 +217,52 @@ TIMER = dict(
 """,
     faq=[("라면은 몇 분 끓여야 하나요?", "대부분 봉지에 4분 30초 안팎이 적혀 있습니다. 꼬들한 면을 좋아하면 30초~1분 짧게 끓여 보세요. 컵라면은 보통 3~4분입니다."),
          ("앱을 깔지 않아도 되나요?", "네. 이 페이지를 즐겨찾기나 홈 화면에 추가해 두면 앱처럼 바로 열 수 있습니다.")],
+)
+
+DEADLINE = dict(
+    slug="deadline", path="/tools/deadline/", short="마감 플래너", blurb="과제·시험, 하루에 할 분량 나누기",
+    title="마감 플래너 – 과제 글자수·시험 범위를 하루 분량으로 나누기",
+    h1="마감 플래너",
+    desc="과제 마감일이나 시험일과 전체 분량을 넣으면 오늘부터 하루에 몇 자, 몇 쪽씩 하면 되는지 나눠 주고, 날마다 한 만큼을 기록해 진행률을 보여 줍니다.",
+    lead="마감일과 분량만 넣으면 <b>오늘 할 만큼</b>을 알려 줍니다. 쓴 글을 붙여 넣으면 글자수도 바로 셉니다.",
+    og_big="마감 플래너", og_small="과제 글자수 · 시험 범위 · 하루 분량",
+    scripts=["deadline.js"],
+    ui=(seg("mode", [("write", "글쓰기 과제"), ("study", "시험 공부")])
+        + date_field("due", "마감일")
+        + '<div id="w-box"><div class="row2">' + num_field("goal", "목표 글자수", "자", "3000", mode="numeric") + num_field("wdone", "지금까지 쓴 글자수", "자", "0", mode="numeric") + '</div>'
+        + '<details class="opts"><summary><b>쓴 글 붙여 넣어 세기</b><span>글은 저장하지 않고 글자수만 씁니다</span></summary><div class="opts-in">'
+          '<div class="field"><label for="txt" class="sr">쓴 글</label><div class="inp"><textarea id="txt" style="min-height:120px" placeholder="지금까지 쓴 글을 붙여 넣으세요"></textarea></div><div class="hint" id="tc"></div></div></div></details></div>'
+        + '<div id="s-box" hidden><div class="row2">' + num_field("total", "시험 범위", "쪽", "200", mode="numeric") + num_field("sdone", "지금까지 본 쪽", "쪽", "0", mode="numeric") + '</div></div>'
+        + check_warn()
+        + opts('<div class="row2">' + num_field("hours", "하루에 쓸 수 있는 시간", "시간", "2")
+               + '<div class="field"><label for="rev" id="rev-lbl">마지막에 남겨 둘 퇴고 날</label><div class="inp"><input id="rev" class="has-unit" type="text" inputmode="numeric" autocomplete="off" value="1"><span class="unit">일</span></div></div></div>',
+               "하루 2시간 · 마지막 1일은 퇴고")
+        + result("마감까지")
+        + '<div class="btns" id="focus-box" hidden><a class="btn" href="/tools/timer/?m=pm">25분 집중 시작</a><a class="btn ghost" href="/tools/counter/">글자수 자세히 세기</a></div>'
+        + '<section id="log" hidden aria-labelledby="log-h"><h2 id="log-h">날마다 한 만큼</h2><div class="lines" id="loglines"></div>'
+          '<p class="hint">이 기기에만 저장됩니다. 내일 다시 열어 진행한 만큼을 넣으면 늘어난 양이 보입니다. <button type="button" class="linkbtn" id="logclr">기록 지우기</button></p></section>'),
+    content="""
+<h2>이렇게 나눕니다</h2>
+<ul>
+<li><b>남은 날</b>: 오늘부터 마감일 전날까지를 셉니다. 마감 당일이면 오늘 하루만 남은 것으로 봅니다.</li>
+<li><b>퇴고·복습 날</b>: 마지막 며칠은 새로 쓰거나 새 범위를 보지 않고 다듬는 데 쓰도록 빼 둡니다. 기본 1일이며 '조건 바꾸기'에서 바꿉니다.</li>
+<li><b>하루 분량</b>: 남은 분량을 일하는 날 수로 나누고 올림합니다. 3,000자 과제를 14일 앞두고 1,200자를 썼다면, 남은 1,800자를 13일로 나눠 하루 139자입니다.</li>
+<li><b>집중 횟수</b>: 하루에 쓸 수 있는 시간을 25분 집중 + 5분 휴식(30분) 한 묶음으로 나눈 횟수입니다. '25분 집중 시작'을 누르면 뽀모도로 타이머가 바로 열립니다.</li>
+</ul>
+<h2>글자수는 어떻게 세나요?</h2>
+<p>붙여 넣은 글을 <a href="/tools/counter/">글자수 세기</a>와 같은 방식으로 셉니다. 공백과 줄바꿈을 포함한 글자수를 기준으로 하고, 공백 제외 글자수도 함께 보여 줍니다. 자기소개서처럼 공백 제외 기준이라면 그 숫자를 직접 넣으세요. 붙여 넣은 글은 어디에도 저장하지 않습니다.</p>
+<h2>날마다 기록하면 좋은 점</h2>
+<p>값을 넣은 날마다 그날까지 한 양을 이 기기에 남깁니다(최근 30일). 다음 날 다시 열면 어제보다 얼마나 늘었는지가 보여, 밀린 날을 빨리 알아챌 수 있습니다. 하루 분량도 남은 양에 맞춰 날마다 다시 계산됩니다. 기록은 서버로 보내지 않으며 '기록 지우기'로 언제든 지울 수 있습니다.</p>
+<h2>마감을 지키는 작은 요령</h2>
+<ul>
+<li>첫날에는 완성도보다 분량을 채우는 데 집중하세요. 고치는 일은 퇴고 날에 몰아 하는 편이 빠릅니다.</li>
+<li>시험 공부는 범위를 다 본 뒤 하루 이상 복습 날을 남기면, 앞부분을 잊어버린 채 시험을 보는 일을 줄일 수 있습니다.</li>
+<li>하루 분량이 갑자기 늘었다면 계획보다 밀린 것입니다. 남은 날에 맞춰 집중 시간을 늘리거나 목표를 조정하세요.</li>
+</ul>
+""",
+    faq=[("공백 제외 글자수로 계산하고 싶어요.", "붙여 넣은 뒤 아래에 보이는 '공백 제외' 숫자를 '지금까지 쓴 글자수' 칸에 넣고, 목표도 공백 제외 기준으로 넣으면 됩니다."),
+         ("과제가 여러 개면요?", "지금은 한 번에 하나를 기록합니다. 글쓰기 과제와 시험 공부는 기록을 따로 남기므로 하나씩은 함께 쓸 수 있습니다."),
+         ("다른 기기에서도 기록이 보이나요?", "아니요. 기록은 지금 쓰는 브라우저에만 남습니다. 대신 결과를 공유하면 주소에 마감일과 분량이 담겨 다른 기기에서 같은 계산을 다시 볼 수 있습니다.")],
 )
 
 WORLDTIME = dict(

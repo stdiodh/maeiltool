@@ -101,5 +101,6 @@
     stop(); mm.value = b.dataset.min; ss.value = 0; acc = 0; disp.classList.remove('done'); setFromInput(); go();
   }));
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); start.click(); } });
+  if (new URLSearchParams(location.search).get('m') === 'pm') mode.set('pm');   // 마감 플래너의 '25분 집중 시작'에서 바로 뽀모도로로
   sync();
 })();

@@ -1,17 +1,17 @@
 """사이트 목록: 어떤 페이지가 어느 묶음에, 어떤 순서로 나오는지와 '함께 쓰면 좋은 도구' 연결을 한곳에 둡니다.
 새 페이지를 만들면 여기 묶음에 넣어야 홈·모음 페이지·사이트맵에 나옵니다. (GUIDE.md)"""
 from config import VALUE_PAGES
-from pages.calc_money import SALARY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS
+from pages.calc_money import SALARY, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS
 from pages.calc_life import AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE, GPA, ELECTRIC, FUEL, SLEEP
-from pages.tools_daily import COUNTER, LADDER, RANDOM, ROULETTE, QR, TIMER, WORLDTIME
+from pages.tools_daily import COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER, WORLDTIME
 from pages.tools_play import REACTION, TYPING, MEME
 from pages.tools_file import IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF
 from pages.games import GAMES, EN_GAMES, DAILY_SET
 
 # 묶음 (화면에 나오는 순서 그대로)
-CALCS = [SALARY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
+CALCS = [SALARY, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
 LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE]    # 계산기 › 날짜·생활 계산
-DAILY = [COUNTER, LADDER, RANDOM, ROULETTE, QR, TIMER]                # 도구 › 매일 쓰는 도구
+DAILY = [COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER]                # 도구 › 매일 쓰는 도구
 PLAY = [REACTION, TYPING, MEME]                                       # 도구 › 기록 깨기·만들기
 TOOLS = [IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF]                  # 도구 › 파일 도구
 # GAMES: 게임 (/games/), 순서는 pages/games.py
@@ -27,16 +27,16 @@ if VALUE_PAGES:
 # 결과 아래 '이어서 쓰기'에 나오는 도구 3개 (slug → slug). 없으면 같은 묶음에서 고름
 NEXT = {
     # 돈 계산
-    "salary": ["yearend", "loan", "severance"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
-    "severance": ["salary", "dday", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["percent", "salary", "dutch"], "savings": ["loan", "salary", "percent"],
+    "salary": ["payday", "yearend", "severance"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
+    "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["percent", "salary", "dutch"], "savings": ["loan", "salary", "percent"],
     # 날짜·생활 계산
-    "age": ["dday", "reaction", "unit"], "dday": ["age", "timer", "counter"], "wage": ["salary", "severance", "percent"],
+    "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "timer"], "wage": ["salary", "severance", "percent"],
     "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"], "pyeong": ["rent", "unit", "loan"],
-    "bmi": ["age", "dday", "unit"], "leave": ["wage", "severance", "dday"], "gpa": ["dday", "timer", "counter"],
+    "bmi": ["age", "dday", "unit"], "leave": ["payday", "wage", "severance"], "gpa": ["dday", "timer", "counter"],
     "electric": ["percent", "unit", "vat"], "fuel": ["dutch", "unit", "percent"], "sleep": ["timer", "age", "bmi"],
     # 매일 쓰는 도구
-    "counter": ["typing", "qr", "dday"], "ladder": ["random", "dutch", "reaction"], "random": ["ladder", "reaction", "dutch"], "roulette": ["ladder", "random", "dutch"],
-    "qr": ["counter", "meme", "image"], "timer": ["typing", "reaction", "dday"], "worldtime": ["timer", "dday", "unit"],
+    "counter": ["deadline", "typing", "dday"], "deadline": ["dday", "typing", "reaction"], "ladder": ["random", "dutch", "reaction"], "random": ["ladder", "reaction", "dutch"], "roulette": ["ladder", "random", "dutch"],
+    "qr": ["counter", "meme", "image"], "timer": ["deadline", "typing", "reaction"], "worldtime": ["timer", "dday", "unit"],
     # 기록 깨기·만들기
     "reaction": ["make10", "typing", "ladder"], "typing": ["reaction", "counter", "timer"], "meme": ["gif", "image", "qr"],
     # 파일 도구
@@ -48,7 +48,7 @@ NEXT = {
 }
 
 # 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
-KW = {"image": "사진 용량 줄이기 사진 압축 이미지 압축 heic 아이폰 사진 용량 webp 변환 첨부 용량", "pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
+KW = {"payday": "월급날 월급 디데이 급여일 첫 월급 월급 언제 퇴사 퇴직금 연차", "deadline": "과제 마감 리포트 레포트 자소서 시험 공부 계획 플래너 하루 분량 공부 계획표 벼락치기", "image": "사진 용량 줄이기 사진 압축 이미지 압축 heic 아이폰 사진 용량 webp 변환 첨부 용량", "pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
       "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
       "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
       "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
