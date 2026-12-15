@@ -1296,3 +1296,13 @@ details.how .note{margin:0 0 12px}
 .col>.card .ps-l .inp input{font-size:18px;padding:10px 40px 10px 12px;text-align:right}
 .ps-l .unit{right:12px}
 .ps-l input::placeholder{font-weight:500;font-size:15px}
+/* 이직 제안 비교 */
+.jo-in{display:grid;gap:14px}
+fieldset.jo-side{border:1.5px solid var(--line-strong);border-radius:14px;padding:4px 14px 6px;margin:0;min-width:0}
+fieldset.jo-side legend{font-family:var(--display);font-size:18px;padding:0 6px}
+fieldset.jo-side+fieldset.jo-side{border-style:dashed}
+.jo-cols{display:grid;gap:12px}
+.jo-card{background:var(--card);border-radius:12px;padding:10px 14px;min-width:0}
+.jo-card h3{margin:2px 0 4px;font-size:17px}
+.jo-card .line{font-size:15px}
+@media (min-width:720px){.jo-in,.jo-cols{grid-template-columns:1fr 1fr}}

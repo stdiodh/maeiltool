@@ -1,7 +1,7 @@
 """사이트 목록: 어떤 페이지가 어느 묶음에, 어떤 순서로 나오는지와 '함께 쓰면 좋은 도구' 연결을 한곳에 둡니다.
 새 페이지를 만들면 여기 묶음에 넣어야 홈·모음 페이지·사이트맵에 나옵니다. (GUIDE.md)"""
 from config import VALUE_PAGES
-from pages.calc_money import SALARY, PAYSLIP, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS
+from pages.calc_money import SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS
 from pages.calc_life import AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE, GPA, ELECTRIC, FUEL, SLEEP
 from pages.tools_daily import COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER, WORLDTIME
 from pages.tools_play import REACTION, TYPING, MEME
@@ -9,7 +9,7 @@ from pages.tools_file import IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF
 from pages.games import GAMES, EN_GAMES, DAILY_SET
 
 # 묶음 (화면에 나오는 순서 그대로)
-CALCS = [SALARY, PAYSLIP, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
+CALCS = [SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
 LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, LEAVE]    # 계산기 › 날짜·생활 계산
 DAILY = [COUNTER, DEADLINE, LADDER, RANDOM]                # 도구 › 매일 쓰는 도구
 PLAY = [REACTION, TYPING, MEME]                                       # 도구 › 기록 깨기·만들기
@@ -28,7 +28,7 @@ if VALUE_PAGES:
 # 결과 아래 '이어서 쓰기'에 나오는 도구 3개 (slug → slug). 없으면 같은 묶음에서 고름
 NEXT = {
     # 돈 계산
-    "salary": ["payslip", "payday", "yearend"], "payslip": ["salary", "yearend", "payday"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
+    "salary": ["payslip", "payday", "yearend"], "payslip": ["salary", "yearend", "payday"], "joboffer": ["salary", "severance", "leave"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
     "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["percent", "salary", "dutch"], "savings": ["loan", "salary", "percent"],
     # 날짜·생활 계산
     "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "payday"], "wage": ["salary", "severance", "percent"],
@@ -53,7 +53,7 @@ KW = {"payday": "월급날 월급 디데이 급여일 첫 월급 월급 언제 �
       "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
       "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
       "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
-      "salary": "월급 세후 4대보험 연봉", "payslip": "급여명세서 월급명세서 공제 내역 4대보험 확인 소득세 확인 원천징수", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
+      "salary": "월급 세후 4대보험 연봉", "joboffer": "이직 연봉 협상 처우 협의 오퍼 연봉 비교 퇴직금 포함 연봉", "payslip": "급여명세서 월급명세서 공제 내역 4대보험 확인 소득세 확인 원천징수", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품 팀 나누기 팀짜기 편 가르기 편나누기 5대5 내전",
       "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
       "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
