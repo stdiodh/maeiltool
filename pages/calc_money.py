@@ -431,7 +431,7 @@ SAVINGS = dict(
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TAXTABLE = json.loads((ROOT / "data" / "taxtable.json").read_text())
 
-def _f10(n): return math.floor(n / 10) * 10
+def _f10(n): return math.floor(n / 10 + 1e-9) * 10   # 소수 오차로 10원 덜 나오지 않게 (salarycalc.js와 같음)
 
 def _table_tax(taxable, fam):
     t, k, col = TAXTABLE, taxable / 1000, min(fam, 11) - 1

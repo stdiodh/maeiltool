@@ -5,7 +5,7 @@ const RATES = {
 };
 const PB = {min: 410000, max: 6590000};   // 국민연금 기준소득월액 2026.7~2027.6 (2027.7 이후 값은 발표 전)
 let R = RATES[2026];
-const f10 = n => Math.floor(n / 10) * 10;
+const f10 = n => Math.floor(n / 10 + 1e-9) * 10;   // 3,300,000 × 0.009 = 29,699.999…처럼 소수 오차로 10원 덜 나오지 않게
 
 // 근로소득 간이세액표(소득세법 시행령 별표2) 조회. 표 데이터는 assets/taxtable.js (TAXTABLE)
 function tableTax(taxable, fam) {
