@@ -81,6 +81,11 @@ def opts(inner, summary, id_="opts"):
     return (f'<details class="opts" id="{id_}"><summary><b>조건 바꾸기</b><span id="{id_}-sum">{summary}</span></summary>'
             f'<div class="opts-in">{inner}</div></details>')
 
+def how_box():
+    """결과 아래 접힌 '어떻게 계산했나': 실제 입력값으로 푼 계산 단계와 근거 (assets/site.js T.how가 채움)"""
+    return ('<details class="how" id="how"><summary>어떻게 계산했나</summary>'
+            '<ol class="how-steps" id="how-steps"></ol><p class="note" id="how-src"></p></details>')
+
 def check_warn(id_="chk"):
     """입력 실수 안내 한 줄 (JS가 글을 넣고 hidden을 풂)"""
     return f'<p class="warn" id="{id_}" hidden></p>'

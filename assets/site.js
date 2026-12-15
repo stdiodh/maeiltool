@@ -393,6 +393,12 @@
     box.addEventListener('input', upd); box.addEventListener('click', () => setTimeout(upd, 0));
     upd(); return upd;
   };
+  // 결과 아래 '어떻게 계산했나' (ui.how_box): rows = [[이름, 식, 값], ...], src = 근거 법령·기준일 한 줄
+  W.how = (rows, src) => {
+    const ol = W.$('#how-steps'); if (!ol) return;
+    ol.innerHTML = rows.map(([k, f, v]) => `<li><b>${k}</b><span class="how-f">${f}</span><span class="how-v">= ${v}</span></li>`).join('');
+    W.$('#how-src').textContent = src || '';
+  };
   // 입력 실수 안내 (ui.check_warn): 글이 없으면 숨김
   W.chk = (t, id = 'chk') => { const e = W.$('#' + id); if (!e) return; e.textContent = t || ''; e.hidden = !t; };
   W.stepper = (box, min, max, onChange) => {
