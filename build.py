@@ -88,6 +88,11 @@ def layout(p):
         ld.append({"@context": "https://schema.org", "@type": "WebApplication", "name": p["h1"], "url": url,
                    "applicationCategory": p["app"], "operatingSystem": "All", "inLanguage": "en" if en else "ko",
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD" if en else "KRW"}})
+    if p.get("article"):   # 날짜가 있는 정리 글: 언제 쓰고 고쳤는지 검색엔진에 알림 (published, modified)
+        ld.append({"@context": "https://schema.org", "@type": "Article", "headline": p["h1"], "description": p["desc"], "url": url,
+                   "image": og_img, "inLanguage": "en" if en else "ko", "datePublished": p["article"][0], "dateModified": p["article"][1],
+                   "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"},
+                   "publisher": {"@type": "Organization", "name": SITE_NAME, "logo": {"@type": "ImageObject", "url": SITE_URL + "/icon-512.png"}}})
     if p["path"] in ("/", "/en/"):   # 검색 결과에 사이트 이름을 정확히 보여 주도록 (홈은 빵부스러기 대신)
         ld = []
         ld.append({"@context": "https://schema.org", "@type": "WebSite", "name": name, "alternateName": [SITE_NAME_EN if not en else SITE_NAME, "maeiltool", "메일툴"],
