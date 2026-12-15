@@ -1,0 +1,4 @@
+Source: https://github.com/emilkowalski/skills (skills/apple-design)
+Commit: 8660ace (2026-12-13)
+License: MIT (LICENSE in this folder)
+Only SKILL.md copied. No hooks or scripts.
