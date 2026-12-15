@@ -56,8 +56,8 @@
       : `연 ${kor(r.net * 12)} · 공제율 ${(r.total / monthly * 100).toFixed(1)}%`;
     const rows = [['국민연금', r.pension], ['건강보험', r.health], ['장기요양보험', r.ltc], ['고용보험', r.employ], ['소득세', r.tax], ['지방소득세', r.local]];
     $('#lines').innerHTML = `<div class="line"><span>월 지급액</span><span>${won(monthly)}</span></div>` +
-      rows.map(([k, v]) => `<div class="line"><span>${k}</span><span>-${won(v)}</span></div>`).join('') +
-      `<div class="line total"><span>공제 합계</span><span>-${won(r.total)}</span></div>`;
+      rows.map(([k, v]) => `<div class="line"><span>${k}</span><span class="minus">-${won(v)}</span></div>`).join('') +
+      `<div class="line total"><span>공제 합계</span><span class="minus">-${won(r.total)}</span></div>`;
     // 막대는 실수령과 공제 두 칸만: 1% 안 되는 항목은 막대로 보이지 않아 자세한 금액은 아래 표가 맡음
     const np = r.net / monthly * 100, dp = 100 - np;
     $('#bar').innerHTML = `<i class="net" style="width:${np}%"></i><i class="ded" style="width:${dp}%"></i>`;
