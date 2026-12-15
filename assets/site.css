@@ -1411,3 +1411,8 @@ main{scroll-padding-top:var(--head)}
 @media print{.top{display:none}}
 /* 진행 막대의 빈 칸: 영수증 종이·다크 모드 위에서도 보이게 한 단계 진한 선색 */
 .bar,.meter,.prog,.mk-track,.dc-bar{background:var(--line-strong)}
+/* 설명 구역(.guide)은 라이트 모드에서도 늘 어두운 판이다. 안쪽에서 토큰을 쓰는 글자·표·그림 설명이
+   라이트용 어두운 글자색을 받아 안 보이던 것을, 구역 안에서 토큰을 다크 값으로 바꿔 한 번에 막는다 */
+.guide{--bg:#161614;--card:#262623;--muted-bg:#2A2A27;--paper:#2A2A27;--text:#F2F1EC;--sub:#D6D5CE;--muted:#A3A29B;--line:#3A3A36;--line-strong:#4A4A45;
+  --pri:#FFD21F;--pri-hover:#FFDD55;--on-pri:#141414;--pri-weak:#3A3210;--pri-text:#FFD21F;--minus:#FF8A7A;--good-weak:#064E3B;--good-text:#A7F3D0;
+  --bad-weak:#450A0A;--bad-text:#FCA5A5;--warn-weak:#451A03;--warn-text:#FDE68A;--glass-edge:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.08)}
