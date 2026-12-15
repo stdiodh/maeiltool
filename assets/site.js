@@ -464,6 +464,17 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   };
   // 결과가 화면 아래에 있으면 하단에 요약 막대를 띄움 (모바일에서 스크롤 없이 결과 확인)
+  // 결과 상자를 영수증처럼: 위에 상호·발행 시각, 아래에 바코드와 주소 (장식이라 화면 읽기에서는 숨김)
+  document.addEventListener('DOMContentLoaded', () => {
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const when = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    const en = document.documentElement.lang === 'en';
+    document.querySelectorAll('.result').forEach(r => {
+      if (r.querySelector('.rc-h')) return;
+      r.insertAdjacentHTML('afterbegin', `<div class="rc-h" aria-hidden="true"><b>${en ? 'MaeilTool' : '매일툴'}</b><span>${when}</span></div>`);
+      r.insertAdjacentHTML('beforeend', '<div class="rc-f" aria-hidden="true"><i></i><span>maeiltool.com</span></div>');
+    });
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const out = W.$('#out'); if (!out || !('IntersectionObserver' in window)) return;
     const bar = document.createElement('button'); bar.className = 'peek'; bar.type = 'button'; bar.setAttribute('aria-hidden', 'true'); bar.tabIndex = -1;

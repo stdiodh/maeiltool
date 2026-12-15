@@ -3,7 +3,7 @@
 ::placeholder{color:var(--muted);opacity:1}
 :root{
   /* A안: 영수증·가격표 (노랑·먹색·회색 바닥) */
-  --bg:#E9E9E6;--card:#FFFFFF;--muted-bg:#F3F3EF;--paper:#FBFAF6;--text:#141414;--sub:#3B3B38;--muted:#5B5B57;--line:#DCDBD5;--line-strong:#C9C8C1;
+  --bg:#E9E9E6;--card:#FFFFFF;--muted-bg:#F3F3EF;--paper:#F7F4EA;--text:#141414;--sub:#3B3B38;--muted:#5B5B57;--line:#DCDBD5;--line-strong:#C9C8C1;
   --pri:#141414;--pri-hover:#000;--on-pri:#FFD21F;--pri-weak:#FFF1B8;--pri-text:#141414;--accent:#FFD21F;--ink:#141414;--minus:#C2261C;--good:#10B981;--good-weak:#D1FAE5;--good-text:#065F46;
   --bad:#EF4444;--bad-weak:#FEE2E2;--bad-text:#991B1B;--warn-weak:#FEF3C7;--warn-text:#92400E;
   --radius:14px;--r-md:12px;--shadow:none;--display:"BHS","Black Han Sans",var(--font);--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
@@ -1258,3 +1258,14 @@ h1{font-family:var(--display);font-weight:400;letter-spacing:-.2px;line-height:1
 :root[data-theme=dark] .guide{background:#161614;border-color:#2C2C29}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .guide{background:#161614;border-color:#2C2C29}}
 .hub-guide{margin-top:36px}
+/* 영수증 머리(상호·발행 시각)와 꼬리(바코드·주소), 위아래 모두 톱니 */
+.result{padding-top:26px;box-shadow:0 1px 0 rgba(0,0,0,.04);
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 8px repeat-x,linear-gradient(#000 0 0) center/100% calc(100% - 18px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 10px repeat-x;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 8px repeat-x,linear-gradient(#000 0 0) center/100% calc(100% - 18px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 10px repeat-x;
+  border:0;border-radius:0}
+.rc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;margin-bottom:14px;border-bottom:2px dashed var(--line-strong);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rc-h b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--text);letter-spacing:0}
+.rc-f{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line-strong);text-align:center}
+.rc-f i{display:block;height:38px;max-width:240px;margin:0 auto 6px;opacity:.88;
+  background:repeating-linear-gradient(90deg,var(--text) 0 2px,#0000 2px 4px,var(--text) 4px 5px,#0000 5px 8px,var(--text) 8px 11px,#0000 11px 12px,var(--text) 12px 13px,#0000 13px 17px)}
+.rc-f span{font-size:12px;letter-spacing:.18em;color:var(--muted)}
