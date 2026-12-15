@@ -615,7 +615,8 @@
   // 홈 검색: 입력하는 대로 도구를 걸러 보여 줌
   const q = document.getElementById('tool-q');
   if (q) {
-    const all = [...document.querySelectorAll('#home-list .tile')], res = document.getElementById('qres'), list = document.getElementById('home-list');
+    // '많이 쓰는 도구'에도 같은 타일이 있어 주소로 한 번씩만
+    const all = [...new Map([...document.querySelectorAll('#home-list .tile')].reverse().map(t => [t.getAttribute('href'), t])).values()].reverse(), res = document.getElementById('qres'), list = document.getElementById('home-list');
     // 초성 검색: 'ㅈㅎ'만 쳐도 주휴수당이 나오게 (한글 음절의 첫소리만 뽑아 둠)
     const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
     const cho = s => s.replace(/[가-힣]/g, c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)]);

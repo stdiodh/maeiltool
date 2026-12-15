@@ -208,6 +208,8 @@ def hub_page(path, h1, title, desc, lead, sections, section, og, top=""):
     return dict(path=path, h1=h1, title=title, desc=desc, lead=lead, body=body, section=section, og=og, crumbs=[("/", "홈")], wide=True,
                 og_big=h1 + " 모음", og_small=" · ".join(i["short"] for i in allitems[:5]))
 
+POPULAR = ["/calc/salary/", "/games/make-10/", "/tools/ladder/", "/tools/counter/", "/calc/severance/", "/calc/age/"]
+
 def home(rates):
     tick = ""
     if rates:
@@ -219,10 +221,13 @@ def home(rates):
             cells.append(f'<a href="/rates/{c["code"].lower()}/"><small>{c["code"]} · {c["name"]}{" 100" if c["per"] > 1 else ""}</small><strong>{v:,.2f}</strong>{em}</a>')
         tick = (f'<div class="sec-h"><h2>오늘의 환율</h2><a href="/rates/">전체 보기 ›</a></div><div class="ticker">{"".join(cells)}</div>'
                 f'<p class="note">{rates["date"]} 기준 · 원화 환산</p>')
+    by = {i["path"]: i for i in CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES}
     sec = lambda t, href, items, sid="": '<div class="sec-h"><h2' + (f' id="{sid}"' if sid else "") + f'>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
     body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
             '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
-            '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보거나, 있었으면 하는 도구를 <a href="/contact/">문의</a>로 알려 주세요.</p></div><div id="home-list">'
+            '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보거나, 있었으면 하는 도구를 <a href="/contact/">문의</a>로 알려 주세요.</p></div><div id="home-list">' +
+            # 방문 기록에서 실제로 많이 연 것부터 (logs/hits.jsonl, 2026-12-15 기준). 학생·직장인 둘 다 바로 찾게 맨 위에
+            '<div class="sec-h"><h2>많이 쓰는 도구</h2></div>' + tiles([by[x] for x in POPULAR if x in by]) +
             # 휴대폰에서 긴 목록을 내려가지 않고 원하는 묶음으로 바로 (PC는 한 화면에 많이 보여 숨김)
             '<nav class="jump" aria-label="묶음 바로 가기"><a href="#s-money">돈 계산</a><a href="#s-life">날짜·생활</a><a href="#s-file">파일</a><a href="#s-game">게임</a><a href="#s-play">기록 깨기</a></nav>'
             '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
