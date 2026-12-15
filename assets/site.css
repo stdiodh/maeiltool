@@ -1384,3 +1384,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* 투명도 줄이기·고대비 설정이면 단단한 판으로 */
 @media (prefers-reduced-transparency:reduce){.top,.lang-menu,.cbar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.card,.tile{background:var(--card)}.toast,.peek{background:var(--ink)}}
 @media (prefers-contrast:more){.top,.lang-menu,.cbar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line-strong)}.card,.tile{background:var(--card);box-shadow:0 0 0 1px var(--line-strong)}}
+/* 리퀴드 글라스 아이콘: 위쪽 빛 반사 + 가장자리 빛 + 살짝 뜬 그림자 (그림 자체는 그대로) */
+.tile .ic,.dc-list .ic,.dc-next .ic,.logo i{position:relative;isolation:isolate;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -2px 4px -2px rgba(0,0,0,.18),0 4px 10px -6px rgba(20,20,20,.35)}
+.tile .ic::after,.dc-list .ic::after,.dc-next .ic::after,.logo i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 30% -10%,rgba(255,255,255,.55),rgba(255,255,255,.12) 45%,transparent 60%)}
+[data-theme=dark] :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i){box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 10px -6px rgba(0,0,0,.7)}
+[data-theme=dark] :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{opacity:.45}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i){box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 10px -6px rgba(0,0,0,.7)}:root:not([data-theme=light]) :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{opacity:.45}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{display:none}}
