@@ -3,10 +3,10 @@ import datetime
 
 
 CURRENCIES = [
-    dict(code="USD", name="미국 달러", short="달러", flag="🇺🇸", per=1, dec=2, country="미국"),
-    dict(code="JPY", name="일본 엔", short="엔화", flag="🇯🇵", per=100, dec=0, country="일본"),
-    dict(code="EUR", name="유로", short="유로", flag="🇪🇺", per=1, dec=2, country="유럽"),
-    dict(code="CNY", name="중국 위안", short="위안화", flag="🇨🇳", per=1, dec=2, country="중국"),
+    dict(code="USD", index=True, name="미국 달러", short="달러", flag="🇺🇸", per=1, dec=2, country="미국"),
+    dict(code="JPY", index=True, name="일본 엔", short="엔화", flag="🇯🇵", per=100, dec=0, country="일본"),
+    dict(code="EUR", index=True, name="유로", short="유로", flag="🇪🇺", per=1, dec=2, country="유럽"),
+    dict(code="CNY", index=True, name="중국 위안", short="위안화", flag="🇨🇳", per=1, dec=2, country="중국"),
     dict(code="GBP", name="영국 파운드", short="파운드", flag="🇬🇧", per=1, dec=2, country="영국"),
     dict(code="VND", name="베트남 동", short="베트남 동", flag="🇻🇳", per=100, dec=0, country="베트남"),
     dict(code="THB", name="태국 바트", short="바트", flag="🇹🇭", per=1, dec=2, country="태국"),
@@ -53,6 +53,7 @@ def fx_index(rates, hist, ad):
 
 def fx_page(c, rates, hist, ad):
     code, per, dec = c["code"], c["per"], c["dec"]
+    if not c.get("index"): ad = lambda *a, **k: ""   # 검색 제외 쪽은 광고 스크립트도 없으니 빈 자리를 두지 않음
     v = rates["rates"][code] * per
     unit = f'{per}{c["short"] if per == 1 else ""}' if per > 1 else f'1{c["short"]}'
     label = f'{c["short"]} {per}' if per > 1 else c["short"]
@@ -86,7 +87,8 @@ def fx_page(c, rates, hist, ad):
             + ad("mid") + SRC +
             '<h2>다른 통화</h2><div class="related">' + "".join(f'<a href="/rates/{o["code"].lower()}/">{o["flag"]} {o["name"]}</a>' for o in CURRENCIES if o is not c)[:4000] + '</div>')
     dk = _date_kr(rates["date"])
-    return dict(path=f"/rates/{code.lower()}/", h1=f"{c['short']} 환율 계산기", section="/rates/", scripts=["fx.js"],
+    # 숫자만 다른 통화 쪽이 '얇은 중복'으로 보이지 않게, 많이 찾는 4개만 검색에 둠 (나머지는 계산기로만 씀)
+    return dict(path=f"/rates/{code.lower()}/", h1=f"{c['short']} 환율 계산기", section="/rates/", scripts=["fx.js"], noindex=not c.get("index"),
                 title=f"오늘 {c['short']} 환율 {v:,.2f}원 – {c['name']} 원화 계산기 ({dk})",
                 desc=f"{dk} 기준 {c['name']}({code}) {label} = {v:,.2f}원. {c['short']}↔원화 계산기와 금액별 환산표, 최근 환율 추이를 매일 자동으로 갱신합니다.",
                 lead=f"{josa(c['name'], '와', '과')} 원화를 바로 바꿔 계산합니다. 환율은 <b>매일 아침 자동 갱신</b>됩니다.",
