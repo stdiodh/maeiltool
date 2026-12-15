@@ -1422,3 +1422,12 @@ main{scroll-padding-top:var(--head)}
 .rc-f{box-sizing:border-box;height:88px;overflow:hidden}
 .result:not([hidden]):not(:has(.rc-h))::before{content:"";display:block;height:54px}
 .result:not([hidden]):not(:has(.rc-f))::after{content:"";display:block;height:106px}
+/* UI/UX Pro Max 점검(최소 수정): 손가락으로 누르는 것은 44px 이상, 노치·상태 막대 아래로 머리줄이 숨지 않게,
+   키보드로 옮겨 간 칸이 떠 있는 머리줄에 가리지 않게 */
+.logo{min-height:44px;min-width:44px}
+.dm-h .btn,.gb-nick-row .btn,.rp-chips .chip{min-height:44px}
+:root{--safe-top:env(safe-area-inset-top,0px);--head:calc(76px + var(--safe-top))}
+.top{top:calc(8px + var(--safe-top));margin-top:calc(8px + var(--safe-top))}
+html{scroll-padding-top:calc(var(--head) + 8px)}
+@media (max-width:400px){.top .wrap{padding:0 6px;gap:4px}}   /* 좁은 휴대폰에서 캡슐 안 버튼이 잘리지 않게 */
+@media (max-width:340px){.logo{min-width:32px}.top .nav a{padding:0 5px}.top .wrap{padding:0 4px;gap:2px}}

@@ -44,6 +44,9 @@
 
 ## 설정 존중 (빠뜨리면 안 됨)
 
+- 손가락으로 누르는 것은 가로·세로 44px 이상. 360px·320px 휴대폰에서 머리줄 캡슐 안 버튼이 잘리지 않는지 봅니다.
+- 떠 있는 머리줄은 노치(`env(safe-area-inset-top)`) 아래에 두고, 키보드로 옮겨 간 칸이 그 아래 가리지 않게 `scroll-padding-top`을 둡니다.
+
 - `prefers-reduced-motion: reduce` → 움직임 끔.
 - `prefers-reduced-transparency: reduce`, `prefers-contrast: more` → 유리 대신 단단한 판(`--glass-solid`), 반사 빼기.
 - 글자 대비는 4.5:1 이상. 유리 위 글자는 흐리게 하지 않습니다.
