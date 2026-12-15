@@ -9,7 +9,7 @@ from pages.value_pages import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEA
 from pages.calc_money import SALARY, salary_table_page
 from pages.calc_life import AGE
 from pages.rates import CURRENCIES, fx_page, fx_index
-from pages.static import STATIC_PAGES
+from pages.static import STATIC_PAGES, HUB_GUIDE
 # 계산기 설명 끝에 금액·연도별 페이지로 가는 길을 둠 (검색엔진이 따라 들어올 수 있게)
 if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목록을 빼 둠
   SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
@@ -202,11 +202,49 @@ def daily_strip(here=""):
             f'<ul class="dc-list">{items}</ul><p class="dc-msg" data-dc-msg></p>'
             '<button type="button" class="dc-open" data-dc-open>칭호와 보상 보기</button></section>')
 
-def hub_page(path, h1, title, desc, lead, sections, section, og, top=""):
-    body = top + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections)
+def hub_page(path, h1, title, desc, lead, sections, section, og, top="", guide=""):
+    body = top + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in sections) + (f'<section class="guide hub-guide"><div class="prose">{guide}</div></section>' if guide else "")
     allitems = [i for _, items in sections for i in items]
     return dict(path=path, h1=h1, title=title, desc=desc, lead=lead, body=body, section=section, og=og, crumbs=[("/", "홈")], wide=True,
                 og_big=h1 + " 모음", og_small=" · ".join(i["short"] for i in allitems[:5]))
+
+def m10_records():
+    """10 만들기 주간 기록: 서버 랭킹 DB(data/games.db, 최근 30일)를 읽기 전용으로 모아 지난 7일 오늘의 판 통계.
+    참여가 적은 주에는 검색에서 빼 둠 (얇은 쪽을 검색에 내지 않게)"""
+    import sqlite3
+    db = ROOT / "data" / "games.db"
+    days = [(NOW - datetime.timedelta(days=k)).strftime("%Y%m%d") for k in range(7)]
+    rows = []
+    if db.exists():
+        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        for d in days:
+            n, avg, top = c.execute("SELECT COUNT(*), AVG(score), MAX(score) FROM scores WHERE g='make10' AND day=?", (d,)).fetchone()
+            first = c.execute("SELECT name FROM scores WHERE g='make10' AND day=? ORDER BY score DESC, t ASC LIMIT 1", (d,)).fetchone()
+            rows.append((d, n, avg, top, first[0] if first else ""))
+        c.close()
+    else:
+        rows = [(d, 0, None, None, "") for d in days]
+    total = sum(r[1] for r in rows)
+    played = [r for r in rows if r[1]]
+    fd = lambda d: f"{int(d[4:6])}월 {int(d[6:])}일"
+    trs = "".join(f'<tr><td>{fd(d)}</td><td>{n}명</td><td>{f"{a:.1f}점" if n else "-"}</td><td>{f"{t}점" if n else "-"}</td><td>{esc(nm) if n else "-"}</td></tr>' for d, n, a, t, nm in rows)
+    if played:
+        best = max(played, key=lambda r: r[3]); hard = min(played, key=lambda r: r[2])
+        summary = (f'<ul><li>지난 7일 동안 <b>{total}명</b>이 오늘의 판을 끝냈습니다.</li>'
+                   f'<li>가장 높은 점수: <b>{best[3]}점</b> ({fd(best[0])}, {esc(best[4])})</li>'
+                   + (f'<li>평균 점수가 가장 낮았던 판: <b>{fd(hard[0])}</b> (평균 {hard[2]:.1f}점). 이날 판이 가장 어려웠던 셈입니다.</li>' if len(played) > 1 else "") + '</ul>')
+    else:
+        summary = "<p>지난 7일 동안 끝낸 오늘의 판이 아직 없습니다. 오늘의 판을 끝내면 여기에 기록됩니다.</p>"
+    body = (f'<div class="prose card"><p>매일 자정(한국 시간)에 모두에게 같은 판이 나오는 <a href="/games/make-10/">10 만들기</a> 오늘의 판의 지난 7일 기록입니다. '
+            f'매일 아침 랭킹 서버의 기록으로 새로 만듭니다.</p>{summary}'
+            f'<h2>날짜별 기록</h2><div class="tscroll"><table><tr><th>날짜</th><th>참여</th><th>평균</th><th>최고</th><th>1위</th></tr>{trs}</table></div>'
+            '<h2>이렇게 셉니다</h2><ul><li>기기 하나당 하루 한 기록(그날 가장 높은 점수)만 셉니다. 연습 판은 넣지 않습니다.</li>'
+            '<li>점수는 서버가 움직임 기록으로 다시 계산해 확인한 값입니다. 다 지우면 남은 시간(초)이 보너스로 더해집니다.</li>'
+            '<li>닉네임은 랭킹에 올릴 때 직접 정한 이름이며, 그 밖의 정보는 모으지 않습니다. 랭킹은 30일이 지나면 지웁니다.</li></ul>'
+            f'<p class="note">마지막 갱신: {NOW.year}년 {NOW.month}월 {NOW.day}일</p></div>')
+    return dict(path="/games/make-10/records/", h1="10 만들기 주간 기록", title="10 만들기 주간 기록 – 지난 7일 오늘의 판 평균·최고 점수",
+                desc="10 만들기 오늘의 판을 지난 7일 동안 몇 명이 끝냈는지, 날짜별 평균 점수와 최고 점수, 가장 어려웠던 판을 매일 아침 새로 모아 보여 줍니다.",
+                body=body, crumbs=[("/", "홈"), ("/games/", "게임"), ("/games/make-10/", "10 만들기")], section="/games/", noindex=total < 30)
 
 POPULAR = ["/calc/salary/", "/games/make-10/", "/tools/ladder/", "/tools/counter/", "/calc/severance/", "/calc/age/"]
 
@@ -324,11 +362,11 @@ def main():
         next(k for k in TOOLS + DAILY + LIFE + PLAY + CALCS + GAMES if k["path"] == e["alt"])["alt"] = e["path"]
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
-                      "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc"),
+                      "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc", guide=HUB_GUIDE["calc"]),
              hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
-                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools"),
+                      "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools", guide=HUB_GUIDE["tools"]),
              hub_page("/games/", "쉬는 시간 두뇌 게임", "쉬는 시간 두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "공강 시간, 점심 먹고 남은 10분, 퇴근길 지하철에서 설치·가입 없이 바로 하는 두뇌 게임입니다. 매일 자정 스도쿠·네모 로직·단어 찾기 새 판이 나옵니다.",
-                      "한 판이 짧고 규칙이 간단해 공강·점심시간·퇴근길에 하기 좋습니다. 잠깐 머리를 식히세요.", [("모든 게임", GAMES)], "/games/", "games", daily_strip()) | {"alt": "/en/games/"},
+                      "한 판이 짧고 규칙이 간단해 공강·점심시간·퇴근길에 하기 좋습니다. 잠깐 머리를 식히세요.", [("모든 게임", GAMES)], "/games/", "games", daily_strip(), guide=HUB_GUIDE["games"]) | {"alt": "/en/games/"},
              hub_page("/en/games/", "Relaxing games", "Daily Puzzles – Sudoku, Nonogram, Word Search and More", "Make 10, color sort, block puzzle, number merge and a daily sudoku. Simple, calming mini games you can play for a long time, free and without sign-up.",
                       "Short rounds and simple rules, made for a coffee break or the ride home. Take a moment and clear your head.", [("Relaxing games", EN_GAMES)], "/en/games/", "games")
              | {"lang": "en", "crumbs": [("/en/", "Home")], "alt": "/games/", "og_big": "Relaxing games", "og_small": " · ".join(g["short"] for g in EN_GAMES)}]
@@ -352,6 +390,7 @@ def main():
         pages.append(fx_index(rates, hist, ad))
         pages += [fx_page(c, rates, hist, ad) for c in CURRENCIES]
     pages += [dict(sp, crumbs=[("/", "홈")]) for sp in STATIC_PAGES(CONTACT_EMAIL)]
+    pages.append(m10_records())
     pages += [dict(sp, crumbs=[("/en/", "Home")]) for sp in EN_STATIC_PAGES(CONTACT_EMAIL)]
 
     for p in pages:
