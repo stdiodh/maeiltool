@@ -1337,3 +1337,17 @@ fieldset.jo-side+fieldset.jo-side{border-style:dashed}
 .chg li{padding:12px 0;border-bottom:1px dashed var(--line-strong);display:grid;gap:3px}
 .chg-v{font-variant-numeric:tabular-nums}
 .chg-s{font-size:14px;color:var(--sub)}
+/* apple-design: 누르는 순간 반응 (떼기 전에), 두 번 누르기 확대 대기 없앰 */
+.btn,.tile,.chip,.seg button,.ib,.dc-list a,.dc-next,.next-tools a{touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.tile,.chip,.seg button,.ib,.dc-list a,.dc-next{transition:transform .1s ease-out,background-color .12s,box-shadow .12s}
+  .btn:active:not(:disabled),.tile:active,.chip:active,.seg button:active,.ib:active,.dc-list a:active,.dc-next:active{transform:scale(.97)}
+  /* 영수증 인쇄: 처음 나올 때 한 번, 위에서 아래로 */
+  .result.printing{animation:rc-print .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rc-print{from{clip-path:inset(0 0 100% 0);transform:translateY(-6px)}to{clip-path:inset(0 0 0 0);transform:none}}
+  .theming,.theming *{transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
+}
+/* 글자 간격은 크기마다: 큰 글자는 좁게, 작은 글자는 살짝 넓게 */
+h1{letter-spacing:-.01em}
+.result .big{letter-spacing:-.01em}
+.note,.crumb,.rc-h,.dc-sub,.tile span{letter-spacing:.005em}

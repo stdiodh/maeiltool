@@ -475,6 +475,9 @@
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
     const when = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     const en = document.documentElement.lang === 'en';
+    // 처음 결과가 나올 때 한 번만 영수증이 위에서 아래로 인쇄되듯 나옴 (입력을 바꿀 때마다 다시 하지 않음)
+    const print = new MutationObserver(ms => ms.forEach(m => { const r = m.target; if (!r.hidden) { print.disconnect(); r.classList.add('printing'); r.addEventListener('animationend', () => r.classList.remove('printing'), {once: true}); } }));
+    document.querySelectorAll('.result[hidden]').forEach(r => print.observe(r, {attributes: true, attributeFilter: ['hidden']}));
     document.querySelectorAll('.result').forEach(r => {
       if (r.querySelector('.rc-h')) return;
       r.insertAdjacentHTML('afterbegin', `<div class="rc-h" aria-hidden="true"><b>${en ? 'MaeilTool' : '매일툴'}</b><span>${when}</span></div>`);
@@ -512,14 +515,12 @@
   // 다크 모드: 처음엔 기기 설정을 따르고, 버튼을 누르면 이 기기에 기억
   const root = document.documentElement, tb = document.getElementById('theme');
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  const meta = () => { if (root.dataset.theme) document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = isDark() ? '#0F172A' : '#FFFFFF'); };
-  meta();
   if (tb) tb.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
+    root.classList.add('theming'); setTimeout(() => root.classList.remove('theming'), 400);   // 밝기가 확 바뀌지 않게 잠깐만 색을 부드럽게
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch (e) {}
     tb.setAttribute('aria-label', next === 'dark' ? W.L('라이트 모드', 'Light mode') : W.L('다크 모드', 'Dark mode'));
-    meta();
   });
   if (tb && isDark()) tb.setAttribute('aria-label', W.L('라이트 모드', 'Light mode'));
   // 최근 쓴 도구: 도구 페이지를 열면 이 기기에 기억하고, 홈 맨 위에 보여 줌
