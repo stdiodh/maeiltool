@@ -33,7 +33,7 @@
     T.chk(a > 0 && a < 12000000 ? `연봉 ${kor(a)}은 월 ${kor(Math.floor(a / 120000) * 10000)}쯤입니다. 월급이 아니라 1년 치 금액을 넣어 주세요.`
       : j && j > today ? '입사일이 오늘보다 뒤입니다. 날짜를 확인해 주세요.' : !(n >= 1 && n <= 31) && pday.value !== '' ? '월급날은 1일부터 31일 사이로 넣어 주세요.' : '');
     const out = $('#out');
-    if (!a || !j || j > today || !(n >= 1 && n <= 31)) { out.hidden = true; $('#go').hidden = true; return; }
+    if (!a || !j || j > today || !(n >= 1 && n <= 31)) { out.hidden = true; $('#go').hidden = true; T.how([], ''); return; }
     out.hidden = false; $('#go').hidden = false;
     const monthly = a / 12, r = salary({monthly, nontax: num(nontax), fam: fam.get(), kids: 0});
     const p = nextPay(n), left = Math.round((p.d - today) / D);
@@ -54,6 +54,13 @@
       days >= 365 ? ['오늘 퇴사 시 퇴직금', won(sev)] : ['퇴직금 받으려면', `${fs(one)}까지 (${toOne}일)`],
     ];
     $('#lines').innerHTML = L.map(([k, v]) => `<div class="line"><span>${k}</span><span${String(v)[0] === '-' ? ' class="minus"' : ''}>${v}</span></div>`).join('');
+    T.how([
+      ['다음 월급날', `매달 ${n}일${n > 28 ? '(없는 달은 말일)' : ''}, 주말이면 ${wk.get() === 'before' ? '앞 금요일' : '다음 월요일'}`, fmt(p.d)],
+      ['월 실수령액', `연봉 ${won(a)} ÷ 12 = ${won(monthly)}에서 4대보험·소득세 ${won(r.total)}을 뺌`, won(r.net)],
+      ['연차', y ? `입사 ${y}년 지남: 15일 + 2년마다 1일 (최대 25일)` : '입사 1년 전에는 한 달 개근마다 1일 (최대 11일)', leave[0]],
+      days >= 365 ? ['오늘 퇴사 시 퇴직금', `월급 × 3 ÷ ${d3}일 × 30일 × ${days.toLocaleString()}일 ÷ 365`, won(sev)]
+        : ['퇴직금 생기는 날', `입사 1년(재직 365일)이 되는 날까지 일하면`, fs(one)],
+    ], `근거: ${R === RATES[2027] ? 2027 : 2026}년 4대보험 요율·소득세법 시행령 별표2(실수령), 근로기준법 제60조(연차), 근로자퇴직급여 보장법 제8조(퇴직금) · 기준일 2026. 12. 15.`);
     // 같은 값을 그대로 들고 자세한 계산기로
     const q = o => new URLSearchParams(o).toString();
     $('#go-salary').href = '/calc/salary/?' + q({m: 'y', a, n: num(nontax), f: fam.get()});

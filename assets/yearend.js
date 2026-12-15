@@ -120,7 +120,8 @@ const YE = (() => {
     if (i.paid > 0) out.refund = i.paid - out.total;
     return out;
   }
-  return {calc, insurance, earnDed, baseTax, earnCredit, cardDed};
+  const bracket = x => BR.find(r => x <= r[0]);   // [상한, 세율, 누진공제]
+  return {calc, insurance, earnDed, baseTax, earnCredit, cardDed, bracket};
 })();
 if (typeof module !== 'undefined') module.exports = YE;
 
@@ -165,7 +166,7 @@ if (typeof document !== 'undefined') (function(){
     const i = input(), out = $('#out');
     // 자녀세액공제 대상은 기본공제 받는 자녀 수보다 많을 수 없음
     if (i.kidCredit > i.kids) { steps.kidCredit.set(i.kids); i.kidCredit = i.kids; }
-    if (!i.gross) { out.hidden = true; return; }
+    if (!i.gross) { out.hidden = true; T.how([], ''); return; }
     out.hidden = false;
     const r = YE.calc(i), c = r.c;
     if (r.refund === undefined) {
@@ -203,6 +204,15 @@ if (typeof document !== 'undefined') (function(){
     if (i.paid === 0) tips.push('이미 낸 소득세는 회사에서 받은 원천징수영수증의 기납부세액(소득세)이나, 1년치 급여명세서의 소득세를 더한 금액입니다.');
     $('#tips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
     $('#tips-box').hidden = !tips.length;
+    const br = YE.bracket(r.taxBase), pct = x => `${Math.round(x * 100)}%`;
+    T.how([
+      ['근로소득금액', `총급여 ${won(r.g)} − 근로소득공제 ${won(r.earnDed)} (총급여 구간별 70~2%, 한도 2천만 원)`, won(r.earnInc)],
+      ['과세표준', `근로소득금액 − 인적공제 ${won(r.personal)} − 국민연금 ${won(r.pensionDed)}` + (r.special ? ` − 건강·고용보험 ${won(r.insDed)}` : '') + (r.houseDed + r.card.ded ? ` − 주택청약·카드 등 ${won(Math.min(r.houseDed + r.card.ded, 25000000))}` : ''), won(r.taxBase)],
+      ['산출세액', r.taxBase > 0 ? `과세표준 × ${pct(br[1])}${br[2] ? ` − 누진공제 ${won(br[2])}` : ''}` : '과세표준이 0원', won(r.tax)],
+      ['결정세액', `산출세액 − 세액공제 ${won(Math.min(r.sum, r.tax))}${r.special ? '' : ' (표준세액공제 13만 원 선택)'}, 원 미만 버림`, won(r.fin)],
+      ['지방소득세', '결정세액 × 10%', won(r.local)],
+      ...(r.refund === undefined ? [] : [[r.refund >= 0 ? '환급액' : '추가 납부액', `이미 낸 세금 ${won(i.paid)} − 결정세액 합계 ${won(r.total)}`, won(Math.abs(r.refund))]]),
+    ], '근거: 소득세법 제47조(근로소득공제)·제50~51조(인적공제)·제55조(기본세율 6~45%)·제59조 이하(세액공제), 조세특례제한법 제126조의2(신용카드 등) · 2026년 귀속 · 기준일 2026. 12. 15.');
     const st = {}; MONEY.forEach(k => { if (i[k]) st[k] = i[k]; }); STEP.forEach(k => { if (i[k]) st[k] = i[k]; }); CHECK.forEach(k => { if (i[k]) st[k] = 1; });
     if (i.birth) st.birth = i.birth; if (!i.insAuto) st.ins = 'own';
     saveState(st);

@@ -33,6 +33,14 @@
     const L = [['원금 합계', won(principal)], ['세전 이자', won(interest)], [`이자 세금 (${(tr * 100).toFixed(1).replace(/\.0$/, '')}%)`, t ? '−' + won(t) : '0원'], ['세후 이자', won(after)]];
     if (save) L.push(['같은 총액을 처음에 한꺼번에 예금했다면', `세전 이자 ${won(comp ? principal * (Math.pow(1 + i, n) - 1) : principal * i * n)}`]);
     $('#lines').innerHTML = L.map(([k, v], x) => `<div class="line${x === 3 ? ' total' : ''}"><span>${k}</span><span>${v}</span></div>`).join('');
+    const ipc = (i * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    T.how([
+      ['월 이자율', `연 ${r}% ÷ 12`, `${ipc}%`],
+      ['세전 이자', save ? (comp ? `월 ${won(M)}을 ${n}번, 넣은 달마다 매달 복리 (월이율 ${ipc}%)` : `${won(M)} × ${ipc}% × (${n} × ${n + 1} ÷ 2)개월`)
+                          : (comp ? `${won(M)} × ((1 + ${ipc}%)^${n} − 1)` : `${won(M)} × ${ipc}% × ${n}개월`), won(interest)],
+      ['이자 세금', `${won(interest)} × ${(tr * 100).toFixed(1).replace(/\.0$/, '')}% (10원 미만 버림)`, won(t)],
+      ['만기 수령액', `원금 ${won(principal)} + 세후 이자 ${won(after)}`, won(principal + after)],
+    ], '적금 단리는 첫 달 넣은 돈이 n개월, 마지막 달 넣은 돈이 1개월 이자를 받아 1+2+…+n개월분입니다. 이자소득세: 소득세법 제129조(14%) + 지방소득세(소득세의 10%) = 15.4% · 기준일 2026. 12. 15.');
     saveState({a: M, r: r, n: n, k: save ? '' : 'dep', c: comp ? 'comp' : '', t: tax.get() === '154' ? '' : tax.get()});
     $('#share').dataset.share = `${save ? '적금 월 ' + kor(M) : '예금 ' + kor(M)}, 연 ${r}% ${n}개월 → 만기 ${kor(principal + after)} (세후 이자 ${kor(after)})`;
   }

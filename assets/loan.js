@@ -34,7 +34,7 @@ function schedule(P, ratePct, n, method, grace) {
     const out = $('#out');
     T.chk(unit.get() === 'y' && num(term) > 50 ? `기간 ${num(term)}년이 맞나요? 개월이라면 기간 단위를 '개월'로 바꾸세요.`
       : r > 25 ? `연 금리 ${r}%가 맞나요?` : '');
-    if (!p || !n || r < 0) { out.hidden = true; last = null; vs(); return; }
+    if (!p || !n || r < 0) { out.hidden = true; last = null; vs(); T.how([], ''); return; }
     out.hidden = false;
     const mt = method.get(), res = schedule(p, r, n, mt, g);
     const first = res.rows[g] || res.rows[0];
@@ -51,6 +51,15 @@ function schedule(P, ratePct, n, method, grace) {
     $('#sched').innerHTML = rows.map(x => `<tr><td>${x.i}회</td><td>${T.comma(x.pay)}</td><td>${T.comma(x.prin)}</td><td>${T.comma(x.int)}</td><td>${T.comma(x.bal)}</td></tr>`).join('');
     $('#more').hidden = res.rows.length <= 12;
     $('#more').textContent = showAll ? '접기' : `전체 ${res.rows.length}회차 보기`;
+    const i = r / 100 / 12, m = n - g, ip = (i * 100).toFixed(4).replace(/0+$/, '');
+    T.how([
+      ['월 이자율', `연 ${r}% ÷ 12`, `${ip}%`],
+      ...(g ? [['거치 기간 매달 이자', `${won(p)} × ${ip}% (${g}개월, 원금은 그대로)`, won(p * i)]] : []),
+      mt === 'eq' ? ['매달 상환액', `원금 × 월이율 ÷ (1 − (1 + 월이율)^−${m})`, won(first.pay)]
+        : mt === 'prin' ? ['매달 갚는 원금', `${won(p)} ÷ ${m}개월`, won(p / m)] : ['매달 이자', `${won(p)} × ${ip}%`, won(p * i)],
+      mt === 'bullet' ? ['마지막 달', `원금 ${won(p)} + 그달 이자`, won(p + p * i)] : ['첫 상환 달 이자', `남은 원금 ${won(p)} × ${ip}%`, won(first.int)],
+      ['총 이자', `${res.rows.length}회차 이자를 모두 더함 (남은 원금이 줄수록 이자도 줄어듦)`, won(res.interest)],
+    ], '은행 상환 방식 표준 산식(월 이자율 = 연 이율 ÷ 12) · 실제 은행은 날짜별(일할) 이자 계산과 원 단위 처리로 몇 원~몇백 원 다를 수 있습니다 · 기준일 2026. 12. 15.');
     saveState({p, r, t: num(term), u: unit.get(), mt, g: g || ''});
     $('#share').dataset.share = `${names[mt]} 월 ${won(first.pay)}, 총 이자 ${won(res.interest)}`;
     last = {t: `${kor(p).replace(/원$/, '')} · ${r}% · ${unit.get() === 'y' && n % 12 === 0 ? n / 12 + '년' : n + '개월'} · ${names[mt]}${g ? ` · 거치 ${g}개월` : ''}`,

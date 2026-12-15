@@ -48,7 +48,7 @@
       $('#net-k').textContent = rev ? '필요한 세전 연봉' : '월 예상 실수령액'; $('#net').textContent = '-';
       $('#net-sub').textContent = '금액을 넣으면 바로 계산합니다.';
       ['#bar', '#legend', '#lines', '#src'].forEach(q => $(q).replaceChildren());
-      last = null; vs(); return;
+      last = null; vs(); T.how([], ''); return;
     }
     $('#net-k').textContent = rev ? `필요한 세전 연봉${per === 13 ? ' (퇴직금 포함)' : ''}` : '월 예상 실수령액';
     $('#net').textContent = rev ? won(Math.ceil(monthly * per / 10000) * 10000) : won(r.net);
@@ -63,6 +63,18 @@
     $('#bar').innerHTML = `<i class="net" style="width:${np}%"></i><i class="ded" style="width:${dp}%"></i>`;
     $('#legend').innerHTML = `<span><b class="net"></b>실수령 ${np.toFixed(1)}%</span><span><b class="ded"></b>공제 ${dp.toFixed(1)}%</span>`;
     $('#src').textContent = `${yr.get()}년 4대보험 요율 · 소득세법 시행령 별표2 근로소득 간이세액표 기준 · 참고용`;
+    const tx = Math.max(0, monthly - opt.nontax), pb = Math.min(PB.max, Math.max(PB.min, Math.floor(tx / 1000) * 1000));
+    T.how([
+      ['월 지급액', mode.get() === 'y' ? `연봉 ${won(a)} ÷ ${per}${per === 13 ? ' (1/13은 퇴직금)' : ''}` : rev ? `실수령 ${won(a)}이 되는 가장 작은 세전 월급` : '넣은 월급', won(monthly)],
+      ['과세 대상 급여', `${won(monthly)} − 비과세 ${won(opt.nontax)}`, won(tx)],
+      ['국민연금', `기준소득월액 ${won(pb)} (천 원 미만 버림, ${T.comma(PB.min)}~${T.comma(PB.max)}원) × ${(R.pension * 100).toFixed(2)}%`, won(r.pension)],
+      ['건강보험', `${won(tx)} × ${(R.health * 100).toFixed(3)}%`, won(r.health)],
+      ['장기요양보험', `건강보험료 × ${(R.ltc / (R.health * 2)).toFixed(2)}%`, won(r.ltc)],
+      ['고용보험', `${won(tx)} × ${(R.employ * 100).toFixed(1)}%`, won(r.employ)],
+      ['소득세', `간이세액표 (월 ${won(tx)}, 가족 ${opt.fam}명)${opt.kids ? ` − 자녀 ${opt.kids}명 공제` : ''}`, won(r.tax)],
+      ['지방소득세', '소득세 × 10%', won(r.local)],
+      ['월 실수령액', `${won(monthly)} − 공제 합계 ${won(r.total)}`, won(r.net)],
+    ], `${yr.get()}년 요율: 국민연금 ${(R.pension * 200).toFixed(1)}%(근로자 절반), 건강보험 ${(R.health * 200).toFixed(2)}%, 장기요양 ${R.ltc}%, 고용보험 실업급여 근로자 ${(R.employ * 100).toFixed(1)}% · 소득세법 시행령 별표2 근로소득 간이세액표 · 금액마다 10원 미만 버림 · 기준일 2026. 12. 15.`);
     saveState({y: yr.get(), m: mode.get(), a: amt.value.replace(/,/g, ''), n: nontax.value.replace(/,/g, ''), f: fam.get(), k: kids.get(), s: mode.get() !== 'm' ? sev.get() : ''});
     $('#share').dataset.share = rev ? `월 실수령 ${kor(a)}을 받으려면 세전 연봉 약 ${kor(Math.ceil(monthly * per / 10000) * 10000)}` : `월 실수령액 ${won(r.net)}`;
     last = {t: `${{y: '연봉', m: '월급', n: '실수령'}[mode.get()]} ${kor(a).replace(/원$/, '')}${mode.get() === 'y' && sev.get() === 'in' ? '(퇴직금 포함)' : ''} · ${yr.get()}년` + (fam.get() > 1 || kids.get() ? ` · 가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') : ''),

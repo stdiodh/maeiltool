@@ -1,6 +1,6 @@
 """계산기 › 날짜·생활 계산: 만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 단위 변환, 평수, BMI, 연차,
 그리고 애드센스 승인 뒤 공개하는 학점·전기요금·주유비·수면 시간. 문체: 합니다/입니다"""
-from pages.ui import SHARE, check, check_warn, date_field, money_field, num_field, result, seg, stepper
+from pages.ui import SHARE, check, check_warn, how_box, date_field, money_field, num_field, result, seg, stepper
 
 
 AGE = dict(
@@ -101,7 +101,7 @@ WAGE = dict(
         + '<div class="row2">' + num_field("hrs", "하루 근무시간", "시간", "8") + stepper("days", "주 근무일수", 5) + '</div>'
         + '<div class="warn" id="low" hidden>2026년 최저시급(10,320원)보다 낮습니다. 수습 3개월 감액(90%) 등 예외가 아니라면 최저임금법 위반일 수 있습니다.</div>' + check_warn()
         + seg("tax", [("0", "공제 없음"), ("33", "3.3% 공제")], "세금")
-        + result(src="근로기준법 제55조 주휴수당(주 15시간 이상) · 월 환산 = (근무 + 주휴) 시간 × 4.345주 · 참고용")
+        + result(src="근로기준법 제55조 주휴수당(주 15시간 이상) · 월 환산 = (근무 + 주휴) 시간 × 4.345주 · 참고용") + how_box()
         + '<h2 class="sub-h">받는 월급을 시급으로 바꾸면 얼마일까요?</h2>'
         + money_field("mpay", "받는 월급 (세전, 주휴수당 포함)", value="2156880")
         + '<p class="cap-out" id="mpay-out" role="status"></p>'),
