@@ -53,7 +53,7 @@
       ['근속 기간', y ? `${y}년 ${rm}개월` : `${rm}개월`], ['지금 생긴 연차', leave[0]], ['다음 연차', leave[1]],
       days >= 365 ? ['오늘 퇴사 시 퇴직금', won(sev)] : ['퇴직금 받으려면', `${fs(one)}까지 (${toOne}일)`],
     ];
-    $('#lines').innerHTML = L.map(([k, v]) => `<div class="line"><span>${k}</span><span>${v}</span></div>`).join('');
+    $('#lines').innerHTML = L.map(([k, v]) => `<div class="line"><span>${k}</span><span${String(v)[0] === '-' ? ' class="minus"' : ''}>${v}</span></div>`).join('');
     // 같은 값을 그대로 들고 자세한 계산기로
     const q = o => new URLSearchParams(o).toString();
     $('#go-salary').href = '/calc/salary/?' + q({m: 'y', a, n: num(nontax), f: fam.get()});

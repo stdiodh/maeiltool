@@ -31,7 +31,7 @@
     $('#lines').innerHTML = [['주 근무시간', `${wk}시간`], ['주휴시간', `${+paidH.toFixed(2)}시간`], ['주급 (근무분)', won(base)], ['주휴수당 (주)', won(ju)],
       ['주급 합계', won(week)], ['월 환산 시간', `${mh}시간`]]
       .map(([k, v], i) => `<div class="line${i === 4 ? ' total' : ''}"><span>${k}</span><span>${v}</span></div>`).join('') +
-      (cut ? `<div class="line"><span>3.3% 공제 (월)</span><span>-${won(Math.ceil(month * cut / 10) * 10)}</span></div>` : '');
+      (cut ? `<div class="line"><span>3.3% 공제 (월)</span><span class="minus">-${won(Math.ceil(month * cut / 10) * 10)}</span></div>` : '');
     $('#low').hidden = w >= MIN;
     saveState({w, h: hrs.value, d: days.get(), t: tax.get() === '33' ? '33' : ''});
     $('#share').dataset.share = `시급 ${won(w)}, 월 ${won(net(month))}`;

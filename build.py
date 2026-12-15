@@ -371,7 +371,7 @@ def main():
     shutil.copy(ROOT / "sw.js", DIST / "sw.js")
     (DIST / "manifest.webmanifest").write_text(json.dumps({
         "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기·도구·게임", "lang": "ko",
-        "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#F8FAFC", "theme_color": "#0F172A",
+        "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#E9E9E6", "theme_color": "#FFD21F",
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n\n{DAUM_VERIFY}\n")   # 다음 웹마스터도구 소유 확인 줄
