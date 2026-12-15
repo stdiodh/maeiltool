@@ -1208,7 +1208,7 @@ details.opts{border:1px solid var(--line-strong);border-radius:12px;padding:0 14
 .opts[open]>summary{border-bottom:1px solid var(--line)}
 .opts-in{padding:12px 0 4px}
 .bar i.net,.legend b.net{background:var(--pri)}
-.bar i.ded,.legend b.ded{background:var(--muted)}
+.bar i.ded,.legend b.ded{background:var(--minus)}   /* 공제 = 빠지는 돈이라 빨강. 실수령(먹색·다크에선 노랑)과 확실히 갈림 */
 .result .src{margin:12px 0 0;font-size:13.5px}
 #amt-warn{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #amt-warn[hidden]{display:none}
@@ -1409,3 +1409,5 @@ main{scroll-padding-top:var(--head)}
 .toast{border-radius:999px;padding:11px 18px}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.top{box-shadow:0 0 0 1px var(--line-strong)}}
 @media print{.top{display:none}}
+/* 진행 막대의 빈 칸: 영수증 종이·다크 모드 위에서도 보이게 한 단계 진한 선색 */
+.bar,.meter,.prog,.mk-track,.dc-bar{background:var(--line-strong)}
