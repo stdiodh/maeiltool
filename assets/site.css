@@ -805,7 +805,7 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .result .big.bad{color:var(--bad-text)}
 .line.sub{font-size:14px;color:var(--muted);padding-left:10px}
 .ye-tips{margin-top:12px;background:var(--pri-weak);border-radius:14px;padding:14px 16px}
-.ye-tips b{display:block;margin-bottom:6px;color:var(--pri-text)}
+.ye-tips>b{display:block;margin-bottom:6px;color:var(--pri-text)}
 .ye-tips ul{margin:0;padding-left:18px}
 .ye-tips li{margin:4px 0;font-size:15px;line-height:1.55}
 .ye-chk{align-items:flex-start;margin:8px 0 10px}

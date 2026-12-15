@@ -202,6 +202,19 @@ if (typeof document !== 'undefined') (function(){
     if (!r.special) tips.push('공제받을 항목이 적어 표준세액공제 13만 원을 받는 쪽이 세금이 더 적어 그렇게 계산했습니다.');
     if (r.tax > 0 && r.sum >= r.tax) tips.push('세액공제가 산출세액보다 많아 결정세액이 0원입니다. 넘는 공제는 돌려받지 못하니, 맞벌이라면 공제를 배우자 쪽으로 몰아 보세요.');
     if (i.paid === 0) tips.push('이미 낸 소득세는 회사에서 받은 원천징수영수증의 기납부세액(소득세)이나, 1년치 급여명세서의 소득세를 더한 금액입니다.');
+    // 12월 31일까지 하면 바뀌는 것: 같은 계산을 넣은 값만 바꿔 다시 돌려 실제로 줄어드는 세금을 보여 줌 (2027년이 되면 숨김)
+    if (T.kday() < '20270101') {
+      const less = d => Math.floor((r.total - YE.calc(Object.assign({}, i, d)).total) / 10) * 10, W = 10000;   // 원 단위 버림 차이는 10원 단위로 맞춰 보여 줌
+      const room = Math.max(0, 900 * W - Math.min(Math.min(i.psave, 600 * W) + i.irp, 900 * W));
+      if (room > 0) {
+        const one = less({irp: i.irp + Math.min(room, 100 * W)}), all = room > 100 * W ? less({irp: i.irp + room}) : 0;
+        if (one > 0) tips.unshift(`<b>12월 31일까지</b> IRP·연금저축에 ${won(Math.min(room, 100 * W))}을 더 넣으면 세금이 <b>${won(one)}</b> 줄어듭니다` + (all > one ? `. 한도까지 ${won(room)}을 넣으면 ${won(all)} 줄어듭니다.` : '.') + ' 55세 전에 빼면 공제받은 세금을 다시 내야 합니다.');
+      }
+      if (i.hometown < 10 * W) {
+        const h = less({hometown: 10 * W});
+        if (h > 0) tips.unshift(`<b>12월 31일까지</b> 고향사랑기부금을 ${won(10 * W - i.hometown)} 더 내면 세금이 <b>${won(h)}</b> 줄어듭니다 (답례품은 따로 받음).`);
+      }
+    }
     $('#tips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
     $('#tips-box').hidden = !tips.length;
     const br = YE.bracket(r.taxBase), pct = x => `${Math.round(x * 100)}%`;
