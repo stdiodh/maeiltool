@@ -21,6 +21,13 @@ class Rng:
         return _u32(t ^ (t >> 14)) / 4294967296
 
 
+def fnv1a(s):
+    """글자(코드 포인트)마다 FNV-1a 32비트. 브라우저의 날짜 씨앗 만들기와 같은 값 (assets/sudoku.js·make10.js)"""
+    h = 2166136261
+    for ch in s: h = _imul(h ^ ord(ch), 16777619)
+    return h
+
+
 # ---- 숫자 합치기 (4×4) ----
 MG_N, MG_UNDOS = 4, 3
 

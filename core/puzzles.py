@@ -1,6 +1,6 @@
 """오늘의 퍼즐 (네모 로직 등): 서버가 날짜와 비밀 키로 오늘의 판을 만들어 내려 주고, 다 푼 답과 걸린 시간을 확인해 랭킹에 올림.
 자유 플레이 판은 브라우저(assets/nono.js)가 같은 방식으로 만들지만, 서버 판과 똑같을 필요는 없음 (오늘의 판은 늘 서버에서 받음)."""
-import functools
+import functools, re
 from core.daily_games import Rng
 
 
@@ -251,3 +251,23 @@ def ws_check(b, ans):
         s = "".join(grid[r1 + sr * k][c1 + sc * k] for k in range(L))
         if s != w and s[::-1] != w: return False
     return True
+
+
+# 네모 로직 하트: 이날 판부터 틀린 칸을 칠하면 바로 알려 주고(하트 3개), 실수 1번마다 20초를 더함.
+# 그 전 판은 이미 랭킹이 있어 규칙을 바꾸지 않음. 줄 추론만으로 답이 하나로 풀리는 판이라 답을 보내도 공정성은 그대로이고,
+# 실수 횟수는 풀이 기록(nn_replay)을 서버가 다시 두어 셈
+NN_LIFE_DAY, NN_LIVES, NN_PEN = "20261206", 3, 20
+
+def nn_replay(sol, log):
+    """기록: 칠한 칸 번호 두 자리씩 차례대로, 하트를 다 잃고 다시 도전하면 R. 맞게 다 칠했으면 실수 횟수, 기록이 어긋나면 None"""
+    if not isinstance(log, str) or len(log) > 6000 or not re.fullmatch(r"(?:\d\d|R)*", log): return None
+    on, bad, miss, life = set(), set(), 0, 0
+    for tok in re.findall(r"\d\d|R", log):
+        if tok == "R":
+            if life < NN_LIVES: return None      # 하트가 남았는데 다시 도전할 수는 없음
+            on.clear(); bad.clear(); life = 0; continue
+        i = int(tok)
+        if life >= NN_LIVES or i >= len(sol) or i in on or i in bad: return None
+        if sol[i] == "1": on.add(i)
+        else: bad.add(i); miss += 1; life += 1
+    return miss if life < NN_LIVES and len(on) == sol.count("1") else None

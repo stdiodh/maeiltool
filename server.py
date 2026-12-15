@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-from core import namefilter, typing_texts, daily_games, puzzles, dailyset
+from core import namefilter, typing_texts, daily_games, puzzles, dailyset, make10, sudoku
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -117,8 +117,17 @@ def challenge_key():
                 _ch_key.append(CHALLENGE_KEY_FILE.read_bytes())
     return _ch_key[0]
 
+def keyed(msg):
+    # 서버 비밀 키로 만든 HMAC-SHA256 32바이트. 판 씨앗·시작 표·도전장 서명·비밀번호 모두 여기서 (msg 앞머리로 쓰임을 나눔)
+    return hmac.new(challenge_key(), msg.encode(), hashlib.sha256).digest()
+
+DEV = re.compile(r"[0-9a-f]{16}")   # 브라우저가 만든 기기 번호
+
+def dev_ok(dev):
+    return isinstance(dev, str) and DEV.fullmatch(dev)
+
 def challenge_sig(kind, v, t):
-    mac = hmac.new(challenge_key(), f"{kind}|{v}|{t}".encode(), hashlib.sha256).digest()[:12]
+    mac = keyed(f"{kind}|{v}|{t}")[:12]
     return base64.urlsafe_b64encode(mac).decode().rstrip("=")
 
 def challenge_read(kind, token):
@@ -133,7 +142,6 @@ def challenge_read(kind, token):
 # ---------- 오늘의 판·랭킹 (10 만들기) ----------
 # 모두가 같은 날 같은 판을 받고, 점수 대신 '어디를 묶었는지'를 받아 서버가 같은 판에서 다시 계산함 (점수 숫자를 고쳐 보내도 소용없음)
 GAMES_DB = pathlib.Path(__file__).parent / "data" / "games.db"
-M10_COLS, M10_ROWS, M10_TIME = 8, 12, 120
 RANK_HOURLY = 40
 KEEP_DAYS = 30            # 랭킹은 최근 30일만 보관 (기기당 하루 한 줄, 그보다 오래된 날은 자동 삭제)
 DAY_CAP = 20000           # 하루 기록 수 상한 (넘으면 그날 꼴찌보다 높은 점수만 들어감)
@@ -172,160 +180,30 @@ def db():
         if n: c.commit(); c.execute("VACUUM")
     return c
 
-M10_V2_FROM = "20261206"   # 이날 판부터 '겹쳐 쌓은 판'과 다 지웠을 때 남은 시간 보너스 (그 전 날의 판·랭킹 검증은 예전 방식 그대로)
-_M10_SHAPES = ((1, 2), (2, 1), (1, 3), (3, 1), (2, 2), (1, 4), (4, 1), (2, 3), (3, 2))
-
-def _split10(k, rng):
-    # 1~9 숫자 k개로 합 10
-    while True:
-        cuts = sorted(rng.sample(range(1, 10), k - 1)); v = [b - a for a, b in zip([0] + cuts, cuts + [10])]
-        if all(1 <= x <= 9 for x in v): return v
-
-def m10_layered(rng, layer=0.35):
-    """거꾸로 쌓은 판 (assets/make10.js deal과 같은 방식).
-    빈 네모를 골라 그 안 몇 칸에 합이 10인 숫자를 넣는 일을 되풀이함. 나중에 넣은 묶음일수록 먼저 지울 묶음이라,
-    넓은 네모 안의 빈자리를 나중 묶음이 채우면 그 묶음을 지운 뒤 바깥 묶음이 10이 됨: 지운 자리 옆에서 다음 10이 생김.
-    순서만 맞으면 거의 모든 판을 다 지울 수 있음."""
-    C, R = M10_COLS, M10_ROWS
-    g, t, groups = [0] * (C * R), [-1] * (C * R), []
-    def put(cells, box):
-        for x, v in zip(cells, _split10(len(cells), rng)): g[x] = v; t[x] = len(groups)
-        groups.append([cells, box])
-    for _ in range(3000):
-        free = [i for i in range(C * R) if not g[i]]
-        if not free: break
-        r, c = divmod(rng.choice(free), C); h, w = rng.choice(_M10_SHAPES)
-        r0, c0 = max(0, min(r, R - h)), max(0, min(c, C - w))
-        cells = [rr * C + cc for rr in range(r0, r0 + h) for cc in range(c0, c0 + w)]
-        if any(g[x] for x in cells): continue
-        k = len(cells) if len(cells) <= 3 or rng.random() > layer else rng.randint(2, min(4, len(cells) - 1))
-        put(cells if k >= len(cells) else rng.sample(cells, min(k, 4)), (r0, c0, r0 + h - 1, c0 + w - 1))
-    # 남은 빈칸: 그 칸까지 늘린 네모 안에 먼저 지워질 칸만 있는 묶음에 끼워 넣음 (안 되면 아무 숫자)
-    inside = lambda gi, r, c: any(gj > gi and bb[0] <= r <= bb[2] and bb[1] <= c <= bb[3] for gj, (_, bb) in enumerate(groups))
-    for i in range(C * R):
-        if g[i]: continue
-        r, c = divmod(i, C); ok = False
-        for gi in range(len(groups) - 1, -1, -1):
-            cells, (r0, c0, r1, c1) = groups[gi]
-            b = (min(r0, r), min(c0, c), max(r1, r), max(c1, c))
-            box = [rr * C + cc for rr in range(b[0], b[2] + 1) for cc in range(b[1], b[3] + 1)]
-            add = [x for x in box if not g[x]]
-            if inside(gi, r, c) or len(cells) + len(add) > 6 or any(g[x] and t[x] < gi for x in box): continue
-            if any(inside(gi, x // C, x % C) for x in add): continue
-            cells.extend(add); groups[gi][1] = b
-            for x, v in zip(cells, _split10(len(cells), rng)): g[x] = v; t[x] = gi
-            ok = True; break
-        if not ok: g[i] = rng.randint(1, 9)
-    return g
-
-def m10_board(day):
-    # 날짜와 비밀 키로 섞은 판: 키를 모르면 내일 판을 미리 알 수 없음
-    rng = random.Random(hmac.new(challenge_key(), f"make10|{day}".encode(), hashlib.sha256).digest())
-    if day >= M10_V2_FROM: return m10_layered(rng)
-    while True:
-        g = [rng.randint(1, 9) for _ in range(M10_COLS * M10_ROWS)]
-        r = sum(g) % 10
-        if r:
-            i = rng.randrange(len(g)); g[i] = (g[i] - r - 1) % 9 + 1
-            if sum(g) % 10: continue
-        return g
-
-def m10_replay(day, moves):
-    g = m10_board(day)
-    if not isinstance(moves, list) or len(moves) > 96: return None
-    score = shuf = 0
-    for m in moves:
-        if not (isinstance(m, list) and len(m) == 4 and all(type(x) is int for x in m)): return None
-        r0, c0, r1, c1 = m
-        if not (0 <= r0 <= r1 < M10_ROWS and 0 <= c0 <= c1 < M10_COLS): return None
-        idx = [r * M10_COLS + c for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
-        if sum(g[i] for i in idx) != 10: return None
-        n = sum(1 for i in idx if g[i]); score += n
-        for i in idx: g[i] = 0
-        if any(g) and not m10_has_move(g): shuf += 1; m10_reshuffle(g, day, shuf)
-    return score
-
-def m10_has_move(g):
-    C, R = M10_COLS, M10_ROWS
-    P = [[0] * (C + 1) for _ in range(R + 1)]
-    for r in range(R):
-        for c in range(C): P[r + 1][c + 1] = g[r * C + c] + P[r][c + 1] + P[r + 1][c] - P[r][c]
-    for r0 in range(R):
-        for c0 in range(C):
-            for r1 in range(r0, R):
-                for c1 in range(c0, C):
-                    t = P[r1 + 1][c1 + 1] - P[r0][c1 + 1] - P[r1 + 1][c0] + P[r0][c0]
-                    if t == 10: return True
-                    if t > 10: break
-    return False
-
-def m10_reshuffle(g, day, k):
-    # make10.js reshuffle()와 같은 순서: 남은 숫자만 섞고 빈칸은 그대로, 지울 네모가 생길 때까지 최대 20번
-    r, live = sd_prng(sd_hash(f"make10|{day}|{k}")), [i for i, v in enumerate(g) if v]
-    for _ in range(20):
-        vals = [g[i] for i in live]
-        for i in range(len(vals) - 1, 0, -1):
-            j = int(r() * (i + 1)); vals[i], vals[j] = vals[j], vals[i]
-        for i, v in zip(live, vals): g[i] = v
-        if m10_has_move(g): return True
-    return False
-
 # ---- 오늘의 스도쿠: 브라우저(sudoku.js)와 똑같은 방법으로 답을 만들어, 낸 답이 오늘 퍼즐의 답인지 확인 ----
 SD_DIFFS = {"easy": 45, "normal": 75, "hard": 105}   # 난이도별로 사람이 풀 수 있는 가장 짧은 시간(초)
 SD_MAX = 4 * 3600                                       # 시작 표는 4시간까지 (이어서 풀기 포함)
-def _u32(x): return x & 0xFFFFFFFF
-def _imul(a, b): return _u32(_u32(a) * _u32(b))
-def sd_hash(s):
-    h = 2166136261
-    for ch in s: h = _imul(h ^ ord(ch), 16777619)
-    return h
-def sd_prng(seed):
-    st = [_u32(seed)]
-    def r():
-        st[0] = _u32(st[0] + 0x6D2B79F5); x = st[0]
-        t = _imul(x ^ (x >> 15), 1 | x)
-        t = _u32(t + _imul(t ^ (t >> 7), 61 | t)) ^ t
-        return _u32(t ^ (t >> 14)) / 4294967296
-    return r
-_SD_PEERS = []
-for _i in range(81):
-    _r, _c = divmod(_i, 9); _s = {_r * 9 + k for k in range(9)} | {k * 9 + _c for k in range(9)}
-    _s |= {(_r - _r % 3 + a) * 9 + _c - _c % 3 + b for a in range(3) for b in range(3)}; _s.discard(_i); _SD_PEERS.append(tuple(_s))
-@functools.lru_cache(maxsize=16)
-def sd_solution(day, diff):
-    r, a = sd_prng(sd_hash(day + diff + "maeiltool")), [0] * 81
-    def fill(i):
-        if i == 81: return True
-        vs = list(range(1, 10))
-        for k in range(8, 0, -1):
-            j = int(r() * (k + 1)); vs[k], vs[j] = vs[j], vs[k]
-        for v in vs:
-            if all(a[j] != v for j in _SD_PEERS[i]):
-                a[i] = v
-                if fill(i + 1): return True
-                a[i] = 0
-        return False
-    fill(0)
-    return tuple(a)
-
 
 def start_token(g, day):
     t = format(int(time.time() * 1000), "x"); body = f"{g}|{day}|{t}"
-    return f"{day}.{t}.{base64.urlsafe_b64encode(hmac.new(challenge_key(), body.encode(), hashlib.sha256).digest()[:12]).decode().rstrip('=')}"
+    return f"{day}.{t}.{base64.urlsafe_b64encode(keyed(body)[:12]).decode().rstrip('=')}"
 
 def read_start(g, tok):
     m = re.fullmatch(r"(\d{8})\.([0-9a-f]{1,14})\.([A-Za-z0-9_-]{16})", tok or "")
     if not m: return None
     day, t, sig = m.groups()
-    ok = base64.urlsafe_b64encode(hmac.new(challenge_key(), f"{g}|{day}|{t}".encode(), hashlib.sha256).digest()[:12]).decode().rstrip("=")
+    ok = base64.urlsafe_b64encode(keyed(f"{g}|{day}|{t}")[:12]).decode().rstrip("=")
     return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
 
 # ---- 오늘의 판 (블록 채우기·숫자 합치기·색 정렬): 판은 날짜와 비밀 키로 정하고, 낸 수를 daily_games로 다시 두어 확인 ----
 PL_GAMES = {"merge": 0.05, "blocks": 0.2, "sort": 0.12}   # 게임별로 사람이 둘 수 있는 한 수당 가장 짧은 시간(초)
 PL_MAX = 6 * 3600                                         # 시작 표는 6시간까지 (이어서 하기 포함)
 
+def m10_seed(day):
+    return keyed(f"make10|{day}")
+
 def pl_seed(g, day):
-    return int.from_bytes(hmac.new(challenge_key(), f"{g}|{day}".encode(), hashlib.sha256).digest()[:4], "big")
+    return int.from_bytes(keyed(f"{g}|{day}")[:4], "big")
 
 def pl_score(g, day, moves):
     seed = pl_seed(g, day)
@@ -348,28 +226,9 @@ def pz_board(g, day):
     if g == "stroke": return puzzles.st_daily(seed)
     if g.startswith("words-"): return puzzles.ws_daily(seed, g[6:])
 
-# 네모 로직 하트: 이날 판부터 틀린 칸을 칠하면 바로 알려 주고(하트 3개), 실수 1번마다 20초를 더함.
-# 그 전 판은 이미 랭킹이 있어 규칙을 바꾸지 않음. 줄 추론만으로 답이 하나로 풀리는 판이라 답을 보내도 공정성은 그대로이고,
-# 실수 횟수는 풀이 기록(nn_replay)을 서버가 다시 두어 셈
-NN_LIFE_DAY, NN_LIVES, NN_PEN = "20261206", 3, 20
-
-def nn_replay(sol, log):
-    """기록: 칠한 칸 번호 두 자리씩 차례대로, 하트를 다 잃고 다시 도전하면 R. 맞게 다 칠했으면 실수 횟수, 기록이 어긋나면 None"""
-    if not isinstance(log, str) or len(log) > 6000 or not re.fullmatch(r"(?:\d\d|R)*", log): return None
-    on, bad, miss, life = set(), set(), 0, 0
-    for tok in re.findall(r"\d\d|R", log):
-        if tok == "R":
-            if life < NN_LIVES: return None      # 하트가 남았는데 다시 도전할 수는 없음
-            on.clear(); bad.clear(); life = 0; continue
-        i = int(tok)
-        if life >= NN_LIVES or i >= len(sol) or i in on or i in bad: return None
-        if sol[i] == "1": on.add(i)
-        else: bad.add(i); miss += 1; life += 1
-    return miss if life < NN_LIVES and len(on) == sol.count("1") else None
-
 def pz_public(g, b, day=""):
     # 브라우저에 보내는 것: 답은 빼고 힌트만 (네모 로직은 하트 규칙이 시작된 판부터 답도 보냄: 틀린 칸을 바로 알려 주려고)
-    if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]} | ({"sol": b["sol"], "lives": NN_LIVES, "pen": NN_PEN} if day >= NN_LIFE_DAY else {})
+    if g == "nono": return {"n": b["n"], "rows": b["rows"], "cols": b["cols"]} | ({"sol": b["sol"], "lives": puzzles.NN_LIVES, "pen": puzzles.NN_PEN} if day >= puzzles.NN_LIFE_DAY else {})
     if g == "stroke": return {"boards": [{k: x[k] for k in ("w", "h", "walls", "start")} for x in b]}
     if g.startswith("words-"): return b   # 낱말 목록은 보여 주는 문제라 그대로 (자리는 알려 주지 않음)
 
@@ -394,7 +253,7 @@ def mt_state(tok, now):
             for k in [k for k, v in _mt.items() if now - v["at"] > PZ_MAX]: del _mt[k]
             if len(_mt) > 3000: return None
         f = list(range(MT_N // 2)) * 2
-        random.Random(hmac.new(challenge_key(), f"match|{tok}".encode(), hashlib.sha256).digest()).shuffle(f)
+        random.Random(keyed(f"match|{tok}")).shuffle(f)
         st = _mt[tok] = {"f": f, "open": None, "got": set(), "moves": 0, "at": now}
         return st
 
@@ -422,7 +281,7 @@ def rx_check(times, elapsed):
 def ty_lines(lang, day):
     # 날짜와 비밀 키로 고른 오늘의 글 (언어마다 하나, 모두에게 같음)
     pool = typing_texts.POOL[lang]
-    return pool[int.from_bytes(hmac.new(challenge_key(), f"typing|{lang}|{day}".encode(), hashlib.sha256).digest()[:4], "big") % len(pool)]
+    return pool[int.from_bytes(keyed(f"typing|{lang}|{day}")[:4], "big") % len(pool)]
 
 def save_score(g, day, dev, name, score, now):
     """기기당 하루 한 줄: 더 좋은 기록일 때만 바꾸고, 이름은 늘 새 것으로. 하루 상한을 넘으면 꼴찌보다 좋은 기록만 받음"""
@@ -486,7 +345,7 @@ CODE_FAIL_GLOBAL = 300    # 한 시간에 이보다 많이 틀리면 잠시 모�
 PIN_TRIES, PIN_LOCK = 5, 86400   # 한 코드에 비밀번호를 5번 틀리면 하루 잠금
 
 def pin_hash(code, pin):
-    return hmac.new(challenge_key(), f"pin|{code}|{pin}".encode(), hashlib.sha256).hexdigest()[:32]
+    return keyed(f"pin|{code}|{pin}").hex()[:32]
 
 def new_code(c):
     for _ in range(8):
@@ -624,7 +483,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
             if g not in ("make10", "typing-ko", "typing-en", "reaction", *PL_GAMES, *PZ_MIN) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
-            return self.send_json(200, ranking(g, kst_day(), dev if re.fullmatch(r"[0-9a-f]{16}", dev) else None))
+            return self.send_json(200, ranking(g, kst_day(), dev if dev_ok(dev) else None))
         return super().do_GET()
 
     def send_json(self, code, obj):
@@ -675,7 +534,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not isinstance(d, dict): return self.send_json(400, {})
         if path == "/api/daily":
             day = kst_day()
-            return self.send_json(200, {"day": day, "board": m10_board(day), "tok": start_token("make10", day)})
+            return self.send_json(200, {"day": day, "board": make10.m10_board(m10_seed(day), day), "tok": start_token("make10", day)})
         if path == "/api/ty" and "tok" not in d: return self.typing_post(d, time.time())   # 글·시작 표 받기는 횟수 제한 없이
         if path == "/api/pl" and "tok" not in d and d.get("g") != "stage": return self.play_post(d, time.time())
         if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
@@ -691,7 +550,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/name":
             # 닉네임만 바꿈: 오늘 이 기기의 기록이 있으면 랭킹의 이름도 바로 바뀜
             dev = d.get("d")
-            if not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+            if not dev_ok(dev): return self.send_json(400, {"e": "bad"})
             name, why = namefilter.check(d.get("name"))
             if not name: return self.send_json(400, {"e": "name", "why": why})
             day = kst_day()
@@ -710,31 +569,39 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/pz":
             return self.puzzle_post(d, now)
         if path == "/api/rx":
-            st, dev = read_start("reaction", d.get("tok")), d.get("d")
-            if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
-            day, t0 = st
-            avg = rx_check(d.get("times"), now - t0)
-            if avg is None or now - t0 > 3600: return self.send_json(400, {"e": "bad"})
-            name, why = namefilter.check(d.get("name"))
-            if not name: return self.send_json(400, {"e": "name", "why": why})
-            if day != kst_day(): return self.send_json(200, {"old": True})
-            return self.send_json(200, save_score("reaction", day, dev, name, avg, now) | {"avg": avg})
+            return self.reaction_post(d, now)
+        return self.make10_post(d, now)   # /api/score
+
+    def make10_post(self, d, now):
+        # {tok, moves, left, name, d} → 낸 수를 오늘의 판에 다시 두어 점수를 계산해 랭킹에 올림
         st = read_start("make10", d.get("tok"))
         dev = d.get("d")
-        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+        if not st or not dev_ok(dev): return self.send_json(400, {"e": "bad"})
         day, t0 = st
         moves = d.get("moves")
-        score = m10_replay(day, moves)
+        score = make10.m10_replay(m10_seed(day), day, moves)
         # 2분 판이라 시작 뒤 2분+여유 안에 끝나야 하고, 사람이 끌 수 있는 속도여야 함
-        if score is None or not (now - t0 <= M10_TIME + 20) or (moves and now - t0 < len(moves) * 0.35): return self.send_json(400, {"e": "bad"})
+        if score is None or not (now - t0 <= make10.M10_TIME + 20) or (moves and now - t0 < len(moves) * 0.35): return self.send_json(400, {"e": "bad"})
         # 다 지우면 남은 초만큼 보너스: 브라우저가 잰 남은 시간과, 시작 표 뒤 실제로 흐른 시간으로 본 남은 시간(+여유) 중 작은 쪽
         left = d.get("left")
-        if day >= M10_V2_FROM and score == M10_COLS * M10_ROWS and type(left) is int and left > 0:
-            score += max(0, min(left, M10_TIME, int(M10_TIME - (now - t0)) + 20))
+        if day >= make10.M10_V2_FROM and score == make10.M10_COLS * make10.M10_ROWS and type(left) is int and left > 0:
+            score += max(0, min(left, make10.M10_TIME, int(make10.M10_TIME - (now - t0)) + 20))
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
         if day != kst_day(): return self.send_json(200, {"old": True, "score": score})   # 자정을 넘겨 끝난 판은 랭킹에 넣지 않음
         return self.send_json(200, save_score("make10", day, dev, name, score, now) | {"score": score})
+
+    def reaction_post(self, d, now):
+        # {tok, times, name, d} → 5판의 ms가 사람이 낼 수 있는 값인지 확인하고 평균을 랭킹에 올림
+        st, dev = read_start("reaction", d.get("tok")), d.get("d")
+        if not st or not dev_ok(dev): return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        avg = rx_check(d.get("times"), now - t0)
+        if avg is None or now - t0 > 3600: return self.send_json(400, {"e": "bad"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        if day != kst_day(): return self.send_json(200, {"old": True})
+        return self.send_json(200, save_score("reaction", day, dev, name, avg, now) | {"avg": avg})
 
     def typing_post(self, d, now):
         # {lang} → 오늘의 글과 시작 표. {tok, lang, typed, ms, name, d} → 친 글·시간으로 속도를 다시 계산해 랭킹에 올림
@@ -745,7 +612,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             day = kst_day()
             return self.send_json(200, {"day": day, "lines": ty_lines(lang, day), "tok": start_token(g, day)})
         st, dev = read_start(g, d.get("tok")), d.get("d")
-        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {"e": "bad"})
+        if not st or not dev_ok(dev): return self.send_json(400, {"e": "bad"})
         day, t0 = st
         if day != kst_day(): return self.send_json(200, {"old": True})
         r = typing_texts.score(lang, ty_lines(lang, day), d.get("typed"), d.get("ms"))
@@ -770,7 +637,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             else: out["seed"] = seed
             return self.send_json(200, out)
         st, dev, moves = read_start(g, d.get("tok")), d.get("d"), d.get("moves")
-        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or not isinstance(moves, str) or not moves: return self.send_json(400, {"e": "bad"})
+        if not st or not dev_ok(dev) or not isinstance(moves, str) or not moves: return self.send_json(400, {"e": "bad"})
         day, t0 = st
         score = pl_score(g, day, moves)
         if score is None: return self.send_json(400, {"e": "bad"})
@@ -784,7 +651,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # 색 정렬 자유 플레이 단계를 깼을 때 {lv, seed, moves, name, d}: 같은 단계·씨앗으로 판을 다시 만들어 낸 수로 다 모았는지 확인.
         # 올해 가장 높이 깬 단계만 기기당 한 줄로 남기고, 이 단계까지 온 사람 수를 돌려줌
         lv, seed, moves, dev = d.get("lv"), d.get("seed"), d.get("moves"), d.get("d")
-        if type(lv) is not int or not 1 <= lv <= 999 or type(seed) is not int or not -2**31 <= seed < 2**32 or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev):
+        if type(lv) is not int or not 1 <= lv <= 999 or type(seed) is not int or not -2**31 <= seed < 2**32 or not dev_ok(dev):
             return self.send_json(400, {"e": "bad"})
         if daily_games.st_replay(daily_games.st_make(lv, seed), moves) is None: return self.send_json(400, {"e": "bad"})
         name, why = namefilter.check(d.get("name"))
@@ -807,7 +674,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if g == "match": return self.send_json(200, {"day": day, "tok": start_token(g, day), "n": MT_N})
             return self.send_json(200, {"day": day, "tok": start_token(g, day), **pz_public(g, pz_board(g, day), day)})
         st, dev, t = read_start(g, d.get("tok")), d.get("d"), d.get("t")
-        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
+        if not st or not dev_ok(dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
         day, t0 = st
         if day != kst_day(): return self.send_json(200, {"old": True})      # 자정을 넘긴 판은 랭킹에 넣지 않음
         if g == "match":   # 짝 맞추기는 서버가 센 판 기록으로 (다 맞췄을 때만)
@@ -818,10 +685,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             b = pz_board(g, day)
             if not pz_check(g, b, d.get("ans")): return self.send_json(400, {"e": "bad"})
             score = t
-            if g == "nono" and day >= NN_LIFE_DAY:     # 하트 판: 기록으로 실수를 세어 벌점
-                miss = nn_replay(b["sol"], d.get("log"))
+            if g == "nono" and day >= puzzles.NN_LIFE_DAY:     # 하트 판: 기록으로 실수를 세어 벌점
+                miss = puzzles.nn_replay(b["sol"], d.get("log"))
                 if miss is None: return self.send_json(400, {"e": "bad"})
-                score = t + NN_PEN * miss
+                score = t + puzzles.NN_PEN * miss
         if not (PZ_MIN[g] <= t <= now - t0 + 5) or now - t0 > PZ_MAX: return self.send_json(400, {"e": "time"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
@@ -861,7 +728,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 nm = c.execute("SELECT name FROM yearly WHERE dev=? ORDER BY t DESC LIMIT 1", (row[0],)).fetchone()
             name = namefilter.check(nm[0])[0] if nm else None
             return self.send_json(200, {"d": row[0], "days": row[1], "n": st[0] if st else 0, "name": name or ""})
-        if not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev): return self.send_json(400, {})
+        if not dev_ok(dev): return self.send_json(400, {})
         if op == "get":
             if not GAMES_DB.exists(): return self.send_json(200, {"n": 0, "run": 0, "tier": 0})
             with _db_lock, db() as c:
@@ -914,11 +781,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if "tok" not in d:
             return self.send_json(200, {"tok": start_token(g, kst_day())})
         st, dev, grid, t = read_start(g, d.get("tok")), d.get("d"), d.get("grid"), d.get("t")
-        if not st or not isinstance(dev, str) or not re.fullmatch(r"[0-9a-f]{16}", dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
+        if not st or not dev_ok(dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
         day, t0 = st
         if day != kst_day(): return self.send_json(200, {"old": True})      # 자정을 넘긴 판은 랭킹에 넣지 않음
         # 낸 답이 오늘 퍼즐의 답이어야 하고, 시간은 시작 표 이후 실제로 흐른 시간 이하·사람이 풀 수 있는 시간 이상
-        if not isinstance(grid, list) or tuple(grid) != sd_solution(day, diff): return self.send_json(400, {"e": "bad"})
+        if not isinstance(grid, list) or tuple(grid) != sudoku.sd_solution(day, diff): return self.send_json(400, {"e": "bad"})
         if not (SD_DIFFS[diff] <= t <= now - t0 + 5) or now - t0 > SD_MAX: return self.send_json(400, {"e": "time"})
         name, why = namefilter.check(d.get("name"))
         if not name: return self.send_json(400, {"e": "name", "why": why})
