@@ -298,44 +298,58 @@ def og_images(pages):
     def F(size, bold=True):
         return ImageFont.truetype(font, size, index=6 if bold else 0)   # 6 = Bold
     (DIST / "og").mkdir(parents=True, exist_ok=True)
+    DF = lambda size: ImageFont.truetype(str(ASSETS / "fonts" / "BlackHanSans-sub.woff2"), size)
+    Y, INK, PAPER, MUTE = "#FFD21F", "#141414", "#FBFAF6", "#5B5B57"
     for p in pages:
-        im = Image.new("RGB", (1200, 630), "#0F172A")   # GUIDE.md 디자인: Navy 바탕, 장식 그라데이션 없음
+        # 공유 이미지 = 노란 바탕 위 영수증 한 장 (사이트 디자인과 같은 모양)
+        im = Image.new("RGB", (1200, 630), Y)
         d = ImageDraw.Draw(im)
-        d.rectangle((0, 0, 1200, 10), fill="#2563EB")
-        d.rounded_rectangle((80, 80, 152, 152), 16, fill="#2563EB")
-        d.text((116, 116), "M", font=F(50), fill="white", anchor="mm")
+        L, R, T, B = 120, 1080, 56, 586
+        d.rectangle((L, T, R, B), fill=PAPER)
+        for x in range(L, R, 24):   # 아래 톱니
+            d.polygon([(x, B), (x + 12, B + 14), (x + 24, B)], fill=PAPER)
         en = p.get("lang") == "en"
-        d.text((172, 116), SITE_NAME_EN if en else SITE_NAME, font=F(40), fill="white", anchor="lm")
+        d.rounded_rectangle((L + 48, T + 36, L + 100, T + 88), 10, fill=INK)
+        d.text((L + 74, T + 63), "M", font=DF(34), fill=Y, anchor="mm")
+        d.text((L + 116, T + 62), SITE_NAME_EN if en else SITE_NAME, font=DF(36), fill=INK, anchor="lm")
+        d.text((R - 48, T + 62), "maeiltool.com", font=F(24), fill=MUTE, anchor="rm")
+        for x in range(L + 48, R - 48, 18):   # 점선
+            d.line((x, T + 120, x + 9, T + 120), fill="#CFCFC9", width=3)
         lines, cur = [], ""
         for w in ([] if "\n" in p["og_big"] else p["og_big"].split(" ")):   # 줄을 직접 나눈 제목(\n)은 그대로
             t = (cur + " " + w).strip()
-            if d.textlength(t, font=F(76)) > 1000 and cur:
+            if d.textlength(t, font=DF(78)) > 860 and cur:
                 lines.append(cur); cur = w
             else:
                 cur = t
         lines.append(cur)
         if "\n" in p["og_big"]: lines = p["og_big"].split("\n")
-        y = 250 if len(lines) == 1 else 210
+        y = 200 if len(lines) == 1 else 168
         for ln in lines[:2]:
-            d.text((80, y), ln, font=F(76), fill="white"); y += 96
-        d.text((80, y + 24), p["og_small"], font=F(36, False), fill="#CBD5E1")
+            d.text((L + 48, y), ln, font=DF(78), fill=INK); y += 96
+        d.text((L + 48, y + 24), p["og_small"], font=F(34, False), fill=MUTE)
+        for x in range(L + 48, R - 48, 18):
+            d.line((x, 470, x + 9, 470), fill="#CFCFC9", width=3)
         badge = "Free · No sign-up" if en else "무료 · 설치 없이 바로"
-        d.rounded_rectangle((80, 520, 80 + d.textlength(badge, font=F(28)) + 48, 576), 12, fill="#2563EB")
-        d.text((104, 548), badge, font=F(28), fill="white", anchor="lm")
+        d.text((L + 48, 520), badge, font=F(30), fill=INK, anchor="lm")
+        x = R - 48   # 바코드
+        for k, w in enumerate([3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 1, 2] * 2):
+            x -= w * 3
+            if k % 2 == 0: d.rectangle((x, 496, x + w * 3 - 1, 544), fill=INK)
         im.save(DIST / "og" / f'{p["og"]}.png', optimize=True)
     # 파비콘
-    im = Image.new("RGB", (180, 180), "#0F172A"); d = ImageDraw.Draw(im)
-    d.text((90, 92), "M", font=F(120), fill="white", anchor="mm")
+    im = Image.new("RGB", (180, 180), Y); d = ImageDraw.Draw(im)
+    d.text((90, 92), "M", font=DF(118), fill=INK, anchor="mm")
     im.save(DIST / "apple-touch-icon.png")
     for n in (192, 512):   # 홈 화면 앱 아이콘 (가장자리를 잘라도 되게 여백 둠)
-        im = Image.new("RGB", (n, n), "#0F172A"); d = ImageDraw.Draw(im)
-        d.text((n / 2, n / 2 + n * .02), "M", font=F(int(n * .5)), fill="white", anchor="mm")
+        im = Image.new("RGB", (n, n), Y); d = ImageDraw.Draw(im)
+        d.text((n / 2, n / 2 + n * .02), "M", font=DF(int(n * .5)), fill=INK, anchor="mm")
         im.save(DIST / f"icon-{n}.png")
     # 검색 결과 왼쪽 아이콘: 구글은 48px 배수 크기의 정사각 아이콘을 쓰고 /favicon.ico도 찾아봄 (SVG 글자는 렌더링이 불안정)
     def mark(n):
         im = Image.new("RGBA", (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((0, 0, n - 1, n - 1), int(n * .22), fill="#0F172A")
-        d.text((n / 2, n / 2 + n * .02), "M", font=F(int(n * .62)), fill="white", anchor="mm")
+        d.rounded_rectangle((0, 0, n - 1, n - 1), int(n * .22), fill=Y)
+        d.text((n / 2, n / 2 + n * .02), "M", font=DF(int(n * .64)), fill=INK, anchor="mm")
         return im
     for n in (48, 96, 192):
         mark(n).save(DIST / f"favicon-{n}.png", optimize=True)
@@ -403,7 +417,7 @@ def main():
                    + related_html([x for x in CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES if x["path"] in NF_PICKS]).replace("함께 쓰면 좋은 도구", "많이 찾는 도구")
                    + '<p class="note" lang="en">Looking for the English pages? <a href="/en/">Go to MaeilTool in English</a>.</p>')
     (DIST / "404.html").write_text(layout(nf))  # 내용 없는 화면이라 광고 스크립트도 싣지 않음
-    (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F172A"/><text x="32" y="45" font-size="38" font-weight="700" text-anchor="middle" fill="#fff" font-family="-apple-system,Segoe UI,Arial,sans-serif">M</text></svg>')
+    (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFD21F"/><text x="32" y="46" font-size="40" font-weight="900" text-anchor="middle" fill="#141414" font-family="-apple-system,Segoe UI,Arial Black,Arial,sans-serif">M</text></svg>')
     (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     for f in (ROOT / "verify").glob("*.html"):   # 검색엔진 소유 확인 파일 (구글·네이버에서 받은 파일)
         shutil.copy(f, DIST / f.name)
