@@ -1,0 +1,5 @@
+Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (.claude/skills/ui-ux-pro-max)
+Commit: 2fb3173 2026-12-15
+License: MIT
+Only SKILL.md and references/*.md copied. The Python search scripts and CSV data were left out on purpose
+(downloaded code is not run on this machine). Use the two reference files: quick-reference.md (web) and pro-rules.md.
