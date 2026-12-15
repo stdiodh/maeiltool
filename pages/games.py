@@ -784,3 +784,7 @@ DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path
              (NONO, "nono", NONO["path"] + "?m=daily"), (STROKE, "stroke", STROKE["path"] + "?m=daily"), (MATCH, "match", MATCH["path"] + "?m=daily"), (WORDS, "words-ko", WORDS["path"] + "?m=daily"), (TYPING, "typing", TYPING["path"] + "?m=daily"), (REACTION, "reaction", REACTION["path"])]
 from core import dailyset
 assert [k for _, k, _ in DAILY_SET] == dailyset.KEYS, "오늘의 도전 순서는 dailyset.KEYS와 같아야 서버가 같은 3개를 고름"
+
+# 오늘의 판 주간 기록 쪽 (build.py RECORD_GAMES)으로 가는 길
+for _g in (BLOCKS, MERGE, NONO, STROKE, WORDS):
+    _g["content"] += f'<p>지난 7일 동안의 오늘의 판 참여 인원, 평균·최고 기록은 <a href="{_g["path"]}records/">{_g["short"]} 주간 기록</a>에서 볼 수 있습니다.</p>'
