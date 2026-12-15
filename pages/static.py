@@ -61,6 +61,7 @@ HUB_GUIDE = dict(
 <h2>계산 기준과 고치는 때</h2>
 <ul><li>4대보험 요율, 근로소득 간이세액표, 최저시급은 고용노동부·국민연금공단·국세청이 고시한 값을 씁니다. 2026년과 2027년 값을 함께 넣어 두고, 해가 바뀌면 자동으로 새 기준을 씁니다.</li>
 <li>전월세 전환율 상한은 한국은행 기준금리가 바뀌는 날 고칩니다. 지금 기준은 기준금리 연 3.25%(2026년 11월 26일)입니다.</li>
+<li>2027년 1월부터 바뀌는 최저시급·보험료율은 <a href="/calc/changes-2027/">2027년부터 바뀌는 것</a>에 공식 출처와 함께 모았습니다.</li>
 <li>각 계산기 아래에는 계산식, 법 조항, 실제 숫자로 푼 예시를 적어 두었습니다. 결과는 참고용이며, 회사·은행·관할 기관 안내가 우선입니다.</li></ul>
 <p class="note">마지막 확인: 2026년 12월 15일</p>""",
     tools="""<h2>이럴 때 이 도구</h2>
@@ -84,4 +85,50 @@ HUB_GUIDE = dict(
 <li>10 만들기는 지난 7일 동안의 오늘의 판 기록을 모아 <a href="/games/make-10/records/">주간 기록</a>으로 보여 줍니다. 참여 인원, 평균 점수, 가장 어려웠던 판을 볼 수 있습니다.</li></ul>
 <h2>한 판에 걸리는 시간</h2>
 <p>10 만들기는 2분, 반응속도는 30초 안팎, 스도쿠 쉬움은 5~10분, 네모 로직은 3~10분 정도입니다. 점심시간처럼 짧게 쉴 때는 10 만들기와 색 정렬, 퇴근길처럼 길게 쉴 때는 스도쿠와 네모 로직이 잘 맞습니다.</p>""",
+)
+
+# 2027년 1월부터 바뀌는 돈 관련 기준. 공식 발표 원문으로 확인한 숫자만 적고, 확정 전은 '발표 전'으로 둠.
+# 확정되면 여기와 assets/salarycalc.js의 RATES[2027]을 같이 고침 (docs/superpowers/specs/2026-12-15-adsense-features-design.md 5번)
+_SRC = dict(
+    minwage="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744",
+    pension="https://www.mohw.go.kr/menu.es?mid=a10714060000",
+    pbase="https://www.nps.or.kr/pnsgdnc/newgdnc/getOHAE0001M1.do?pstId=ZZ202600000000000147",
+    health="https://www.korea.kr/news/policyNewsView.do?newsId=148971715",
+    ltc="https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
+    employ="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19866",
+    tax="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791569",
+    taxplan="https://www.korea.kr/news/policyNewsView.do?newsId=148969870",
+)
+_a = lambda k, t: f'<a href="{_SRC[k]}" rel="noopener">{t}</a>'
+CHANGES_2027 = dict(
+    path="/calc/changes-2027/", h1="2027년부터 바뀌는 것", section="/calc/",
+    title="2027년부터 바뀌는 것 – 최저시급·4대보험 요율·세금 변경 한눈에",
+    desc="2027년 1월부터 바뀌는 최저시급(10,700원), 국민연금 보험료율(5%), 건강보험(동결)·장기요양보험 요율과 아직 확정되지 않은 고용보험·세법 변경을 공식 발표 출처와 함께 정리했습니다.",
+    lead="2027년 1월 월급부터 달라지는 기준을 <b>공식 발표로 확인한 숫자만</b> 모았습니다. 확정 전인 것은 '발표 전'으로 적었습니다.",
+    og="changes-2027", og_big="2027년부터 바뀌는 것", og_small="최저시급 · 국민연금 · 건강보험 · 장기요양",
+    body=f"""<div class="prose card">
+<h2>한눈에 보기</h2>
+<ul class="chg"><li><b>최저시급</b><span class="chg-v">2026년 10,320원 → 2027년 <b>10,700원</b> (+380원, 3.7%)</span><span class="chg-s">확정 · {_a("minwage", "고용노동부 고시")} (2026. 8. 5.) · <a href="/calc/wage/">주휴수당</a></span></li>
+<li><b>최저임금 월 환산 (209시간)</b><span class="chg-v">2026년 2,156,880원 → 2027년 <b>2,236,300원</b></span><span class="chg-s">확정 · 위와 같음 · <a href="/calc/wage/">주휴수당</a></span></li>
+<li><b>국민연금 보험료율</b><span class="chg-v">2026년 9.5% (근로자 4.75%) → 2027년 <b>10%</b> (근로자 5%)</span><span class="chg-s">확정 · {_a("pension", "개정 국민연금법 일정")} · <a href="/calc/salary/">연봉 실수령액</a></span></li>
+<li><b>국민연금 기준소득월액 상·하한</b><span class="chg-v">2026년 41만~659만 원 (2026. 7.~) → 2027년 1~6월 같음, 7월부터는 <b>발표 전</b></span><span class="chg-s">{_a("pbase", "국민연금공단 공지")} · <a href="/calc/payslip/">명세서 검사</a></span></li>
+<li><b>건강보험료율</b><span class="chg-v">2026년 7.19% (근로자 3.595%) → 2027년 <b>7.19% 동결</b></span><span class="chg-s">확정 · {_a("health", "건강보험정책심의위원회")} (2026. 9. 8.) · <a href="/calc/salary/">연봉 실수령액</a></span></li>
+<li><b>장기요양보험료율 (소득 대비)</b><span class="chg-v">2026년 0.9448% → 2027년 <b>0.9994%</b> (건강보험료의 13.90%)</span><span class="chg-s">확정 · {_a("ltc", "장기요양위원회")} (2026. 10. 30.) · <a href="/calc/salary/">연봉 실수령액</a></span></li>
+<li><b>고용보험 실업급여 보험료율</b><span class="chg-v">2026년 1.8% (근로자 0.9%) → 2027년 <b>발표 전</b> · 정부안 2.0% (근로자 1.0%)</span><span class="chg-s">{_a("employ", "고용노동부 개편안")} (2026. 9. 1.), 시행령 개정 전 · 0.9%로 계산</span></li>
+<li><b>근로소득 간이세액표</b><span class="chg-v">2026년 3월 1일 개정표를 씀 → 2027년 개정은 <b>발표 전</b></span><span class="chg-s">보통 2월 무렵 소득세법 시행규칙으로 바뀜 · 지금 표로 계산</span></li>
+<li><b>2026년 세법개정 (월세 세액공제 한도, 부양가족 소득 요건 등)</b><span class="chg-v">2027년 소득분부터(2028년 1월 연말정산) · 세부 수치는 <b>법 공포 후</b> 반영</span><span class="chg-s">{_a("tax", "국회 상임위 의결")} (2026. 11. 30.), {_a("taxplan", "정부안")} · <a href="/calc/year-end-tax/">연말정산</a></span></li></ul>
+<h2>내 월급은 얼마나 달라지나요?</h2>
+<p>확정된 두 가지(국민연금 4.75%→5%, 장기요양 0.9448%→0.9994%)만 바뀌고 소득세표가 그대로라면, 부양가족 1명·식대 비과세 월 20만 원 기준으로 매달 실수령액이 이만큼 줄어듭니다.</p>
+<div class="tscroll"><table><tr><th>연봉</th><th>2026년 월 실수령</th><th>2027년 월 실수령</th><th>차이</th></tr>
+<tr><td>3,000만 원</td><td>2,244,440원</td><td>2,238,060원</td><td>−6,380원</td></tr>
+<tr><td>4,000만 원</td><td>2,935,803원</td><td>2,927,113원</td><td>−8,690원</td></tr>
+<tr><td>5,000만 원</td><td>3,571,577원</td><td>3,560,567원</td><td>−11,010원</td></tr></table></div>
+<p>줄어든 돈의 대부분(연봉 4,000만 원이면 월 7,840원)은 국민연금이라, 나중에 받을 연금액에 반영됩니다. 고용보험 인상안이 확정되면 같은 연봉에서 월 2~3천 원쯤 더 줄어듭니다. 내 조건으로는 <a href="/calc/salary/">연봉 실수령액 계산기</a>에서 기준 연도를 <b>2027년 요율</b>로 바꿔 보세요.</p>
+<h2>알바·시급으로 일한다면</h2>
+<p>2027년 1월 1일부터 시급은 10,700원 이상이어야 합니다. 주 40시간 일하고 주휴수당을 받으면 한 달 209시간으로 계산해 월 2,236,300원입니다. 1월에 일한 시간이 2026년 시급으로 계산돼 있다면 고용주에게 확인하세요. 내 근무시간으로는 <a href="/calc/wage/">주휴수당 계산기</a>가 1월 1일부터 자동으로 새 최저시급을 기준으로 씁니다.</p>
+<h2>이 쪽을 고치는 때</h2>
+<ul><li>'발표 전' 항목은 공식 고시·시행령이 나오는 날 표와 계산기를 함께 고칩니다. 뉴스 보도만 있는 숫자는 쓰지 않습니다.</li>
+<li>2027년 1월 초 연봉별 실수령액 표를 2027년 기준으로 바꿀 때 이 쪽도 다시 확인합니다.</li></ul>
+<p class="note">마지막 확인: 2026년 12월 15일 · 출처는 표 안 링크(고용노동부, 보건복지부, 국민연금공단, 대한민국 정책브리핑). 월 실수령 표는 이 사이트 연봉 계산기로 직접 계산한 값입니다.</p>
+</div>""",
 )

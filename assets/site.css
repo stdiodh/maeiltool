@@ -1306,3 +1306,8 @@ fieldset.jo-side+fieldset.jo-side{border-style:dashed}
 .jo-card h3{margin:2px 0 4px;font-size:17px}
 .jo-card .line{font-size:15px}
 @media (min-width:720px){.jo-in,.jo-cols{grid-template-columns:1fr 1fr}}
+/* 2027년부터 바뀌는 것 */
+.chg{list-style:none;padding:0;margin:0 0 8px}
+.chg li{padding:12px 0;border-bottom:1px dashed var(--line-strong);display:grid;gap:3px}
+.chg-v{font-variant-numeric:tabular-nums}
+.chg-s{font-size:14px;color:var(--sub)}

@@ -9,7 +9,7 @@ from pages.value_pages import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEA
 from pages.calc_money import SALARY, salary_table_page
 from pages.calc_life import AGE
 from pages.rates import CURRENCIES, fx_page, fx_index
-from pages.static import STATIC_PAGES, HUB_GUIDE
+from pages.static import STATIC_PAGES, HUB_GUIDE, CHANGES_2027
 # 계산기 설명 끝에 금액·연도별 페이지로 가는 길을 둠 (검색엔진이 따라 들어올 수 있게)
 if VALUE_PAGES:   # 검토 중에는 계산기 설명에서 개별 페이지 목록을 빼 둠
   SALARY["content"] += ('<h2>연봉별 실수령액 바로 보기</h2><div class="related">' +
@@ -409,6 +409,7 @@ def main():
         pages.append(fx_index(rates, hist, ad))
         pages += [fx_page(c, rates, hist, ad) for c in CURRENCIES]
     pages += [dict(sp, crumbs=[("/", "홈")]) for sp in STATIC_PAGES(CONTACT_EMAIL)]
+    pages.append(dict(CHANGES_2027, crumbs=[("/", "홈"), ("/calc/", "계산기")]))
     pages.append(m10_records())
     pages += [dict(sp, crumbs=[("/en/", "Home")]) for sp in EN_STATIC_PAGES(CONTACT_EMAIL)]
 
