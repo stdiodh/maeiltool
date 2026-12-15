@@ -3,7 +3,7 @@ import functools
 import sqlite3, random
 import http.server, socketserver, subprocess, tempfile, threading, pathlib, urllib.parse, os, gzip, io, time, collections, json, hashlib, hmac, base64, secrets, re, datetime, ipaddress
 from config import PORT
-from core import namefilter, typing_texts, daily_games, puzzles, dailyset, make10, sudoku
+from core import namefilter, typing_texts, daily_games, puzzles, dailyset, make10, sudoku, jamo
 
 DIST = pathlib.Path(__file__).parent / "dist"
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -238,6 +238,15 @@ def pz_check(g, b, ans):
     if g.startswith("words-"): return puzzles.ws_check(b, ans)
     return False
 
+# ---- 오늘의 낱말: 답은 서버만 알고, 낸 낱말 목록을 받을 때마다 색을 매겨 돌려줌 (기록은 브라우저가 들고 다님) ----
+JM_MIN = 10   # 사람이 맞힐 수 있는 가장 짧은 시간(초)
+
+def jm_word(day):
+    return jamo.pick(int.from_bytes(keyed("jamo|order")[:4], "big"), day)
+
+def jm_show(x):
+    return {"w": x[0], "m": x[1], "e": x[2]}
+
 # ---- 짝 맞추기: 랭킹 판(20장)은 시작할 때마다 서버가 따로 섞고, 카드는 한 장씩 뒤집을 때만 알려 줌.
 # 화면 코드를 들여다봐도 답을 알 수 없고, 뒤집은 횟수는 서버가 셈. 점수 = 맞춘 시도 횟수 × 1000 + 초 (적을수록 위)
 MT_N = 20
@@ -366,7 +375,7 @@ def clean_days(v, today):
 
 def is_asc(g):
     # 스도쿠는 시간, 색 정렬은 옮긴 횟수, 반응속도는 ms가 적을수록 위
-    return g.startswith("sudoku") or g in ("sort", "reaction") or g in PZ_MIN
+    return g.startswith("sudoku") or g in ("sort", "reaction", "jamo") or g in PZ_MIN
 
 def ranking(g, day, dev=None):
     asc = is_asc(g)
@@ -482,7 +491,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             dev = (q.get("d") or [""])[0]
             g = (q.get("g") or ["make10"])[0]
-            if g not in ("make10", "typing-ko", "typing-en", "reaction", *PL_GAMES, *PZ_MIN) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
+            if g not in ("make10", "typing-ko", "typing-en", "reaction", "jamo", *PL_GAMES, *PZ_MIN) and g.removeprefix("sudoku-") not in SD_DIFFS: return self.send_json(400, {})
             return self.send_json(200, ranking(g, kst_day(), dev if dev_ok(dev) else None))
         return super().do_GET()
 
@@ -540,6 +549,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/rx" and "tok" not in d: return self.send_json(200, {"tok": start_token("reaction", kst_day())})
         if path == "/api/pz" and "tok" not in d: return self.puzzle_post(d, time.time())   # 오늘의 판·시작 표 받기는 횟수 제한 없이
         if path == "/api/mt": return self.match_post(d, time.time())   # 카드 뒤집기 (횟수는 판마다 서버가 셈)
+        if path == "/api/jm" and "name" not in d: return self.jamo_post(d, time.time())   # 오늘의 낱말 받기·색 매기기 (기회는 6번뿐)   # 카드 뒤집기 (횟수는 판마다 서버가 셈)
         if path == "/api/stamp": return self.stamp_post(d, time.time())   # 도장·이어받기 코드 (따로 횟수 제한)
         ip, now = client_ip(self), time.time()
         with _lock:
@@ -570,6 +580,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.puzzle_post(d, now)
         if path == "/api/rx":
             return self.reaction_post(d, now)
+        if path == "/api/jm":
+            return self.jamo_post(d, now)
         return self.make10_post(d, now)   # /api/score
 
     def make10_post(self, d, now):
@@ -762,6 +774,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             c.execute("INSERT INTO codes (code, dev, days, t, pin, fails, flast) VALUES (?,?,?,?,?,0,0)", (code, dev, merged, int(now), pin_hash(code, pin)))
         return self.send_json(200, {"code": code})
 
+    def jamo_post(self, d, now):
+        """{} → 오늘 몇 칸인지·시작 표·어제의 낱말. {tok, ws} → 낸 낱말마다 색 (맞히거나 6번 다 쓰면 답·뜻·예문).
+        {tok, ws, t, name, d} → 맞힌 판을 다시 확인해 랭킹에 올림. 점수 = 낸 횟수 × 1000 + 초 (적을수록 위)"""
+        if "tok" not in d:
+            day = kst_day(); w = jm_word(day)
+            y = (datetime.date(int(day[:4]), int(day[4:6]), int(day[6:])) - datetime.timedelta(1)).strftime("%Y%m%d")
+            return self.send_json(200, {"day": day, "tok": start_token("jamo", day), "n": len(jamo.split(w[0])), "y": jm_show(jm_word(y))})
+        st = read_start("jamo", d.get("tok"))
+        if not st: return self.send_json(400, {"e": "bad"})
+        day, t0 = st
+        if day != kst_day(): return self.send_json(200, {"old": True})
+        w = jm_word(day); r = jamo.check(w[0], d.get("ws"))
+        if not r: return self.send_json(400, {"e": "bad"})
+        cs, won = r
+        if "name" not in d:
+            return self.send_json(200, {"c": cs, "win": won} | ({"ans": jm_show(w)} if won or len(cs) == jamo.TRIES else {}))
+        dev, t = d.get("d"), d.get("t")
+        if not won or not dev_ok(dev) or type(t) is not int: return self.send_json(400, {"e": "bad"})
+        if not (JM_MIN <= t <= now - t0 + 5) or now - t0 > PZ_MAX: return self.send_json(400, {"e": "time"})
+        name, why = namefilter.check(d.get("name"))
+        if not name: return self.send_json(400, {"e": "name", "why": why})
+        score = len(cs) * 1000 + min(t, 999)
+        return self.send_json(200, save_score("jamo", day, dev, name, score, now) | {"t": t, "s": score})
+
     def match_post(self, d, now):
         # {tok} → 지금까지 맞춘 카드(이어서 하기). {tok, i} → i번 카드 그림, 두 번째 장이면 맞았는지와 횟수
         st = mt_state(d.get("tok"), now)
@@ -797,7 +833,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.hit()
         if u.path == "/api/challenge":
             return self.challenge_post()
-        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz", "/api/mt", "/api/stamp"):
+        if u.path in ("/api/daily", "/api/score", "/api/name", "/api/sd", "/api/ty", "/api/pl", "/api/rx", "/api/pz", "/api/mt", "/api/stamp", "/api/jm"):
             return self.daily_post(u.path)
         if u.path != "/api/gif":
             return self.fail(404, "없는 주소입니다.")

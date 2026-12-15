@@ -74,6 +74,9 @@ play = {
 # 짝 맞추기: 엎어진 카드 한 장 + 앞면 두 장(같은 하트)
 "match": f'<rect x="2.5" y="6" width="8" height="11" rx="1.8" fill="{W}" fill-opacity=".35"/><rect x="8" y="3.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M12 12.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/>'
          f'<rect x="13.5" y="9.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M17.5 18.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/><path d="M4.5 9.5l4 4M8.5 9.5l-4 4" stroke="{W}" stroke-opacity=".6" stroke-width="1"/>',
+# 낱말 맞히기: 세 줄 칸 (초록·노랑·흰 칸), 맨 아랫줄은 모두 초록
+"jamo": "".join(f'<rect x="{2.5 + 4.9 * c:g}" y="{3 + 6.3 * r:g}" width="4.1" height="5" rx="1" fill="{col}"/>'
+                for r, row in enumerate([(W, Y, W, W), (G, W, Y, G), (G, G, G, G)]) for c, col in enumerate(row)),
 # 단어 찾기: 흰 글자판 + 대각선으로 그은 노란 띠 + 돋보기
 "words": f'<rect x="2.5" y="2.5" width="15.5" height="15.5" rx="2.6" fill="{W}"/><path d="M6 14.5l8-8" stroke="{Y}" stroke-width="3.6"/>'
          + "".join(f'<rect x="{4.6 + 4 * c}" y="{4.6 + 4 * r}" width="2.2" height="2.2" rx=".5" fill="currentColor" fill-opacity=".75"/>' for r in range(3) for c in range(3))

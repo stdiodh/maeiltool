@@ -777,6 +777,67 @@ EN_WORDS["content"] += "<h2>Yearly best</h2>" + _EN_YR
 GAMES.append(WORDS)
 EN_GAMES.append(EN_WORDS)
 
+# ---- 오늘의 낱말: 두 글자 낱말을 자모로 나눠 6번 안에 맞히기 (답은 서버만 앎, core/jamo.py) ----
+def _jm_ui(t):
+    return (g_top(g_stat(t["tries"], "jm-tries", "0 / 6"), g_stat(t["time"], "jm-time", "0:00"))
+            + f'<p class="jm-hint" id="jm-hint"></p>'
+            + f'<div class="jm-wrap" id="jm-wrap"><div class="jm" id="jm" role="grid" aria-label="{t["aria"]}"></div>' + g_cover("jm", t) + '</div>'
+            + f'<form class="jm-type" id="jm-form" hidden><label class="sr" for="jm-in">{t["type"]}</label>'
+            f'<input id="jm-in" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="2" placeholder="{t["type"]}">'
+            f'<button class="btn">{t["ok"]}</button></form>'
+            + '<p class="hint" id="jm-err" role="alert"></p>'
+            + f'<div class="jm-keys" id="jm-keys" aria-label="{t["keys"]}"></div>'
+            + g_live("jm")
+            + g_result("jm", t, card=False)
+            + '<p class="jm-y" id="jm-y" hidden></p>')
+
+
+JAMO = dict(
+    slug="jamo", path="/games/word-guess/", short="낱말 맞히기", blurb="자음·모음 색 힌트로 오늘의 낱말 맞히기",
+    title="낱말 맞히기 – 자음·모음 힌트로 매일 두 글자 낱말 맞히기",
+    h1="오늘의 낱말 맞히기",
+    desc="두 글자 낱말을 자음과 모음으로 나눠 색 힌트를 보며 6번 안에 맞히는 한글 낱말 게임입니다. 매일 자정 모두에게 같은 낱말이 나오고, 맞히면 뜻과 예문을 보여 줍니다.",
+    lead="두 글자 낱말을 적으면 <b>자음·모음마다 색</b>으로 힌트가 나옵니다. 6번 안에 오늘의 낱말을 맞혀 보세요.",
+    og_big="오늘의 낱말 맞히기", og_small="자음·모음 색 힌트 · 하루 한 낱말",
+    scripts=["jamo.js"], game=True,
+    ui=_jm_ui(dict(tries="낸 횟수", time="시간", aria="낸 낱말과 자음·모음별 색 힌트", start="시작하기",
+                   type="두 글자 낱말", ok="내기", keys="지금까지 알아낸 자음·모음", share="결과 공유")),
+    content="""
+<h2>이렇게 합니다</h2>
+<ol><li><b>시작하기</b>를 누르면 오늘의 낱말이 자음·모음 몇 칸인지 나옵니다. 낱말은 늘 <b>두 글자</b>입니다.</li>
+<li>칸 수가 같은 두 글자 낱말을 적고 <b>내기</b>를 누릅니다. 예를 들어 5칸이면 '사과'(ㅅ ㅏ ㄱ ㅗ ㅏ)나 '편지'(ㅍ ㅕ ㄴ ㅈ ㅣ)처럼 칸 수가 같은 낱말을 냅니다.</li>
+<li>낸 낱말은 자음·모음으로 나뉘어 칸마다 색이 붙습니다.
+<ul><li><b>초록</b>: 그 자모가 그 자리에 맞습니다.</li>
+<li><b>노랑</b>: 낱말 안에 있지만 다른 자리입니다.</li>
+<li><b>회색</b>: 낱말에 없습니다.</li></ul></li>
+<li>6번 안에 모두 초록이 되면 맞힌 것입니다. 맞히든 못 맞히든 낱말의 뜻과 예문이 나옵니다.</li></ol>
+<h2>칸을 세는 법</h2>
+<p>글자를 처음 자음(초성), 모음(중성), 받침(종성) 순서로 나눕니다. 두 모음이 합쳐진 모음과 두 자음이 합쳐진 받침은 <b>둘로 나눕니다</b>. 된소리(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)와 ㅐ, ㅔ, ㅒ, ㅖ는 한 칸입니다.</p>
+<table><thead><tr><th scope="col">글자</th><th scope="col">나누면</th><th scope="col">칸</th></tr></thead><tbody>
+<tr><td>사과</td><td>ㅅ ㅏ ㄱ ㅗ ㅏ</td><td>5</td></tr>
+<tr><td>의자</td><td>ㅇ ㅡ ㅣ ㅈ ㅏ</td><td>5</td></tr>
+<tr><td>편지</td><td>ㅍ ㅕ ㄴ ㅈ ㅣ</td><td>5</td></tr>
+<tr><td>빨래</td><td>ㅃ ㅏ ㄹ ㄹ ㅐ</td><td>5</td></tr>
+<tr><td>월급</td><td>ㅇ ㅜ ㅓ ㄹ ㄱ ㅡ ㅂ</td><td>7</td></tr>
+<tr><td>읽기</td><td>ㅇ ㅣ ㄹ ㄱ ㄱ ㅣ</td><td>6</td></tr></tbody></table>
+<h2>잘 맞히는 요령</h2>
+<ul><li>첫 번에는 서로 다른 자음·모음이 많이 든 낱말을 내면 힌트를 많이 얻습니다. ㅇ, ㄱ, ㄴ, ㄹ, ㅏ, ㅣ, ㅗ는 우리말에 자주 나옵니다.</li>
+<li>판 아래 자모 목록에서 회색이 된 자모는 다시 쓰지 않는 것이 좋습니다.</li>
+<li>초록 칸이 받침 자리인지 초성 자리인지 따져 보면 글자 모양이 좁혀집니다.</li>
+<li>낸 말이 사전에 있는 낱말인지는 따지지 않습니다. 칸 수만 맞으면 힌트를 얻으려고 아무 두 글자나 내도 됩니다.</li></ul>
+<h2>오늘의 낱말과 랭킹</h2>
+<p>낱말은 한국 시간 자정마다 바뀌고 하루 동안 누구에게나 같습니다. 누구나 아는 생활 낱말만 고르며, 뜻과 예문은 매일툴이 직접 썼습니다. 
+답은 서버만 알고 있어 화면 코드를 들여다봐도 미리 알 수 없습니다. 맞히면 <b>낸 횟수가 적을수록, 같으면 빨리 맞힐수록</b> 오늘의 랭킹 위에 오릅니다. 
+결과 공유는 답이 보이지 않는 색 네모로 나가므로 단톡방에 올려도 다른 사람의 재미를 망치지 않습니다.</p>
+""" + "<h2>올해 최고 기록</h2>" + _YR,
+    faq=[("하루에 몇 번 할 수 있나요?", "오늘의 낱말은 하루 한 판입니다. 자정이 지나면 새 낱말이 나옵니다. 판 아래에서 어제의 낱말과 뜻을 볼 수 있습니다."),
+         ("사전에 없는 말을 내도 되나요?", "네. 두 글자이고 자음·모음 칸 수가 같으면 무엇이든 낼 수 있습니다. 다만 기회는 6번뿐입니다."),
+         ("같은 자모가 두 번 나오면 색은 어떻게 붙나요?", "오늘의 낱말에 그 자모가 든 개수만큼만 초록이나 노랑이 붙고, 남는 것은 회색입니다. 예를 들어 답에 ㄱ이 하나뿐인데 ㄱ을 두 번 내면 하나만 색이 붙습니다."),
+         ("중간에 창을 닫으면 어떻게 되나요?", "같은 날 다시 열면 낸 낱말과 횟수를 그대로 이어서 합니다. 시간은 화면을 보고 있을 때만 흐릅니다.")],
+)
+JAMO["board"] = rank_board(dict(rankh="오늘의 랭킹", loading="랭킹을 불러오는 중입니다", more="50위까지 보기", nickl="랭킹에 나오는 내 닉네임", nameph="2~10자", save="저장"), "jm") + rec_board("내 기록", "맞힌 날과 횟수는 이 기기에 저장됩니다. 맞히면 낸 횟수가 적을수록 랭킹 위에 오릅니다.")
+GAMES.append(JAMO)
+
 # ---- 오늘의 도전: 매일 새 판이 나오는 게임을 한곳에 모아, 오늘 몇 개 했는지 보여 줌 (홈·게임 모음·게임 화면) ----
 # (페이지, 끝낸 날을 적는 이름 = site.js T.streak, 오늘의 판으로 바로 여는 주소)
 DAILY_SET = [(MAKE10, "make10", MAKE10["path"]), (SUDOKU, "sudoku", SUDOKU["path"]), (SORT, "sort", SORT["path"] + "?m=daily"),

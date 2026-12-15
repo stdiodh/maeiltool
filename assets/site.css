@@ -941,6 +941,32 @@ details.ye-g[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10p
 .ws-type{display:flex;gap:8px;margin:12px auto 0;width:min(100%,500px)}
 .ws-type[hidden]{display:none}
 .ws-type input{flex:1;min-width:0}
+/* 낱말 맞히기: 6줄 × 자모 칸. 초록 = 맞음, 노랑 = 다른 자리, 회색 = 없음 */
+.jm-hint{margin:10px 0 0;text-align:center;font-weight:700;color:var(--sub)}
+.jm-hint:empty{display:none}
+.jm-wrap{position:relative;width:min(100%,calc(var(--n,5) * 62px));margin:10px auto 0}
+.jm{--n:5;display:grid;gap:6px;perspective:600px}
+.jm-r{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.jm-t{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line-strong);border-radius:10px;background:var(--card);font-weight:800;font-size:clamp(20px,6vw,28px);line-height:1}
+.jm-r.now .jm-t:not(:empty){border-color:var(--text)}
+.jm-r.over .jm-t{border-color:var(--bad)}
+.jm-t.c2{background:var(--good);border-color:var(--good);color:#fff}
+.jm-t.c1{background:var(--accent);border-color:var(--accent);color:#141414}
+.jm-t.c0{background:var(--muted);border-color:var(--muted);color:var(--card)}
+.jm-wrap.wait .jm{filter:blur(3px);opacity:.55}
+.jm-wrap .mk-cover{border-radius:12px}
+.jm-type{display:flex;gap:8px;margin:12px auto 0;width:min(100%,360px)}
+.jm-type[hidden]{display:none}
+.jm-type input{flex:1;min-width:0;font-size:20px;text-align:center;letter-spacing:4px}
+.jm-keys{display:grid;gap:5px;margin:12px auto 0;width:min(100%,520px)}
+.jm-keys div{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.jm-keys span{min-width:30px;padding:4px 0;border-radius:7px;background:var(--muted-bg);text-align:center;font-weight:700;font-size:16px}
+.jm-keys .c2{background:var(--good);color:#fff}
+.jm-keys .c1{background:var(--accent);color:#141414}
+.jm-keys .c0{background:transparent;color:var(--muted);text-decoration:line-through}
+.jm-y{margin:12px auto 0;width:min(100%,520px);font-size:15px;color:var(--sub);text-align:center}
+.jm-y[hidden]{display:none}
+#jm-sub i{color:var(--muted)}
 /* 좁은 화면: 판 → 낱말 → 결과 → 새 판 버튼 차례 (ws-side 안팎을 한 줄로 이어 놓음) */
 .ws-main{display:flex;flex-direction:column}
 .ws-side{display:contents}
