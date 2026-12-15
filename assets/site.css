@@ -1247,3 +1247,14 @@ h1{font-family:var(--display);font-weight:400;letter-spacing:-.2px;line-height:1
 .mk{container-type:inline-size}
 .mk .mk-cells span{font-size:clamp(20px,6.8cqi,40px)}
 .mk.wide .mk-cells span{font-size:clamp(18px,4.6cqi,52px)}
+/* 설명·FAQ 구역: 남색 → 먹색 (A안) */
+.guide{background:#1F1F1D;color:#D6D5CE}
+.guide .prose,.guide .prose p,.guide .prose li,.guide details p{color:#D6D5CE}
+.guide .prose b,.guide h2,.guide h3,.guide summary{color:#F2F1EC}
+.guide h2{font-family:var(--display);font-weight:400;letter-spacing:0}
+.guide a{color:#FFD21F;text-decoration-color:#FFD21F}
+.guide details,.guide table td,.guide table th{border-color:#3A3A36}
+.guide summary::after,.guide .note,.guide table th{color:#A3A29B}
+:root[data-theme=dark] .guide{background:#161614;border-color:#2C2C29}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .guide{background:#161614;border-color:#2C2C29}}
+.hub-guide{margin-top:36px}
