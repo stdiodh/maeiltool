@@ -39,7 +39,7 @@ if (typeof document !== 'undefined') (function(){
     $('#k').textContent = '제안을 받아들이면';
     $('#big').textContent = `월 ${sign(Math.round(dm / 10) * 10)}`;
     $('#sub').textContent = `1년 합계(실수령 + 퇴직금) ${sign(Math.round(dt / 10000) * 10000).replace(/원$/, '')}원 · 연차 ${b.leave - a.leave ? (b.leave > a.leave ? '+' : '−') + Math.abs(b.leave - a.leave) + '일' : '같음'}`;
-    const card = (h, x, f) => `<div class="jo-card"><h3>${h}</h3>` +
+    const card = (h, x, f) => `<div class="jo-card"><h2>${h}</h2>` +
       [['연봉', won(x.amt) + (x.sev === 'in' ? ' (퇴직금 포함)' : '')], ['매달 세전', won(f.base)], ['월 실수령', won(f.net), 1],
        ['연 상여 (연봉 밖)', x.bonus ? won(x.bonus) : '없음'], ['연 실수령 (상여 포함)', won(f.yearNet)], ['퇴직금 1년치 (세전)', won(f.severance)],
        ['1년 합계', won(f.total), 2], ['연차', `${x.leave}일 · 하루 약 ${won(Math.round(f.day / 100) * 100)}`]]

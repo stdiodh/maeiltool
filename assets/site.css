@@ -1329,7 +1329,7 @@ fieldset.jo-side legend{font-family:var(--display);font-size:18px;padding:0 6px}
 fieldset.jo-side+fieldset.jo-side{border-style:dashed}
 .jo-cols{display:grid;gap:12px}
 .jo-card{background:var(--card);border-radius:12px;padding:10px 14px;min-width:0}
-.jo-card h3{margin:2px 0 4px;font-size:17px}
+.jo-card h2{margin:2px 0 4px;font-size:17px}
 .jo-card .line{font-size:15px}
 @media (min-width:720px){.jo-in,.jo-cols{grid-template-columns:1fr 1fr}}
 /* 2027년부터 바뀌는 것 */
@@ -1429,5 +1429,43 @@ main{scroll-padding-top:var(--head)}
 :root{--safe-top:env(safe-area-inset-top,0px);--head:calc(76px + var(--safe-top))}
 .top{top:calc(8px + var(--safe-top));margin-top:calc(8px + var(--safe-top))}
 html{scroll-padding-top:calc(var(--head) + 8px)}
-@media (max-width:400px){.top .wrap{padding:0 6px;gap:4px}}   /* 좁은 휴대폰에서 캡슐 안 버튼이 잘리지 않게 */
+@media (max-width:480px){.top .wrap{padding:0 6px;gap:4px}}   /* 좁은 휴대폰에서 캡슐 안 버튼이 잘리지 않게 */
 @media (max-width:340px){.logo{min-width:32px}.top .nav a{padding:0 5px}.top .wrap{padding:0 4px;gap:2px}}
+/* UI/UX Pro Max 전체 검수(360px): 작은 누르는 곳 44px, 영어 화면 머리줄 넘침 */
+.mini,.lad-name,.lang-menu a,.col>.card .chip,.col>.card .goal .chip,.dd-picks .chip,.col>.card .gpa-row .gpa-n input{min-height:44px}
+.col>.card .gpa-row .gpa-n input{height:44px}
+.linkbtn{min-height:44px;display:inline-flex;align-items:center}
+.hint.restored .linkbtn{min-height:44px}
+@media (max-width:480px){.lang summary span{display:none}.lang summary svg{display:block}html[lang=en] .top .nav a{font-size:14px;padding:0 4px}}   /* 휴대폰에선 언어 단추를 지구본만: 이름은 aria-label에 */
+@media (max-width:480px){.ticker{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 큰 휴대폰(430px)에서 환율 칸이 화면 밖으로 밀리지 않게 */
+/* 견적서·거래명세서 (/tools/quote/): 품목 줄 + A4 종이 미리보기. 종이는 다크 모드에서도 흰 종이 그대로 */
+.qt-head,.qt-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) 68px minmax(0,1.2fr) 40px;gap:6px;align-items:center}
+.qt-head{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 6px}
+.qt-head span:nth-child(6){display:none}
+.qt-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qt-no{font-size:13px;font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.col>.card .qt-row .inp input{font-size:16px;padding:11px 10px;min-height:46px;height:46px}
+.col>.card .qt-row .inp input.has-unit{padding-right:30px}
+.qt-row .inp .unit{right:10px;font-size:14px}
+.qt-amt{grid-column:2/-1;font-size:13px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;margin-top:-2px}
+.qt-amt:empty{display:none}
+.qt-del{font:inherit;font-size:20px;width:40px;height:46px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);cursor:pointer}
+.qt-row .qt-del{grid-column:6;grid-row:1}
+.qt-btns{margin:10px 0 16px}
+.qt-warn{color:var(--bad-text)}
+.qt-note{margin:-4px 0 12px}
+.qt-pages{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px;font-family:var(--font)}
+.qt-pv{display:grid;gap:14px;margin:0 0 14px}
+.qt-paper{display:block;width:100%;height:auto;aspect-ratio:595.28/841.89;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.10)}
+.qt-save .btn{flex:1}
+.qt-reset{margin-top:4px;gap:14px}
+#qt-print{display:none}
+@media (max-width:560px){.qt-head{display:none}
+  .qt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;padding:10px;border:1px solid var(--line);border-radius:14px}
+  .qt-no{display:none}.qt-row .qt-n{grid-column:1/3}.qt-row .qt-del{grid-column:3;grid-row:1}
+  .qt-row .qt-s{grid-column:1/-1}.qt-row .qt-q{grid-column:1}.qt-row .qt-p{grid-column:2/-1}.qt-amt{grid-column:1/-1}}
+@media print{
+  body.qt-printing>*:not(#qt-print){display:none!important}
+  body.qt-printing #qt-print{display:block}
+  body.qt-printing #qt-print img{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}
+  body.qt-printing #qt-print img:last-child{break-after:auto;page-break-after:auto}}
