@@ -1,0 +1,4 @@
+Source: https://github.com/coreyhaines31/marketingskills (skills/schema)
+Commit: 913b902 2026-12-14
+License: MIT
+Markdown only (evals.json left out). No hooks or scripts.

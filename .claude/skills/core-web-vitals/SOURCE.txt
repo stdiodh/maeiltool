@@ -1,0 +1,4 @@
+Source: https://github.com/addyosmani/web-quality-skills (skills/core-web-vitals)
+Commit: afa8da9 2026-08-24
+License: MIT
+Markdown only. No hooks or scripts.
