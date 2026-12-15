@@ -17,7 +17,7 @@ pages/              페이지 정의 (문구·입력 화면·설명·FAQ). HTML 
   calc_life.py        계산기 › 날짜·생활 계산 (만 나이, D-day, 주휴수당 …, 숨김: 학점·전기요금·주유비·수면)
   tools_daily.py      도구 › 매일 쓰는 도구 (글자수, 사다리, 뽑기, 룰렛, QR, 타이머, 숨김: 세계 시간)
   tools_play.py       도구 › 기록 깨기·만들기 (반응속도, 타자, 짤)
-  tools_file.py       도구 › 파일 도구 (이미지 압축·크기·형식, PDF 합치기·나누기, GIF)
+  tools_file.py       도구 › 파일 도구 (이미지 압축·크기·형식, PDF 합치기·나누기, 견적서·거래명세서, GIF)
   games.py            게임 (/games/)과 오늘의 도전 DAILY_SET
   rates.py            환율 모음과 통화별 페이지
   value_pages.py      연봉별·출생 연도별 개별 페이지

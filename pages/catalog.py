@@ -5,7 +5,7 @@ from pages.calc_money import SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE,
 from pages.calc_life import AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE, GPA, ELECTRIC, FUEL, SLEEP
 from pages.tools_daily import COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER, WORLDTIME
 from pages.tools_play import REACTION, TYPING, MEME
-from pages.tools_file import IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF
+from pages.tools_file import IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF, QUOTE
 from pages.games import GAMES, EN_GAMES, DAILY_SET
 
 # 묶음 (화면에 나오는 순서 그대로)
@@ -13,7 +13,7 @@ CALCS = [SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT,
 LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, LEAVE]    # 계산기 › 날짜·생활 계산
 DAILY = [COUNTER, DEADLINE, LADDER, RANDOM]                # 도구 › 매일 쓰는 도구
 PLAY = [REACTION, TYPING, MEME]                                       # 도구 › 기록 깨기·만들기
-TOOLS = [IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF]                  # 도구 › 파일 도구
+TOOLS = [IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, QUOTE, GIF]                  # 도구 › 파일 도구
 # GAMES: 게임 (/games/), 순서는 pages/games.py
 
 # 애드센스 승인 전에는 숨기는 페이지: 주소로만 열리고 목록·검색·광고에서 빠짐.
@@ -29,7 +29,7 @@ if VALUE_PAGES:
 NEXT = {
     # 돈 계산
     "salary": ["payslip", "payday", "yearend"], "payslip": ["salary", "yearend", "payday"], "joboffer": ["salary", "severance", "leave"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
-    "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["percent", "salary", "dutch"], "savings": ["loan", "salary", "percent"],
+    "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["quote", "percent", "salary"], "savings": ["loan", "salary", "percent"],
     # 날짜·생활 계산
     "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "payday"], "wage": ["salary", "severance", "percent"],
     "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"], "pyeong": ["rent", "unit", "loan"],
@@ -42,7 +42,7 @@ NEXT = {
     "reaction": ["make10", "typing", "ladder"], "typing": ["reaction", "counter", "deadline"], "meme": ["gif", "image", "resize"],
     # 파일 도구
     "image": ["resize", "convert", "pdf"], "resize": ["image", "convert", "pdf"], "convert": ["image", "resize", "pdf"],
-    "pdf": ["pdfsplit", "image", "counter"], "pdfsplit": ["pdf", "image", "convert"], "gif": ["meme", "image", "resize"],
+    "pdf": ["pdfsplit", "image", "counter"], "pdfsplit": ["pdf", "image", "convert"], "quote": ["vat", "pdf", "percent"], "gif": ["meme", "image", "resize"],
     # 게임
     "make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "merge"], "blocks": ["merge", "sort", "make10"],
     "merge": ["blocks", "sudoku", "make10"], "sudoku": ["nono", "make10", "merge"], "nono": ["sudoku", "make10", "sort"],
@@ -53,7 +53,7 @@ NEXT = {
 KW = {"payday": "월급날 월급 디데이 급여일 첫 월급 월급 언제 퇴사 퇴직금 연차", "deadline": "과제 마감 리포트 레포트 자소서 시험 공부 계획 플래너 하루 분량 공부 계획표 벼락치기", "image": "사진 용량 줄이기 사진 압축 이미지 압축 heic 아이폰 사진 용량 webp 변환 첨부 용량", "pdf": "pdf 병합 사진 pdf 변환 jpg pdf 이미지 pdf 만들기 서류 제출", "resize": "사진 자르기 이미지 크기 조절 픽셀 리사이즈 증명사진 크기 프로필 사진 썸네일 크롭",
       "convert": "heic jpg 변환 아이폰 사진 변환 png jpg webp 확장자 바꾸기", "pdfsplit": "pdf 분할 pdf 페이지 삭제 pdf 쪽 추출 pdf 자르기",
       "electric": "전기세 누진제 한전 kwh", "fuel": "기름값 유류비 연비 휘발유 경유", "worldtime": "시차 해외 시간 미국 시간 서머타임", "sleep": "수면 주기 잠 기상 시간",
-      "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "savings": "이자율 금리 예금 적금 만기 저축 이자",
+      "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "quote": "견적서 양식 견적서 만들기 거래명세서 양식 거래명세표 납품서 청구서 인보이스 invoice", "savings": "이자율 금리 예금 적금 만기 저축 이자",
       "salary": "월급 세후 4대보험 연봉", "joboffer": "이직 연봉 협상 처우 협의 오퍼 연봉 비교 퇴직금 포함 연봉", "payslip": "급여명세서 월급명세서 공제 내역 4대보험 확인 소득세 확인 원천징수", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품 팀 나누기 팀짜기 편 가르기 편나누기 5대5 내전",
       "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",

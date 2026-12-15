@@ -1439,14 +1439,16 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 @media (max-width:480px){.lang summary span{display:none}.lang summary svg{display:block}html[lang=en] .top .nav a{font-size:14px;padding:0 4px}}   /* 휴대폰에선 언어 단추를 지구본만: 이름은 aria-label에 */
 @media (max-width:480px){.ticker{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 큰 휴대폰(430px)에서 환율 칸이 화면 밖으로 밀리지 않게 */
 /* 견적서·거래명세서 (/tools/quote/): 품목 줄 + A4 종이 미리보기. 종이는 다크 모드에서도 흰 종이 그대로 */
-.qt-head,.qt-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) 68px minmax(0,1.2fr) 40px;gap:6px;align-items:center}
+.qt-head,.qt-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) 96px minmax(0,1.2fr) 40px;gap:6px;align-items:center}
 .qt-head{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 6px}
 .qt-head span:nth-child(6){display:none}
 .qt-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .qt-no{font-size:13px;font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
-.col>.card .qt-row .inp input{font-size:16px;padding:11px 10px;min-height:46px;height:46px}
+.col>.card .inp input.qt-in{font-size:17px;font-weight:500;padding:14px}
+.col>.card .qt-row .inp input,.col>.card .qt-row .inp input:not([inputmode=numeric]):not([inputmode=decimal]):not([type=date]){font-size:16px;font-weight:500;padding:11px 10px;min-height:46px;height:46px}
 .col>.card .qt-row .inp input.has-unit{padding-right:30px}
 .qt-row .inp .unit{right:10px;font-size:14px}
+.col>.card .qt-row .qt-q input.has-unit{padding-right:44px}
 .qt-amt{grid-column:2/-1;font-size:13px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;margin-top:-2px}
 .qt-amt:empty{display:none}
 .qt-del{font:inherit;font-size:20px;width:40px;height:46px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);cursor:pointer}
@@ -1455,7 +1457,7 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .qt-warn{color:var(--bad-text)}
 .qt-note{margin:-4px 0 12px}
 .qt-pages{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px;font-family:var(--font)}
-.qt-pv{display:grid;gap:14px;margin:0 0 14px}
+.qt-pv{display:grid;gap:14px;margin:0 auto 14px;max-width:560px}
 .qt-paper{display:block;width:100%;height:auto;aspect-ratio:595.28/841.89;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.10)}
 .qt-save .btn{flex:1}
 .qt-reset{margin-top:4px;gap:14px}
