@@ -15,7 +15,7 @@ def _ui(t):
             '<p class="sr" id="mk-live" aria-live="polite"></p>'
             f'<div class="btns" id="mk-ctl" hidden><button type="button" class="btn ghost" id="mk-hint">{t["hint"]}</button>'
             f'<button type="button" class="btn ghost" id="mk-quit">{t["quit"]}</button></div>'
-            '<div class="result" id="out" hidden><div class="k" id="k"></div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>'
+            '<div class="result" id="out" hidden><div class="k" id="k"></div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lines" id="mk-lines"></div></div>'
             f'<form class="mk-namebox" id="mk-name-form"><div id="mk-namebox" hidden><label for="mk-name">{t["nameq"]}</label>'
             f'<div class="mk-namerow"><input id="mk-name" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
             f'<button class="btn" id="mk-name-go">{t["namego"]}</button></div><p class="hint" id="mk-name-err" role="alert"></p>'

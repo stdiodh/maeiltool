@@ -1242,3 +1242,4 @@ h1{font-family:var(--display);font-weight:400;letter-spacing:-.2px;line-height:1
 .dc-stamps .dc-d.now{border-color:var(--text);color:var(--text)}
 .dc-next i{color:var(--text)}
 .mk .mk-cover{background:rgba(20,20,20,.6)}
+.line.head,.line.head span:first-child{font-size:14px;color:var(--muted)}

@@ -283,15 +283,29 @@
     countUp($('#big'), score, v => L(`${v}점`, `${v} points`));
     if ((isBest && score) || why === 'clear') setTimeout(() => T.confetti(), 250);
     const pct = Math.round(score / (ROWS * COLS) * 100);
-    $('#sub').textContent = (bonus ? L(`${ROWS * COLS}칸 + 남은 시간 ${bonus}초 보너스`, `${ROWS * COLS} tiles + ${bonus}s time bonus`) : L(`전체 ${ROWS * COLS}칸 중 ${pct}%를 지웠습니다`, `You cleared ${pct}% of ${ROWS * COLS} tiles`)) + (isBest && score ? L(' · 새 최고 기록!', ' · New best!') : '');
+    // 칸 수·보너스는 아래 기록 영수증에 있으니 여기엔 새 기록·연속·도전 결과만
+    $('#sub').textContent = isBest && score ? L('새 최고 기록!', 'New best!') : L(`전체의 ${pct}%를 지웠습니다`, `Cleared ${pct}% of the board`);
     if (tok && moves.length) { const st = T.streakText(T.streak('make10', dday).n); if (st) $('#sub').textContent += ' · ' + st; }
     if (score) { ch.sign(score); const vs = ch.vs(score); if (vs) $('#sub').textContent += ' · ' + vs; }
     $('#out').hidden = false; cover.hidden = false; $('#share').hidden = !score; $('#mk-mode-field').hidden = false;
     if (tok && moves.length) { if (myName) submit(myName); else askName(); }
     $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 다시 하기', "Replay today's board") : L('새 연습 판', 'New practice board');
     cover.querySelector('p').textContent = mode === 'daily' ? L('다시 해도 가장 높은 점수만 남습니다', 'Only your best score counts') : L('매번 새로 섞인 판입니다', 'A new random board each time');
-    showBest();
+    receipt(isBest);
+    $('#best').textContent = '';   // 최고 기록은 영수증 안에
     $('#out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
+  }
+  // 기록 영수증: 지운 칸·보너스·최고 기록·오늘 순위를 한 줄씩
+  function receipt(isBest) {
+    const n = score - bonus, d = new Date(), me = mode === 'daily' && rankBox._d && rankBox._d.me;
+    const row = (k, v, cls) => `<div class="line${cls ? ' ' + cls : ''}"><span>${k}</span><span>${v}</span></div>`;
+    $('#mk-lines').innerHTML =
+      row(mode === 'daily' ? L(`오늘의 판 · ${d.getMonth() + 1}월 ${d.getDate()}일`, `Daily board · ${d.toLocaleDateString('en', {month: 'short', day: 'numeric'})}`) : L('연습 판', 'Practice board'), L(`${TIME / 60}분`, `${TIME / 60} min`), 'head') +
+      row(L('지운 칸', 'Tiles cleared'), L(`${n}칸 / ${ROWS * COLS}`, `${n} / ${ROWS * COLS}`)) +
+      (bonus ? row(L('남은 시간 보너스', 'Time bonus'), `+${bonus}`) : '') +
+      row(L('내 최고 기록', 'Personal best'), L(`${best}점`, `${best}`)) +
+      `<div class="line" id="mk-rank-row"${me ? '' : ' hidden'}><span>${L('오늘 순위', 'Rank today')}</span><span>${me ? L(`${me.rank}위`, `#${me.rank}`) : ''}</span></div>` +
+      row(L('점수', 'Score'), L(`${score}점`, `${score}`), 'total');
   }
   function countUp(el, to, f) {
     if (calm || !T.fxOn() || to < 2) { el.textContent = f(to); return; }
@@ -347,6 +361,7 @@
     T.rankStrip($('#mk-rank-y'), d, v => L(`${v}점`, `${v}`), 'make10');
     T.yearBoard('mk', d, v => L(`${v}점`, `${v}`));
     rankBox._d = d;
+    const rr = $('#mk-rank-row'); if (rr && me && mode === 'daily') { rr.lastChild.textContent = L(`${me.rank}위`, `#${me.rank}`); rr.hidden = false; }
     if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
   }
   function loadRank() { const fail = () => { if (!rankBox._d) $('#mk-rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); };
