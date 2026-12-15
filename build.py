@@ -125,6 +125,7 @@ def layout(p):
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/favicon-96.png?v=2" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 {'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<link rel="preload" href="/assets/fonts/BlackHanSans-sub.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style>
 {head_ads}
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>

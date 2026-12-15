@@ -1416,3 +1416,9 @@ main{scroll-padding-top:var(--head)}
 .guide{--bg:#161614;--card:#262623;--muted-bg:#2A2A27;--paper:#2A2A27;--text:#F2F1EC;--sub:#D6D5CE;--muted:#A3A29B;--line:#3A3A36;--line-strong:#4A4A45;
   --pri:#FFD21F;--pri-hover:#FFDD55;--on-pri:#141414;--pri-weak:#3A3210;--pri-text:#FFD21F;--minus:#FF8A7A;--good-weak:#064E3B;--good-text:#A7F3D0;
   --bad-weak:#450A0A;--bad-text:#FCA5A5;--warn-weak:#451A03;--warn-text:#FDE68A;--glass-edge:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.08)}
+/* 화면 밀림(CLS) 막기: 처음부터 보이는 결과 상자는 영수증 머리·꼬리가 JS로 붙기 전에 같은 높이를 미리 비워 둔다.
+   머리·꼬리는 높이를 고정해 비워 둔 자리와 꼭 맞게 한다 */
+.rc-h{box-sizing:border-box;height:40px;overflow:hidden}
+.rc-f{box-sizing:border-box;height:88px;overflow:hidden}
+.result:not([hidden]):not(:has(.rc-h))::before{content:"";display:block;height:54px}
+.result:not([hidden]):not(:has(.rc-f))::after{content:"";display:block;height:106px}
