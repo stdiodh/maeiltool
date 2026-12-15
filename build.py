@@ -117,8 +117,8 @@ def layout(p):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFD21F">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-{'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/favicon-96.png?v=2" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+{'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>{CSS}</style>
 {head_ads}
