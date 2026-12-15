@@ -1351,3 +1351,36 @@ fieldset.jo-side+fieldset.jo-side{border-style:dashed}
 h1{letter-spacing:-.01em}
 .result .big{letter-spacing:-.01em}
 .note,.crumb,.rc-h,.dc-sub,.tile span{letter-spacing:.005em}
+/* ===== 리퀴드 글라스: 고유 노랑은 줄이고, 떠 있는 층(머리줄·버튼·알림)만 유리로 =====
+   유리는 유리 위에 겹치지 않고, 영수증(결과)은 종이 그대로 둔다 */
+:root{--glass:rgba(252,251,248,.62);--glass-solid:#F7F6F2;--glass-edge:rgba(255,255,255,.75);--glass-line:rgba(20,20,20,.08);--glass-shadow:0 8px 24px -12px rgba(20,20,20,.22);
+  --tint-a:rgba(255,210,31,.16);--tint-b:rgba(140,160,190,.14)}
+[data-theme=dark]{--glass:rgba(30,30,28,.58);--glass-solid:#1E1E1C;--glass-edge:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.08);--glass-shadow:0 8px 24px -12px rgba(0,0,0,.6);--tint-a:rgba(255,210,31,.07);--tint-b:rgba(120,140,180,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:rgba(30,30,28,.58);--glass-solid:#1E1E1C;--glass-edge:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.08);--glass-shadow:0 8px 24px -12px rgba(0,0,0,.6);--tint-a:rgba(255,210,31,.07);--tint-b:rgba(120,140,180,.08)}}
+/* 유리가 비칠 수 있게 바탕에 아주 옅은 빛 두 군데 (움직이지 않음) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 40vmax at 85% -5%,var(--tint-a),transparent 70%),radial-gradient(55vmax 45vmax at -10% 105%,var(--tint-b),transparent 70%)}
+/* 머리줄: 꽉 찬 노랑 → 내용이 비쳐 지나가는 유리 */
+.top{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:inset 0 -1px 0 var(--glass-line),0 1px 0 var(--glass-edge) inset;color:var(--text)}
+.top .logo,.top .nav a{color:var(--text)}
+.top .nav a{font-weight:700}
+.top .nav a:hover{background:var(--glass-line);color:var(--text)}
+.top .nav a[aria-current]{background:var(--text);color:var(--card)}
+.top .ib{background:var(--glass);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge);color:var(--text)}
+.top .ib:hover,.top .lang[open]>summary{background:var(--glass-line)}
+.logo i{background:var(--accent);color:var(--ink)}
+/* 판·타일: 살짝 비치는 흰 판 + 위쪽 빛 가장자리 (흐림 효과는 머리줄·알림에만 써서 휴대폰을 무겁게 하지 않음) */
+.card,.tile{background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 1px var(--glass-line),var(--glass-shadow)}
+.tile:hover{box-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 2px var(--text)}
+/* 떠 있는 것: 메뉴·알림·결과 미리보기 바 */
+.lang-menu,.toast,.peek{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow)}
+.lang-menu{background:var(--glass);border:1px solid var(--glass-line)}
+.toast,.peek{background:rgba(20,20,20,.78);color:#F2F1EC}
+.cbar{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media (prefers-reduced-motion:no-preference){.lang-menu{animation:glass-in .22s cubic-bezier(.2,.8,.2,1)}
+  @keyframes glass-in{from{opacity:0;transform:scale(.96) translateY(-4px);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}}
+.lang-menu{transform-origin:top right}
+/* 투명도 줄이기·고대비 설정이면 단단한 판으로 */
+@media (prefers-reduced-transparency:reduce){.top,.lang-menu,.cbar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.card,.tile{background:var(--card)}.toast,.peek{background:var(--ink)}}
+@media (prefers-contrast:more){.top,.lang-menu,.cbar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line-strong)}.card,.tile{background:var(--card);box-shadow:0 0 0 1px var(--line-strong)}}

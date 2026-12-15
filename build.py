@@ -116,7 +116,7 @@ def layout(p):
 <meta property="og:image" content="{og_img}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFD21F">
+<meta name="theme-color" content="#EEEDE8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/favicon-96.png?v=2" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 {'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
@@ -450,7 +450,7 @@ def main():
     shutil.copy(ROOT / "sw.js", DIST / "sw.js")
     (DIST / "manifest.webmanifest").write_text(json.dumps({
         "name": SITE_NAME, "short_name": SITE_NAME, "description": "매일 쓰는 계산기·도구·게임", "lang": "ko",
-        "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#E9E9E6", "theme_color": "#FFD21F",
+        "start_url": "/?utm_source=homescreen&utm_medium=app", "scope": "/", "display": "standalone", "background_color": "#E9E9E6", "theme_color": "#EEEDE8",
         "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
         ensure_ascii=False))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_URL}/sitemap.xml\n\n{DAUM_VERIFY}\n")   # 다음 웹마스터도구 소유 확인 줄
