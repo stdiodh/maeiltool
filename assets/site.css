@@ -1393,3 +1393,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 [data-theme=dark] :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{opacity:.45}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i){box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 10px -6px rgba(0,0,0,.7)}:root:not([data-theme=light]) :is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{opacity:.45}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:is(.tile .ic,.dc-list .ic,.dc-next .ic,.logo i)::after{display:none}}
+/* 배치 (apple-design): 머리줄은 화면 끝에 붙은 띠가 아니라, 내용 위에 떠 있는 유리 캡슐.
+   가장자리는 선 대신 그림자로 나누고, 아래 붙는 것들(조건 바·밈 미리보기)은 --head 아래에 붙는다 */
+:root{--head:76px}
+.top{position:sticky;top:8px;margin:8px auto 0;width:calc(100% - 16px);max-width:1236px;border-radius:20px;
+  box-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 1px var(--glass-line),var(--glass-shadow)}
+.top .wrap{max-width:none;padding:0 10px 0 14px}
+@media (min-width:1680px){.top{max-width:1436px}}
+main{scroll-padding-top:var(--head)}
+.cbar{top:var(--head);border-radius:14px;border-bottom:0;box-shadow:0 0 0 1px var(--glass-line),var(--glass-shadow)}
+@media (max-width:719px){.col>.card:has(#top:focus,#bot:focus) .meme-box:not([hidden]){top:var(--head)}}
+.meme-box,.mback,#drop,.sec-h h2[id]{scroll-margin-top:calc(var(--head) + 12px)}
+/* 아래쪽 떠 있는 바도 같은 캡슐 */
+.peek{border-radius:20px}
+.toast{border-radius:999px;padding:11px 18px}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.top{box-shadow:0 0 0 1px var(--line-strong)}}
+@media print{.top{display:none}}
