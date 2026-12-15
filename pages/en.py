@@ -443,19 +443,24 @@ EN_REACTION["content"] += ("<h2>Daily ranking</h2><p>After all 5 rounds your ave
                            "and that enough real time passed for the waits and reactions, which filters out impossible results. Screen and touch delay differ between devices, so the same person may score a little differently on a phone and a computer.</p>" + _EN_YR)
 EN_TYPING["content"] += "<h2>Yearly best</h2>" + _EN_YR
 from pages.icons import svg, attrs
-EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_UNIT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
+from config import VALUE_PAGES
+EN_TOOLS = [EN_COUNTER, EN_QR, EN_TIMER, EN_REACTION, EN_TYPING, EN_MEME, EN_PERCENT, EN_RANDOM, EN_IMAGE, EN_PDF, EN_GIF,
             EN_LADDER, EN_ROULETTE, EN_BMI, EN_VAT, EN_COMPOUND, EN_LOAN, EN_AGE, EN_DAYS, EN_SPLIT] + EN_GAMES
-EN_GROUPS = [("Relaxing games", EN_GAMES), ("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_UNIT, EN_DAYS, EN_AGE]),
+# 애드센스 승인 전에는 숨김 (catalog.HIDDEN_*와 같은 방식): 주소로만 열리고 목록·검색·광고에서 빠짐
+EN_HIDDEN = [EN_UNIT]
+EN_GROUPS = [("Relaxing games", EN_GAMES), ("Everyday tools", [EN_COUNTER, EN_QR, EN_TIMER, EN_PERCENT, EN_DAYS, EN_AGE]),
              ("Decide & play", [EN_ROULETTE, EN_LADDER, EN_RANDOM, EN_REACTION, EN_TYPING, EN_MEME]),
              ("Money & health", [EN_VAT, EN_COMPOUND, EN_LOAN, EN_SPLIT, EN_BMI]),
              ("File tools", [EN_IMAGE, EN_PDF, EN_GIF])]
-_by = {t["slug"]: t for t in EN_TOOLS}
+if VALUE_PAGES:
+    EN_TOOLS.insert(7, EN_UNIT); EN_GROUPS[1][1].insert(4, EN_UNIT); EN_HIDDEN = []
+_by = {t["slug"]: t for t in EN_TOOLS + EN_HIDDEN}
 for _s, _n in {"en-counter": ["en-typing", "en-qr", "en-percent"], "en-qr": ["en-counter", "en-meme", "en-image"], "en-timer": ["en-reaction", "en-typing", "en-random"],
                "en-reaction": ["en-typing", "en-random", "en-timer"], "en-typing": ["en-reaction", "en-counter", "en-timer"], "en-meme": ["en-gif", "en-image", "en-qr"],
-               "en-percent": ["en-unit", "en-random", "en-counter"], "en-unit": ["en-percent", "en-timer", "en-counter"], "en-random": ["en-reaction", "en-percent", "en-timer"],
+               "en-percent": ["en-split", "en-random", "en-counter"], "en-unit": ["en-percent", "en-timer", "en-counter"], "en-random": ["en-reaction", "en-percent", "en-timer"],
                "en-image": ["en-pdf", "en-meme", "en-gif"], "en-pdf": ["en-image", "en-counter", "en-qr"], "en-gif": ["en-meme", "en-image", "en-timer"],
                "en-ladder": ["en-roulette", "en-random", "en-split"], "en-roulette": ["en-ladder", "en-random", "en-reaction"],
-               "en-bmi": ["en-age", "en-unit", "en-percent"], "en-vat": ["en-percent", "en-split", "en-loan"],
+               "en-bmi": ["en-age", "en-days", "en-percent"], "en-vat": ["en-percent", "en-split", "en-loan"],
                "en-compound": ["en-loan", "en-percent", "en-vat"], "en-loan": ["en-compound", "en-percent", "en-vat"],
                "en-age": ["en-days", "en-bmi", "en-timer"], "en-days": ["en-age", "en-timer", "en-counter"],
                "en-split": ["en-percent", "en-vat", "en-roulette"], **EN_GAME_NEXT}.items():
@@ -473,7 +478,7 @@ def en_home():
               '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>No tool matches that. Try another word, or tell us what you need on the <a href="/en/about/">contact page</a>.</p></div>')
     body = (search + '<div id="home-list">' + "".join(f'<div class="sec-h"><h2>{t}</h2></div>{tiles(items)}' for t, items in EN_GROUPS) + '</div>'
             + '<h2>Free, private, no install</h2><div class="prose"><p>MaeilTool is a set of everyday tools that work in your browser: a word counter, QR codes, a timer, '
-            'percentages and unit conversion, date and age calculators, a spin-the-wheel picker and ladder game, VAT, loan, compound interest, '
+            'percentages, date and age calculators, a spin-the-wheel picker and ladder game, VAT, loan, compound interest, '
             'bill-splitting and BMI calculators, a reaction time test, a typing test, a meme generator, file tools, and daily puzzles: a new sudoku, nonogram, '
             'word search and memory game every day, the same board for everyone. Almost everything runs on your device, so your text, '
             'photos and files stay with you. No sign-up, no watermark.</p></div>')

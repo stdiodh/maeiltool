@@ -4,7 +4,7 @@ from config import SITE_NAME, SITE_URL, ADSENSE_CLIENT, ADSENSE_SLOTS, ADS_PREVI
 # 페이지 묶음·순서·연결은 pages/catalog.py, 각 페이지의 문구와 화면은 pages/*.py (GUIDE.md)
 from pages.catalog import CALCS, LIFE, DAILY, PLAY, TOOLS, GAMES, EN_GAMES, DAILY_SET, HIDDEN_LIFE, HIDDEN_DAILY, NEXT, KW
 from pages.icons import svg, ikey, attrs
-from pages.en import EN_TOOLS, en_home, SITE_NAME_EN, EN_STATIC_PAGES
+from pages.en import EN_TOOLS, EN_HIDDEN, en_home, SITE_NAME_EN, EN_STATIC_PAGES
 from pages.value_pages import salary_pages, age_pages, SALARY_AMOUNTS, BIRTH_YEARS, salary_path, age_path, man_label
 from pages.calc_money import SALARY, salary_table_page
 from pages.calc_life import AGE
@@ -279,13 +279,13 @@ def home(rates):
             sec("날짜·생활 계산", "/calc/", LIFE, "s-life") + sec("파일 도구", "/tools/", TOOLS, "s-file") +
             daily_strip() + sec("쉬는 시간 두뇌 게임", "/games/", GAMES, "s-game") + sec("기록 깨기·만들기", "/tools/", PLAY, "s-play") +
             '</div>' + tick + ad("top") +   # 도구 타일·오늘의 도전 사이가 아니라 목록이 다 끝난 뒤에 (잘못 누름 방지)
-            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 연봉 실수령액·대출 이자 같은 돈 계산기, 글자수 세기·D-day·타이머 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 두뇌 게임을 한곳에 모은 무료 사이트입니다. 과제나 업무 중에 필요한 계산을 바로 하고, 공강이나 점심시간에는 게임 한 판으로 머리를 식힐 수 있습니다. '
+            '<h2>설치·가입 없이 바로</h2><div class="prose"><p>매일툴은 연봉 실수령액·대출 이자 같은 돈 계산기, 글자수 세기·D-day·만 나이 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 두뇌 게임을 한곳에 모은 무료 사이트입니다. 과제나 업무 중에 필요한 계산을 바로 하고, 공강이나 점심시간에는 게임 한 판으로 머리를 식힐 수 있습니다. '
             '입력한 내용은 대부분 이 기기의 브라우저 안에서만 처리되고, 서버에 저장되지 않습니다.</p>'
             '<p>계산기마다 계산 방법과 기준이 되는 법령·요율을 함께 적었습니다. 결과는 참고용이며, 실제 금액은 회사·은행·관할 기관의 안내로 확인하세요.</p></div>')
     return dict(path="/", h1="매일 쓰는 계산기·도구·게임", title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음",
                 desc="연봉 실수령액·대출 이자 계산기, 글자수 세기·D-day·만 나이 같은 생활 도구, 이미지·PDF 파일 도구, 매일 새 판이 나오는 스도쿠·단어 찾기까지. 설치·가입 없이 무료로 바로 씁니다.",
                 lead="자주 찾는 계산기와 도구, 머리 식히는 게임을 설치·가입 없이 무료로 씁니다.", body=body, section="/", og="default", wide=True,
-                og_big="무료 계산기·생활 도구\n파일 도구·두뇌 게임 모음", og_small="실수령액 · 글자수 · D-day · PDF · QR · 스도쿠", og_title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음", alt="/en/")
+                og_big="무료 계산기·생활 도구\n파일 도구·두뇌 게임 모음", og_small="실수령액 · 글자수 · D-day · PDF · 스도쿠", og_title=f"{SITE_NAME} – 무료 계산기·생활 도구·파일 도구·두뇌 게임 모음", alt="/en/")
 
 # ---------- 공유 미리보기 이미지 ----------
 def og_images(pages):
@@ -372,12 +372,16 @@ def main():
             c["change"] = ch if ch is not None and abs(ch) >= 0.005 else None   # 0.00원으로 보이는 변동은 '변동 없음'으로
 
     # 영어 파일 도구 (한국어 짝 페이지에 alt로 연결)
-    for e in EN_TOOLS:
+    # 한쪽이 숨긴 페이지(검색 제외)면 짝을 잇지 않음: 검색에 나오는 쪽이 noindex 쪽을 hreflang으로 가리키지 않게
+    hidden_ko = {k["path"] for k in HIDDEN_LIFE + HIDDEN_DAILY}
+    for e in EN_TOOLS + EN_HIDDEN:
+        if e in EN_HIDDEN or e["alt"] in hidden_ko:
+            e.pop("alt", None); continue
         next(k for k in TOOLS + DAILY + LIFE + PLAY + CALCS + GAMES if k["path"] == e["alt"])["alt"] = e["path"]
     pages = [home(rates),
              hub_page("/calc/", "계산기", "계산기 모음 – 만 나이·D-day·주휴수당·실수령액·대출 이자", "만 나이, D-day, 주휴수당, 퍼센트, 더치페이, 평수부터 연봉 실수령액, 대출 이자, 퇴직금까지 자주 쓰는 계산기를 모았습니다.",
                       "날짜·생활 계산과 돈 계산을 바로 합니다.", [("날짜·생활 계산", LIFE), ("돈 계산", CALCS)], "/calc/", "calc", guide=HUB_GUIDE["calc"]),
-             hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·QR 코드·타이머·이미지 압축", "글자수 세기, 사다리타기, 랜덤 뽑기, QR 코드, 타이머, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
+             hub_page("/tools/", "도구", "도구 모음 – 글자수 세기·사다리타기·이미지 압축·PDF 합치기", "글자수 세기, 마감 플래너, 사다리타기, 랜덤 뽑기, 반응속도 테스트, 타자 연습, 밈 짤 만들기와 이미지 압축, PDF 합치기, 동영상 GIF 변환을 설치 없이 무료로 씁니다.",
                       "설치 없이 브라우저에서 바로 씁니다.", [("매일 쓰는 도구", DAILY), ("기록 깨기·만들기", PLAY), ("파일 도구", TOOLS)], "/tools/", "tools", guide=HUB_GUIDE["tools"]),
              hub_page("/games/", "쉬는 시간 두뇌 게임", "쉬는 시간 두뇌 게임 – 스도쿠·네모 로직·단어 찾기, 매일 새 판", "공강 시간, 점심 먹고 남은 10분, 퇴근길 지하철에서 설치·가입 없이 바로 하는 두뇌 게임입니다. 매일 자정 스도쿠·네모 로직·단어 찾기 새 판이 나옵니다.",
                       "한 판이 짧고 규칙이 간단해 공강·점심시간·퇴근길에 하기 좋습니다. 잠깐 머리를 식히세요.", [("모든 게임", GAMES)], "/games/", "games", daily_strip(), guide=HUB_GUIDE["games"]) | {"alt": "/en/games/"},
@@ -399,6 +403,7 @@ def main():
         pages += [tool_page(t | {"value_page": True}, DAILY, [("/", "홈"), ("/tools/", "도구")], "UtilitiesApplication") | {"section": "/tools/"} for t in HIDDEN_DAILY]
     pages.append(en_home() | {"alt": "/"})
     pages += [tool_page(t | {"lang": "en"}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_TOOLS if t not in EN_GAMES]
+    pages += [tool_page(t | {"lang": "en", "value_page": True}, EN_TOOLS, [("/en/", "Home")], "UtilitiesApplication") | {"section": t["path"]} for t in EN_HIDDEN]
     pages += [tool_page(t | {"lang": "en"}, EN_GAMES, [("/en/", "Home"), ("/en/games/", "Games")], "GameApplication") | {"section": "/en/games/"} for t in EN_GAMES]
     if rates:
         pages.append(fx_index(rates, hist, ad))

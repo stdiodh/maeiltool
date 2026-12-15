@@ -10,16 +10,17 @@ from pages.games import GAMES, EN_GAMES, DAILY_SET
 
 # 묶음 (화면에 나오는 순서 그대로)
 CALCS = [SALARY, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
-LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE]    # 계산기 › 날짜·생활 계산
-DAILY = [COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER]                # 도구 › 매일 쓰는 도구
+LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, LEAVE]    # 계산기 › 날짜·생활 계산
+DAILY = [COUNTER, DEADLINE, LADDER, RANDOM]                # 도구 › 매일 쓰는 도구
 PLAY = [REACTION, TYPING, MEME]                                       # 도구 › 기록 깨기·만들기
 TOOLS = [IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF]                  # 도구 › 파일 도구
 # GAMES: 게임 (/games/), 순서는 pages/games.py
 
 # 애드센스 승인 전에는 숨기는 페이지: 주소로만 열리고 목록·검색·광고에서 빠짐.
 # 승인 뒤 config.VALUE_PAGES = True로 바꾸면 각 묶음 끝에 붙어 공개됨
-HIDDEN_LIFE = [GPA, ELECTRIC, FUEL, SLEEP]
-HIDDEN_DAILY = [WORLDTIME]
+# BMI·룰렛·QR·타이머는 어디에나 있는 흔한 도구라 검토 중에는 검색에서 뺌 (2026-12-15 설계, docs/superpowers/specs)
+HIDDEN_LIFE = [GPA, ELECTRIC, FUEL, SLEEP, BMI]
+HIDDEN_DAILY = [WORLDTIME, ROULETTE, QR, TIMER]
 if VALUE_PAGES:
     LIFE += HIDDEN_LIFE; DAILY += HIDDEN_DAILY
     HIDDEN_LIFE, HIDDEN_DAILY = [], []
@@ -30,20 +31,20 @@ NEXT = {
     "salary": ["payday", "yearend", "severance"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
     "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["percent", "salary", "dutch"], "savings": ["loan", "salary", "percent"],
     # 날짜·생활 계산
-    "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "timer"], "wage": ["salary", "severance", "percent"],
+    "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "payday"], "wage": ["salary", "severance", "percent"],
     "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"], "pyeong": ["rent", "unit", "loan"],
-    "bmi": ["age", "dday", "unit"], "leave": ["payday", "wage", "severance"], "gpa": ["dday", "timer", "counter"],
-    "electric": ["percent", "unit", "vat"], "fuel": ["dutch", "unit", "percent"], "sleep": ["timer", "age", "bmi"],
+    "bmi": ["age", "dday", "unit"], "leave": ["payday", "wage", "severance"], "gpa": ["dday", "deadline", "counter"],
+    "electric": ["percent", "unit", "vat"], "fuel": ["dutch", "unit", "percent"], "sleep": ["age", "dday", "deadline"],
     # 매일 쓰는 도구
     "counter": ["deadline", "typing", "dday"], "deadline": ["dday", "typing", "reaction"], "ladder": ["random", "dutch", "reaction"], "random": ["ladder", "reaction", "dutch"], "roulette": ["ladder", "random", "dutch"],
-    "qr": ["counter", "meme", "image"], "timer": ["deadline", "typing", "reaction"], "worldtime": ["timer", "dday", "unit"],
+    "qr": ["counter", "meme", "image"], "timer": ["deadline", "typing", "reaction"], "worldtime": ["dday", "unit", "age"],
     # 기록 깨기·만들기
-    "reaction": ["make10", "typing", "ladder"], "typing": ["reaction", "counter", "timer"], "meme": ["gif", "image", "qr"],
+    "reaction": ["make10", "typing", "ladder"], "typing": ["reaction", "counter", "deadline"], "meme": ["gif", "image", "resize"],
     # 파일 도구
     "image": ["resize", "convert", "pdf"], "resize": ["image", "convert", "pdf"], "convert": ["image", "resize", "pdf"],
-    "pdf": ["pdfsplit", "image", "counter"], "pdfsplit": ["pdf", "image", "convert"], "gif": ["meme", "image", "timer"],
+    "pdf": ["pdfsplit", "image", "counter"], "pdfsplit": ["pdf", "image", "convert"], "gif": ["meme", "image", "resize"],
     # 게임
-    "make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "roulette"], "blocks": ["merge", "sort", "make10"],
+    "make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "merge"], "blocks": ["merge", "sort", "make10"],
     "merge": ["blocks", "sudoku", "make10"], "sudoku": ["nono", "make10", "merge"], "nono": ["sudoku", "make10", "sort"],
 }
 
