@@ -1345,6 +1345,16 @@ fieldset.jo-side+fieldset.jo-side{border-style:dashed}
   /* 영수증 인쇄: 처음 나올 때 한 번, 위에서 아래로 */
   .result.printing{animation:rc-print .5s cubic-bezier(.2,.8,.2,1) both}
   @keyframes rc-print{from{clip-path:inset(0 0 100% 0);transform:translateY(-6px)}to{clip-path:inset(0 0 0 0);transform:none}}
+  /* 스크롤 등장: 첫 화면 아래에 있던 판만 처음 들어올 때 한 번 (숨김 클래스는 site.js가 화면 밖 판에만 붙임) */
+  .rv{opacity:0;transform:translateY(8px)}
+  .rv.rv-in{opacity:1;transform:none;transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
+  /* 페이지 전환: 내용만 짧게 엇갈려 바뀌고, 떠 있는 머리줄은 제자리 */
+  @view-transition{navigation:auto}
+  .top{view-transition-name:head}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  /* 금액 세기: 진짜 숫자(화면 읽기용)는 자리를 지킨 채 투명, 위에 세는 숫자만 그림 */
+  .result .big.counting{position:relative;-webkit-text-fill-color:transparent}
+  .result .big.counting::after{content:attr(data-n);content:attr(data-n)/"";position:absolute;inset:0;-webkit-text-fill-color:currentcolor}
   .theming,.theming *{transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
 }
 /* 글자 간격은 크기마다: 큰 글자는 좁게, 작은 글자는 살짝 넓게 */

@@ -476,13 +476,49 @@
     const when = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     const en = document.documentElement.lang === 'en';
     // 처음 결과가 나올 때 한 번만 영수증이 위에서 아래로 인쇄되듯 나옴 (입력을 바꿀 때마다 다시 하지 않음)
-    const print = new MutationObserver(ms => ms.forEach(m => { const r = m.target; if (!r.hidden) { print.disconnect(); r.classList.add('printing'); r.addEventListener('animationend', () => r.classList.remove('printing'), {once: true}); } }));
+    const print = new MutationObserver(ms => ms.forEach(m => { const r = m.target; if (!r.hidden) { print.disconnect(); r.classList.add('printing'); r.addEventListener('animationend', () => r.classList.remove('printing'), {once: true}); if (r.id === 'out') countUp(W.$('.big', r)); } }));
     document.querySelectorAll('.result[hidden]').forEach(r => print.observe(r, {attributes: true, attributeFilter: ['hidden']}));
+    // 기본값으로 처음부터 보이는 결과는 처음 화면에 들어올 때 한 번만 셈
+    const out = W.$('#out:not([hidden])');
+    if (out && 'IntersectionObserver' in window) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); countUp(W.$('.big', out)); } }); io.observe(out); }
     document.querySelectorAll('.result').forEach(r => {
       if (r.querySelector('.rc-h')) return;
       r.insertAdjacentHTML('afterbegin', `<div class="rc-h" aria-hidden="true"><b>${en ? 'MaeilTool' : '매일툴'}</b><span>${when}</span></div>`);
       r.insertAdjacentHTML('beforeend', '<div class="rc-f" aria-hidden="true"><i></i><span>maeiltool.com</span></div>');
     });
+  });
+  // 영수증이 처음 인쇄될 때 큰 금액을 0부터 세어 올림 (쉼표 있는 숫자가 하나일 때만). 진짜 글자는 처음부터 최종값이라
+  // 화면 읽기·요약 막대는 최종값만 받고, 세는 숫자는 CSS ::after(data-n)로만 그림. 그 사이 값이 바뀌면 바로 멈춤
+  function countUp(b) {
+    const s = b && b.textContent, m = s && s.match(/\d[\d,]*(?:\.\d+)?/g);
+    if (!m || m.length !== 1 || !m[0].includes(',') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = parseFloat(m[0].replace(/,/g, '')), d = (m[0].split('.')[1] || '').length, t0 = performance.now();
+    const fmt = v => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+    let on = true;
+    const stop = () => { on = false; mo.disconnect(); b.classList.remove('counting'); b.removeAttribute('data-n'); };
+    const mo = new MutationObserver(stop); mo.observe(b, {childList: true, characterData: true, subtree: true});
+    b.classList.add('counting');
+    (function step(now) {
+      if (!on) return;
+      const t = Math.min(1, (now - t0) / 600);
+      b.dataset.n = s.replace(m[0], fmt(to * (1 - Math.pow(1 - t, 3))));
+      t < 1 ? requestAnimationFrame(step) : stop();
+    })(t0);
+  }
+  // 스크롤 등장: 처음 잴 때 화면 밖에 있던 판만 숨겼다가, 들어올 때 한 번 올라오며 나타남 (JS가 없으면 처음부터 다 보임).
+  // 영수증·광고·게임 판은 건드리지 않음
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const seen = new WeakSet();
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const el = e.target, first = !seen.has(el); seen.add(el);
+      if (first && e.isIntersecting) return io.unobserve(el);   // 처음부터 보이던 것은 그대로
+      if (first) return el.classList.add('rv');
+      if (!e.isIntersecting) return;
+      io.unobserve(el); el.classList.add('rv-in');
+      const end = ev => { if (ev.target === el) { el.removeEventListener('transitionend', end); el.classList.remove('rv', 'rv-in'); } }; el.addEventListener('transitionend', end);   // 끝나면 누르는 반응(:active) 등을 돌려줌
+    }));
+    W.$$('.tile, .card, .prose > *, .side > *').forEach(el => { if (!el.closest('.gp, .ad, .result') && !el.querySelector('.ad, .result, ins')) io.observe(el); });
   });
   document.addEventListener('DOMContentLoaded', () => {
     const out = W.$('#out'); if (!out || !('IntersectionObserver' in window)) return;
