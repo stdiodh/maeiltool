@@ -46,7 +46,7 @@ NEXT = {
     # 게임
     "make10": ["sort", "reaction", "typing"], "sort": ["blocks", "make10", "merge"], "blocks": ["merge", "sort", "make10"],
     "merge": ["blocks", "sudoku", "make10"], "sudoku": ["nono", "make10", "merge"], "nono": ["sudoku", "make10", "sort"],
-    "jamo": ["words", "make10", "typing"],
+    "jamo": ["words", "make10", "typing"], "tiles": ["reaction", "make10", "match"],
 }
 
 # 홈 검색에서 도구 이름 말고 사람들이 실제로 치는 말 (예: 휴가 → 연차)
@@ -62,4 +62,5 @@ KW = {"payday": "월급날 월급 디데이 급여일 첫 월급 월급 언제 �
       "make10": "게임 미니게임 숫자 퍼즐 덧셈 두뇌 심심풀이 사과게임 사과 게임 합 10",
       "sort": "물 정렬 볼 소트 공 정렬 워터 소트 색깔 퍼즐", "blocks": "블록 퍼즐 블록 맞추기 줄 지우기",
       "merge": "2048 숫자 퍼즐 합치기", "sudoku": "수도쿠 넘버 플레이스 숫자 퍼즐", "nono": "노노그램 일러스트 로직 그림 로직",
-      "onestroke": "한 붓 그리기 원 라인 선 잇기", "match": "메모리 게임 카드 뒤집기 같은 그림 찾기 기억력", "words": "낱말 찾기 워드 서치 단어 퍼즐", "jamo": "단어 맞추기 낱말 맞추기 자음 모음 한글 단어 게임 오늘의 단어"}
+      "onestroke": "한 붓 그리기 원 라인 선 잇기", "match": "메모리 게임 카드 뒤집기 같은 그림 찾기 기억력", "words": "낱말 찾기 워드 서치 단어 퍼즐", "jamo": "단어 맞추기 낱말 맞추기 자음 모음 한글 단어 게임 오늘의 단어",
+      "tiles": "타일 게임 터치 게임 손가락 순발력 빠르게 누르기 검은 칸 미니게임"}

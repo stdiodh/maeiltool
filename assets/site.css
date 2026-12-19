@@ -1476,6 +1476,19 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
   .qt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;padding:10px;border:1px solid var(--line);border-radius:14px}
   .qt-no{display:none}.qt-row .qt-n{grid-column:1/3}.qt-row .qt-del{grid-column:3;grid-row:1}
   .qt-row .qt-s{grid-column:1/-1}.qt-row .qt-q{grid-column:1}.qt-row .qt-p{grid-column:2/-1}.qt-amt{grid-column:1/-1}}
+/* 똑똑 타일 (tiles.js): 진한 칸은 --pri(라이트 먹색, 다크 노랑), 밝은 칸은 옅은 판 */
+.tt-wrap{position:relative;width:min(100%,400px,max(260px,calc(100svh - 300px)));margin:0 auto}
+.tt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:1;padding:8px;border-radius:16px;background:var(--line-strong);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tt-c{border:0;border-radius:10px;background:var(--muted-bg);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.tt-c.on{background:var(--pri)}
+.tt-c:active{transform:scale(.97)}
+.tt-c.hit{animation:tt-hit .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes tt-hit{from{opacity:.4}to{opacity:1}}
+.tt-c.miss{background:var(--minus)}
+.tt.done .tt-c{cursor:default}
+.tt-c:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tt-wrap .mk-cover{border-radius:16px}
+@media (prefers-reduced-motion:reduce){.tt-c,.tt-c.hit{transition:none;animation:none}}
 @media print{
   body.qt-printing>*:not(#qt-print){display:none!important}
   body.qt-printing #qt-print{display:block}

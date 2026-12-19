@@ -75,6 +75,11 @@ play = {
 # 짝 맞추기: 엎어진 카드 한 장 + 앞면 두 장(같은 하트)
 "match": f'<rect x="2.5" y="6" width="8" height="11" rx="1.8" fill="{W}" fill-opacity=".35"/><rect x="8" y="3.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M12 12.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/>'
          f'<rect x="13.5" y="9.5" width="8" height="11" rx="1.8" fill="{W}"/><path d="M17.5 18.2c-2.3-1.6-3.1-2.9-2.5-4 .5-.9 1.8-.9 2.5 0 .7-.9 2-.9 2.5 0 .6 1.1-.2 2.4-2.5 4z" fill="{R}"/><path d="M4.5 9.5l4 4M8.5 9.5l-4 4" stroke="{W}" stroke-opacity=".6" stroke-width="1"/>',
+# 똑똑 타일: 4×4 옅은 칸 중 진한(노랑·흰) 칸 셋 + 누른 자리 물결
+"tiles": "".join(f'<rect x="{2.5 + 4.9 * c:g}" y="{2.5 + 4.9 * r:g}" width="4.1" height="4.1" rx="1" fill="{col}"{op}/>'
+                 for r in range(4) for c in range(4)
+                 for col, op in [{(0, 2): (Y, ""), (1, 0): (W, ""), (3, 1): (Y, "")}.get((r, c), (W, ' fill-opacity=".3"'))])
+         + f'<circle cx="17.25" cy="12.35" r="3.6" fill="none" stroke="{W}" stroke-width="1.3"/><circle cx="17.25" cy="12.35" r="1.4" fill="{W}"/>',
 # 낱말 맞히기: 세 줄 칸 (초록·노랑·흰 칸), 맨 아랫줄은 모두 초록
 "jamo": "".join(f'<rect x="{2.5 + 4.9 * c:g}" y="{3 + 6.3 * r:g}" width="4.1" height="5" rx="1" fill="{col}"/>'
                 for r, row in enumerate([(W, Y, W, W), (G, W, Y, G), (G, G, G, G)]) for c, col in enumerate(row)),

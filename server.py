@@ -195,8 +195,8 @@ def read_start(g, tok):
     ok = base64.urlsafe_b64encode(keyed(f"{g}|{day}|{t}")[:12]).decode().rstrip("=")
     return (day, int(t, 16) / 1000) if hmac.compare_digest(ok, sig) else None
 
-# ---- 오늘의 판 (블록 채우기·숫자 합치기·색 정렬): 판은 날짜와 비밀 키로 정하고, 낸 수를 daily_games로 다시 두어 확인 ----
-PL_GAMES = {"merge": 0.05, "blocks": 0.2, "sort": 0.12}   # 게임별로 사람이 둘 수 있는 한 수당 가장 짧은 시간(초)
+# ---- 오늘의 판 (블록 채우기·숫자 합치기·색 정렬·똑똑 타일): 판은 날짜와 비밀 키로 정하고, 낸 수를 daily_games로 다시 두어 확인 ----
+PL_GAMES = {"merge": 0.05, "blocks": 0.2, "sort": 0.12, "tiles": 0.06}   # 게임별로 사람이 둘 수 있는 한 수당 가장 짧은 시간(초)
 PL_MAX = 6 * 3600                                         # 시작 표는 6시간까지 (이어서 하기 포함)
 
 def m10_seed(day):
@@ -209,6 +209,7 @@ def pl_score(g, day, moves):
     seed = pl_seed(g, day)
     if g == "merge": return daily_games.mg_replay(seed, moves)
     if g == "blocks": return daily_games.bl_replay(seed, moves)
+    if g == "tiles": return daily_games.tt_replay(seed, moves)
     return daily_games.st_replay(daily_games.st_board(seed), moves)
 
 def pl_moves(moves):

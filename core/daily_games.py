@@ -296,3 +296,39 @@ def st_make(lv, seed):
         T += [[], []]
         if _st_solvable_js(T): return tuple(tuple(t) for t in T)
     return tuple(tuple([c] * ST_CAP) for c in range(k)) + ((), ())
+
+
+# ---- 똑똑 타일 (4×4, 20초): 진한 칸 3개 중 하나를 누르면 다른 빈 자리에 새 진한 칸이 생김. 브라우저는 assets/tiles.js ----
+TT_N, TT_DARK, TT_SECS = 16, 3, 20
+TT_CAP = 300   # shortcut: 20초에 초당 15번이 사람 한계라고 봄, 실제 기록이 가까워지면 올림
+
+def tt_start(seed):
+    r, dark = Rng(seed), []
+    for _ in range(TT_DARK): tt_spawn(dark, r, None)
+    return dark, r
+
+def tt_spawn(dark, r, last):
+    # 진한 칸도, 방금 누른 칸도 아닌 자리 중 하나 (브라우저와 같은 순서로 고름)
+    free = [i for i in range(TT_N) if i not in dark and i != last]
+    dark.append(free[int(r() * len(free))])
+
+def tt_replay(seed, moves):
+    """moves: 누른 칸 'A'~'P' (왼쪽 위부터 줄마다). 모두 진한 칸을 눌렀으면 누른 수, 아니면 None"""
+    if not isinstance(moves, str) or len(moves) > TT_CAP or not re.fullmatch(r"[A-P]*", moves): return None
+    dark, r = tt_start(seed)
+    for m in moves:
+        i = ord(m) - 65
+        if i not in dark: return None
+        dark.remove(i); tt_spawn(dark, r, i)
+    return len(moves)
+
+
+if __name__ == "__main__":
+    d, _ = tt_start(7)
+    assert len(set(d)) == TT_DARK and tt_replay(7, "") == 0
+    assert tt_replay(7, chr(65 + d[1])) == 1 and tt_replay(7, chr(65 + [i for i in range(16) if i not in d][0])) is None
+    dark, r, s = list(d), Rng(7), ""
+    for _ in range(TT_DARK): r()
+    for _ in range(50): i = dark[0]; s += chr(65 + i); dark.remove(i); tt_spawn(dark, r, i)
+    assert tt_replay(7, s) == 50 and tt_replay(7, "a") is None and tt_replay(7, "A" * 301) is None
+    print("ok")
