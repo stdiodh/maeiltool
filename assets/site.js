@@ -920,6 +920,21 @@
     res.append(go);
   };
 
+  // 결과가 나오면 그 아래에 아직 오늘 안 한 다른 게임 3개를 이어 줌 (모든 게임 공통, 한국어 쪽만)
+  W.$$('.page.gp .result').forEach(res => new MutationObserver(() => {
+    let nav = document.querySelector('.g-more'); if (nav) nav.remove();
+    if (res.hidden) return;
+    const as = W.$$('.dc li a'), me = as.findIndex(a => a.getAttribute('aria-current') === 'page');
+    const next = as.slice(me + 1).concat(as.slice(0, me + 1)).filter(a => a.getAttribute('aria-current') !== 'page' && !a.classList.contains('done') && !W.streakOf(a.dataset.dk).today && a.closest('li').hidden).slice(0, 3);
+    if (!next.length) return;
+    nav = el('nav', 'g-more'); nav.setAttribute('aria-label', '다른 게임'); nav.append(el('b', '', '다른 게임도 해 보세요'));
+    const row = el('div'); nav.append(row);
+    next.forEach(a => { const c = el('a'); c.href = a.getAttribute('href'); c.append(a.querySelector('.ic').cloneNode(true), el('span', '', a.querySelector('b').textContent)); row.append(c); });
+    const btns = res.nextElementSibling && res.parentElement.querySelector('.mk-end'); (btns || res).after(nav);
+  }).observe(res, {attributes: true, attributeFilter: ['hidden']}));
+  // 한 판 더: 결과를 보느라 내려온 화면을 판으로 되돌림
+  document.addEventListener('click', e => { if (e.target.closest('#mk-again,#nn-again,#ws-again,#os-again,#mt-again,#sd-again')) setTimeout(W.fitGame, 250); });
+
   // ---- 칭호와 보상, 이어받기 코드 (한 창에서) ----
   const weekRow = st => {   // 최근 7일 도장 (칭호표 안에만)
     const today = dnum(W.kday()), row = el('div', 'dc-stamps');

@@ -249,7 +249,7 @@
     if (g && !g.done && Object.keys(g.found).length && !await T.ask(L('지금 판을 그만두고 새 판을 할까요?', 'Start a new board? This one will be lost.'), L('새 판', 'New board'), L('계속 찾기', 'Keep going'))) return;
     store.free = fresh(make(store.size, SIZES[store.size]), {}); persist(); show();
   }
-  $('#ws-again').addEventListener('click', () => mode === 'daily' ? setMode('free') : newFree().then(() => { if (!running && !g.done) begin(); }));
+  $('#ws-again').addEventListener('click', async () => { if (mode === 'daily') setMode('free'); if (g.done) await newFree(); if (!running && !g.done) begin(); });   // 시작 단추를 또 누르지 않게 바로 시작
   $('#ws-new').addEventListener('click', newFree);
   function setMode(m) {
     if (m === mode) return;

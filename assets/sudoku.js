@@ -172,6 +172,7 @@
   function erase() { if (!running || g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n.slice()]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
   function undo() { const h = hist.pop(); if (!h) return; sel = h[0]; g.v[sel] = h[1]; g.n = h[2]; render(); persist(); }
   padEl.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; put(+b.dataset.n); if (e.detail && matchMedia('(pointer: fine)').matches) cells[sel].focus({preventScroll: true}); });   // 마우스로 누른 뒤에도 자판 숫자가 이어서 들어가게
+  $('#sd-again').addEventListener('click', () => { gridEl.classList.remove('win'); startPractice(); $('#sd-start').click(); });
   $('#sd-erase').addEventListener('click', erase);
   $('#sd-undo').addEventListener('click', undo);
   $('#sd-memo').addEventListener('click', () => { memo = !memo; render(); });

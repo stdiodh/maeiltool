@@ -366,7 +366,7 @@
     $('#nn-again').textContent = mode === 'daily' ? L('자유 플레이 하기', 'Play free mode') : L('새 판', 'New board');
     $('#nn-out').hidden = false;
   }
-  $('#nn-again').addEventListener('click', () => { if (mode === 'daily') setMode('free'); else newFree(); });
+  $('#nn-again').addEventListener('click', async () => { if (mode === 'daily') setMode('free'); if (g.done) await newFree(); if (!running && !g.done) begin(); });   // 시작 단추를 또 누르지 않게 바로 시작
   async function newFree() {
     if (g && !g.done && g.v.some(x => x) && !await T.ask(L('지금 판을 버리고 새 판을 시작할까요?', 'Start a new board? This one will be lost.'), L('새 판', 'New board'), L('계속 풀기', 'Keep solving'))) return;
     const p = make(store.size || 8); g = store.free = fresh(p, {}); persist();

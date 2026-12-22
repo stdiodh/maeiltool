@@ -20,7 +20,7 @@ def _ui(t):
             f'<div class="mk-namerow"><input id="mk-name" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="{t["nameph"]}">'
             f'<button class="btn" id="mk-name-go">{t["namego"]}</button></div><p class="hint" id="mk-name-err" role="alert"></p>'
             f'<button type="button" class="linkbtn" id="mk-name-skip">{t["nameskip"]}</button></div></form>'
-            f'<div class="btns"><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button><button type="button" class="btn ghost card-btn" id="card">{t["card"]}</button></div>'
+            f'<div class="btns mk-end"><button type="button" class="btn" id="mk-again" hidden></button><button type="button" class="btn ghost" id="share" hidden>{t["share"]}</button><button type="button" class="btn ghost card-btn" id="card">{t["card"]}</button></div>'
             '<p class="note center" id="best"></p>')
 
 
@@ -304,7 +304,7 @@ def _sd_ui(t):
             + g_live("sd")
             + g_tools(g_btn("sd-undo", t["undo"]), g_btn("sd-erase", t["erase"]), g_btn("sd-memo", t["memo"], attrs='aria-pressed="false"'), g_btn("sd-hint"), cls="sd-tools")
             + f'<div class="sd-pad" id="sd-pad" role="group" aria-label="{t["pad"]}">{pad}</div>'
-            + g_result("sd", t)
+            + g_result("sd", t, again=t["again"])
             + g_tools(g_btn("sd-today", t["today"]), g_btn("sd-new", t["new"]), g_btn("sd-reset", t["reset"])))
 
 
@@ -316,7 +316,7 @@ SUDOKU = dict(
     lead="매일 새로 나오는 스도쿠입니다. <b>쉬움·보통·어려움</b>을 골라 천천히 풀어 보세요.",
     og_big="오늘의 스도쿠", og_small="매일 새 퍼즐 · 쉬움 · 보통 · 어려움",
     scripts=["sudoku.js"], game=True,
-    ui=_sd_ui(dict(easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
+    ui=_sd_ui(dict(again="새 퍼즐 풀기", easy="쉬움", normal="보통", hard="어려움", miss="틀린 횟수", aria="스도쿠 판. 화살표로 칸을 옮기고 숫자 키로 넣습니다", undo="되돌리기", erase="지우기",
                    memo="메모", pad="숫자 넣기", share="친구에게 도전장 보내기", card="이미지로 저장", today="오늘의 퍼즐", new="새 연습 퍼즐", reset="처음부터", start="시작하기")),
     content="""
 <h2>이렇게 풉니다</h2>
@@ -350,7 +350,7 @@ EN_SUDOKU = dict(
     lead="A new sudoku every day. Pick <b>easy, medium or hard</b> and take your time.",
     og_big="Daily sudoku", og_small="New puzzle every day · easy · medium · hard",
     scripts=["sudoku.js"], game=True,
-    ui=_sd_ui(dict(easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
+    ui=_sd_ui(dict(again="New puzzle", easy="Easy", normal="Medium", hard="Hard", miss="Mistakes", aria="Sudoku board. Move with the arrow keys and type a number", undo="Undo", erase="Erase",
                    memo="Notes", pad="Numbers", share="Challenge a friend", card="Save image", today="Today's puzzle", new="New practice", reset="Restart", start="Start")),
     content="""
 <h2>How to play</h2>

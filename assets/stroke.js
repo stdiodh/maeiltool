@@ -287,7 +287,7 @@
     setTimeout(() => $('#os-out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}), 60);
   }
   $('#os-again').addEventListener('click', () => {
-    if (mode === 'daily') return setMode('free');
+    if (mode === 'daily') { setMode('free'); if (!g.done) return begin(); }
     store.lv++; store.free = null; persist(); show(); begin();
   });
   $('#os-new').addEventListener('click', async () => {

@@ -267,7 +267,7 @@
     if (!tok && !findMove()) deal();
     $('#mk-mode-field').hidden = true;
     scoreEl.textContent = 0; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = false;
-    cover.hidden = true; $('#out').hidden = true; $('#share').hidden = true; $('#mk-ctl').hidden = false;
+    cover.hidden = true; $('#out').hidden = true; $('#mk-again').hidden = true; $('#share').hidden = true; $('#mk-ctl').hidden = false;
     running = true; last = performance.now(); combo = 0; showTime(); paint(); waveIn();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     board.focus({preventScroll: true});
@@ -295,6 +295,7 @@
     if (tok && moves.length) { if (myName) submit(myName); else askName(); }
     $('#mk-go').textContent = mode === 'daily' ? L('오늘의 판 다시 하기', "Replay today's board") : L('새 연습 판', 'New practice board');
     cover.querySelector('p').textContent = mode === 'daily' ? L('다시 해도 가장 높은 점수만 남습니다', 'Only your best score counts') : L('매번 새로 섞인 판입니다', 'A new random board each time');
+    $('#mk-again').textContent = $('#mk-go').textContent; $('#mk-again').hidden = false;
     receipt(isBest);
     $('#best').textContent = '';   // 최고 기록은 영수증 안에
     $('#out').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
@@ -403,6 +404,7 @@
   setNick(myName); idle(); loadRank();
 
   $('#mk-go').addEventListener('click', start);
+  $('#mk-again').addEventListener('click', start);
   $('#mk-quit').addEventListener('click', () => end('quit'));
   $('#mk-hint').addEventListener('click', () => {
     if (!running || hold || !hints) return;
