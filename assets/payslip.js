@@ -1,4 +1,4 @@
-// 월급 명세서 검사기: 명세서의 공제 6줄을 법정 계산값(salarycalc.js의 salary)과 줄마다 맞춰 봄
+// 급여명세서 계산기: 명세서의 공제 6줄을 법정 계산값(salarycalc.js의 salary)과 줄마다 맞춰 봄
 // 허용 오차 10원: 각 보험료·세액은 10원 미만을 버리는데(국민건강보험법 시행령 등), 회사 급여 프로그램이 원 단위에서 버리거나
 // 반올림하면 10원 안쪽 차이가 생김. 이 차이는 '맞음'으로 봄 (docs/superpowers/specs/2026-12-15-adsense-features-design.md)
 const PS_TOL = 10;
@@ -93,7 +93,7 @@ if (typeof document !== 'undefined') (function(){
     ], '각 금액은 10원 미만을 버립니다. 근거: 국민연금법·국민건강보험법·노인장기요양보험법·고용보험법 보험료율 고시, 소득세법 시행령 별표2');
     saveState({p: num(pay), n: nontax.value.trim() === '' ? '' : n, f: fam.get(), k: kids.get(), y: yr.get(),
       ...Object.fromEntries(PS_KEYS.map(([k], i) => [k, slip[k] == null ? '' : slip[k]]))});
-    $('#share').dataset.share = done.length ? `월급 명세서 검사: ${bad.length ? bad.length + '줄 차이' : done.length + '줄 모두 맞음'}` : `법정 공제 ${won(law.total)} · 실수령 ${won(law.net)}`;
+    $('#share').dataset.share = done.length ? `급여명세서 확인: ${bad.length ? bad.length + '줄 차이' : done.length + '줄 모두 맞음'}` : `법정 공제 ${won(law.total)} · 실수령 ${won(law.net)}`;
   }
   T.opts(() => `가족 ${fam.get()}명` + (kids.get() ? `·자녀 ${kids.get()}` : '') + ` · ${yr.get()}년 요율`);
   run();
