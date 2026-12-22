@@ -259,7 +259,7 @@
   boardEl.addEventListener('blur', () => { if (preview && !drag) { preview = null; render(); } });
 
   $('#bl-swap').addEventListener('click', () => {
-    if (!st.swaps || st.over || busy) return;   // 줄이 지워지는 중에는 기다림 (판이 바뀌기 전에 새 조각을 뽑지 않게)
+    if (!st || !st.swaps || st.over || busy) return;   // 줄이 지워지는 중에는 기다림 (판이 바뀌기 전에 새 조각을 뽑지 않게)
     st.swaps--; if (st.d) st.d.moves += 's';
     st.tray = st.tray.some(Boolean) ? deal(st.tray.map(Boolean)) : deal();
     sel = -1; preview = null; save(); render(); live.textContent = L('조각을 새로 받았습니다', 'Got new pieces');
@@ -267,6 +267,7 @@
   });
   const restart = () => mode === 'daily' ? newDaily() : newGame();
   $('#bl-new').addEventListener('click', async () => {
+    if (!st || busy) return;   // 판을 받는 중이거나 줄이 지워지는 중
     const q = st.d ? L('오늘의 판을 처음부터 다시 할까요? 지금 점수는 사라지고, 오늘 랭킹에는 가장 좋은 기록이 남습니다.', "Restart today's board? This game is lost; your best today stays on the ranking.")
                    : L('지금 판을 버리고 새로 시작할까요? 지금 점수는 사라집니다.', 'Start a new game? Your current game will be lost.');
     if (st.score > 0 && !st.over && !await T.ask(q, L('새로 시작', 'Start over'), L('계속하기', 'Keep playing'))) return; restart(); });
@@ -281,7 +282,7 @@
     empty: () => L('아직 아무도 없습니다. 오늘의 판을 끝내면 1위로 올라갑니다', "No scores yet. Finish today's board to take #1")});
   function resume() { render(); if (st.over) over(); else if (stuck()) {} else if (st.score) live.textContent = L('지난 판을 이어서 합니다', 'Continuing your last game'); }
   function setMode(m) {
-    if (busy || drag) return;
+    if (busy || drag) return modeSeg.set(mode);
     save(); mode = m; modeSeg.set(m); sel = -1; preview = null; $('#bl-out').hidden = true;
     try { localStorage.setItem(MKEY, m); } catch (e) {}
     let s = null; try { s = JSON.parse(localStorage.getItem(m === 'daily' ? DKEY : KEY) || 'null'); } catch (e) {}

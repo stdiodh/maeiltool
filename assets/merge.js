@@ -6,7 +6,7 @@
   const KEY = 'maeiltool.merge' + (en ? '.en' : ''), BEST = KEY + '.best', DKEY = KEY + '.day', MKEY = 'maeiltool.merge.mode';
   const board = $('#mg'), layer = $('#mg-tiles'), live = $('#mg-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, SPEED = calm ? 0 : 110;
-  let tiles = [], score = 0, best = 0, undos = 3, prev = null, won = false, over = false, busy = false, nextId = 1, combo = 0;
+  let tiles = [], score = 0, best = 0, undos = 3, prev = null, won = false, over = false, busy = false, nextId = 1, combo = 0, queued = null;
   let mode = 'daily', day = null, R = null;   // day: 오늘의 판 {day, seed, tok, moves, sent}, R: 씨앗 난수
   const cryptoR = () => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; };
   const rnd = n => Math.floor((mode === 'daily' && R ? R : cryptoR)() * n);
@@ -14,6 +14,7 @@
   const dbest = () => (daily() && day.best) || 0;
 
   function save() {
+    if (!tiles.length) return;   // 아직 판을 불러오기 전: 빈 판으로 저장된 판을 덮어쓰지 않음
     const s = {t: tiles.map(x => [x.r, x.c, x.v]), score, undos, won, over};
     try {
       if (daily()) localStorage.setItem(DKEY, JSON.stringify({...day, ...s, rs: R.s, prev: prev && {t: prev.t.map(x => [x.r, x.c, x.v]), score: prev.score, rs: prev.rs}}));
@@ -28,7 +29,7 @@
     tiles.push({id: nextId++, r, c, v: rnd(10) ? 2 : 4, fresh: true});
   }
   function clear() { els.forEach(el => el.remove()); els.clear(); }
-  function reset() { tiles = []; score = 0; undos = 3; prev = null; won = false; over = false; combo = 0; $('#mg-out').hidden = true; clear(); }
+  function reset() { tiles = []; score = 0; undos = 3; prev = null; won = false; over = false; combo = 0; queued = null; $('#mg-out').hidden = true; clear(); }
   function newGame() {
     reset(); spawn(); spawn(); draw(); save();
     live.textContent = L('새 판을 시작합니다', 'New game');
@@ -80,7 +81,8 @@
     return false;
   }
   function move(dir) {
-    if (busy || over) return;
+    if (busy) { queued = dir; return; }   // 타일이 미끄러지는 동안 민 방향 하나는 기억했다가 이어서
+    if (over) return;
     const dr = {up: -1, down: 1}[dir] || 0, dc = {left: -1, right: 1}[dir] || 0;
     const snap = {t: tiles.map(x => ({...x})), score, rs: R ? R.s : 0};
     const at = (r, c) => tiles.find(x => x.r === r && x.c === c && !x.dead);
@@ -128,6 +130,7 @@
       if (!won && tiles.some(t => t.v >= GOAL)) { won = true; T.confetti(); toast(L(`${GOAL}을 만들었습니다! 계속 이어 갈 수 있습니다`, `You made ${GOAL}! Keep going`)); }
       if (!canMove()) end();
       save();
+      const q = queued; queued = null; if (q) move(q);
     }, SPEED);
     if (navigator.vibrate && gained) try { navigator.vibrate(merges > 1 ? [6, 30, 8] : 6); } catch (e) {}
   }
@@ -152,6 +155,7 @@
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     const d = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right'}[e.key];
+    if (document.querySelector('dialog[open]')) return;
     if (!d || e.metaKey || e.ctrlKey || e.altKey) return;
     const r = board.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;   // 판이 화면에 없으면 평소처럼 스크롤
@@ -200,7 +204,7 @@
     draw(); if (s.over || !canMove()) end(); else live.textContent = L('지난 판을 이어서 합니다', 'Continuing your last game');
   }
   function setMode(m) {
-    if (busy) return;
+    if (busy) return modeSeg.set(mode);
     save(); mode = m; modeSeg.set(m);
     try { localStorage.setItem(MKEY, m); } catch (e) {}
     if (m === 'daily') {

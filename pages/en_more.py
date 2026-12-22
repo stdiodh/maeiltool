@@ -1,6 +1,6 @@
 """English versions of the newer tools, written for visitors in Europe, the UK and elsewhere.
 Each page is hand-written for an international reader (WHO BMI bands, EU/UK VAT, any currency), not a translation of the Korean page."""
-from pages.ui import seg, text_field, date_field, stepper, result, SHARE_LATER_EN
+from pages.ui import seg, text_field, date_field, stepper, result, SHARE_EN, SHARE_LATER_EN
 
 CUR = seg("cur", [("€", "€ Euro"), ("£", "£ Pound"), ("$", "$ Dollar")], "Currency")
 
@@ -18,7 +18,7 @@ EN_LADDER = dict(
           '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">Results</span><div class="names" id="results" data-label="Result"></div></div></div>'
         + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>Swipe sideways to see the rest</p>'
         + '<ul class="list" id="maps"></ul>'
-        + '<div class="btns"><button class="btn" id="all">Show all results</button><button class="btn ghost" id="again">New ladder</button></div>' + SHARE_LATER_EN),
+        + '<div class="btns"><button class="btn" id="all">Show all results</button><button class="btn ghost" id="again">New ladder</button></div>' + SHARE_EN),
     content="""
 <h2>How to play</h2>
 <ol><li>Choose how many players there are (2 to 8).</li>

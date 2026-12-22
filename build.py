@@ -42,6 +42,9 @@ def ad(pos, en=False):
             f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="{"vertical" if pos == "side" else "auto"}" '
             f'data-full-width-responsive="true"></ins><script>adShow("{pos}")</script></div>')
 
+# 받은 사다리의 이름이 광고 요청 주소에 실리지 않게, 광고 코드보다 먼저 주소에서 떼어 이 탭에만 보관 (ladder.js 가 읽음)
+LADDER_JS = ("<script>if(location.hash.slice(0,3)=='#l='){window.LADDER=location.hash.slice(3);"
+             "try{sessionStorage.setItem('maeiltool.ladder',LADDER)}catch(e){}history.replaceState(history.state,'',location.pathname+location.search)}</script>")
 # 기기에 맞춰 광고 수를 줄임: 홈 화면 앱으로 연 사람·휴대폰은 덜, PC 넓은 화면만 옆 광고
 AD_JS = ("<script>function adShow(p){var s=document.currentScript,w=matchMedia('(min-width:1040px)').matches,"
          "app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;"
@@ -124,7 +127,7 @@ def layout(p):
 <meta name="theme-color" content="#EEEDE8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/favicon-96.png?v=2" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 {'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
-<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>{LADDER_JS if "ladder.js" in p.get("scripts", []) else ""}
 <link rel="preload" href="/assets/fonts/BlackHanSans-sub.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style>
 {head_ads}
@@ -205,8 +208,11 @@ def daily_strip(here=""):
                     f'<span class="ic" {attrs(p)}>{svg(p, "")}</span><b>{esc(p["short"])}</b><i class="dc-ok" aria-hidden="true">✓</i></a></li>'
                     for p, k, href in DAILY_SET)
     return (f'<section class="dc" hidden aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-sub">매일 3개 · 자정에 바뀜</span></div>'
-            f'<ul class="dc-list">{items}</ul><p class="dc-msg" data-dc-msg></p>'
+            '<p class="dc-msg" data-dc-msg></p><p class="dc-st" data-dc-st></p>'
+            '<div class="dc-meter" aria-hidden="true"><i data-dc-bar></i></div>'
+            f'<ul class="dc-list">{items}</ul>'
             + ("" if here else '<a class="btn block dc-go" data-dc-go hidden></a>') +
+            '<button type="button" class="btn block dc-share" data-dc-share hidden>친구에게 자랑하기</button>'
             '<button type="button" class="dc-open" data-dc-open>칭호와 보상 보기</button></section>')
 
 def hub_page(path, h1, title, desc, lead, sections, section, og, top="", guide=""):
@@ -307,7 +313,7 @@ def home(rates):
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
             # 학생·직장인이 검색해서 찾는 계산·도구를 먼저, 쉬는 시간 게임은 그 뒤 (PRODUCT.md)
             sec("매일 쓰는 도구", "/tools/", DAILY) +
-            sec("돈 계산", "/calc/", CALCS + [dict(path="/calc/salary-table/", short="연봉별 실수령액 표", blurb="연봉 2,400만~1억5천 월급 한눈에", title="연봉 실수령액 표 월급", slug="salary-table"),
+            sec("돈 계산", "/calc/", CALCS + [dict(path="/calc/salary-table/", short="연봉별 실수령액 표", blurb="2027년과 2026년 월급을 나란히", title="연봉 실수령액 표 월급 2027", slug="salary-table"),
                                             dict(path="/rates/", short="오늘의 환율", blurb="달러·엔·유로 원화 환산", title="환율 계산기 달러 엔화 유로 위안", slug="rates")], "s-money") +
             sec("날짜·생활 계산", "/calc/", LIFE, "s-life") + sec("파일 도구", "/tools/", TOOLS, "s-file") +
             daily_strip() + sec("쉬는 시간 두뇌 게임", "/games/", GAMES, "s-game") + sec("기록 깨기·만들기", "/tools/", PLAY, "s-play") +

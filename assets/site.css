@@ -1535,3 +1535,44 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 }
 @media print{.again,.recent,.more,.delta{display:none!important}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.again a{background:var(--card);box-shadow:0 0 0 1px var(--line-strong)}}
+/* ===== 게임 보기 편하게 (2026-12-23): 큰 한 줄, 진행 막대, 큰 단추 하나 ===== */
+.dc{padding:20px 18px 12px}
+.dc-msg,.dc.all .dc-msg{margin:10px 0 0;font-size:clamp(21px,2.4vw,26px);font-weight:800;line-height:1.35;letter-spacing:-.4px;color:var(--text)}
+.dc-st{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.dc-meter{height:10px;margin-top:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.dc-meter i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(20,20,20,.18)}
+.dc-list a{min-height:108px;font-size:15.5px;gap:8px}
+.dc-list .ic{width:48px;height:48px;border-radius:14px}
+.dc-list .ic svg{width:34px;height:34px}
+.dc-list a.done{background:var(--card)}
+.dc-ok{width:24px;height:24px;font-size:14px}
+.dc-go,.dc-share{min-height:56px;font-size:17px;margin-top:14px}
+/* 넓은 화면: 왼쪽에 한 줄·막대·단추, 오른쪽에 게임 3개 */
+@media (min-width:720px){
+  .dc:not(.gb .dc){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:32px;padding:24px 28px 14px}
+  .dc:not(.gb .dc)>*{grid-column:1}
+  .dc:not(.gb .dc)>.dc-list{grid-column:2;grid-row:1/-1;margin:0 0 10px;max-width:none}
+  .dc:not(.gb .dc) .dc-list a{font-size:17px}
+  .dc:not(.gb .dc) .dc-list .ic{width:60px;height:60px;border-radius:17px}.dc:not(.gb .dc) .dc-list .ic svg{width:42px;height:42px}
+  .dc:not(.gb .dc)>.btn{width:100%}
+}
+.gb .dc .dc-msg{font-size:18px}
+.gb .dc-list a{min-height:92px;font-size:14px;padding:10px 4px}
+.gb .dc-list .ic{width:40px;height:40px}.gb .dc-list .ic svg{width:28px;height:28px}
+.gb .dc-share{width:100%;min-width:0;min-height:48px;font-size:15.5px}
+.tile .t-did{align-self:flex-start;margin-top:auto;padding:2px 9px;border-radius:999px;background:var(--good-weak);color:var(--good-text);font-size:13px;font-weight:700}
+/* 시작 화면: 무엇을 하는지 먼저 크게, 그 아래 단추 하나 */
+.mk-cover{gap:16px;background:color-mix(in srgb,var(--card) 90%,transparent)}
+.mk-cover p{order:-1;padding:0;background:none;font-size:18px;font-weight:700;line-height:1.5;color:var(--text);max-width:19em;text-wrap:balance}
+.mk-cover .btn{min-width:min(100%,240px);min-height:56px;font-size:18px}
+.mk .mk-cover{background:rgba(20,20,20,.84)}
+.mk .mk-cover p{color:#fff}
+.mk .mk-cover .btn{background:var(--accent);color:var(--ink)}
+/* 막혔을 때 누를 단추(조각 바꾸기)는 꽉 찬 색으로 */
+.g-tools .btn.pulse{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+/* 끝난 화면: 결과 숫자를 가장 크게, 다음 할 일은 큰 단추로 */
+.gp>.col>.card .result .big{font-size:clamp(42px,11vw,60px);line-height:1.15;margin:4px 0}
+.gp>.col>.card .g-win .sub{font-size:16.5px}
+.g-win .btns .btn{min-height:52px}
+.g-win .btns .btn:not(.ghost){flex:1 1 100%;font-size:17px}
+@media (prefers-reduced-motion:no-preference){.dc-meter i{transition:width .5s cubic-bezier(.2,.8,.2,1)}}

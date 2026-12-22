@@ -116,8 +116,9 @@
   // ---- 입력 ----
   function put(n) {
     if (!running || g.done || g.q[sel]) return;
-    hist.push([sel, g.v[sel], g.n[sel]]);
-    if (memo && n) { if (g.v[sel]) return; g.n[sel] ^= 1 << n; }
+    if (memo && n && g.v[sel]) return;
+    hist.push([sel, g.v[sel], g.n.slice()]);   // 메모는 판 전체: 숫자를 넣을 때 함께 지워진 다른 칸 메모도 되돌림
+    if (memo && n) g.n[sel] ^= 1 << n;
     else {
       g.v[sel] = g.v[sel] === n ? 0 : n; g.n[sel] = 0;
       if (n && g.v[sel] === n) {
@@ -168,9 +169,9 @@
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); memo = !memo; render(); live.textContent = memo ? L('메모 켬', 'Notes on') : L('메모 끔', 'Notes off'); return; }
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
   });
-  function erase() { if (!running || g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n[sel]]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
-  function undo() { const h = hist.pop(); if (!h) return; [sel, g.v[h[0]], g.n[h[0]]] = [h[0], h[1], h[2]]; render(); persist(); }
-  padEl.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { put(+b.dataset.n); } });
+  function erase() { if (!running || g.done || g.q[sel] || (!g.v[sel] && !g.n[sel])) return; hist.push([sel, g.v[sel], g.n.slice()]); g.v[sel] = 0; g.n[sel] = 0; render(); persist(); }
+  function undo() { const h = hist.pop(); if (!h) return; sel = h[0]; g.v[sel] = h[1]; g.n = h[2]; render(); persist(); }
+  padEl.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; put(+b.dataset.n); if (e.detail && matchMedia('(pointer: fine)').matches) cells[sel].focus({preventScroll: true}); });   // 마우스로 누른 뒤에도 자판 숫자가 이어서 들어가게
   $('#sd-erase').addEventListener('click', erase);
   $('#sd-undo').addEventListener('click', undo);
   $('#sd-memo').addEventListener('click', () => { memo = !memo; render(); });
@@ -179,7 +180,7 @@
     let i = !g.q[sel] && g.v[sel] !== g.sol[sel] ? sel : -1;
     if (i < 0) { const cand = [...Array(81).keys()].filter(k => g.v[k] !== g.sol[k]); i = cand.sort((a, b) => peers[b].filter(j => g.v[j]).length - peers[a].filter(j => g.v[j]).length)[0]; }
     if (i === undefined || i < 0) return;
-    g.hints--; sel = i; hist.push([i, g.v[i], g.n[i]]); g.v[i] = g.sol[i]; g.n[i] = 0; peers[i].forEach(j => g.n[j] &= ~(1 << g.sol[i]));
+    g.hints--; sel = i; hist.push([i, g.v[i], g.n.slice()]); g.v[i] = g.sol[i]; g.n[i] = 0; peers[i].forEach(j => g.n[j] &= ~(1 << g.sol[i]));
     live.textContent = L(`${(i / 9 | 0) + 1}행 ${i % 9 + 1}열에 ${g.sol[i]}`, `Row ${(i / 9 | 0) + 1} column ${i % 9 + 1}: ${g.sol[i]}`);
     render(); persist();
     if (g.v.every((x, k) => x === g.sol[k])) win();
@@ -233,7 +234,8 @@
     try { const r = await fetch('/api/sd', {method: 'POST', body: JSON.stringify({diff: g.diff})}); const d = r.ok ? await r.json() : null; if (d && d.tok && !g.tok) { g.tok = d.tok; persist(); } } catch (e) {}
   }
   async function submit() {
-    if (!isDaily() || !g.done || !g.tok || g.ranked) return;
+    if (!isDaily() || !g.done || g.ranked) return;
+    if (!g.tok) { toast(L('시작할 때 연결이 끊겨 랭킹에는 넣지 못했습니다', "The connection dropped at the start, so this was not ranked")); return; }
     const name = T.nick();
     if (!name) { g.pend = true; persist(); rank.openNick(); toast(L('닉네임을 정하면 오늘의 랭킹에 올라갑니다', "Set a name to join today's ranking")); return; }
     g.pend = false;

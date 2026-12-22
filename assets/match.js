@@ -154,7 +154,7 @@
     } catch (e) { busy = false; toast(L('연결이 잠시 끊겼습니다. 다시 눌러 주세요', 'Connection hiccup. Please tap again')); return; }
     if (g !== was) return;   // 답을 기다리는 사이 크기·모드를 바꿨으면 예전 판의 답은 버림
     busy = false;
-    if (res.gone || res.e) { toast(L('판이 오래되어 새 랭킹 판을 시작합니다', 'That game expired. Starting a new ranked game')); g.blank = true; g.tok = null; running = false; show(); return; }
+    if (res.gone || res.e) { toast(L('판이 오래되어 새 랭킹 판을 시작합니다', 'That game expired. Starting a new ranked game')); store.daily = null; persist(); running = false; show(); return; }
     g.face[i] = res.f; shown.push(i);
     if (res.moves !== undefined) g.moves = res.moves;
     setCard(i);

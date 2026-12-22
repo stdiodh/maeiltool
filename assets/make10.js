@@ -6,6 +6,7 @@
   const board = $('#mk'), cellsBox = $('#mk-cells'), box = $('#mk-sel'), sumEl = $('#mk-sum');
   const scoreEl = $('#mk-score'), timeEl = $('#mk-time'), bar = $('#mk-bar'), cover = $('#mk-cover'), live = $('#mk-live');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loading = false, hold = false, played = 'daily', runId = 0, hintT = 0;   // hold: 섞거나 끝내기 직전 잠깐
   let shuf = 0, shufSeed = '', bonus = 0;
   const V2_FROM = '20261206';
   let g = [], cells = [], score = 0, left = TIME, running = false, last = 0, raf = 0, hints = HINTS, best = 0;
@@ -35,7 +36,7 @@
     if (!/^[0-9a-f]{16}$/.test(dev)) { dev = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('maeiltool.dev', dev); }
     myName = localStorage.getItem('maeiltool.name') || '';
   } catch (e) {}
-  const modeSeg = T.seg($('#mk-mode'), v => { mode = v; if (!running) idle(); });
+  const modeSeg = T.seg($('#mk-mode'), v => { if (loading) return modeSeg.set(mode); mode = v; if (!running) idle(); });
   try { best = +localStorage.getItem(KEY) || 0; } catch (e) {}
   const rnd = n => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; };
 
@@ -146,9 +147,10 @@
       live.textContent = L(`${n}칸 지움, ${score}점`, `Cleared ${n}, score ${score}`);
       paint();
       if (!findMove()) {
-        if (g.every(v => !v)) setTimeout(() => end('clear'), calm ? 0 : 350);
-        else if (reshuffle()) setTimeout(() => { if (!running) return; draw(); waveIn(); toast(L('더 만들 10이 없어 남은 숫자를 섞었습니다', 'No tens left, so the numbers were shuffled')); live.textContent = L('남은 숫자를 섞었습니다', 'Numbers shuffled'); }, calm ? 0 : 350);
-        else setTimeout(() => end('stuck'), calm ? 0 : 350);
+        const id = runId, fin = why => { if (id === runId) end(why); }; hold = true;
+        if (g.every(v => !v)) setTimeout(() => fin('clear'), calm ? 0 : 350);
+        else if (reshuffle()) setTimeout(() => { if (id !== runId || !running) return; hold = false; draw(); waveIn(); toast(L('더 만들 10이 없어 남은 숫자를 섞었습니다', 'No tens left, so the numbers were shuffled')); live.textContent = L('남은 숫자를 섞었습니다', 'Numbers shuffled'); }, calm ? 0 : 350);
+        else setTimeout(() => fin('stuck'), calm ? 0 : 350);
       }
     } else {
       paint();
@@ -193,7 +195,7 @@
     return {r: Math.max(0, Math.min(DR - 1, w)), c: Math.max(0, Math.min(DC - 1, c))};
   }
   cellsBox.addEventListener('pointerdown', e => {
-    if (!running || e.button > 0) return;
+    if (!running || hold || e.button > 0) return;
     e.preventDefault(); dragging = true; anchor = null;
     a = b = at(e); try { cellsBox.setPointerCapture(e.pointerId); } catch (er) {} paint();
   });
@@ -210,7 +212,7 @@
 
   // 키보드: 화살표로 이동, 스페이스로 시작점 → 화살표로 넓히고 → 스페이스로 확정, Esc 취소
   board.addEventListener('keydown', e => {
-    if (!running) return;
+    if (!running || hold) return;
     const d = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
     if (d) {
       e.preventDefault();
@@ -243,7 +245,8 @@
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
   async function start() {
-    const go = $('#mk-go');
+    if (loading) return;
+    const go = $('#mk-go'); loading = true;
     moves = []; tok = ''; dday = '';
     if (mode === 'daily') {
       go.disabled = true; go.textContent = L('판 받는 중…', 'Loading…');
@@ -258,6 +261,7 @@
       }
       go.disabled = false;
     } else deal();
+    loading = false; hold = false; played = mode; runId++; clearTimeout(hintT);
     score = 0; left = TIME; hints = HINTS; a = b = anchor = null; cur = {r: 0, c: 0};
     shuf = 0; shufSeed = tok ? dday : String(Math.random()); bonus = 0;
     if (!tok && !findMove()) deal();
@@ -297,10 +301,10 @@
   }
   // 기록 영수증: 지운 칸·보너스·최고 기록·오늘 순위를 한 줄씩
   function receipt(isBest) {
-    const n = score - bonus, d = new Date(), me = mode === 'daily' && rankBox._d && rankBox._d.me;
+    const n = score - bonus, d = new Date(), me = played === 'daily' && rankBox._d && rankBox._d.me;
     const row = (k, v, cls) => `<div class="line${cls ? ' ' + cls : ''}"><span>${k}</span><span>${v}</span></div>`;
     $('#mk-lines').innerHTML =
-      row(mode === 'daily' ? L(`오늘의 판 · ${d.getMonth() + 1}월 ${d.getDate()}일`, `Daily board · ${d.toLocaleDateString('en', {month: 'short', day: 'numeric'})}`) : L('연습 판', 'Practice board'), L(`${TIME / 60}분`, `${TIME / 60} min`), 'head') +
+      row(played === 'daily' ? L(`오늘의 판 · ${d.getMonth() + 1}월 ${d.getDate()}일`, `Daily board · ${d.toLocaleDateString('en', {month: 'short', day: 'numeric'})}`) : L('연습 판', 'Practice board'), L(`${TIME / 60}분`, `${TIME / 60} min`), 'head') +
       row(L('지운 칸', 'Tiles cleared'), L(`${n}칸 / ${ROWS * COLS}`, `${n} / ${ROWS * COLS}`)) +
       (bonus ? row(L('남은 시간 보너스', 'Time bonus'), `+${bonus}`) : '') +
       row(L('내 최고 기록', 'Personal best'), L(`${best}점`, `${best}`)) +
@@ -361,7 +365,7 @@
     T.rankStrip($('#mk-rank-y'), d, v => L(`${v}점`, `${v}`), 'make10');
     T.yearBoard('mk', d, v => L(`${v}점`, `${v}`));
     rankBox._d = d;
-    const rr = $('#mk-rank-row'); if (rr && me && mode === 'daily') { rr.lastChild.textContent = L(`${me.rank}위`, `#${me.rank}`); rr.hidden = false; }
+    const rr = $('#mk-rank-row'); if (rr && me && played === 'daily') { rr.lastChild.textContent = L(`${me.rank}위`, `#${me.rank}`); rr.hidden = false; }
     if (fresh && me) { toast(L(`랭킹 ${me.rank}위에 올랐습니다`, `You're #${me.rank} today`)); }
   }
   function loadRank() { const fail = () => { if (!rankBox._d) $('#mk-rank-n').textContent = L('랭킹을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요', 'Could not load the ranking. Please refresh later'); };
@@ -401,20 +405,20 @@
   $('#mk-go').addEventListener('click', start);
   $('#mk-quit').addEventListener('click', () => end('quit'));
   $('#mk-hint').addEventListener('click', () => {
-    if (!running || !hints) return;
+    if (!running || hold || !hints) return;
     const m0 = findMove(); if (!m0) return;
     const m = toDisp(m0);
     hints--; $('#mk-hint').textContent = L(`힌트 ${hints}`, `Hint ${hints}`); $('#mk-hint').disabled = !hints;
     a = {r: m.r0, c: m.c0}; b = {r: m.r1, c: m.c1}; paint(); box.classList.add('hint');
     live.textContent = L(`${m.r0 + 1}줄 ${m.c0 + 1}칸부터 ${m.r1 + 1}줄 ${m.c1 + 1}칸까지`, `Row ${m.r0 + 1} col ${m.c0 + 1} to row ${m.r1 + 1} col ${m.c1 + 1}`);
-    setTimeout(() => { if (!dragging && !anchor) { a = b = null; paint(); } }, 1400);
+    clearTimeout(hintT); hintT = setTimeout(() => { if (!dragging && !anchor) { a = b = null; paint(); } }, 1400);
     board.focus({preventScroll: true});
   });
   $('#share').addEventListener('click', () => ch.share(L(`10 만들기 ${score}점 나왔어요. 저를 이길 수 있나요?`, `I scored ${score} in Make 10. Can you beat me?`), score));
   layout(); deal(); showTime(); showBest();
   // 결과 이미지: 점수·오늘 순위·연속 참여
   $('#card').addEventListener('click', () => {
-    const me = rankBox._d && rankBox._d.me, daily = mode === 'daily', st = daily ? T.streakText(T.streakOf('make10').n) : '';
+    const me = rankBox._d && rankBox._d.me, daily = played === 'daily', st = daily ? T.streakText(T.streakOf('make10').n) : '';
     T.card({icon: 'make10', color: '#1D4ED8', file: 'make10', title: daily ? L('10 만들기 · 오늘의 판', 'Make 10 · Daily board') : L('10 만들기 · 연습', 'Make 10 · Practice'),
       when: (d => L(`${+d.slice(4, 6)}월 ${+d.slice(6)}일`, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`))(T.kday()), big: L(`${score}점`, `${score} pts`),
       sub: [daily && me ? L(`오늘의 랭킹 ${me.rank}위`, `#${me.rank} today`) : '', st].filter(Boolean).join(' · '),

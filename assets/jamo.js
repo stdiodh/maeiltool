@@ -99,7 +99,9 @@
   inp.addEventListener('input', () => { err.textContent = ''; render(inp.value); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const g = today(); if (!g || g.done || busy) return;
+    const g = today(); if (busy) return;
+    if (!g) { toast('자정이 지나 새 낱말이 나왔습니다'); show(); return; }
+    if (g.done) return;
     const w = inp.value.trim();
     if (!whole(w)) { err.textContent = '완성된 한글 두 글자를 적어 주세요 (예: 사과)'; return; }
     const n = split(w).length;

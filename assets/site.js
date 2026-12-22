@@ -354,8 +354,8 @@
   // 사이트가 만드는 공유 링크에는 어디서 공유됐는지 utm 꼬리표를 붙임 (방문 통계에서 공유로 온 사람을 구분).
   // 도전장(?c=, ?ck=)·룰렛 항목(?i=) 같은 기존 값은 그대로 두고, 받은 사람이 열면 주소창에서 꼬리표를 바로 지움
   const camp = () => (location.pathname.split('/').filter(x => x && !['calc', 'tools', 'games'].includes(x)).join('-') || 'home').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40) || 'home';
-  W.shareUrl = where => {
-    const u = new URL(location.href); u.hash = '';
+  W.shareUrl = (where, hash) => {
+    const u = new URL(location.href); u.hash = hash || '';
     [...u.searchParams.keys()].filter(k => k.startsWith('utm_')).forEach(k => u.searchParams.delete(k));
     u.searchParams.set('utm_source', where); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', camp());
     return u.toString();
@@ -368,11 +368,11 @@
     if (!picks.length) return text + '\n' + W.L(`매일툴 #${n}`, `MaeilTool daily #${n}`);
     return text + '\n' + `매일툴 오늘의 도전 #${n} ` + picks.map(a => a.classList.contains('done') ? '🟩' : '⬜').join('');
   };
-  W.share = async (text) => {
+  W.share = async (text, hash) => {   // hash: 링크에 담아 보낼 상태 (사다리 모양). # 뒤라 서버로 가지 않음
     text = W.shareTag(text);
-    const data = {title: document.title, text: text || '', url: W.shareUrl('native')};
+    const data = {title: document.title, text: text || '', url: W.shareUrl('native', hash)};
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const link = W.shareUrl('copy'), all = text ? text + '\n' + link : link;   // 공유 창이 없으면 결과 글과 링크를 함께 복사
+    const link = W.shareUrl('copy', hash), all = text ? text + '\n' + link : link;   // 공유 창이 없으면 결과 글과 링크를 함께 복사
     try { await navigator.clipboard.writeText(all); W.toast(text ? W.L('결과와 링크를 복사했습니다', 'Result and link copied') : W.L('링크를 복사했습니다', 'Link copied')); }
     catch (e) { prompt(W.L('아래 내용을 복사하세요', 'Copy this'), all); }
   };
@@ -589,7 +589,7 @@
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-share]');
-    if (b) { e.preventDefault(); W.share(b.dataset.share); }
+    if (b) { e.preventDefault(); W.share(b.dataset.share, b.dataset.hash); }
   });
   // 언어 고르기 메뉴: 바깥을 누르거나 Esc를 누르면 닫힘
   const lm = document.querySelector('details.lang');
@@ -872,8 +872,18 @@
     const got = st.d.includes(kd), streak = stStreak(st.d);
     box.classList.toggle('all', got);
     const msg = box.querySelector('[data-dc-msg]');
-    msg.textContent = got ? `오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '')
-      : `오늘 ${n}/3 · 3개를 다 끝내면 도장 1개` + (st.n ? ` · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '') : '');
+    msg.textContent = got ? '오늘의 도장을 받았습니다' : n ? `${3 - n}개만 더 끝내면 도장을 받습니다` : '게임 3개를 끝내면 도장을 받습니다';
+    box.querySelector('[data-dc-st]').textContent = `오늘 ${got ? 3 : n}/3` + (st.n ? ` · 모은 도장 ${st.n}개` : '') + (streak >= 2 ? ` · ${streak}일 연속` : '');
+    box.querySelector('[data-dc-bar]').style.width = (got ? 100 : n / 3 * 100) + '%';
+    box.querySelector('[data-dc-share]').hidden = !got;
+    // 게임 모음·홈의 게임 칸에도 오늘 끝낸 것을 표시
+    lis.forEach(li => {
+      const a = li.querySelector('a'), ok = !!W.streakOf(a.dataset.dk).today;
+      W.$$(`.tile[href="${a.pathname}"]`).forEach(t => {
+        const m = t.querySelector('.t-did');
+        if (ok && !m) t.append(el('span', 't-did', '✓ 오늘 완료')); else if (!ok && m) m.remove();
+      });
+    });
     const go = box.querySelector('[data-dc-go]'), nxt = pick.find(li => !li.querySelector('a').classList.contains('done'));   // 무엇부터 할지 고르지 않게 다음 판 하나만
     if (go) { go.hidden = !nxt; if (nxt) { const a = nxt.querySelector('a'); go.href = a.getAttribute('href'); go.textContent = `${a.querySelector('b').textContent} ${n ? '이어서 하기' : '시작하기'}`; } }
     const more = box.querySelector('[data-dc-open]');
@@ -883,6 +893,13 @@
     box.hidden = false;
   });
   W.dcRefresh(false);
+  W.$$('[data-dc-share]').forEach(b => b.addEventListener('click', () => {
+    const n = Math.round(dnum(W.kday()) - dnum('20261204')) + 1;
+    W.share('오늘의 도전 3개를 모두 끝냈습니다' + (document.querySelector('.page.gp') ? '' : `\n매일툴 오늘의 도전 #${n} 🟩🟩🟩`));
+  }));
+  // 게임을 하고 뒤로 돌아오거나 자정을 넘기고 돌아온 화면도 지금 상태로
+  addEventListener('pageshow', e => { if (e.persisted) W.dcRefresh(false); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) W.dcRefresh(false); });
   // 오늘의 판을 끝낸 결과 상자 아래에 '오늘의 도전'에서 아직 안 한 다음 게임을 한 줄로 이어 줌 (다 끝냈으면 넣지 않음)
   W.dcNext = () => {
     const box = document.querySelector('.dc'), res = document.querySelector('.page.gp .result:not([hidden])');

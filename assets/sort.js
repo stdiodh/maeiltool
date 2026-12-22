@@ -105,6 +105,7 @@
     lvEl.textContent = daily() ? L(`오늘의 판 · ${colors()}색`, `Daily · ${colors()} colors`) : save.level; lvLab.textContent = daily() ? L('모드', 'Mode') : L('단계', 'Level'); movesEl.textContent = moves;
     $('#st-undo').disabled = !hist.length || done;
     $('#st-extra').disabled = extra || done;
+    $('#st-reset').disabled = done && !daily();   // 깬 단계의 판을 다음 단계 번호로 다시 풀지 않게
     T.rec([[L('오늘의 판 내 최고', "Today's board best"), day && day.day === T.kday() && day.best ? L(`${day.best}번`, `${day.best} moves`) : '-'], [L('지금 단계', 'Current level'), L(`${save.level}단계`, `Level ${save.level}`)], [L('깬 단계', 'Levels cleared'), L(`${save.level - 1}개`, `${save.level - 1}`)], [L('이번 단계 옮긴 횟수', 'Moves this level'), L(`${moves}번`, `${moves}`)]]);
   }
   function load(lv, fresh) {
@@ -180,7 +181,7 @@
   }
 
   function tap(i) {
-    if (done) return;
+    if (done || busy) return;
     if (sel < 0) {
       if (!tubes[i].length || solvedTube(tubes[i])) { if (tubes[i].length) live.textContent = L('이미 다 모은 병입니다', 'This tube is already done'); return; }
       sel = i; render(); live.textContent = label(i);
@@ -232,7 +233,7 @@
   });
   $('#st-undo').addEventListener('click', () => { if (!hist.length) return; tubes = hist.pop(); sel = -1; moves++; lg('Z'); render(); keep(); $('#st-undo').classList.remove('pulse'); stuckCheck(); live.textContent = L('한 수 되돌렸습니다', 'Undid one move'); });
   $('#st-reset').addEventListener('click', async () => { if (moves > 0 && !done && !await T.ask(L('이 단계를 처음부터 다시 할까요? 지금까지 옮긴 것은 사라집니다.', 'Restart this level? Your moves so far will be lost.'), L('처음부터', 'Restart'), L('계속하기', 'Keep playing'))) return; if (daily()) return newDaily(); tubes = start.map(t => t.slice()); hist = []; sel = -1; moves = 0; extra = false; done = false; flog = ''; $('#st-win').hidden = true; render(); keep(); stuckCheck(); live.textContent = L('처음부터 다시 합니다', 'Restarted'); });
-  $('#st-extra').addEventListener('click', () => { if (extra) return; extra = true; tubes.push([]); hist = hist.map(h => h.concat([[]])); if (daily()) { moves += EXTRA_COST; lg('X'); } render(); keep(); stuckCheck(); live.textContent = L('빈 병을 하나 더 놓았습니다', 'Added an empty tube'); toast(daily() ? L(`빈 병을 하나 더 놓았습니다 (오늘의 판에서는 ${EXTRA_COST}번 옮긴 것으로 셉니다)`, `Added an empty tube (counts as ${EXTRA_COST} moves on the daily board)`) : L('빈 병을 하나 더 놓았습니다', 'Added an empty tube')); });
+  $('#st-extra').addEventListener('click', () => { if (extra) return; extra = true; tubes.push([]); hist = hist.map(h => h.concat([[]])); lg('X'); if (daily()) moves += EXTRA_COST; render(); keep(); stuckCheck(); live.textContent = L('빈 병을 하나 더 놓았습니다', 'Added an empty tube'); toast(daily() ? L(`빈 병을 하나 더 놓았습니다 (오늘의 판에서는 ${EXTRA_COST}번 옮긴 것으로 셉니다)`, `Added an empty tube (counts as ${EXTRA_COST} moves on the daily board)`) : L('빈 병을 하나 더 놓았습니다', 'Added an empty tube')); });
   $('#st-next').addEventListener('click', () => { if (daily()) { setMode('free'); return; } load(save.level, true); box.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); const f = box.querySelector('.st-tube'); f && f.focus({preventScroll: true}); });
   const sh = $('#st-shapes');
   sh.setAttribute('aria-pressed', save.shapes);
@@ -285,7 +286,7 @@
     title: d => L(`오늘의 판 랭킹${d ? ` (${d})` : ''}`, `Today's board ranking${d ? ` (${d})` : ''}`),
     empty: () => L('아직 아무도 없습니다. 오늘의 판을 다 모으면 1위로 올라갑니다', "No one yet. Solve today's board to take #1")});
   function setMode(m) {
-    if (busy) return;
+    if (busy) return modeSeg.set(mode);
     keep(); mode = m; modeSeg.set(m); $('#st-win').hidden = true;
     try { localStorage.setItem(MKEY, m); } catch (e) {}
     if (m === 'daily') {

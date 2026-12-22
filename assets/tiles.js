@@ -2,10 +2,10 @@
 // 오늘의 판: 서버가 준 씨앗으로 칠해진 칸 자리를 정하고(core/daily_games.tt_spawn와 같은 순서), 끝나면 누른 순서를 서버가 다시 눌러 확인 (tt_replay)
 (function(){
   const {$, L, toast} = T;
-  const N = 16, DARK = 3, SECS = 20, BEST = 'maeiltool.tiles.best';
+  const N = 16, DARK = 3, SECS = 20, BEST = 'maeiltool.tiles.best', DAY = 'maeiltool.tiles.day';
   const board = $('#tt'), cells = [...board.querySelectorAll('.tt-c')], cover = $('#tt-cover'), live = $('#tt-live');
   const scoreEl = $('#tt-score'), timeEl = $('#tt-time'), bar = $('#tt-bar');
-  let dark = [], R = null, day = null, moves = '', score = 0, t0 = 0, state = 'idle', best = 0, raf = 0;   // state: idle · ready(첫 칸 기다림) · run · over
+  let dark = [], R = null, day = null, moves = '', score = 0, t0 = 0, tEnd = 0, state = 'idle', best = 0, raf = 0;   // state: idle · ready(첫 칸 기다림) · run · over
 
   const cryptoR = () => { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; };
   function spawn(last) {
@@ -23,13 +23,14 @@
     if (state === 'run') { if (left <= 0) end('time'); else raf = requestAnimationFrame(clock); }
   }
   function records() {
-    T.rec([[L('내 최고 기록', 'My best'), best ? `${best}칸` : '-'], [L('오늘의 판 내 최고', "Today's best"), day && day.day === T.kday() && day.best ? `${day.best}칸` : '-']]);
+    T.rec([[L('내 최고 기록', 'My best'), best ? `${best}칸` : '-'], [L('오늘의 판 내 최고', "Today's best"), dayBest(T.kday()) ? `${dayBest(T.kday())}칸` : '-']]);
   }
 
+  const dayBest = k => { try { const x = JSON.parse(localStorage.getItem(DAY)); return x && x.day === k ? x.best : 0; } catch (e) { return 0; } };
   async function start() {
     if (state === 'loading') return;
     state = 'loading'; $('#tt-start').disabled = true;
-    try { const d = await play.start(); day = {day: d.day, tok: d.tok, best: day && day.day === d.day ? day.best : 0}; R = T.rng(d.seed); }
+    try { const d = await play.start(); day = {day: d.day, tok: d.tok, best: dayBest(d.day)}; R = T.rng(d.seed); }
     catch (e) { day = null; R = null; toast(L('오늘의 판을 받지 못해 연습 판으로 합니다. 랭킹에는 오르지 않습니다', "Couldn't load today's board. Practice only")); }
     $('#tt-start').disabled = false;
     dark = []; moves = ''; score = 0;
@@ -56,11 +57,11 @@
     if (state !== 'run') return;
     cancelAnimationFrame(raf);
     const secs = Math.min(SECS, (performance.now() - t0) / 1000);
-    state = 'over'; board.classList.add('done'); clock();
+    tEnd = performance.now(); state = 'over'; board.classList.add('done'); clock();
     if (why === 'time') { timeEl.textContent = '0.0'; bar.style.transform = 'scaleX(0)'; }
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(BEST, best); } catch (e) {} }
-    if (day && score > (day.best || 0)) day.best = score;
+    if (day && score > day.best) { day.best = score; try { localStorage.setItem(DAY, JSON.stringify({day: day.day, best: score})); } catch (e) {} }
     $('#tt-k').textContent = why === 'time' ? L('20초 끝', "Time's up") : L('빈 칸을 눌러 끝났습니다', 'You tapped a light tile');
     $('#tt-big').textContent = `${score}칸`;
     $('#tt-sub').textContent = score ? `1초에 ${(score / Math.max(secs, 1)).toFixed(1)}칸` + (isBest ? ' · 새 최고 기록!' : '') : '첫 칸부터 천천히 다시 해 보세요';
@@ -78,7 +79,7 @@
   board.addEventListener('click', e => { const c = e.target.closest('.tt-c'); if (c && e.detail === 0) tap(+c.dataset.i); });
   board.addEventListener('contextmenu', e => e.preventDefault());
   $('#tt-start').addEventListener('click', start);
-  $('#tt-again').addEventListener('click', () => { if (performance.now() - t0 > 600) start(); });
+  $('#tt-again').addEventListener('click', () => { if (performance.now() - tEnd > 600) start(); });
   $('#tt-share').addEventListener('click', () => T.share(day ? `오늘의 똑똑 타일 ${score}칸! 같은 판으로 이겨 보세요` : `똑똑 타일 20초에 ${score}칸! 이길 수 있나요?`));
 
   const play = T.playDaily('tt', 'tiles', {

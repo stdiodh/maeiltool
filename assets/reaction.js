@@ -61,6 +61,8 @@
     }
     else if (state === 'wait-next') arm();
   }
+  // 기다리는 중에 다른 탭·앱으로 가면 그 판은 다시 (돌아와서 누른 시간이 기록되지 않게)
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (state === 'wait' || state === 'go')) { clearTimeout(timer); set('early', L('잠시 멈췄습니다', 'Paused'), L('눌러서 이 판 다시 하기', 'Tap to retry this round')); } });
   // 손가락이 닿는 순간을 재기 위해 click 대신 pointerdown
   pad.addEventListener('pointerdown', e => { if (e.button === 0) { e.preventDefault(); press(); } });
   pad.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });

@@ -41,7 +41,7 @@
   // 오늘의 글(랭킹): 서버가 준 글과 시작 표, 줄마다 친 글
   let dayTok = '', typed = [], pend = null, loadN = 0;
   try { best = JSON.parse(localStorage.getItem('maeiltool.typing')) || {}; } catch (e) {}
-  const lang = seg($('#tlang'), () => { session = []; start(); rank.load(); });
+  const lang = seg($('#tlang'), () => { session = []; out.hidden = true; $('#share').hidden = true; start(); rank.load(); });
   const mode = seg($('#tmode'), () => { session = []; out.hidden = true; $('#share').hidden = true; start(); inp.focus({preventScroll: true}); });
   const isKo = () => lang.get() === 'ko', isDaily = () => mode.get() === 'daily', isLong = () => mode.get() !== 'short';
   const recKey = () => lang.get() + (isDaily() ? '-day' : isLong() ? '-long' : '');
@@ -68,7 +68,7 @@
         if (n !== loadN || !isDaily()) return;
         if (!d || !Array.isArray(d.lines)) throw 0;
         dayTok = d.tok; passage = d.lines; lineNo = 0; inp.disabled = false; setLine(passage[0]);
-        if (matchMedia('(pointer: fine)').matches) inp.focus({preventScroll: true});
+        if (matchMedia('(pointer: fine)').matches && !document.activeElement.closest('input,textarea')) inp.focus({preventScroll: true});   // 닉네임을 적는 중이면 그대로 둠
       }).catch(() => { if (n === loadN) src.textContent = L('오늘의 글을 받지 못했습니다. 잠시 뒤 다른 모드를 골랐다가 다시 와 주세요', "Couldn't load today's passage. Please try again shortly"); });
     } else if (isLong()) {
       inp.disabled = false;
@@ -193,7 +193,13 @@
     prevLen = inp.value.length;
     paint(); stats(); check();
   });
-  function check() { if (!composing && inp.value.length >= text.length) lineDone(); }
+  // 아이폰 한글 자판은 조합 중이라고 알리지 않음: 마지막 글자가 아직 다르면('서'의 'ㅅ') 띄어쓰기나 Enter를 기다림
+  const HAN = /[ㄱ-ㅣ가-힣]/;
+  function check() {
+    const v = inp.value, n = text.length;
+    if (composing || v.length < n || (v.length === n && v[n - 1] !== text[n - 1] && HAN.test(v[n - 1]) && HAN.test(text[n - 1]))) return;
+    lineDone();
+  }
   inp.addEventListener('paste', e => e.preventDefault());   // 붙여넣기로 기록 내기 방지
   src.addEventListener('click', () => inp.focus());
   $('#skip').addEventListener('click', () => { acc = {keys: 0, ok: 0, chars: 0}; start(); inp.focus(); });

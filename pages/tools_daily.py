@@ -1,5 +1,5 @@
 """도구 › 매일 쓰는 도구: 글자수 세기, 사다리타기, 랜덤 뽑기, 룰렛, QR 코드, 타이머, (승인 뒤 공개) 세계 시간. 문체: 합니다/입니다"""
-from pages.ui import SHARE_LATER, check_warn, date_field, num_field, opts, result, seg, stepper
+from pages.ui import SHARE, SHARE_LATER, check_warn, date_field, num_field, opts, result, seg, stepper
 
 
 COUNTER = dict(
@@ -44,9 +44,9 @@ COUNTER = dict(
 
 LADDER = dict(
     slug="ladder", path="/tools/ladder/", short="사다리타기", blurb="내기·순서 정하기 온라인 사다리",
-    title="사다리타기 – 이름과 결과를 넣는 온라인 사다리 게임",
+    title="사다리타기 – 링크로 보내 같이 타는 온라인 사다리",
     h1="사다리타기",
-    desc="참가자 이름과 결과를 넣고 온라인 사다리를 타 보세요. 최대 8명, 이름을 누르면 선을 따라 한 칸씩 내려가 바닥에 닿는 순간 결과가 열립니다. 커피 내기, 순서 정하기, 당번 뽑기에 씁니다.",
+    desc="참가자 이름과 결과를 넣고 온라인 사다리를 타 보세요. 링크를 보내면 받은 사람도 같은 사다리를 봅니다. 최대 8명, 이름을 누르면 선을 따라 한 칸씩 내려가 바닥에 닿는 순간 결과가 열립니다. 커피 내기, 순서 정하기, 당번 뽑기에 씁니다.",
     lead="이름과 결과를 넣고 <b>이름을 누르면</b> 사다리를 타고 내려가, 바닥에 닿는 순간 결과가 열립니다.",
     og_big="사다리타기", og_small="커피 내기 · 순서 정하기 · 최대 8명",
     scripts=["ladder.js"],
@@ -55,13 +55,14 @@ LADDER = dict(
           '<div><span class="lbl" style="font-weight:600;font-size:14.5px;color:var(--sub)">결과</span><div class="names" id="results" data-label="결과"></div></div></div>'
         + '<div class="ladder-wrap"><div id="starts" style="position:relative;height:44px;margin:0 auto"></div><div id="ladder"></div><div id="ends" style="position:relative;height:36px;margin:0 auto"></div></div><p class="sr" id="lad-say" aria-live="polite"></p><p class="hint center" id="swipe" hidden>옆으로 밀면 나머지 줄이 보입니다</p>'
         + '<ul class="list" id="maps"></ul>'
-        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>' + SHARE_LATER),
+        + '<div class="btns"><button class="btn" id="all">전체 결과</button><button class="btn ghost" id="again">사다리 새로 만들기</button></div>' + SHARE),
     content="""
 <h2>이렇게 씁니다</h2>
 <ol>
 <li>인원을 정하고 참가자 이름과 결과(당첨, 꽝, 커피 쏘기 등)를 적습니다.</li>
 <li>사다리 위의 <b>이름을 누르면</b> 그 사람의 말이 선을 따라 한 칸씩 내려갑니다. 바닥 결과는 <b>?</b>로 가려져 있다가 말이 닿는 순간 열립니다.</li>
 <li>'전체 결과'를 누르면 남은 사람이 차례로 출발하고, '사다리 새로 만들기'로 다시 섞을 수 있습니다.</li>
+<li>'이 사다리 보내기'로 단톡방에 링크를 보내면 받은 사람도 <b>같은 이름, 같은 가로줄</b>의 사다리를 직접 탑니다. 각자 타도 결과가 같습니다.</li>
 </ol>
 <h2>공정한가요?</h2>
 <p>가로줄은 브라우저의 <b>암호학적 난수</b>(crypto.getRandomValues)로 매번 새로 만듭니다. 사다리 구조상 참가자와 결과는 항상 1:1로 연결되어, 두 사람이 같은 결과에 도착하는 일은 없습니다.</p>
@@ -74,7 +75,8 @@ LADDER = dict(
 </table></div>
 <p>결과를 먼저 보고 사다리를 다시 만들면 공정하지 않으니, 모두가 화면을 볼 때 한 번에 타는 것을 권합니다.</p>
 """,
-    faq=[("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 여러 명 중 당첨자를 뽑으세요."),
+    faq=[("링크를 받으면 무엇이 보이나요?", "보낸 사람이 만든 이름과 결과, 가로줄이 그대로 보이고 바닥 결과는 ?로 가려져 있습니다. 보낸 사람이 먼저 타 봤을 수도 있으니, 중요한 내기라면 링크를 보낸 뒤 다 같이 타기로 정하세요. 이름은 링크의 # 뒤에만 들어 있어 매일툴 서버로 전송되지 않지만, 링크를 가진 사람은 볼 수 있습니다."),
+         ("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 여러 명 중 당첨자를 뽑으세요."),
          ("결과를 숨겨 둘 수 있나요?", "사다리 바닥의 결과는 ? 로 가려져 있다가, 누군가의 말이 그 칸에 도착해야 열립니다. 결과 입력칸은 위에 보이니 모두 함께 정한 뒤 타세요."),
          ("결과가 미리 정해져 있나요?", "가로줄은 사다리를 만들 때 브라우저의 난수로 한 번 놓입니다. 그 뒤로는 누가 먼저 누르든 그려진 줄을 그대로 따라 내려가므로, 화면에 보이는 사다리가 곧 결과입니다. 다시 하려면 '사다리 새로 만들기'를 누르세요.")],
 )

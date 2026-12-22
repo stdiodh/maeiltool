@@ -121,6 +121,7 @@
       g = d && d.day === T.kday() && d.boards ? d : {day: T.kday(), blank: true, stage: 0, path: [], t: 0};
       b = g.blank ? {w: 7, h: 7, walls: [], start: 24} : g.boards[g.stage];
       if (g.blank) g.path = [24];
+      else if (!g.done && g.paths && g.paths[g.stage]) nextStage();   // 다 그린 뒤 다음 판으로 넘어가기 전에 나갔던 판
     } else {
       if (!store.free || store.free.lv !== store.lv) { const s = spec(store.lv); store.free = {lv: store.lv, b: make(...s), path: [], t: 0}; store.free.path = [store.free.b.start]; persist(); }
       g = store.free; b = g.b;
@@ -249,6 +250,7 @@
   }
 
   // ---- 한 판 완성 ----
+  function nextStage() { g.stage++; b = g.boards[g.stage]; g.path = [b.start]; g.life = maxLife(); lastLen = 1; hist = []; persist(); }
   function wave(then) {
     board.classList.add('win');
     if (calm || !T.fxOn()) return setTimeout(then, 250);
@@ -256,20 +258,21 @@
     setTimeout(then, Math.min(900, g.path.length * 14 + 300));
   }
   function solved() {
-    drag = null;
+    drag = null; const was = g;   // 효과가 도는 사이 모드를 바꾸면 화면은 그대로 두고, 돌아왔을 때 show()가 이어 줌
     if (mode === 'daily') {
       g.paths = g.paths || []; g.paths[g.stage] = g.path.slice();
       if (g.stage < g.boards.length - 1) {   // 다음 판으로 (시간은 이어서 흐름)
         running = false; persist();
         live.textContent = L(`${g.stage + 1}번째 판 완성! 다음 판으로 넘어갑니다`, `Board ${g.stage + 1} done! Next board`);
-        wave(() => { g.stage++; b = g.boards[g.stage]; g.path = [b.start]; g.life = maxLife(); lastLen = 1; hist = []; board.classList.remove('win'); build(); running = true; last = performance.now(); persist(); board.focus({preventScroll: true}); });
+        wave(() => { if (g !== was) return; nextStage(); board.classList.remove('win'); build(); running = true; last = performance.now(); board.focus({preventScroll: true}); });
         return;
       }
       g.done = true; running = false; T.streak('stroke', g.day); persist();
-      wave(() => { render(); if (!calm && T.fxOn()) T.confetti(); showDone(); submit(); if (g.t >= MIN_T) ch.sign(Math.floor(g.t)); });
+      submit(); if (g.t >= MIN_T) ch.sign(Math.floor(g.t));
+      wave(() => { if (g !== was) return; render(); if (!calm && T.fxOn()) T.confetti(); showDone(); });
     } else {
       g.done = true; running = false; store.top = Math.max(store.top, store.lv); persist();
-      wave(() => { render(); if (!calm && T.fxOn()) T.confetti(40); showDone(); });
+      wave(() => { if (g !== was) return; render(); if (!calm && T.fxOn()) T.confetti(40); showDone(); });
     }
   }
   function showDone() {

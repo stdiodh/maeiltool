@@ -23,6 +23,22 @@ function ladderRungs(n, rows, rnd) {
   return out;
 }
 
+// 링크에 담는 사다리: [이름들, 결과들, 가로줄(0/1 글자)] → base64url. 받은 값은 모양이 맞을 때만 씀
+function ladderPack(names, results, rungs) {
+  const bytes = new TextEncoder().encode(JSON.stringify([names, results, rungs.map(r => r.map(Number).join('')).join('')]));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function ladderUnpack(code, rows) {
+  try {
+    const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+    const [names, results, bits] = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const n = names.length, w = n - 1, text = a => Array.isArray(a) && a.length === n && a.every(x => typeof x === 'string' && x.length <= 40);
+    if (!(n >= 2 && n <= 8) || !text(names) || !text(results) || !/^[01]+$/.test(bits) || bits.length !== rows * w) return null;
+    const rungs = Array.from({length: rows}, (_, r) => [...bits.slice(r * w, r * w + w)].map(b => b === '1'));
+    return rungs.some(r => r.some((on, c) => on && r[c + 1])) ? null : {n, names, results, rungs};   // 이웃한 가로줄이 붙으면 사다리가 아님
+  } catch (e) { return null; }
+}
+
 (function(){
   const {$, stepper, L} = T;
   const COLORS = ['#2563EB', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#64748B'];
@@ -46,7 +62,7 @@ function ladderRungs(n, rows, rnd) {
       for (let i = 0; i < n; i++) {
         const inp = document.createElement('input'); inp.className = 'plain';
         inp.value = old[i] ?? def(i); inp.setAttribute('aria-label', box.dataset.label + ' ' + (i + 1));
-        inp.autocomplete = 'off'; inp.enterKeyHint = 'next';
+        inp.autocomplete = 'off'; inp.enterKeyHint = 'next'; inp.maxLength = 40;
         inp.addEventListener('input', draw); box.appendChild(inp);
       }
     };
@@ -55,7 +71,18 @@ function ladderRungs(n, rows, rnd) {
   }
   function build() {
     rungs = ladderRungs(n, ROWS, rnd);
-    done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; if ($('#share-box')) $('#share-box').hidden = true; draw();
+    done = new Set(); run = new Map(); order = []; cancelAnimationFrame(raf); say.textContent = ''; dropLink(); draw();
+  }
+  // 받은 사다리는 주소 대신 이 탭에 보관 (build.py 의 LADDER_JS 가 광고 코드보다 먼저 옮겨 둠). 새로고침해도 같은 사다리
+  const KEEP = 'maeiltool.ladder';
+  function dropLink() { window.LADDER = ''; try { sessionStorage.removeItem(KEEP); } catch (e) {} }
+  // 타기 전에는 '이 사다리 보내기', 결과가 나오면 '결과 공유'. 둘 다 받은 사람은 같은 사다리를 봄
+  function shareReady() {
+    const b = $('#share'), vals = box => [...box.querySelectorAll('input')].map(i => i.value);
+    b.dataset.hash = 'l=' + ladderPack(vals(names), vals(results), rungs);
+    b.textContent = order.length ? L('결과 공유', 'Share result') : L('이 사다리 보내기', 'Send this ladder');
+    b.dataset.share = order.length ? L('사다리타기 결과: ', 'Ladder result: ') + order.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ')
+      : L('사다리 만들었어요. 링크를 열고 자기 이름을 눌러 보세요.', 'I made a ladder. Open the link and tap your name.');
   }
   const X = i => 32 + i * GAP, Y = r => TOP + (r + 1) * (H / (ROWS + 1));
   function trace(c) {
@@ -116,6 +143,7 @@ function ladderRungs(n, rows, rnd) {
     }
     $('#swipe').hidden = wrap.scrollWidth <= wrap.clientWidth + 2;
     maps.innerHTML = order.map(i => `<li><span style="color:${ink(i)};font-weight:700"></span><span></span></li>`).join('');
+    shareReady();
     order.forEach((i, k) => { const li = maps.children[k]; li.children[0].textContent = val(names, i); li.children[1].textContent = '→ ' + val(results, trace(i).end); });
   }
   function land(list) {   // 바닥 도착: 결과를 열고 짧게 진동, 화면 읽기 프로그램에도 알림
@@ -123,8 +151,6 @@ function ladderRungs(n, rows, rnd) {
     fresh = true;
     try { navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate(35); } catch (e) {}
     say.textContent = list.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
-    if ($('#share-box')) $('#share').dataset.share = L('사다리타기 결과: ', 'Ladder result: ') + order.map(i => `${val(names, i)} → ${val(results, trace(i).end)}`).join(', ');
-    if ($('#share-box')) $('#share-box').hidden = false;
     draw();
   }
   function place(now) {   // 말과 색 선을 지금 시각에 맞는 위치로. 도착한 사람 목록을 돌려줌
@@ -158,5 +184,23 @@ function ladderRungs(n, rows, rnd) {
   });
   $('#again').addEventListener('click', build);
   let rw = 0; addEventListener('resize', () => { if (wrap.clientWidth !== rw) { rw = wrap.clientWidth; draw(); } });
-  fields(); build();
+  function fromLink() {
+    let code = window.LADDER;
+    if (!code) try { code = sessionStorage.getItem(KEEP); } catch (e) {}
+    const got = code && ladderUnpack(code, ROWS);
+    if (!got) return false;
+    cancelAnimationFrame(raf); n = got.n; cnt.set(n); fields();
+    [[names, got.names], [results, got.results]].forEach(([box, v]) => box.querySelectorAll('input').forEach((inp, i) => { inp.value = v[i]; }));
+    rungs = got.rungs; done = new Set(); run = new Map(); order = []; draw();
+    T.toast(L('받은 사다리입니다. 이름을 눌러 타 보세요', 'Shared ladder. Tap a name to start'));
+    wrap.scrollIntoView({block: 'center'});
+    return true;
+  }
+  if (!fromLink()) { fields(); build(); }
+  // 이 화면을 연 채로 다른 사다리 링크를 붙여 넣은 때
+  addEventListener('hashchange', () => {
+    if (!location.hash.startsWith('#l=')) return;
+    window.LADDER = location.hash.slice(3); try { sessionStorage.setItem(KEEP, window.LADDER); } catch (e) {}
+    history.replaceState(history.state, '', location.pathname + location.search); fromLink();
+  });
 })();
