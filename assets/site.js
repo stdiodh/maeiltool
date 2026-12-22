@@ -378,11 +378,23 @@
   };
   // 씨앗으로 정해지는 난수 (서버 daily_games.Rng와 같은 값). r.s를 저장했다 되돌리면 같은 수가 다시 나옴
   W.rng = seed => { const r = () => { r.s = (r.s + 0x6D2B79F5) >>> 0; let t = Math.imul(r.s ^ r.s >>> 15, 1 | r.s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; r.s = seed >>> 0; return r; };
+  // 고른 바탕(.seg button::before)을 앞서 고른 자리에서 새 자리로 미끄러뜨림
+  const slide = (a, b) => {
+    if (!b.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const p = a.getBoundingClientRect(), n = b.getBoundingClientRect();
+    if (!p.width || !n.width) return;
+    try { b.animate([{transform: `translate(${p.left - n.left}px,${p.top - n.top}px) scale(${p.width / n.width},${p.height / n.height})`}, {transform: 'none'}],
+      {duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::before'}); } catch (e) {}
+  };
   // 세그먼트 버튼
   W.seg = (box, onChange) => {
     const bs = W.$$('button', box);
     const set = v => { bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); box.dataset.value = v; };
-    bs.forEach(b => b.addEventListener('click', () => { set(b.dataset.v); onChange && onChange(b.dataset.v); }));
+    bs.forEach(b => b.addEventListener('click', () => {
+      const from = bs.find(x => x.getAttribute('aria-pressed') === 'true');
+      set(b.dataset.v); if (from && from !== b) slide(from, b);
+      onChange && onChange(b.dataset.v);
+    }));
     set(box.dataset.value || bs[0].dataset.v);
     return {get: () => box.dataset.value, set};
   };
@@ -524,19 +536,56 @@
     const out = W.$('#out'); if (!out || !('IntersectionObserver' in window)) return;
     const bar = document.createElement('button'); bar.className = 'peek'; bar.type = 'button'; bar.setAttribute('aria-hidden', 'true'); bar.tabIndex = -1;
     document.body.appendChild(bar);
-    let below = false, typing = false;
-    document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=range]):not([type=checkbox]), textarea')) { typing = true; upd(); } });
-    document.addEventListener('focusout', () => { typing = false; setTimeout(upd, 0); });
+    let below = false, typing = false, kb = 0;
+    // 휴대폰 자판 높이: 자판이 올라오면 요약 막대를 자판 바로 위에 붙여, 치는 동안에도 결과가 보이게
+    const vv = window.visualViewport, bottom = () => vv.offsetTop + vv.height;
+    const measure = () => {
+      const h = vv && vv.scale < 1.05 ? innerHeight - bottom() : 0, was = kb;
+      kb = typing && h > 100 ? h : 0;
+      bar.style.bottom = kb ? kb + 8 + 'px' : '';
+      upd();
+      const f = document.activeElement;   // 막대가 치고 있는 칸을 가리면 그만큼 올려 줌 (자판이 막 올라왔을 때 한 번)
+      if (kb && !was && bar.classList.contains('show')) { const over = f.getBoundingClientRect().bottom + 12 - (bottom() - 68); if (over > 0) scrollBy(0, over); }
+    };
+    if (vv) { vv.addEventListener('resize', measure); vv.addEventListener('scroll', measure); addEventListener('scroll', () => { if (kb) upd(); }, {passive: true}); }
+    document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=range]):not([type=checkbox]), textarea')) { typing = true; measure(); } });
+    document.addEventListener('focusout', () => { typing = false; clearTimeout(dt); dt = setTimeout(settle, 350); setTimeout(measure, 0); });
+    // 방금보다: 조건을 바꿔 큰 금액이 달라지면 얼마나 늘고 줄었는지 결과 제목 옆에 잠깐 보여 줌.
+    // 치는 중간 값은 견주지 않고, 다 치고 칸을 나온 뒤에 처음 금액과 견줌. 제목(k)이 바뀌면 다른 결과라 견주지 않음
+    const read = () => { const k = W.$('.k', out), b = W.$('.big', out), m = !out.hidden && b && b.textContent.trim().match(/^(-?[\d,]+)원$/); return m ? {k: k ? k.textContent : '', v: +m[1].replace(/,/g, '')} : null; };
+    let base = read(), dt = 0, dh = 0;
+    const tip = document.createElement('span'); tip.className = 'delta'; tip.setAttribute('aria-hidden', 'true'); out.append(tip);
+    const settle = () => {
+      if (typing) return;
+      const now = read(); if (!now) return;
+      const d = base && base.k === now.k ? now.v - base.v : 0;
+      base = now;
+      if (!d) return;
+      const diff = `${d > 0 ? '+' : '−'}${W.won(Math.abs(d))}`; tip.textContent = '방금보다 ' + diff;
+      const k = W.$('.k', out), r = document.createRange(); r.selectNodeContents(k);
+      tip.style.top = k.getBoundingClientRect().top - out.getBoundingClientRect().top - 2 + 'px';
+      const hit = () => r.getBoundingClientRect().right + 8 > tip.getBoundingClientRect().left;
+      if (hit()) tip.textContent = diff;   // 좁은 화면: 금액만, 그래도 자리가 없으면 넣지 않음
+      if (hit()) return;
+      tip.classList.add('on'); clearTimeout(dh); dh = setTimeout(() => tip.classList.remove('on'), 4000);
+    };
     const upd = () => {
       const k = W.$('.k', out), b = W.$('.big', out);
       bar.replaceChildren(Object.assign(document.createElement('span'), {textContent: k ? k.textContent : W.L('결과', 'Result')}), Object.assign(document.createElement('b'), {textContent: b ? b.textContent : ''}));
-      const on = below && !typing && !out.hidden && !!(b && b.textContent.trim() && b.textContent.trim() !== '-');   // 아직 결과가 없으면('-') 띄우지 않음, 입력 중엔 칸을 가리지 않게 숨김
+      const off = kb ? !b || b.getBoundingClientRect().bottom > bottom() - 68 : below && !typing;   // 자판이 올라와 있으면 자판에 가린 결과도 '안 보임'
+      const on = off && !out.hidden && !!(b && b.textContent.trim() && b.textContent.trim() !== '-');   // 아직 결과가 없으면('-') 띄우지 않음
       bar.classList.toggle('show', on);
       bar.setAttribute('aria-hidden', !on); bar.tabIndex = on ? 0 : -1;   // 숨어 있을 땐 키보드·스크린리더가 지나치게
     };
-    new IntersectionObserver(([e]) => { below = e.intersectionRatio < 0.4 && e.boundingClientRect.top > 0; upd(); }, {threshold: [0, 0.4, 1]}).observe(out);
-    new MutationObserver(upd).observe(out, {subtree: true, childList: true, characterData: true, attributes: true});
-    bar.addEventListener('click', () => out.scrollIntoView({behavior: 'smooth', block: 'center'}));
+    // 큰 숫자가 막대 위로 온전히 보이면 막대를 내림 (같은 숫자를 두 번 보여 주지 않게)
+    new IntersectionObserver(es => { const e = es[es.length - 1]; below = e.intersectionRatio < 1 && e.boundingClientRect.top > innerHeight / 2; upd(); }, {rootMargin: '0px 0px -64px 0px', threshold: [0, 1]}).observe(W.$('.big', out) || out);
+    new MutationObserver(ms => {
+      if (ms.every(m => m.target === tip || tip.contains(m.target))) return;
+      upd();
+      if (ms.some(m => m.type !== 'attributes')) { tip.classList.remove('on'); clearTimeout(dt); dt = setTimeout(settle, 350); }
+    }).observe(out, {subtree: true, childList: true, characterData: true, attributes: true});
+    bar.addEventListener('pointerdown', e => { if (kb) e.preventDefault(); });   // 자판이 먼저 내려가 막대가 도망가지 않게
+    bar.addEventListener('click', () => { if (typing) document.activeElement.blur(); (W.$('.big', out) || out).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); });
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-share]');
@@ -563,9 +612,9 @@
   const RK = 'maeiltool.recent';
   const pg = document.querySelector('.page[data-tool]');
   let rec = [];
-  try { rec = JSON.parse(localStorage.getItem(RK)) || []; } catch (e) {}
+  try { rec = JSON.parse(localStorage.getItem(RK)) || []; if (!Array.isArray(rec)) rec = []; } catch (e) {}
   if (pg) {
-    rec = [{p: pg.dataset.tool, i: pg.dataset.icon, s: pg.dataset.short}, ...rec.filter(r => r.p !== pg.dataset.tool)].slice(0, 8);
+    rec = [{p: pg.dataset.tool, i: pg.dataset.icon, s: pg.dataset.short, t: Date.now()}, ...rec.filter(r => r.p !== pg.dataset.tool)].slice(0, 8);
     try { localStorage.setItem(RK, JSON.stringify(rec)); } catch (e) {}
   }
   // 즐겨찾기: 도구 제목 옆 별을 누르면 이 기기에 기억하고, 홈 맨 위에 보여 줌
@@ -601,10 +650,31 @@
     });
   }
   const fbox = document.getElementById('favs');
-  if (fbox && fav.length) { fbox.querySelector('div').replaceChildren(...links(fav)); fbox.hidden = false; }
+  if (fbox && fav.length) { fbox.querySelector('div').replaceChildren(...links(fav)); fbox.hidden = false; fbox.style.minHeight = ''; }
   const box = document.getElementById('recent');
-  const recShow = rec.filter(r => !fav.some(f => f.p === r.p)).slice(0, 6);   // 즐겨찾기에 있는 건 최근 목록에서 빼 겹치지 않게
-  if (box && recShow.length) { box.querySelector('div').replaceChildren(...links(recShow)); box.hidden = false; }
+  const recShow = rec.filter(r => ok(r) && !fav.some(f => f.p === r.p)).slice(0, 3);   // 즐겨찾기에 있는 건 빼 겹치지 않게
+  if (box) {   // 이어서 하기: 최근에 쓴 것 3개를 한 줄씩. 넣은 값은 다른 사람이 볼 수 있어 금액을 쓰지 않고 '남아 있다'고만 알림
+    const day = t => Math.floor((t + 9 * 36e5) / 864e5), inp = inRead();
+    const when = t => { const n = day(Date.now()) - day(t); return n <= 0 ? '오늘 썼습니다' : n === 1 ? '어제 썼습니다' : `${n}일 전에 썼습니다`; };
+    box.querySelector('div').replaceChildren(...recShow.map(r => {
+      const a = document.createElement('a'), tx = document.createElement('span'), src = document.querySelector(`.tile[href="${r.p}"] .ic`), s = src ? src.cloneNode(true) : ico(r);
+      a.href = r.p; if (s) a.append(s);
+      tx.append(Object.assign(document.createElement('b'), {textContent: r.s || ''}), Object.assign(document.createElement('small'), {textContent: [r.t && when(r.t), inp[r.p] && '넣은 값 그대로 열립니다'].filter(Boolean).join(' · ') || '다시 열기'}));
+      a.append(tx); return a;
+    }));
+    box.hidden = !recShow.length; box.style.minHeight = '';
+    // 휴대폰에서는 긴 묶음을 4개까지만 보여 주고 나머지는 단추로 폄 (타일은 HTML에 그대로 있어 검색·도구 찾기에는 모두 나옴)
+    W.$$('#home-list>.sec-h:not(#popular)+.grid').forEach(g => {
+      const n = g.children.length - 4; if (n < 3) return;
+      const m = document.createElement('button'), name = g.previousElementSibling.querySelector('h2').textContent;
+      m.type = 'button'; m.className = 'btn ghost block more'; m.textContent = `${name} ${n}개 더 보기`;
+      g.classList.add('cut'); g.after(m);
+      m.addEventListener('click', () => { g.classList.remove('cut'); m.remove(); g.children[4].focus({preventScroll: true}); });
+    });
+    // 오늘의 판을 한 번이라도 해 본 사람에게는 오늘의 도전을 많이 쓰는 도구 바로 아래로 올림
+    const dc = W.$('#home-list>.dc'), pop = W.$('#popular+.grid');
+    if (dc && pop && Object.keys(sRead()).length) pop.after(dc);
+  }
   // 홈 화면에 추가 안내: 휴대폰에서 다른 날 다시 온 사람에게만, 한 번 닫으면 다시 안 띄움
   const card = document.getElementById('a2hs');
   if (card) {
@@ -661,11 +731,16 @@
     const u = new URL(location.href), ks = [...u.searchParams.keys()].filter(k => k.startsWith('utm_'));
     if (ks.length) { ks.forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
   } catch (e) {}
-  // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 완료(엔터)를 누르면 키보드를 내려 결과가 보이게
+  // 숫자 칸: 누르면 기존 값이 선택돼 바로 새로 칠 수 있고, 키보드의 다음(엔터)을 누르면 다음 칸으로, 마지막 칸에서는 키보드를 내려 결과가 보이게
   const isNum = el => el && el.tagName === 'INPUT' && /^(numeric|decimal)$/.test(el.inputMode);
+  const nextNum = el => { const c = el.closest('.card'), all = c ? W.$$('input', c).filter(x => isNum(x) && !x.disabled && !x.readOnly && x.getClientRects().length && (!x.checkVisibility || x.checkVisibility()))   /* 접힌 조건 안의 칸은 건너뜀 */ : []; return all[all.indexOf(el) + 1]; };
+  document.addEventListener('focusin', e => { if (isNum(e.target)) e.target.enterKeyHint = nextNum(e.target) ? 'next' : 'done'; });
   document.addEventListener('focusin', e => { if (isNum(e.target) && e.target.value) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && isNum(e.target)) { e.preventDefault(); e.target.blur(); } });
-  document.querySelectorAll('input[inputmode=numeric],input[inputmode=decimal]').forEach(el => { if (!el.enterKeyHint) el.enterKeyHint = 'done'; });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && isNum(e.target)) {
+    e.preventDefault(); const n = nextNum(e.target); if (n) return n.focus();
+    e.target.blur(); const b = W.$('#out:not([hidden]) .big');
+    if (b && b.textContent.trim() !== '-') b.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
+  } });
   // 홈 검색: 입력하는 대로 도구를 걸러 보여 줌
   const q = document.getElementById('tool-q');
   if (q) {
@@ -799,6 +874,8 @@
     const msg = box.querySelector('[data-dc-msg]');
     msg.textContent = got ? `오늘의 도장을 받았습니다 · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '')
       : `오늘 ${n}/3 · 3개를 다 끝내면 도장 1개` + (st.n ? ` · 모은 도장 ${st.n}개` + (streak >= 2 ? ` · ${streak}일 연속` : '') : '');
+    const go = box.querySelector('[data-dc-go]'), nxt = pick.find(li => !li.querySelector('a').classList.contains('done'));   // 무엇부터 할지 고르지 않게 다음 판 하나만
+    if (go) { go.hidden = !nxt; if (nxt) { const a = nxt.querySelector('a'); go.href = a.getAttribute('href'); go.textContent = `${a.querySelector('b').textContent} ${n ? '이어서 하기' : '시작하기'}`; } }
     const more = box.querySelector('[data-dc-open]');
     if (more) { const t = titleAt(st.n), nx = TITLES.find(x => x.m > st.n);
       more.replaceChildren(...(t ? [W.bdg(t, 22), el('span', '', `${t.ko} · 칭호 보기`)] : [el('span', '', '칭호와 보상 보기')]),

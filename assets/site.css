@@ -1494,3 +1494,44 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
   body.qt-printing #qt-print{display:block}
   body.qt-printing #qt-print img{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}
   body.qt-printing #qt-print img:last-child{break-after:auto;page-break-after:auto}}
+/* ===== 토스식 사용 흐름 (2026-12-23): 모양은 그대로, 할 일은 하나씩, 누른 결과는 바로 ===== */
+/* 이어서 하기 (홈, 다시 온 사람): 한 줄에 하나 */
+.again{margin:16px 0 8px}
+.again h2{margin:0 0 8px;font-size:clamp(20px,2.2vw,24px)}
+.again>div{display:grid;gap:8px}
+.again a{display:flex;gap:12px;min-height:60px;padding:8px 14px;border:0;border-radius:14px;background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 1px var(--glass-line),var(--glass-shadow);touch-action:manipulation}
+.again a:hover{box-shadow:inset 0 1px 0 var(--glass-edge),0 0 0 2px var(--text)}
+.again a::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 auto;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.again .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--hb,var(--pri-weak));color:var(--hf,var(--pri-text))}
+.again .ic[data-p]{background:var(--lf);color:var(--lf)}
+.again .ic svg{width:24px;height:24px}
+.again span:last-child{min-width:0}
+.again b{display:block;font-size:16.5px;line-height:1.35}
+.again small{display:block;font-size:14px;font-weight:500;color:var(--sub);line-height:1.4}
+@media (min-width:720px){.again>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.more{margin-top:12px}
+@media (max-width:719px){.grid.cut .tile:nth-child(n+5){display:none}}
+@media (max-width:719px){.grid:not(.cut)+.more{display:none}}
+@media (min-width:720px){.more{display:none}}
+.dc-go{margin-top:14px}
+@media (min-width:720px){.dc-go{width:auto;min-width:260px}}
+/* 고르기 단추: 고른 바탕은 ::before라서 앞 자리에서 새 자리로 미끄러짐 (site.js slide) */
+.seg button{position:relative;z-index:0}
+.btn,.tile,.chip,.seg button,.again a,.dc-list a{-webkit-tap-highlight-color:transparent}   /* 누름 반응은 scale로 주므로 브라우저의 파란 번쩍임은 끔 */
+.seg button[aria-pressed=true]{background:transparent}
+.seg button[aria-pressed=true]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pri);transform-origin:0 0}
+/* 방금보다 얼마 늘고 줄었는지 (결과 제목 오른쪽) */
+#out{position:relative}
+#out .big{scroll-margin-top:44px;scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.delta{position:absolute;right:24px;padding:3px 10px;border-radius:999px;background:var(--text);color:var(--paper);font-size:13.5px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;pointer-events:none}
+.delta.on{opacity:1}
+/* 휴대폰의 확인 창은 엄지가 닿는 아래쪽에서 올라옴 */
+@media (max-width:719px){dialog.ask{margin:auto auto calc(12px + env(safe-area-inset-bottom));width:min(100vw - 24px,460px);border-radius:24px}
+  dialog.ask .btns .btn{flex:1 1 0;min-height:52px}}
+@media (prefers-reduced-motion:no-preference){
+  .again a{transition:transform .1s ease-out,box-shadow .12s}.again a:active{transform:scale(.97)}
+  .delta{transform:translateY(4px);transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}.delta.on{transform:none}
+  @media (max-width:719px){dialog.ask[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}@keyframes sheet{from{transform:translateY(40px);opacity:0}}}
+}
+@media print{.again,.recent,.more,.delta{display:none!important}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.again a{background:var(--card);box-shadow:0 0 0 1px var(--line-strong)}}

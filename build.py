@@ -206,6 +206,7 @@ def daily_strip(here=""):
                     for p, k, href in DAILY_SET)
     return (f'<section class="dc" hidden aria-labelledby="dc-h{here and "-g"}"><div class="dc-head"><h2 id="dc-h{here and "-g"}">오늘의 도전</h2><span class="dc-sub">매일 3개 · 자정에 바뀜</span></div>'
             f'<ul class="dc-list">{items}</ul><p class="dc-msg" data-dc-msg></p>'
+            + ("" if here else '<a class="btn block dc-go" data-dc-go hidden></a>') +
             '<button type="button" class="dc-open" data-dc-open>칭호와 보상 보기</button></section>')
 
 def hub_page(path, h1, title, desc, lead, sections, section, og, top="", guide=""):
@@ -288,14 +289,20 @@ def home(rates):
     by = {i["path"]: i for i in CALCS + LIFE + DAILY + PLAY + TOOLS + GAMES}
     sec = lambda t, href, items, sid="": '<div class="sec-h"><h2' + (f' id="{sid}"' if sid else "") + f'>{t}</h2><a href="{href}">전체 ›</a></div>{tiles(items)}'
     body = ('<div class="search"><label class="sr" for="tool-q">도구 검색</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-            '<input id="tool-q" type="search" placeholder="도구 찾기 (예: 주휴수당, 글자수, 밈)" autocomplete="off" enterkeyhint="go"></div>'
+            '<input id="tool-q" type="search" placeholder="무엇을 찾으세요? (예: 주휴수당)" autocomplete="off" enterkeyhint="go"></div>'
             '<div id="qres" hidden><div class="grid"></div><p class="note" id="qnone" hidden>찾는 도구가 없습니다. 다른 말로 찾아 보거나, 있었으면 하는 도구를 <a href="/contact/">문의</a>로 알려 주세요.</p></div><div id="home-list">' +
+            # 다시 온 사람은 검색 바로 아래에서 하던 것을 이어서 함 (이 기기 기록, site.js가 채움).
+            # 바로 뒤 스크립트는 채우기 전에 줄 수만큼 자리를 비워 두어 아래 목록이 밀리지 않게 함
+            '<section class="recent again" id="recent" aria-labelledby="again-h" hidden><h2 id="again-h">이어서 하기</h2><div></div></section>'
+            '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
+            '<script>try{(function(L,r,f){var a=JSON.parse(L.getItem("maeiltool.recent"))||[],b=JSON.parse(L.getItem("maeiltool.fav"))||[],'
+            'n=Math.min(3,a.filter(function(x){return!b.some(function(y){return y.p===x.p})}).length);'
+            'if(n){r.hidden=false;r.style.minHeight=46+68*n+"px"}if(b.length){f.hidden=false;f.style.minHeight="76px"}'
+            '})(localStorage,document.getElementById("recent"),document.getElementById("favs"))}catch(e){}</script>' +
             # 방문 기록에서 실제로 많이 연 것부터 (logs/hits.jsonl, 2026-12-15 기준). 학생·직장인 둘 다 바로 찾게 맨 위에
-            '<div class="sec-h"><h2>많이 쓰는 도구</h2></div>' + tiles([by[x] for x in POPULAR if x in by]) +
+            '<div class="sec-h" id="popular"><h2>많이 쓰는 도구</h2></div>' + tiles([by[x] for x in POPULAR if x in by]) +
             # 휴대폰에서 긴 목록을 내려가지 않고 원하는 묶음으로 바로 (PC는 한 화면에 많이 보여 숨김)
             '<nav class="jump" aria-label="묶음 바로 가기"><a href="#s-money">돈 계산</a><a href="#s-life">날짜·생활</a><a href="#s-file">파일</a><a href="#s-game">게임</a><a href="#s-play">기록 깨기</a></nav>'
-            '<section class="recent" id="favs" aria-label="즐겨찾기" hidden><b>★ 즐겨찾기</b><div></div></section>'
-            '<section class="recent" id="recent" aria-label="최근 쓴 도구" hidden><b>최근 쓴 도구</b><div></div></section>'
             '<section class="a2hs" id="a2hs" aria-label="홈 화면에 추가" hidden><p><b>매일툴을 앱처럼 쓰세요</b><span id="a2hs-t">홈 화면에 추가하면 아이콘 한 번으로 바로 열립니다.</span></p>'
             '<div class="btns"><button class="btn" id="a2hs-add" type="button">홈 화면에 추가</button><button class="btn ghost" id="a2hs-no" type="button">괜찮아요</button></div></section>' +
             # 학생·직장인이 검색해서 찾는 계산·도구를 먼저, 쉬는 시간 게임은 그 뒤 (PRODUCT.md)
