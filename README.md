@@ -2,6 +2,7 @@
 
 매일 쓰는 계산기·도구·파일 도구·두뇌 게임과 매일 갱신 환율을 한 사이트에 모은 광고 수익용 사이트입니다. Mac mini에서 직접 서비스합니다 (Cloudflare Tunnel).
 
+- 무엇을 할지, 방문 목표와 실험 기록: [GROWTH.md](GROWTH.md)
 - 폴더 구조, 이름 규칙, 새 계산기·도구·게임 만드는 법: [GUIDE.md](GUIDE.md)
 - 아이콘·칭호 배지 그리는 법: [ICONS.md](ICONS.md)
 
@@ -48,7 +49,7 @@ ADS_PREVIEW=1 .venv/bin/python build.py
 
 - `SITE_URL`: https://maeiltool.com
 - `ADSENSE_CLIENT`, `ADSENSE_SLOTS`: 수동 광고 단위(top 결과 아래, mid 설명 중간, side PC 오른쪽). 자동 광고는 쓰지 않습니다
-- `VALUE_PAGES`: 애드센스 승인 뒤 `True`로 바꾸면 숨겨 둔 페이지(학점·전기요금·주유비·수면·세계 시간, 연봉별·연도별 페이지)가 목록·검색에 공개됩니다
+- `VALUE_PAGES`: `True`면 숨겨 둔 쪽(학점·전기요금·주유비·수면·세계 시간, 타이머·QR·룰렛·BMI, 연봉별·연도별 쪽)이 **모두 한꺼번에** 공개됩니다. 애드센스 승인 뒤에도 바로 켜지 말고, GROWTH.md 달력대로 나눠 열 수 있게 고친 다음 씁니다
 - `VERIFY`, `DAUM_VERIFY`, `verify/*.html`: 검색엔진 소유 확인 (지우지 않음)
 - 빙·네이버·얀덱스 빠른 색인: `python3 scripts/indexnow.py` (새 페이지를 만든 뒤 한 번)
 
