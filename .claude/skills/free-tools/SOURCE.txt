@@ -1,0 +1,4 @@
+Source: https://github.com/coreyhaines31/marketingskills (skills/free-tools)
+Commit: 52e78c7 2026-12-21
+License: MIT
+Markdown only (evals left out). No hooks or scripts.
