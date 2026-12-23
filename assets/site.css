@@ -1587,6 +1587,15 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .g-more .ic[data-p]{background:var(--lf);color:var(--lf)}
 .g-more .ic svg{width:31px;height:31px}
 @media print{.g-more{display:none!important}}
+/* 실업급여: 해마다 비교 표, 받는 순서 */
+.ub-t{width:100%;font-variant-numeric:tabular-nums}
+.ub-t th,.ub-t td{text-align:right}.ub-t th:first-child{text-align:left}
+.ub-t .on th,.ub-t .on td{font-weight:800;color:var(--text);background:var(--muted-bg)}
+.ub-steps{list-style:none;margin:8px 0 0;padding:0}
+.ub-steps li{position:relative;padding:0 0 16px 24px}
+.ub-steps li::before{content:"";position:absolute;left:3px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.ub-steps li:not(:last-child)::after{content:"";position:absolute;left:7px;top:22px;bottom:-4px;width:2px;background:var(--line-strong)}
+.ub-steps b{display:block}.ub-steps span{color:var(--sub);font-size:15.5px}
 /* 더치페이 1차·2차 따로 */
 .dr{border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px 14px;margin-bottom:12px}
 .dr-h{display:flex;justify-content:space-between;align-items:center;min-height:44px}.dr-h b{font-size:18px}

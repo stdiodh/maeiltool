@@ -1,7 +1,7 @@
 """사이트 목록: 어떤 페이지가 어느 묶음에, 어떤 순서로 나오는지와 '함께 쓰면 좋은 도구' 연결을 한곳에 둡니다.
 새 페이지를 만들면 여기 묶음에 넣어야 홈·모음 페이지·사이트맵에 나옵니다. (GUIDE.md)"""
 from config import VALUE_PAGES
-from pages.calc_money import SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS
+from pages.calc_money import SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, UNEMP, RENT, YEAREND, VAT, SAVINGS
 from pages.calc_life import AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, BMI, LEAVE, GPA, ELECTRIC, FUEL, SLEEP
 from pages.tools_daily import COUNTER, DEADLINE, LADDER, RANDOM, ROULETTE, QR, TIMER, WORLDTIME
 from pages.tools_play import REACTION, TYPING, MEME
@@ -9,7 +9,7 @@ from pages.tools_file import IMAGE, RESIZE, CONVERT, PDF, PDFSPLIT, GIF, QUOTE
 from pages.games import GAMES, EN_GAMES, DAILY_SET
 
 # 묶음 (화면에 나오는 순서 그대로)
-CALCS = [SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
+CALCS = [SALARY, PAYSLIP, JOBOFFER, PAYDAY, LOAN, SEVERANCE, UNEMP, RENT, YEAREND, VAT, SAVINGS]        # 계산기 › 돈 계산
 LIFE = [AGE, DDAY, WAGE, PERCENT, DUTCH, UNIT, PYEONG, LEAVE]    # 계산기 › 날짜·생활 계산
 DAILY = [COUNTER, DEADLINE, LADDER, RANDOM]                # 도구 › 매일 쓰는 도구
 PLAY = [REACTION, TYPING, MEME]                                       # 도구 › 기록 깨기·만들기
@@ -29,11 +29,11 @@ if VALUE_PAGES:
 NEXT = {
     # 돈 계산
     "salary": ["payslip", "payday", "yearend"], "payslip": ["salary", "yearend", "payday"], "joboffer": ["salary", "severance", "leave"], "payday": ["yearend", "loan", "savings"], "yearend": ["salary", "savings", "rent"], "loan": ["rent", "salary", "percent"],
-    "severance": ["payday", "salary", "wage"], "rent": ["pyeong", "loan", "percent"], "vat": ["quote", "percent", "salary"], "savings": ["loan", "salary", "percent"],
+    "severance": ["unemp", "payday", "salary"], "unemp": ["severance", "leave", "payday"], "rent": ["pyeong", "loan", "percent"], "vat": ["quote", "percent", "salary"], "savings": ["loan", "salary", "percent"],
     # 날짜·생활 계산
     "age": ["dday", "reaction", "unit"], "dday": ["deadline", "age", "payday"], "wage": ["salary", "severance", "percent"],
     "percent": ["dutch", "unit", "salary"], "dutch": ["ladder", "random", "percent"], "unit": ["pyeong", "percent", "age"], "pyeong": ["rent", "unit", "loan"],
-    "bmi": ["age", "dday", "unit"], "leave": ["payday", "wage", "severance"], "gpa": ["dday", "deadline", "counter"],
+    "bmi": ["age", "dday", "unit"], "leave": ["severance", "unemp", "payday"], "gpa": ["dday", "deadline", "counter"],
     "electric": ["percent", "unit", "vat"], "fuel": ["dutch", "unit", "percent"], "sleep": ["age", "dday", "deadline"],
     # 매일 쓰는 도구
     "counter": ["deadline", "typing", "dday"], "deadline": ["dday", "typing", "reaction"], "ladder": ["random", "dutch", "reaction"], "random": ["ladder", "reaction", "dutch"], "roulette": ["ladder", "random", "dutch"],
@@ -56,8 +56,8 @@ KW = {"payday": "월급날 월급 디데이 급여일 첫 월급 월급 언제 �
       "gpa": "학점 평점 대학교 성적", "yearend": "연말정산 환급 13월의 월급 세금 소득공제 세액공제 원천징수", "leave": "휴가 월차 연차수당", "vat": "부가가치세 세금계산서 공급가액 vat", "quote": "견적서 양식 견적서 만들기 거래명세서 양식 거래명세표 납품서 청구서 인보이스 invoice", "savings": "이자율 금리 예금 적금 만기 저축 이자",
       "salary": "월급 세후 4대보험 연봉", "joboffer": "이직 연봉 협상 처우 협의 오퍼 연봉 비교 퇴직금 포함 연봉", "payslip": "급여명세서 월급명세서 공제 내역 4대보험 확인 소득세 확인 원천징수", "wage": "알바 월급 최저임금 최저시급 시급", "bmi": "비만도 몸무게 키 체중 다이어트",
       "roulette": "돌림판 점심 메뉴 추첨 벌칙", "ladder": "내기 순서 당번", "random": "추첨 제비뽑기 로또 번호 경품 팀 나누기 팀짜기 편 가르기 편나누기 5대5 내전",
-      "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직", "loan": "대출 이자율 금리 주택담보 원리금",
-      "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
+      "dday": "디데이 기념일 100일 날짜 며칠", "age": "나이 생일 띠 몇살", "severance": "퇴사 퇴직 퇴직소득세 세후 퇴직금 실수령", "unemp": "실업급여 구직급여 퇴사 권고사직 계약만료 고용보험 이직확인서 실업 급여", "loan": "대출 이자율 금리 주택담보 원리금",
+      "rent": "월세 전세 보증금", "dutch": "n빵 엔빵 정산 회식 모임 정산 1차 2차", "counter": "자소서 글자 수 바이트", "timer": "알람 스톱워치 뽀모도로",
       "unit": "단위 인치 센치 파운드", "pyeong": "제곱미터 평수 아파트", "percent": "할인 퍼센트 비율 증가율",
       "make10": "게임 미니게임 숫자 퍼즐 덧셈 두뇌 심심풀이 사과게임 사과 게임 합 10",
       "sort": "물 정렬 볼 소트 공 정렬 워터 소트 색깔 퍼즐", "blocks": "블록 퍼즐 블록 맞추기 줄 지우기",
