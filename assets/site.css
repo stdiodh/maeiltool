@@ -1587,3 +1587,11 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .g-more .ic[data-p]{background:var(--lf);color:var(--lf)}
 .g-more .ic svg{width:31px;height:31px}
 @media print{.g-more{display:none!important}}
+/* 더치페이 1차·2차 따로 */
+.dr{border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px 14px;margin-bottom:12px}
+.dr-h{display:flex;justify-content:space-between;align-items:center;min-height:44px}.dr-h b{font-size:18px}
+.dr-h .linkbtn{min-width:44px;min-height:44px}
+.dr-l{display:block;margin:12px 0 0;font-size:14.5px;font-weight:600;color:var(--sub)}
+.dr .chip{min-width:52px}
+.dr-add{width:100%;margin-bottom:18px}
+.dr-send{font-weight:800}.dr-send span:first-child{color:var(--text)}
