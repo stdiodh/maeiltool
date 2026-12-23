@@ -25,13 +25,11 @@ function ladderRungs(n, rows, rnd) {
 
 // 링크에 담는 사다리: [이름들, 결과들, 가로줄(0/1 글자)] → base64url. 받은 값은 모양이 맞을 때만 씀
 function ladderPack(names, results, rungs) {
-  const bytes = new TextEncoder().encode(JSON.stringify([names, results, rungs.map(r => r.map(Number).join('')).join('')]));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return T.pack([names, results, rungs.map(r => r.map(Number).join('')).join('')]);
 }
 function ladderUnpack(code, rows) {
   try {
-    const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-    const [names, results, bits] = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const [names, results, bits] = T.unpack(code);
     const n = names.length, w = n - 1, text = a => Array.isArray(a) && a.length === n && a.every(x => typeof x === 'string' && x.length <= 40);
     if (!(n >= 2 && n <= 8) || !text(names) || !text(results) || !/^[01]+$/.test(bits) || bits.length !== rows * w) return null;
     const rungs = Array.from({length: rows}, (_, r) => [...bits.slice(r * w, r * w + w)].map(b => b === '1'));

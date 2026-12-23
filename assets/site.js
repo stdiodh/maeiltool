@@ -72,6 +72,15 @@
     }
     return Object.fromEntries(new URLSearchParams(saved));
   };
+  // 링크 # 뒤에 담는 상태(사다리, 자리표): JSON → base64url. 깨진 값이면 unpack은 null
+  W.pack = v => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  W.unpack = code => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch (e) { return null; } };
+  // 마지막 근무일까지 석 달의 총 일수 (평균임금 분모, 89~92일). 석 달 전에 같은 날이 없으면(5월 31일 → 2월 31일) 그달 말일로
+  W.last3 = last => {
+    const quit = new Date(last.getTime() + 864e5), from = new Date(quit); from.setUTCDate(1); from.setUTCMonth(from.getUTCMonth() - 3);
+    from.setUTCDate(Math.min(quit.getUTCDate(), new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 0)).getUTCDate()));
+    return {from, quit, days: Math.round((quit - from) / 864e5)};
+  };
   // 확인 창: 브라우저 기본 confirm 대신 사이트 모양으로. await T.ask('…', '지우기') → true/false
   W.ask = (msg, ok, cancel) => new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'ask';
