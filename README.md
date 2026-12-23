@@ -65,6 +65,9 @@ ADS_PREVIEW=1 .venv/bin/python build.py
 ## 매년 확인할 것
 
 - 1월: 국민연금·건강보험·장기요양·고용보험 요율, 소득세 간이세액표 개정 여부 (`pages/calc_money.py`와 `assets/salary.js` 상수를 같이 고침)
+- 1월, 최저임금 고시 때: 실업급여 하루 상한·하한 (`assets/unemp.js`의 `UB_YEAR`, `pages/calc_money.py`의 `UNEMP` 문구)
+- 소득세법이 바뀔 때: 퇴직소득 공제·세율 (`assets/severance.js`의 `RT_YEARS`·`RT_PAY`·`RT_RATE`)
+- 계산을 고친 뒤: `node scripts/check_money.js`, `check_payslip.js`, `check_dutch.js`, `check_seats.js`
 - 7월: 국민연금 기준소득월액 상·하한 (현재 41만~659만, 2026.7~2027.6)
 - 최저임금 고시 때(8월): `pages/value_pages.py`의 `MIN_WAGE`, `pages/calc_life.py` 주휴수당 문구, `assets/wage.js`
 - 기준금리 변경 때: `pages/calc_money.py`의 `RENT_RATE`, `BASE_RATE_NOTE` (현재 3.25% → 전환율 5.25%)

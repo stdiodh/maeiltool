@@ -145,6 +145,8 @@ data/               환율·세액표 등 데이터. games.db·challenge.key·na
    | `num(el)`, `money(el)`, `setMoney` | 쉼표 붙은 숫자 읽기, 금액 칸 꾸미기 |
    | `won`, `kor`, `comma` | 1,234원 / 1,234만 원 / 1,234 표기 |
    | `seg(el, onChange)`, `stepper(el, min, max, onChange)` | 고르기 단추·− + 단추 동작 (`.get()`, `.set()`) |
+   | `pack(값)`, `unpack(글)` | 링크 # 뒤에 담을 값 ↔ 주소에 쓸 수 있는 글 (사다리, 자리표) |
+   | `last3(마지막 근무일)` | 그만두기 전 석 달의 시작일·날수 (퇴직금, 실업급여) |
    | `saveState`, `loadState` | 입력값을 주소에 저장 (새로고침·공유해도 그대로) |
    | `versus` | A/B 비교 상자 (`versus_box`) |
    | `share`, `shareUrl`, `toast` | 공유, 짧은 알림 |
