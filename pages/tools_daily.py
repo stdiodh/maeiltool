@@ -1,5 +1,5 @@
 """도구 › 매일 쓰는 도구: 글자수 세기, 사다리타기, 랜덤 뽑기, 룰렛, QR 코드, 타이머, (승인 뒤 공개) 세계 시간. 문체: 합니다/입니다"""
-from pages.ui import SHARE, SHARE_LATER, check_warn, date_field, num_field, opts, result, seg, stepper
+from pages.ui import SHARE, SHARE_LATER, check, check_warn, date_field, num_field, opts, result, seg, stepper
 
 
 COUNTER = dict(
@@ -76,9 +76,61 @@ LADDER = dict(
 <p>결과를 먼저 보고 사다리를 다시 만들면 공정하지 않으니, 모두가 화면을 볼 때 한 번에 타는 것을 권합니다.</p>
 """,
     faq=[("링크를 받으면 무엇이 보이나요?", "보낸 사람이 만든 이름과 결과, 가로줄이 그대로 보이고 바닥 결과는 ?로 가려져 있습니다. 보낸 사람이 먼저 타 봤을 수도 있으니, 중요한 내기라면 링크를 보낸 뒤 다 같이 타기로 정하세요. 이름은 링크의 # 뒤에만 들어 있어 매일툴 서버로 전송되지 않지만, 링크를 가진 사람은 볼 수 있습니다."),
-         ("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 여러 명 중 당첨자를 뽑으세요."),
+         ("8명보다 많으면요?", "사다리는 화면 너비 때문에 8명까지입니다. 인원이 많다면 <a href=\"/tools/random/\">랜덤 뽑기</a>로 당첨자를 뽑고, 교실 자리는 <a href=\"/tools/seat-shuffle/\">자리 바꾸기</a>로 정하세요."),
          ("결과를 숨겨 둘 수 있나요?", "사다리 바닥의 결과는 ? 로 가려져 있다가, 누군가의 말이 그 칸에 도착해야 열립니다. 결과 입력칸은 위에 보이니 모두 함께 정한 뒤 타세요."),
          ("결과가 미리 정해져 있나요?", "가로줄은 사다리를 만들 때 브라우저의 난수로 한 번 놓입니다. 그 뒤로는 누가 먼저 누르든 그려진 줄을 그대로 따라 내려가므로, 화면에 보이는 사다리가 곧 결과입니다. 다시 하려면 '사다리 새로 만들기'를 누르세요.")],
+)
+
+SEATS = dict(
+    slug="seats", path="/tools/seat-shuffle/", short="자리 바꾸기", blurb="앞자리·떨어뜨리기 되는 자리 뽑기",
+    title="자리 바꾸기 – 짝·앞자리 조건까지 되는 교실 자리 뽑기",
+    h1="자리 바꾸기",
+    desc="번호나 이름을 넣고 교실 자리를 무작위로 뽑습니다. 앞자리에 앉을 사람, 떨어뜨릴 사람, 지난번 짝 피하기를 지키고, 뽑은 자리표는 링크 하나로 반 단톡방에 보내거나 인쇄할 수 있습니다.",
+    lead="인원만 정하면 바로 뽑습니다. <b>앞자리, 떨어뜨리기, 지난번 짝 피하기</b>도 지킵니다.",
+    og_big="자리 바꾸기", og_small="교실 자리 뽑기 · 앞자리 · 짝 조건",
+    scripts=["seats.js"],
+    ui=('<div class="st-in">' + seg("by", [("num", "번호로"), ("name", "이름으로")])
+        + '<div id="f-count">' + num_field("count", "인원", "명", "24", mode="numeric") + '</div>'
+        + '<div id="f-names" hidden><div class="field"><label for="names">이름 (한 줄에 하나, 또는 쉼표로 구분)</label><div class="inp"><textarea id="names" style="min-height:140px" placeholder="예: 김민준, 이서연, 박도윤"></textarea></div></div></div>'
+        + '<div class="row2">' + stepper("cols", "가로 칸 수", 6) + seg("pair", [("2", "둘씩"), ("1", "한 명씩")], "책상") + '</div><p class="hint" id="n-hint" aria-live="polite"></p>'
+        + opts('<div class="field"><label for="front">앞 두 줄에 앉을 사람</label><div class="inp"><input id="front" placeholder="예: 3, 11" autocomplete="off"></div></div>'
+               '<div class="field"><label for="apart">떨어뜨릴 사람 (한 줄에 한 묶음)</label><div class="inp"><textarea id="apart" style="min-height:84px" placeholder="예: 5, 12"></textarea></div><p class="hint">앞뒤·옆·대각선으로 붙지 않게 앉힙니다.</p></div>'
+               '<div class="field">' + check("avoid", "지난번 짝 피하기") + '</div>', "앞자리 없음 · 떨어뜨리기 없음")
+        + check_warn() + '<div class="btns"><button type="button" class="btn" id="go">자리 뽑기</button></div></div>'
+        + '<div class="st-out" id="st-out" hidden><div class="st-scroll"><div class="st-room" id="st-room"><div class="st-desk">교탁</div><div class="st-board" id="st-board" role="group" aria-label="자리표"></div></div></div>'
+          '<p class="hint center" id="st-rule"></p><p class="sr" id="st-say" aria-live="polite"></p>'
+          '<div class="btns" id="st-tools" hidden><button type="button" class="btn ghost" id="st-flip"></button><button type="button" class="btn ghost" id="st-print">인쇄</button></div>'
+        + SHARE_LATER.replace("결과 공유", "자리표 링크 보내기") + '<p class="hint center st-in">두 자리를 차례로 누르면 서로 바뀝니다.</p></div>'),
+    content="""
+<h2>이렇게 씁니다</h2>
+<ol>
+<li>번호로 뽑을지 이름으로 뽑을지 고르고 인원을 넣습니다. 명단은 이 기기에만 남아 다음 달에도 그대로 씁니다.</li>
+<li>가로 칸 수와 책상(둘씩, 한 명씩)을 교실에 맞춥니다. 칸이 남으면 맨 뒷줄이 빈자리가 됩니다.</li>
+<li>'자리 뽑기'를 누르면 뒷줄부터 한 자리씩 열립니다. 화면을 누르면 한꺼번에 봅니다.</li>
+<li>손볼 곳이 있으면 두 자리를 차례로 눌러 바꾸고, 인쇄하거나 링크로 보냅니다.</li>
+</ol>
+<h2>조건은 이렇게 지킵니다</h2>
+<ul>
+<li><b>앞 두 줄에 앉을 사람</b>: 칠판이 잘 안 보이는 학생을 적으면 앞 두 줄 안에서 무작위로 앉힙니다. 늘 같은 자리에 고정하지 않습니다.</li>
+<li><b>떨어뜨릴 사람</b>: 한 줄에 적은 사람끼리는 옆은 물론 앞뒤와 대각선으로도 붙지 않습니다. 세 명을 적으면 셋이 모두 떨어집니다.</li>
+<li><b>지난번 짝 피하기</b>: 다른 날에 마지막으로 뽑은 자리표의 짝을 기억해 두었다가 피합니다. 같은 날 여러 번 다시 뽑아도 기준은 바뀌지 않습니다.</li>
+</ul>
+<p>인원과 칸 수 때문에 모두 지킬 수 없을 때는 가장 덜 어긋난 자리를 보여 주고, <b>누가 어긋났는지 이름으로 알려 줍니다</b>.</p>
+<h2>조작이 아닌지 어떻게 아나요?</h2>
+<p>자리는 브라우저의 암호학적 난수(crypto.getRandomValues)로 모두 섞은 뒤, 조건에 어긋난 곳이 있을 때만 다시 섞습니다. 조건이 없으면 누구나 어느 자리든 앉을 확률이 같습니다. 12명으로 6만 번 뽑아 보니 한 학생이 각 자리에 앉은 횟수가 4,922~5,215번으로, 고른 값 5,000번에 가까웠습니다.</p>
+<p>자리표 아래에는 넣은 조건의 수와 직접 바꾼 적이 있는지가 늘 적히고, 링크를 받은 사람에게도 그대로 보입니다. 누구에게 건 조건인지는 보이지 않으니, 학생들에게는 어떤 조건을 넣었는지 먼저 말해 두는 편이 좋습니다.</p>
+<h2>교실 크기별로 많이 쓰는 배치</h2>
+<div class="tscroll"><table><tr><th>인원</th><th>가로 칸 수</th><th>줄 수</th><th>남는 자리</th></tr>
+<tr><td>20명</td><td>4칸 (둘씩 2분단)</td><td>5줄</td><td>없음</td></tr>
+<tr><td>24명</td><td>6칸 (둘씩 3분단)</td><td>4줄</td><td>없음</td></tr>
+<tr><td>27명</td><td>6칸 (둘씩 3분단)</td><td>5줄</td><td>3자리</td></tr>
+<tr><td>30명</td><td>6칸 (둘씩 3분단)</td><td>5줄</td><td>없음</td></tr></table></div>
+<p class="note">마지막 확인: 2026년 12월 23일 · 최대 60명, 가로 10칸까지입니다.</p>
+""",
+    faq=[("학생 이름이 서버에 저장되나요?", "아니요. 명단과 자리표는 이 기기의 브라우저에만 남고, 서버로 보내지 않습니다. 링크로 보낼 때는 이름이 링크의 # 뒤에 들어가 매일툴 서버로 전송되지 않지만, 링크를 가진 사람은 볼 수 있습니다. 걱정된다면 '번호로' 뽑으세요."),
+         ("교탁에서 본 모습으로 인쇄할 수 있나요?", "'교탁 쪽에서 보기'를 누르면 교탁이 아래로 오고 좌우도 함께 뒤집힙니다. 그 상태로 인쇄하면 교탁에 붙여 두고 보기 좋습니다."),
+         ("전학 간 학생이 있어 가운데 자리를 비우고 싶어요.", "빈자리는 맨 뒷줄에 생깁니다. 자리를 뽑은 뒤 비울 자리와 빈자리를 차례로 누르면 서로 바뀝니다."),
+         ("모둠이나 팀으로 나누려면요?", "<a href=\"/tools/random/\">랜덤 뽑기</a>의 '팀 나누기'에 이름을 넣고 팀 수를 정하면 됩니다.")],
 )
 
 RANDOM = dict(

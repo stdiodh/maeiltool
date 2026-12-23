@@ -17,7 +17,7 @@ def ikey(t):
 HUE = {
     "salary": "green", "payday": "teal", "deadline": "rose", "loan": "indigo", "savings": "amber", "severance": "orange", "unemp": "violet", "yearend": "blue", "rent": "teal", "vat": "slate", "payslip": "green", "joboffer": "indigo",
     "age": "pink", "dday": "rose", "wage": "sky", "percent": "violet", "dutch": "orange", "unit": "amber",
-    "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "random": "sky",
+    "pyeong": "teal", "bmi": "green", "leave": "sky", "counter": "blue", "ladder": "orange", "seats": "green", "random": "sky",
     "roulette": "violet", "qr": "slate", "timer": "red", "reaction": "red", "typing": "blue", "meme": "pink",
     "image": "teal", "pdf": "red", "gif": "violet", "make10": "blue", "sort": "teal", "blocks": "orange",
     "merge": "amber", "sudoku": "indigo", "nono": "violet", "onestroke": "green", "match": "pink", "words": "sky", "jamo": "teal", "tiles": "slate", "compound": "green", "rates": "sky", "salary-table": "green", "gpa": "indigo", "resize": "sky", "convert": "amber", "pdfsplit": "rose", "quote": "blue", "electric": "amber", "fuel": "orange", "worldtime": "sky", "sleep": "indigo",
@@ -25,7 +25,7 @@ HUE = {
 assert ICONS <= set(HUE), f"색이 없는 아이콘: {ICONS - set(HUE)}"
 
 # 게임·놀이: 색을 꽉 채운 앱 아이콘 모양 (scripts/make_icons.py의 play)
-PLAY = {"make10", "sort", "blocks", "merge", "sudoku", "nono", "onestroke", "match", "words", "jamo", "tiles", "reaction", "typing", "ladder", "roulette", "random", "meme"}
+PLAY = {"make10", "sort", "blocks", "merge", "sudoku", "nono", "onestroke", "match", "words", "jamo", "tiles", "reaction", "typing", "ladder", "seats", "roulette", "random", "meme"}
 
 def hue(t):
     return HUE[ikey(t)]

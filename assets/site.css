@@ -1604,3 +1604,20 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .dr .chip{min-width:52px}
 .dr-add{width:100%;margin-bottom:18px}
 .dr-send{font-weight:800}.dr-send span:first-child{color:var(--text)}
+/* 자리 바꾸기: 교탁 쪽에서 볼 때는 통째로 반 바퀴 돌리고 글자만 다시 세움 */
+.st-out{margin-top:20px;scroll-margin-top:var(--head)}
+.st-scroll{overflow-x:auto;padding:2px}
+.st-room{display:flex;flex-direction:column;gap:14px;min-width:min-content}
+.st-room.flip{rotate:180deg}.st-room.flip .st-seat,.st-room.flip .st-desk{rotate:180deg}
+.st-desk{align-self:center;min-width:120px;padding:8px 16px;border-radius:10px;background:var(--muted-bg);color:var(--sub);font-size:15px;font-weight:700;text-align:center}
+.st-board{display:grid;grid-template-columns:repeat(var(--st-c),minmax(44px,1fr));gap:8px 4px}
+.st-seat{font:inherit;font-size:15px;font-weight:700;line-height:1.2;min-width:44px;min-height:52px;padding:4px 2px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--text);cursor:pointer;word-break:break-all;overflow:hidden;touch-action:manipulation}
+@media(max-width:480px){.st-seat{padding:4px 0;font-size:14px;letter-spacing:-.05em}}
+.st-seat:active{transform:scale(.97)}
+.st-seat.gap{margin-right:6px}
+.st-seat.none{border-style:dashed;background:transparent}
+.st-seat.shut{background:var(--muted-bg);color:var(--muted)}
+.st-seat[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.st-seat.pop{animation:pop .3s ease both}
+@media (prefers-reduced-motion:reduce){.st-seat.pop{animation:none}}
+@media print{.st-in,.page:has(.st-out:not([hidden])) .guide{display:none!important}.st-seat{min-height:64px;font-size:18px;border-color:#64748B}.st-scroll{overflow:visible}}

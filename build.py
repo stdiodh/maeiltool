@@ -42,9 +42,10 @@ def ad(pos, en=False):
             f'data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" data-ad-format="{"vertical" if pos == "side" else "auto"}" '
             f'data-full-width-responsive="true"></ins><script>adShow("{pos}")</script></div>')
 
-# 받은 사다리의 이름이 광고 요청 주소에 실리지 않게, 광고 코드보다 먼저 주소에서 떼어 이 탭에만 보관 (ladder.js 가 읽음)
-LADDER_JS = ("<script>if(location.hash.slice(0,3)=='#l='){window.LADDER=location.hash.slice(3);"
-             "try{sessionStorage.setItem('maeiltool.ladder',LADDER)}catch(e){}history.replaceState(history.state,'',location.pathname+location.search)}</script>")
+# 받은 사다리·자리표의 이름이 광고 요청 주소에 실리지 않게, 광고 코드보다 먼저 주소에서 떼어 이 탭에만 보관 (ladder.js, seats.js 가 읽음)
+_hash_js = lambda k, var, key: (f"<script>if(location.hash.slice(0,3)=='#{k}='){{window.{var}=location.hash.slice(3);"
+             f"try{{sessionStorage.setItem('{key}',{var})}}catch(e){{}}history.replaceState(history.state,'',location.pathname+location.search)}}</script>")
+HASH_JS = {"ladder.js": _hash_js("l", "LADDER", "maeiltool.ladder"), "seats.js": _hash_js("s", "SEATS", "maeiltool.seats.link")}
 # 기기에 맞춰 광고 수를 줄임: 홈 화면 앱으로 연 사람·휴대폰은 덜, PC 넓은 화면만 옆 광고
 AD_JS = ("<script>function adShow(p){var s=document.currentScript,w=matchMedia('(min-width:1040px)').matches,"
          "app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;"
@@ -127,7 +128,7 @@ def layout(p):
 <meta name="theme-color" content="#EEEDE8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/favicon-96.png?v=2" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 {'<link rel="alternate" type="application/rss+xml" title="' + name + '" href="' + SITE_URL + '/rss.xml">' if p["path"] in ("/", "/en/") else ""}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
-<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>{LADDER_JS if "ladder.js" in p.get("scripts", []) else ""}
+<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>{"".join(HASH_JS.get(s, "") for s in p.get("scripts", []))}
 <link rel="preload" href="/assets/fonts/BlackHanSans-sub.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style>
 {head_ads}
@@ -186,7 +187,7 @@ def tool_page(t, group, crumbs, app):
     hidden = t.get("value_page") and not VALUE_PAGES   # 검토 중인 개별 페이지: 광고 없음·검색 제외
     A = (lambda pos, en=False: "") if hidden else ad
     # 연달아 누르는 게임·타자 연습·사다리는 놀이 화면 가까이에 광고를 두지 않음 (잘못 누름 방지)
-    game = t.get("game") or t["slug"] in ("reaction", "typing", "ladder", "en-reaction", "en-typing", "en-ladder")
+    game = t.get("game") or t["slug"] in ("reaction", "typing", "ladder", "seats", "en-reaction", "en-typing", "en-ladder")
     top = "" if game else A("top", en)
     board = t.get("board")
     if board:   # 게임: 이어서 쓰기 대신 랭킹·기록판 (넓은 화면에서는 판 왼쪽)
