@@ -5,8 +5,8 @@
 ## 폴더 구조
 
 ```
-build.py            dist/에 사이트 전체를 만듦 (레이아웃, 모음·홈, 사이트맵, 공유 이미지)
-server.py           dist/ 제공 + /api/* (GIF 변환, 랭킹, 오늘의 판, 도장). HTTP·DB·비밀 키·시간 검사만, 게임 규칙은 core/
+build.py            dist/에 사이트 전체를 만듦 (레이아웃, 모음·홈, 사이트맵)
+server.py           dist/ 제공, /api/* 주소를 api/로 넘기기, 보안 헤더
 config.py           사이트 주소, 광고 ID, 소유 확인 코드, VALUE_PAGES
 fetch_rates.py      환율 받기 (매일 09:20 update.sh)
 
@@ -20,12 +20,25 @@ pages/              페이지 정의 (문구·입력 화면·설명·FAQ). HTML 
   tools_file.py       도구 › 파일 도구 (이미지 압축·크기·형식, PDF 합치기·나누기, 견적서·거래명세서, GIF)
   games.py            게임 (/games/)과 오늘의 도전 DAILY_SET
   rates.py            환율 모음과 통화별 페이지
-  value_pages.py      연봉별·출생 연도별 개별 페이지
+  value_pages.py      연봉별·출생 연도별 개별 페이지, 연봉 실수령액 표
+  records.py          게임 주간 기록 쪽
+  og.py               공유 이미지·파비콘 그리기
   static.py           소개·문의·개인정보처리방침
   en.py, en_more.py   영문 페이지 (/en/)
   icons.py            아이콘 이름·색 (ICONS.md)
 
-core/               게임 규칙·판 만들기·점수 다시 계산 (HTML·HTTP·DB·비밀 키 없음)
+api/                /api/* 가 하는 일 (요청 검사, DB, 비밀 키, 시간·횟수 제한)
+  common.py           한국 시간, 방문자 IP, 횟수 제한 over_limit
+  sign.py             비밀 키: 판 씨앗 keyed, 시작 표, 도전장 서명
+  ranking.py          랭킹 DB, 점수 저장·순위·도장 세기
+  games.py            오늘의 판 내려 주기와 점수 받기 (<게임>_post)
+  codes.py            도장·이어받기 코드
+  visits.py           방문 기록 (logs/hits.jsonl)
+  gif.py              동영상 → GIF
+
+core/               규칙과 계산: 판 만들기·점수 다시 계산·월급 계산 (HTML·HTTP·DB·비밀 키 없음)
+  playlimits.py       사람이 낼 수 있는 가장 빠른 시간, 시작 표 유효 시간
+  salary.py           월급에서 떼는 돈 (assets/salarycalc.js와 같은 계산)
   dailyset.py         오늘의 도전 3개 고르기, 칭호 기준
   daily_games.py      씨앗 난수 Rng·fnv1a, 블록·숫자 합치기·색 정렬 판 만들기와 다시 두기(점수 확인)
   make10.py           10 만들기 판 만들기·다시 두기·다시 섞기
@@ -40,9 +53,13 @@ assets/             브라우저 파일. dist/assets로 그대로 복사됨 (sit
   site.js             공통 도우미 window.T (아래 표) + 최근 쓴 도구·즐겨찾기·오늘의 도전
   <이름>.js           페이지마다 하나 (salary.js, sudoku.js …)
   vendor/             외부 라이브러리 원본 (pdf-lib, heic-to)
-scripts/            운영자용 스크립트 (아이콘·배지 만들기, 닉네임 막기, IndexNow)
+scripts/            운영자용 스크립트 (아이콘·배지 만들기, 닉네임 막기, IndexNow)와 확인 check.sh
+tests/              서버 거절·랭킹 확인(test_server.py), 구조 확인(test_structure.py)
+backups/            랭킹 DB와 서명 키 사본. update.sh가 매일 만듦, 저장소에 올리지 않음
 data/               환율·세액표 등 데이터. games.db·challenge.key·name_block.txt는 저장소에 올리지 않음
 ```
+
+**부르는 방향은 한쪽입니다.** `server.py → api/ → core/`, `build.py → pages/ → core/`. 거꾸로 부르거나 서로 부르면 `tests/test_structure.py`가 실패합니다.
 
 ## 코드 정리 규칙
 
@@ -50,17 +67,17 @@ data/               환율·세액표 등 데이터. games.db·challenge.key·na
 
 | 이런 코드는 | 여기에 | 넣지 않는 곳 |
 | --- | --- | --- |
-| 게임 규칙, 판 만들기, 낸 수를 다시 두어 점수 확인 | `core/<게임>.py` (브라우저 JS와 같은 순서·같은 난수) | `server.py` |
-| 요청 읽기·검사, 횟수 제한, 시작 표, DB, 비밀 키 | `server.py` (게임마다 `<게임>_post` 메서드 하나) | `core/` |
+| 게임 규칙, 판 만들기, 낸 수를 다시 두어 점수 확인 | `core/<게임>.py` (브라우저 JS와 같은 순서·같은 난수) | `api/` |
+| 요청 읽기·검사, 횟수 제한, 시작 표, DB, 비밀 키 | `api/` (게임은 `api/games.py`에 `<게임>_post` 메서드 하나) | `server.py`, `core/` |
 | 페이지 문구·입력 화면·설명 | `pages/<묶음>.py` | `build.py` |
 | 두 페이지 넘게 쓰는 HTML 조각 | `pages/ui.py` | 각 페이지 파일에 복사 |
 | 레이아웃·모음·사이트맵·공유 이미지 | `build.py` | `pages/` |
 | 페이지 하나의 동작 | `assets/<slug>.js` (공통은 `site.js`의 `T`) | 다른 페이지 JS |
 
-- **같은 일을 하는 코드는 하나만.** 새로 쓰기 전에 찾아봅니다: 난수는 `core/daily_games.Rng`, 날짜 씨앗은 `fnv1a`, 서버 비밀 키 값은 `server.py`의 `keyed()`, 기기 번호 검사는 `dev_ok()`, 닉네임은 `core/namefilter`.
+- **같은 일을 하는 코드는 하나만.** 새로 쓰기 전에 찾아봅니다: 난수는 `core/daily_games.Rng`, 날짜 씨앗은 `fnv1a`, 서버 비밀 키 값은 `api/sign.py`의 `keyed()`, 기기 번호 검사는 `dev_ok()`, 횟수 제한은 `api/common.py`의 `over_limit()`, 닉네임은 `core/namefilter`, 브라우저의 PDF 라이브러리는 `T.pdfLib()`.
 - **`core/`는 순수하게.** 비밀 키·시간·DB·네트워크를 읽지 않고, 서버가 만든 씨앗(`m10_seed`, `pl_seed`)을 받아 씁니다. 그래서 키 없이 따로 시험할 수 있습니다.
 - **브라우저와 서버가 같은 규칙을 쓰는 곳**(판 만들기·다시 섞기·스도쿠 답)은 두 파일 맨 위 설명에 서로의 이름을 적고, 한쪽을 바꾸면 다른 쪽도 같은 커밋에서 바꿉니다. 이미 열린 날의 판은 바꾸지 않고 `M10_V2_FROM`처럼 날짜로 나눕니다.
-- **이름과 크기.** 파일 안에서만 쓰는 도우미는 `_` 앞머리. 함수가 화면 한 장(약 60줄)을 넘거나, `server.py`의 한 메서드가 여러 게임을 처리하기 시작하면 나눌 때입니다. 지금 큰 파일(`server.py`, `build.py`, `pages/games.py`)은 새 기능을 더할 때 그 부분만 떼어 내고, 한꺼번에 갈아엎지 않습니다.
+- **이름과 크기.** 파일 안에서만 쓰는 도우미는 `_` 앞머리. 함수가 화면 한 장(약 60줄)을 넘거나, 한 메서드가 여러 게임을 처리하기 시작하면 나눌 때입니다. 큰 파일(`pages/games.py`, `pages/calc_money.py`)은 새 기능을 더할 때 그 부분만 떼어 냅니다.
 - **`assets/`의 JS·`site.css`·`site.js`는 쪼개지 않습니다** (캐시 주소가 바뀌어 방문자 화면이 깨질 수 있음, 2026-12-06 결정).
 - **구조만 바꾸는 정리(refactor)는 동작이 같아야 합니다.** 바꾸기 전·뒤 `dist/`가 같고, 서버를 고쳤다면 바꾸기 전 서버와 뒤 서버에 같은 요청을 보내 상태 코드·답이 같은지 봅니다 (실제 랭킹 DB가 아닌 임시 DB로). 정리 커밋과 기능 커밋은 섞지 않습니다.
 
@@ -178,7 +195,7 @@ data/               환율·세액표 등 데이터. games.db·challenge.key·na
 3. `pages/catalog.py`의 `GAMES`는 `games.py`의 순서를 따르므로 `games.py`의 `GAMES`·`EN_GAMES`에 넣고, `NEXT`·`KW`를 적습니다.
 4. 오늘의 판·랭킹이 있는 게임은 서버 쪽도 필요합니다.
    - 판 만들기·점수 확인 로직은 `core/<게임>.py`에 (브라우저와 같은 규칙, 같은 난수 순서). 씨앗은 서버가 `keyed()`로 만들어 넘깁니다.
-   - `server.py`에 사람이 낼 수 있는 가장 짧은 시간·한 수 시간(`PZ_MIN`, `PL_GAMES` 등)과 `<게임>_post` 메서드를 더합니다. 점수는 늘 서버가 다시 계산해 확인합니다.
+   - `core/playlimits.py`에 사람이 낼 수 있는 가장 짧은 시간·한 수 시간(`PZ_MIN`, `PL_GAMES` 등)을, `api/games.py`에 `<게임>_post` 메서드를 더합니다. 점수는 늘 서버가 다시 계산해 확인합니다.
    - 오늘의 도전에 넣으려면 `games.py`의 `DAILY_SET`과 `core/dailyset.py`의 `KEYS`에 같은 순서로 넣습니다 (빌드가 둘이 같은지 확인).
    - 그날 이미 열린 판의 규칙은 하루 도중에 바꾸지 않습니다 (바꾸면 다음 날부터 적용).
 
@@ -189,7 +206,7 @@ data/               환율·세액표 등 데이터. games.db·challenge.key·na
 
 ## 끝내기 전 확인
 
-바꾼 것에 맞는 줄을 합니다. 여러 줄에 걸리면 모두 합니다.
+먼저 `scripts/check.sh`를 돌립니다 (계산·서버·구조 확인, 몇 초). 사이트나 진짜 랭킹은 건드리지 않습니다. 그다음 바꾼 것에 맞는 줄을 합니다. 여러 줄에 걸리면 모두 합니다.
 
 | 바꾼 것 | 확인 |
 | --- | --- |
@@ -199,7 +216,7 @@ data/               환율·세액표 등 데이터. games.db·challenge.key·na
 | 계산식·요율 | 위에 더해 손으로 계산한 값과 맞추기, 경계값(상한·하한), 출처와 기준일 |
 | 파일 도구 | 위에 더해 실제 사진·PDF: 투명 PNG, 큰 사진, 회전 정보, HEIC, 깨진 파일, 비밀번호 PDF, 사파리 |
 | 게임 | 한 판을 끝까지, 랭킹 등록·공유·새로고침까지 |
-| `server.py`·`core/` | 임시 DB와 다른 포트에서 먼저 시험하고, 서버를 다시 켠 뒤 실제 주소에서 한 번 더 (README.md) |
+| `server.py`·`api/`·`core/` | 임시 DB와 다른 포트에서 먼저 시험하고, 서버를 다시 켠 뒤 실제 주소에서 한 번 더 (README.md) |
 | 구조만 바꾸는 정리 | 바꾸기 전과 뒤의 `dist/`가 같은지 (같은 입력이면 같은 결과) |
 
 빌드는 곧 공개입니다. 빌드 전에 `git status`로 남의 작업이 섞여 나가지 않는지 봅니다.

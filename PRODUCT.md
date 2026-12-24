@@ -40,7 +40,7 @@ web
 
 ## Capabilities and Constraints
 
-- 구조: Python 정적 생성(`build.py` → `dist/`) + `server.py`(랭킹·오늘의 판·GIF API). 페이지 정의는 `pages/`, 등록은 `pages/catalog.py`, 공통 화면 조각은 `pages/ui.py`. 규칙은 GUIDE.md.
+- 구조: Python 정적 생성(`build.py` → `dist/`) + `server.py`와 `api/`(랭킹·오늘의 판·GIF API). 페이지 정의는 `pages/`, 등록은 `pages/catalog.py`, 공통 화면 조각은 `pages/ui.py`. 규칙은 GUIDE.md.
 - 묶음: 돈 계산, 날짜·생활 계산, 매일 쓰는 도구, 기록 깨기·만들기, 파일 도구, 두뇌 게임, 환율, 영문판.
 - 광고: 수동 광고 단위 3개(결과 아래·설명 중간·PC 옆)만, 자동 광고 쓰지 않음. 게임판·공유·도전장 버튼 근처에는 광고 금지.
 - 숫자만 바꾼 껍데기 페이지는 만들지 않습니다. 새 쪽의 조건과 속도는 GROWTH.md 6번이 정합니다.

@@ -23,7 +23,7 @@
 ## 실행 (launchd로 등록돼 있음)
 
 - `kr.sseulmo.web`: 서버(`server.py`, 127.0.0.1:8090). 부팅 때 켜지고 꺼지면 다시 켬
-- `kr.sseulmo.update`: 매일 09:20 `update.sh` (환율 받기 → 다시 빌드, 로그 `logs/update.log`)
+- `kr.sseulmo.update`: 매일 09:20 `update.sh` (랭킹 DB·서명 키 사본 만들기 → 환율 받기 → 다시 빌드, 로그 `logs/update.log`). 사본은 `backups/`에 7일 치
 
 이 폴더가 곧 운영본입니다. 매일 자동 빌드가 돌기 때문에 작업 중에도 `build.py`가 늘 성공하는 상태로 둡니다.
 
@@ -40,7 +40,7 @@ ADS_PREVIEW=1 .venv/bin/python build.py
 ```
 
 - 첫 줄: 문구·JS·CSS를 고친 뒤 다시 만들기
-- 둘째 줄: `server.py`나 `core/`를 고친 뒤 서버 다시 켜기
+- 둘째 줄: `server.py`, `api/`, `core/`를 고친 뒤 서버 다시 켜기
 - 셋째 줄: 광고 ID 없이 광고 자리를 점선 상자로 미리 보기
 
 `.venv`에는 공유 이미지용 Pillow가 있습니다. 시스템 python3로 빌드하면 공유 이미지 만들기만 건너뜁니다.
@@ -53,7 +53,7 @@ ADS_PREVIEW=1 .venv/bin/python build.py
 - `VERIFY`, `DAUM_VERIFY`, `verify/*.html`: 검색엔진 소유 확인 (지우지 않음)
 - 빙·네이버·얀덱스 빠른 색인: `python3 scripts/indexnow.py` (새 페이지를 만든 뒤 한 번)
 
-## 보안 (server.py)
+## 보안 (server.py, api/)
 
 - 127.0.0.1에만 열리고 Cloudflare 터널로만 외부 접속. `dist/` 밖 파일은 못 읽음(경로 탈출 차단).
 - 헤더: CSP `frame-ancestors 'self'`, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS. http·www → https 기본 주소로 301.
@@ -64,10 +64,10 @@ ADS_PREVIEW=1 .venv/bin/python build.py
 
 ## 매년 확인할 것
 
-- 1월: 국민연금·건강보험·장기요양·고용보험 요율, 소득세 간이세액표 개정 여부 (`pages/calc_money.py`와 `assets/salary.js` 상수를 같이 고침)
+- 1월: 국민연금·건강보험·장기요양·고용보험 요율, 소득세 간이세액표 개정 여부 (`core/salary.py`와 `assets/salarycalc.js`를 같이 고침. `node scripts/check_salary.js`가 둘이 같은지 확인)
 - 1월, 최저임금 고시 때: 실업급여 하루 상한·하한 (`assets/unemp.js`의 `UB_YEAR`, `pages/calc_money.py`의 `UNEMP` 문구)
 - 소득세법이 바뀔 때: 퇴직소득 공제·세율 (`assets/severance.js`의 `RT_YEARS`·`RT_PAY`·`RT_RATE`)
-- 계산을 고친 뒤: `node scripts/check_money.js`, `check_payslip.js`, `check_dutch.js`, `check_seats.js`
+- 계산을 고친 뒤: `scripts/check.sh` (계산·서버·구조를 한 번에 확인)
 - 7월: 국민연금 기준소득월액 상·하한 (현재 41만~659만, 2026.7~2027.6)
 - 최저임금 고시 때(8월): `pages/value_pages.py`의 `MIN_WAGE`, `pages/calc_life.py` 주휴수당 문구, `assets/wage.js`
 - 기준금리 변경 때: `pages/calc_money.py`의 `RENT_RATE`, `BASE_RATE_NOTE` (현재 3.25% → 전환율 5.25%)
