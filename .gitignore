@@ -25,3 +25,5 @@ data/games.db
 data/name_block.txt
 # graphify 분석 결과
 graphify-out/
+# 랭킹 DB와 서명 키 사본 (update.sh)
+backups/
