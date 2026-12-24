@@ -15,6 +15,7 @@ function schedule(P, ratePct, n, method, grace) {
   const interest = rows.reduce((a, x) => a + x.int, 0);
   return {rows, interest, total: P + interest};
 }
+const MAX_MONTHS = 1200;   // 회차마다 한 줄씩 만들므로, 기간을 잘못 넣으면(예: 9억 개월) 화면이 멈춤
 (function(){
   const {$, num, money, won, kor, seg, saveState, loadState, setMoney} = T;
   const s = loadState();
@@ -32,9 +33,9 @@ function schedule(P, ratePct, n, method, grace) {
     const p = num(P), r = num(rate), n = Math.round(num(term) * (unit.get() === 'y' ? 12 : 1));
     const g = Math.min(Math.max(0, Math.round(num(grace))), Math.max(0, n - 1));
     const out = $('#out');
-    T.chk(unit.get() === 'y' && num(term) > 50 ? `기간 ${num(term)}년이 맞나요? 개월이라면 기간 단위를 '개월'로 바꾸세요.`
+    T.chk(n > MAX_MONTHS ? '기간은 100년(1,200개월)까지 계산합니다. 기간을 줄여 주세요.' : unit.get() === 'y' && num(term) > 50 ? `기간 ${num(term)}년이 맞나요? 개월이라면 기간 단위를 '개월'로 바꾸세요.`
       : r > 25 ? `연 금리 ${r}%가 맞나요?` : '');
-    if (!p || !n || r < 0) { out.hidden = true; last = null; vs(); T.how([], ''); return; }
+    if (!p || !n || n > MAX_MONTHS || r < 0) { out.hidden = true; last = null; vs(); T.how([], ''); return; }
     out.hidden = false;
     const mt = method.get(), res = schedule(p, r, n, mt, g);
     const first = res.rows[g] || res.rows[0];
@@ -72,7 +73,7 @@ function schedule(P, ratePct, n, method, grace) {
   function capRun() {
     const c = num(cap), r = num(rate) / 100 / 12, n = Math.round(num(term) * (unit.get() === 'y' ? 12 : 1)), out = $('#cap-out');
     const g = Math.min(Math.max(0, Math.round(num(grace))), Math.max(0, n - 1)), m = n - g, mt = method.get();
-    if (!c || !n || r < 0) { out.textContent = ''; return; }
+    if (!c || !n || n > MAX_MONTHS || r < 0) { out.textContent = ''; return; }
     let P;
     if (mt === 'eq') P = r ? c * (1 - Math.pow(1 + r, -m)) / r : c * m;     // 원리금균등 월 상환액 공식을 원금에 대해 푼 값
     else if (mt === 'prin') P = c / (1 / m + r);                            // 원금균등은 첫 달이 가장 크므로 첫 달 기준
