@@ -1,7 +1,9 @@
 """사람들이 그대로 검색하는 값마다 만든 개별 페이지 ("연봉 3000 실수령액", "1995년생 나이")
 숫자만 바꾼 껍데기가 되지 않도록, 페이지마다 그 값으로 실제 계산한 표와 비교를 넣는다."""
 import datetime
-from pages.calc_money import SALARY, _salary
+from config import VALUE_PAGES
+from core.salary import net_pay
+from pages.calc_money import SALARY
 from pages.calc_life import AGE
 
 MIN_WAGE = 10320            # 2026 최저시급
@@ -37,16 +39,16 @@ def salary_path(man):
 def salary_page(man):
     a = man * 10000
     m = a / 12
-    r = _salary(m)
+    r = net_pay(m)
     net, ded = r["net"], r["total"]
     ins = r["pension"] + r["health"] + r["ltc"] + r["employ"]
     taxes = r["tax"] + r["local"]
     i = SALARY_AMOUNTS.index(man)
-    fams = [(f, _salary(m, fam=f)["net"]) for f in (1, 2, 3, 4)]
-    sev_in = _salary(a / 13)["net"]
-    no_meal = _salary(m, nontax=0)["net"]
-    up1 = _salary((a + 1_000_000) / 12)["net"] - net
-    up5 = _salary((a + 5_000_000) / 12)["net"] - net
+    fams = [(f, net_pay(m, fam=f)["net"]) for f in (1, 2, 3, 4)]
+    sev_in = net_pay(a / 13)["net"]
+    no_meal = net_pay(m, nontax=0)["net"]
+    up1 = net_pay((a + 1_000_000) / 12)["net"] - net
+    up5 = net_pay((a + 5_000_000) / 12)["net"] - net
     hourly = m / MIN_HOURS
     label, short = man_label(man), short_label(man)
 
@@ -156,3 +158,28 @@ def age_page(y, today):
 def age_pages(today=None):
     today = today or datetime.date.today()
     return [age_page(y, today) for y in BIRTH_YEARS]
+
+# ---------- 연봉별 실수령액 표 (/calc/salary-table/) ----------
+def salary_table_page(ad):
+    rows = []
+    for man in list(range(2400, 10001, 200)) + [11000, 12000, 15000]:
+        a = man * 10000
+        r, old = net_pay(a / 12, year=2027), net_pay(a / 12)
+        href = salary_path(man) if VALUE_PAGES and man in SALARY_AMOUNTS else f"/calc/salary/?m=y&a={a}&y=2027"   # 금액별 페이지가 공개돼 있으면 그리로
+        rows.append(f'<tr><td><a href="{href}">{man:,}만</a></td><td><b>{r["net"]:,.0f}</b></td><td>−{round(old["net"]) - round(r["net"]):,}</td><td>{old["net"]:,.0f}</td>'
+                    f'<td>{r["pension"] + r["health"] + r["ltc"] + r["employ"]:,}</td><td>{r["tax"] + r["local"]:,}</td><td>{r["net"] * 12 / 1e4:,.0f}만</td></tr>')
+    r40, o40 = net_pay(40_000_000 / 12, year=2027), net_pay(40_000_000 / 12)
+    body = ('<div class="card"><div class="tscroll"><table><thead><tr><th>연봉</th><th>2027년<br>월 실수령액</th><th>달라지는 돈</th><th>2026년<br>월 실수령액</th><th>2027년 4대보험</th><th>세금</th><th>2027년 연 실수령</th></tr></thead><tbody>'
+            + "".join(rows) + '</tbody></table></div><p class="note">단위: 원. 부양가족 1명(본인), 비과세 식대 월 20만 원, 퇴직금 별도 기준. 2027년 고용보험 요율과 간이세액표 개정은 발표 전이라 2026년 값으로 계산했습니다(2026년 12월 23일 기준). 연봉을 누르면 조건을 바꿔 계산할 수 있습니다.</p></div>'
+            + ad("top") +
+            f"""<div class="prose"><h2>2027년에는 왜 실수령액이 줄어드나요?</h2>
+<p>국민연금 근로자 몫이 4.75%에서 <b>5%</b>로, 장기요양보험이 소득의 0.9448%에서 <b>0.9994%</b>(회사와 반씩 부담)로 오르기 때문입니다. 건강보험은 7.19%로 그대로입니다. 연봉 4,000만 원이면 월 실수령액이 {o40['net']:,.0f}원에서 {r40['net']:,.0f}원으로 <b>{round(o40['net']) - round(r40['net']):,}원</b> 줄어듭니다. 국민연금은 기준소득월액 659만 원까지만 매기므로, 연봉이 그보다 높으면 국민연금이 늘어나는 금액은 월 16,475원에서 멈춥니다. 출처와 발표 전 항목은 <a href="/calc/changes-2027/">2027년부터 바뀌는 것</a>에 있습니다.</p>
+<h2>표 보는 법</h2>
+<p>연봉을 12개월로 나눈 월급에서 국민연금(5%), 건강보험(3.595%), 장기요양보험, 고용보험(0.9%)과 근로소득 간이세액표에 따른 소득세·지방소득세를 뺀 금액입니다. 예를 들어 연봉 4,000만 원이면 월급 약 333만 원에서 4대보험 약 {r40['pension'] + r40['health'] + r40['ltc'] + r40['employ']:,}원과 세금 약 {r40['tax'] + r40['local']:,}원을 빼고 <b>월 {r40['net']:,.0f}원</b> 정도를 받습니다.</p>
+<p>부양가족이 있거나 비과세 수당이 다르면 금액이 달라집니다. 내 조건으로 정확히 계산하려면 <a href="/calc/salary/">연봉 실수령액 계산기</a>를 이용하세요. 연봉이 오를수록 실수령 비율이 낮아지는 이유는 소득세가 누진세율(6~45%)이기 때문입니다.</p>
+<h2>함께 보면 좋은 계산기</h2><div class="related"><a href="/calc/salary/">연봉 실수령액 계산기</a><a href="/calc/payslip/">급여명세서 계산기</a><a href="/calc/job-offer/">이직 제안 비교</a><a href="/calc/year-end-tax/">연말정산 계산기</a><a href="/calc/severance/">퇴직금 계산기</a><a href="/calc/wage/">주휴수당 계산기</a><a href="/calc/loan/">대출 이자 계산기</a></div></div>""")
+    return dict(path="/calc/salary-table/", h1="2027 연봉 실수령액 표", title="2027 연봉 실수령액 표 – 2026년과 비교한 연봉별 월급",
+                desc=f"2027년 4대보험 요율로 계산한 연봉별 월 실수령액 표. 연봉 4,000만 원이면 월 {r40['net']:,.0f}원으로 2026년보다 {round(o40['net']) - round(r40['net']):,}원 적습니다. 2,400만 원부터 1억 5천만 원까지 2026년과 나란히 봅니다.",
+                lead="연봉 2,400만 원부터 1억 5천만 원까지 2027년에 <b>매달 받는 돈</b>을 2026년과 나란히 봅니다.",
+                body=body, crumbs=[("/", "홈"), ("/calc/", "계산기")], og="salary-table", og_big="2027 연봉 실수령액 표",
+                og_small="2,400만 ~ 1억 5천만 원 한눈에")

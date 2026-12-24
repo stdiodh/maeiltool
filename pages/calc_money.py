@@ -1,6 +1,5 @@
 """계산기 › 돈 계산: 연봉 실수령액, 대출 이자, 퇴직금, 전월세 전환, 연말정산, 부가세, 예금·적금 이자, 연봉별 실수령액 표.
 요율·기준이 바뀌면 이 파일과 assets/*.js의 상수를 같이 고칩니다. 문체: 합니다/입니다"""
-import json, math, pathlib
 from pages.ui import SHARE, check_warn, how_box, date_field, money_field, num_field, opts, result, seg, stepper, versus_box
 
 
@@ -625,66 +624,3 @@ JOBOFFER = dict(
          ("사이닝 보너스는 어디에 넣나요?", "첫해에만 받는 돈이라면 '연 상여'에 넣고 첫해 비교로 보세요. 둘째 해부터는 0으로 바꿔 다시 비교하는 것이 정확합니다."),
          ("연봉 협상에서 몇 % 올려야 할까요?", "정해진 답은 없습니다. 이 계산기로 제안 연봉을 바꿔 가며 지금보다 매달·1년에 얼마가 늘어야 옮길 만한지 직접 정해 보세요. 월 실수령 기준으로 보면 연봉 인상률보다 체감 인상률이 낮습니다.")],
 )
-
-# =================== 연봉별 실수령액 표 (간이세액표) ===================
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAXTABLE = json.loads((ROOT / "data" / "taxtable.json").read_text())
-
-def _f10(n): return math.floor(n / 10 + 1e-9) * 10   # 소수 오차로 10원 덜 나오지 않게 (salarycalc.js와 같음)
-
-def _table_tax(taxable, fam):
-    t, k, col = TAXTABLE, taxable / 1000, min(fam, 11) - 1
-    if k < t["rows"][0][0]: return 0
-    if k < 10000:
-        row = max((r for r in t["rows"] if r[0] <= k), key=lambda r: r[0])
-        return (row[2 + col] if len(row) > 2 + col else 0)
-    base, X = t["top"][col], taxable
-    if X <= 1e7: return base
-    if X <= 1.4e7: return base + (X - 1e7) * .98 * .35 + 25000
-    if X <= 2.8e7: return base + 1397000 + (X - 1.4e7) * .98 * .38
-    if X <= 3e7: return base + 6610600 + (X - 2.8e7) * .98 * .40
-    if X <= 4.5e7: return base + 7394600 + (X - 3e7) * .40
-    if X <= 8.7e7: return base + 13394600 + (X - 4.5e7) * .42
-    return base + 31034600 + (X - 8.7e7) * .45
-
-_RATES = {2026: (0.0475, 0.9448), 2027: (0.05, 0.9994)}   # 국민연금 근로자 몫, 장기요양(소득 대비 %). assets/salarycalc.js의 RATES와 같음
-
-def _salary(monthly, nontax=200000, fam=1, year=2026):
-    """assets/salarycalc.js와 같은 계산 (자녀 0명)"""
-    p_rate, l_rate = _RATES[year]
-    taxable = max(0, monthly - nontax)
-    pb = min(6590000, max(410000, taxable // 1000 * 1000))
-    pension = _f10(pb * p_rate)
-    health = _f10(taxable * 0.03595)
-    ltc = _f10(health * l_rate / 7.19)
-    employ = _f10(taxable * 0.009)
-    tax = _f10(_table_tax(taxable, fam))
-    local = _f10(tax * .1)
-    total = pension + health + ltc + employ + tax + local
-    return dict(pension=pension, health=health, ltc=ltc, employ=employ, tax=tax, local=local, total=total, net=monthly - total)
-
-def salary_table_page(ad):
-    from pages.value_pages import SALARY_AMOUNTS, salary_path
-    from config import VALUE_PAGES
-    rows = []
-    for man in list(range(2400, 10001, 200)) + [11000, 12000, 15000]:
-        a = man * 10000
-        r, old = _salary(a / 12, year=2027), _salary(a / 12)
-        href = salary_path(man) if VALUE_PAGES and man in SALARY_AMOUNTS else f"/calc/salary/?m=y&a={a}&y=2027"   # 금액별 페이지가 공개돼 있으면 그리로
-        rows.append(f'<tr><td><a href="{href}">{man:,}만</a></td><td><b>{r["net"]:,.0f}</b></td><td>−{round(old["net"]) - round(r["net"]):,}</td><td>{old["net"]:,.0f}</td>'
-                    f'<td>{r["pension"] + r["health"] + r["ltc"] + r["employ"]:,}</td><td>{r["tax"] + r["local"]:,}</td><td>{r["net"] * 12 / 1e4:,.0f}만</td></tr>')
-    r40, o40 = _salary(40_000_000 / 12, year=2027), _salary(40_000_000 / 12)
-    body = ('<div class="card"><div class="tscroll"><table><thead><tr><th>연봉</th><th>2027년<br>월 실수령액</th><th>달라지는 돈</th><th>2026년<br>월 실수령액</th><th>2027년 4대보험</th><th>세금</th><th>2027년 연 실수령</th></tr></thead><tbody>'
-            + "".join(rows) + '</tbody></table></div><p class="note">단위: 원. 부양가족 1명(본인), 비과세 식대 월 20만 원, 퇴직금 별도 기준. 2027년 고용보험 요율과 간이세액표 개정은 발표 전이라 2026년 값으로 계산했습니다(2026년 12월 23일 기준). 연봉을 누르면 조건을 바꿔 계산할 수 있습니다.</p></div>'
-            + ad("top") +
-            f"""<div class="prose"><h2>2027년에는 왜 실수령액이 줄어드나요?</h2>
-<p>국민연금 근로자 몫이 4.75%에서 <b>5%</b>로, 장기요양보험이 소득의 0.9448%에서 <b>0.9994%</b>(회사와 반씩 부담)로 오르기 때문입니다. 건강보험은 7.19%로 그대로입니다. 연봉 4,000만 원이면 월 실수령액이 {o40['net']:,.0f}원에서 {r40['net']:,.0f}원으로 <b>{round(o40['net']) - round(r40['net']):,}원</b> 줄어듭니다. 국민연금은 기준소득월액 659만 원까지만 매기므로, 연봉이 그보다 높으면 국민연금이 늘어나는 금액은 월 16,475원에서 멈춥니다. 출처와 발표 전 항목은 <a href="/calc/changes-2027/">2027년부터 바뀌는 것</a>에 있습니다.</p>
-<h2>표 보는 법</h2>
-<p>연봉을 12개월로 나눈 월급에서 국민연금(5%), 건강보험(3.595%), 장기요양보험, 고용보험(0.9%)과 근로소득 간이세액표에 따른 소득세·지방소득세를 뺀 금액입니다. 예를 들어 연봉 4,000만 원이면 월급 약 333만 원에서 4대보험 약 {r40['pension'] + r40['health'] + r40['ltc'] + r40['employ']:,}원과 세금 약 {r40['tax'] + r40['local']:,}원을 빼고 <b>월 {r40['net']:,.0f}원</b> 정도를 받습니다.</p>
-<p>부양가족이 있거나 비과세 수당이 다르면 금액이 달라집니다. 내 조건으로 정확히 계산하려면 <a href="/calc/salary/">연봉 실수령액 계산기</a>를 이용하세요. 연봉이 오를수록 실수령 비율이 낮아지는 이유는 소득세가 누진세율(6~45%)이기 때문입니다.</p>
-<h2>함께 보면 좋은 계산기</h2><div class="related"><a href="/calc/salary/">연봉 실수령액 계산기</a><a href="/calc/payslip/">급여명세서 계산기</a><a href="/calc/job-offer/">이직 제안 비교</a><a href="/calc/year-end-tax/">연말정산 계산기</a><a href="/calc/severance/">퇴직금 계산기</a><a href="/calc/wage/">주휴수당 계산기</a><a href="/calc/loan/">대출 이자 계산기</a></div></div>""")
-    return dict(path="/calc/salary-table/", h1="2027 연봉 실수령액 표", title="2027 연봉 실수령액 표 – 2026년과 비교한 연봉별 월급",
-                desc=f"2027년 4대보험 요율로 계산한 연봉별 월 실수령액 표. 연봉 4,000만 원이면 월 {r40['net']:,.0f}원으로 2026년보다 {round(o40['net']) - round(r40['net']):,}원 적습니다. 2,400만 원부터 1억 5천만 원까지 2026년과 나란히 봅니다.",
-                lead="연봉 2,400만 원부터 1억 5천만 원까지 2027년에 <b>매달 받는 돈</b>을 2026년과 나란히 봅니다.",
-                body=body, crumbs=[("/", "홈"), ("/calc/", "계산기")], og="salary-table", og_big="2027 연봉 실수령액 표",
-                og_small="2,400만 ~ 1억 5천만 원 한눈에")
