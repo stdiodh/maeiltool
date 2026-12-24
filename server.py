@@ -146,7 +146,7 @@ RANK_HOURLY = 40
 KEEP_DAYS = 30            # 랭킹은 최근 30일만 보관 (기기당 하루 한 줄, 그보다 오래된 날은 자동 삭제)
 DAY_CAP = 20000           # 하루 기록 수 상한 (넘으면 그날 꼴찌보다 높은 점수만 들어감)
 _pruned = [""]
-_db_lock, _rank_ips = threading.Lock(), collections.defaultdict(list)
+_db_lock, _rank_ips = threading.RLock(), collections.defaultdict(list)
 
 def kst_day():
     return datetime.datetime.now(KST).strftime("%Y%m%d")
