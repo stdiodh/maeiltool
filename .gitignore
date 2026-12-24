@@ -23,3 +23,5 @@ data/challenge.key
 data/games.db
 # 운영자가 따로 막은 닉네임 말 (scripts/names.py block)
 data/name_block.txt
+# graphify 분석 결과
+graphify-out/
