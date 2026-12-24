@@ -2,11 +2,7 @@
 (function(){
   const {$, seg, bytes, download, toast} = T;
   const drop = $('#drop'), pick = $('#pick'), work = $('#work'), grid = $('#pgrid'), rng = $('#prange'), go = $('#pgo'), msg = $('#pmsg');
-  let lib = null, src = null, doc = null, n = 0, name = 'document', sel = new Set();
-  const loadLib = () => lib || (lib = new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = '/assets/vendor/pdf-lib.min.js';
-    s.onload = () => ok(window.PDFLib); s.onerror = () => { lib = null; no(); }; document.head.appendChild(s);
-  }));
+  let src = null, doc = null, n = 0, name = 'document', sel = new Set();
   const mode = seg($('#pmode'), () => sync());
   drop.addEventListener('click', () => pick.click());
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.click(); } });
@@ -17,7 +13,7 @@
   async function open(f) {
     msg.textContent = 'PDF를 여는 중입니다';
     try {
-      const L = await loadLib();
+      const L = await T.pdfLib();
       src = await f.arrayBuffer();
       doc = await L.PDFDocument.load(src, {ignoreEncryption: false});
       n = doc.getPageCount(); name = (f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60)) || 'document'; sel = new Set();
@@ -26,7 +22,7 @@
       msg.textContent = '';
       drawGrid(); rng.value = ''; sync();
     } catch (e) {
-      msg.textContent = /encrypt/i.test(e && e.message) ? "보호(암호)가 걸린 PDF라 나눌 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요." : 'PDF를 열 수 없습니다. 파일이 손상되었거나 PDF가 아닌 파일일 수 있습니다.';
+      msg.textContent = e && e.message === 'pdf-lib' ? '필요한 파일을 받지 못했습니다. 인터넷 연결을 확인하고 다시 골라 주세요.' : /encrypt/i.test(e && e.message) ? "보호(암호)가 걸린 PDF라 나눌 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요." : 'PDF를 열 수 없습니다. 파일이 손상되었거나 PDF가 아닌 파일일 수 있습니다.';
     }
   }
   function drawGrid() {
@@ -75,7 +71,7 @@
   }
   go.addEventListener('click', async () => {
     if (!doc) return;
-    const L = await loadLib(); go.disabled = true;
+    const L = await T.pdfLib(); go.disabled = true;
     try {
       if (mode.get() === 'each') {
         const files = [];

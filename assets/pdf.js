@@ -2,11 +2,7 @@
 (function(){
   const {$, bytes, download, L} = T;
   const drop = $('#drop'), pick = $('#pick'), list = $('#list'), go = $('#go');
-  let files = [], lib = null;
-  const loadLib = () => lib || (lib = new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = '/assets/vendor/pdf-lib.min.js';
-    s.onload = () => ok(window.PDFLib); s.onerror = no; document.head.appendChild(s);
-  }));
+  let files = [];
   drop.addEventListener('click', () => pick.click());
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.click(); } });
   pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
@@ -15,7 +11,7 @@
   drop.addEventListener('drop', e => add(e.dataTransfer.files));
   function add(fs) {
     for (const f of fs) if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name) || f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) files.push(f);
-    loadLib(); render();
+    T.pdfLib().catch(() => {}); render();   // 미리 받아 둠. 실패하면 합칠 때 다시 받음
   }
   const isImg = f => !(f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   // 사진 한 장을 A4 한 쪽에 여백 24pt로 가운데 맞춤 (가로 사진은 가로 A4). JPG·PNG가 아니면 JPG로 바꿔 넣음
@@ -35,7 +31,7 @@
     return 1;
   }
   async function addImage(out, f) {
-    const PDFLib = await loadLib();
+    const PDFLib = await T.pdfLib();
     let buf = await f.arrayBuffer(), img;
     try {
       if (f.type === 'image/png' || /\.png$/i.test(f.name)) img = await out.embedPng(buf);
@@ -73,21 +69,22 @@
     go.textContent = !ok ? L('PDF나 사진을 2개 이상 추가하세요', 'Add 2 or more files') : files.length === 1 ? L('PDF로 만들기', 'Make a PDF') : L(`${files.length}개 합치기`, `Merge ${files.length} files`);
     $('#msg').textContent = '';
   }
+  const notice = text => Object.assign(new Error(text), {notice: text});   // 화면에 그대로 보여 줄 안내 (브라우저가 낸 영어 오류는 보여 주지 않음)
   go.addEventListener('click', async () => {
     go.disabled = true; const msg = $('#msg'); msg.textContent = L('합치는 중…', 'Merging…');
     try {
-      const {PDFDocument} = await loadLib();
+      const {PDFDocument} = await T.pdfLib();
       const out = await PDFDocument.create();
       for (const [i, f] of files.entries()) {
         msg.textContent = L(`합치는 중… (${i + 1}/${files.length})`, `Merging… (${i + 1}/${files.length})`);
         if (isImg(f)) {
-          try { await addImage(out, f); } catch (e) { throw new Error(L(`"${f.name}" 사진을 열 수 없습니다. 이 브라우저에서 지원하지 않는 형식일 수 있습니다.`, `Cannot open "${f.name}". This browser may not support that image format.`)); }
+          try { await addImage(out, f); } catch (e) { throw notice(L(`"${f.name}" 사진을 열 수 없습니다. 이 브라우저에서 지원하지 않는 형식일 수 있습니다.`, `Cannot open "${f.name}". This browser may not support that image format.`)); }
           continue;
         }
         let src;
         try { src = await PDFDocument.load(await f.arrayBuffer(), {ignoreEncryption: true}); }
-        catch (e) { throw new Error(L(`"${f.name}" 파일을 열 수 없습니다. 손상되었거나 PDF가 아닌 파일일 수 있습니다.`, `Cannot open "${f.name}". It may be damaged or not a PDF.`)); }
-        if (src.isEncrypted) throw new Error(L(`"${f.name}" 파일은 보호(암호)가 걸린 PDF라 합칠 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요.`,
+        catch (e) { throw notice(L(`"${f.name}" 파일을 열 수 없습니다. 손상되었거나 PDF가 아닌 파일일 수 있습니다.`, `Cannot open "${f.name}". It may be damaged or not a PDF.`)); }
+        if (src.isEncrypted) throw notice(L(`"${f.name}" 파일은 보호(암호)가 걸린 PDF라 합칠 수 없습니다. 이 PDF를 열고 인쇄 메뉴에서 'PDF로 저장'을 고르면 보호가 풀린 사본이 생기니, 그 파일을 넣어 주세요.`,
           `"${f.name}" is protected (encrypted), so it cannot be merged. Open it, choose Print and then "Save as PDF" to make an unprotected copy, and add that file instead.`));
         const pages = await out.copyPages(src, src.getPageIndices());
         pages.forEach(p => out.addPage(p));
@@ -95,7 +92,7 @@
       const blob = new Blob([await out.save()], {type: 'application/pdf'});
       download(blob, 'merged.pdf');
       msg.textContent = L(`완료! ${out.getPageCount()}쪽, ${bytes(blob.size)} 파일을 저장했습니다.`, `Done! Saved ${out.getPageCount()} pages (${bytes(blob.size)}).`);
-    } catch (e) { msg.textContent = e.message || L('합치지 못했습니다.', 'Could not merge the files.'); }
+    } catch (e) { msg.textContent = e.notice || L('합치지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'Could not merge the files. Check your connection and try again.'); }
     go.disabled = !(files.length >= 2 || files.some(isImg));
   });
   render();

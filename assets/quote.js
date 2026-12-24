@@ -295,11 +295,6 @@
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(preview, 250); });
 
   // ---------- 저장·인쇄 ----------
-  let lib = null;
-  const loadLib = () => lib || (lib = new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = '/assets/vendor/pdf-lib.min.js';
-    s.onload = () => ok(window.PDFLib); s.onerror = () => { lib = null; no(new Error('lib')); }; document.head.appendChild(s);
-  }));
   const fname = ext => `${st.k === 'q' ? '견적서' : '거래명세서'}_${(st.f['to-n'] || '').replace(/[\\/:*?"<>|\s]+/g, '') || '문서'}_${(st.f.date || today()).replace(/-/g, '')}.${ext}`;
   const ready = () => { if (totals().sum > 0) return true; toast('품목의 단가를 넣으면 저장할 수 있습니다.'); return false; };
   const go = $('#q-go'), msg = $('#q-msg');
@@ -307,7 +302,7 @@
     if (!ready()) return;
     go.disabled = true; msg.textContent = 'PDF를 만드는 중입니다…';
     try {
-      const {PDFDocument} = await loadLib(), doc = await PDFDocument.create();
+      const {PDFDocument} = await T.pdfLib(), doc = await PDFDocument.create();
       doc.setTitle(fname('pdf').replace(/\.pdf$/, '')); doc.setCreator('maeiltool.com');
       for (const cv of render(3)) {
         const png = await new Promise(r => cv.toBlob(r, 'image/png'));

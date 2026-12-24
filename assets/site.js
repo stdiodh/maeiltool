@@ -221,7 +221,7 @@
     x.fillStyle = '#5B6B82'; x.font = `600 32px ${F}`; x.fillText('maeiltool.com', 120, 972);
     x.textAlign = 'right'; x.fillStyle = o.color; x.font = `800 40px ${F}`; x.fillText(L('나를 이길 수 있나요?', 'Can you beat me?'), S - 120, 950);
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    if (!blob) return W.toast(L('이미지를 만들지 못했습니다', 'Could not make the image'));
+    if (!blob) return W.toast(L('이미지를 만들지 못했습니다. 다시 눌러 주세요', 'Could not make the image. Please try again'));
     const name = `maeiltool-${o.file || 'result'}-${W.kday()}.png`, file = new File([blob], name, {type: 'image/png'});
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
       try { await navigator.share({files: [file], text: o.text || ''}); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -484,6 +484,12 @@
     end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
     return new Blob([...parts, ...cen, end], {type: 'application/zip'});
   };
+  // PDF 도구가 함께 쓰는 pdf-lib: 처음 쓸 때 한 번만 받고, 받지 못하면 다음에 누를 때 다시 받음
+  let pdfLib = null;
+  W.pdfLib = () => pdfLib || (pdfLib = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = '/assets/vendor/pdf-lib.min.js';
+    s.onload = () => ok(window.PDFLib); s.onerror = () => { pdfLib = null; no(new Error('pdf-lib')); }; document.head.appendChild(s);
+  }));
   W.download = (blob, name) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
