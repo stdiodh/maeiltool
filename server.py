@@ -1,6 +1,6 @@
 """정적 페이지(dist/)를 내보내고 /api/*를 맡은 파일로 넘기는 서버. python3 server.py
 주소를 나누는 일만 하고, 하는 일은 api/ (방문 기록·랭킹·게임·이어받기 코드·GIF)에 둠."""
-import gzip, http.server, io, json, os, pathlib, socketserver, threading, urllib.parse
+import functools, gzip, http.server, io, json, os, pathlib, socketserver, threading, urllib.parse
 from api.codes import CodeApi
 from api.games import GameApi
 from api.gif import GifApi
@@ -21,6 +21,11 @@ EN = {'없는 주소입니다.': 'Not found.',
       '업로드가 중간에 끊겼습니다. 다시 시도하세요.': 'The upload was interrupted. Please try again.'}
 
 MOVED = {"/tools/make-10/": "/games/make-10/"}   # 게임을 /games/로 모으며 옮긴 주소
+
+@functools.lru_cache(maxsize=64)
+def _gzip_static(path, file_version):
+    # 빌드가 dist를 바꿔치기하면 새 파일 버전으로 압축한다.
+    return gzip.compress(path.read_bytes(), 6)
 
 class Handler(VisitApi, ChallengeApi, GameApi, CodeApi, GifApi, http.server.SimpleHTTPRequestHandler):
     server_version = "web"
@@ -80,7 +85,12 @@ class Handler(VisitApi, ChallengeApi, GameApi, CodeApi, GifApi, http.server.Simp
         ctype = self.guess_type(path)
         if "gzip" in self.headers.get("Accept-Encoding", "") and (
                 ctype.startswith("text/") or ctype in ("application/javascript", "image/svg+xml", "application/xml")):
-            data = gzip.compress(pathlib.Path(path).read_bytes(), 6)
+            file = pathlib.Path(path)
+            stat = file.stat()
+            if stat.st_size <= 4 * 1024 * 1024:
+                data = _gzip_static(file, (stat.st_ino, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size))
+            else:
+                data = gzip.compress(file.read_bytes(), 6)
             self.send_response(200)
             self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text/") else ""))
             self.send_header("Content-Encoding", "gzip")
