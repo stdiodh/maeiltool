@@ -32,7 +32,8 @@
         x.open('POST', '/api/gif?' + q); x.responseType = 'blob';
         x.upload.onprogress = e => { if (e.lengthComputable) { bar.style.width = (e.loaded / e.total * 70) + '%'; msg.textContent = L(`올리는 중… ${Math.round(e.loaded / e.total * 100)}%`, `Uploading… ${Math.round(e.loaded / e.total * 100)}%`); } };
         x.upload.onload = () => { bar.style.width = '80%'; msg.textContent = L('GIF로 바꾸는 중…', 'Converting to GIF…'); };
-        x.onload = async () => x.status === 200 ? ok(x.response) : no(new Error(await x.response.text() || L('변환하지 못했습니다.', 'Conversion failed.')));
+        x.onload = async () => x.status === 200 ? ok(x.response) : no(new Error(/^text\/plain/.test(x.getResponseHeader('Content-Type')) ? await x.response.text()   // 우리 서버의 안내만 그대로 보여 줌 (중간 서버의 오류 화면은 HTML이라 뺌)
+          : L('변환하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'Conversion failed. Please try again shortly.')));
         x.onerror = () => no(new Error(L('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.', 'Could not reach the server. Please try again.')));
         x.send(file);
       });

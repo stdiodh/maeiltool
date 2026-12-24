@@ -29,7 +29,7 @@
     if (mode.get() === 'items') pool = list();
     else {
       const a = Math.ceil(+lo.value), b = Math.floor(+hi.value);
-      if (!isFinite(a) || !isFinite(b) || b < a) { res.innerHTML = `<p class="center">${L('범위를 확인하세요.', 'Check the range.')}</p>`; return; }
+      if (!isFinite(a) || !isFinite(b) || b < a) { res.innerHTML = `<p class="center">${L('끝 숫자를 시작 숫자와 같거나 크게 넣어 주세요.', 'The last number must be the same as or larger than the first.')}</p>`; return; }
       if (b - a > 1e5) { res.innerHTML = `<p class="center">${L('범위는 10만 개까지 넣을 수 있습니다.', 'Range up to 100,000 numbers.')}</p>`; return; }
       pool = Array.from({length: b - a + 1}, (_, i) => String(a + i));
     }

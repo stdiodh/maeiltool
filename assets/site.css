@@ -453,7 +453,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .wheel-pin{position:absolute;top:0;left:50%;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid #EF4444;transform:translateX(-50%);transform-origin:50% 0;z-index:2;filter:drop-shadow(0 2px 2px rgba(15,23,42,.35))}
 .wheel-res{min-height:40px;text-align:center;font-size:26px;font-weight:800;margin:14px 0 4px;color:var(--text);word-break:break-all}
 .wheel-res.pop{animation:pick-fin .5s ease-out}
-.check{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin:4px 0 6px;min-height:40px;cursor:pointer}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub);margin:4px 0 6px;min-height:44px;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--pri);flex:none}
 #hist li b{font-weight:700}
 /* BMI 막대: 15~40 구간, 단계별 색 */
@@ -1152,7 +1152,7 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 .prose p a,.prose li a,.prose td a,p.note a,.lead a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #conv:empty{min-height:441px}
 
-.lim-ns{display:flex;align-items:center;gap:8px;flex-basis:100%;font-size:14px;font-weight:600;color:var(--sub)}
+.lim-ns{display:flex;align-items:center;gap:8px;min-height:44px;flex-basis:100%;font-size:14px;font-weight:600;color:var(--sub)}
 .lim-ns input{width:20px;height:20px;accent-color:var(--pri)}
 .pomo{text-align:center;margin:4px 0 0;font-size:14.5px;color:var(--sub);line-height:1.6}
 .pomo b{color:var(--pri-text);margin-right:2px}.pomo.brk b{color:var(--good-text)}
@@ -1164,7 +1164,7 @@ h2.sub-h{font-size:17px;margin:22px 0 6px}
 .col>.card .gpa-row .inp select{padding-right:26px;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
 .gpa-del{font:inherit;font-size:20px;width:40px;height:46px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);cursor:pointer}
 .gpa-btns{margin:10px 0 4px;align-items:center}
-.ck-row{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--sub)}
+.ck-row{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14.5px;font-weight:600;color:var(--sub)}
 .ck-row input{width:20px;height:20px;accent-color:var(--pri)}
 @media (max-width:560px){.gpa-head{display:none}.gpa-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}
 .gpa-row .gpa-n{grid-column:1/-1}.col>.card .gpa-row .gpa-n input{min-height:42px;height:42px;padding:8px 10px;font-size:16px}}
@@ -1449,7 +1449,7 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 @media (max-width:480px){.lang summary span{display:none}.lang summary svg{display:block}html[lang=en] .top .nav a{font-size:14px;padding:0 4px}}   /* 휴대폰에선 언어 단추를 지구본만: 이름은 aria-label에 */
 @media (max-width:480px){.ticker{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 큰 휴대폰(430px)에서 환율 칸이 화면 밖으로 밀리지 않게 */
 /* 견적서·거래명세서 (/tools/quote/): 품목 줄 + A4 종이 미리보기. 종이는 다크 모드에서도 흰 종이 그대로 */
-.qt-head,.qt-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) 96px minmax(0,1.2fr) 40px;gap:6px;align-items:center}
+.qt-head,.qt-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) 96px minmax(0,1.2fr) 44px;gap:6px;align-items:center}
 .qt-head{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 6px}
 .qt-head span:nth-child(6){display:none}
 .qt-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1461,7 +1461,7 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .col>.card .qt-row .qt-q input.has-unit{padding-right:44px}
 .qt-amt{grid-column:2/-1;font-size:13px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;margin-top:-2px}
 .qt-amt:empty{display:none}
-.qt-del{font:inherit;font-size:20px;width:40px;height:46px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);cursor:pointer}
+.qt-del{font:inherit;font-size:20px;width:44px;height:46px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);cursor:pointer}
 .qt-row .qt-del{grid-column:6;grid-row:1}
 .qt-btns{margin:10px 0 16px}
 .qt-warn{color:var(--bad-text)}
@@ -1473,7 +1473,7 @@ html{scroll-padding-top:calc(var(--head) + 8px)}
 .qt-reset{margin-top:4px;gap:14px}
 #qt-print{display:none}
 @media (max-width:560px){.qt-head{display:none}
-  .qt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;padding:10px;border:1px solid var(--line);border-radius:14px}
+  .qt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding:10px;border:1px solid var(--line);border-radius:14px}
   .qt-no{display:none}.qt-row .qt-n{grid-column:1/3}.qt-row .qt-del{grid-column:3;grid-row:1}
   .qt-row .qt-s{grid-column:1/-1}.qt-row .qt-q{grid-column:1}.qt-row .qt-p{grid-column:2/-1}.qt-amt{grid-column:1/-1}}
 /* 똑똑 타일 (tiles.js): 진한 칸은 --pri(라이트 먹색, 다크 노랑), 밝은 칸은 옅은 판 */

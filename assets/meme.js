@@ -166,7 +166,7 @@
   $('#mshare').addEventListener('click', async () => {
     const file = new File([await blob()], 'maeiltool-meme.png', {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [file]})) {
-      try { await navigator.share({files: [file]}); } catch (e) { if (e.name !== 'AbortError') toast(L('공유하지 못했습니다', 'Could not share')); }
+      try { await navigator.share({files: [file]}); } catch (e) { if (e.name !== 'AbortError') toast(L('공유하지 못했습니다. 저장한 뒤 사진첩에서 보내 주세요', 'Could not share. Save it, then send it from your photos')); }
     } else { download(file, file.name); toast(L('이 브라우저는 바로 공유를 지원하지 않아 저장했습니다', 'Sharing is not supported here, so it was saved')); }
   });
   syncStyle();

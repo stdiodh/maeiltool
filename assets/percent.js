@@ -28,7 +28,7 @@
       const x = N(a), y = N(b);
       if (isNaN(x) || isNaN(y)) { out.textContent = '-'; note.textContent = ''; return; }
       const [v, n] = calcs[box.dataset.calc](x, y);
-      if (/-%$|^-$/.test(v)) { out.textContent = '-'; note.textContent = L('0으로는 나눌 수 없습니다', 'Cannot divide by zero'); return; }   // 0으로 나누면 -% 같은 이상한 표시 대신 안내
+      if (/-%$|^-$/.test(v)) { out.textContent = '-'; note.textContent = L('0으로는 나눌 수 없습니다. 0이 아닌 수를 넣어 주세요', 'Cannot divide by zero. Enter a number other than 0'); return; }   // 0으로 나누면 -% 같은 이상한 표시 대신 안내
       out.textContent = v; note.textContent = n;
     };
     [a, b].forEach(e => e.addEventListener('input', run));

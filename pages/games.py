@@ -72,7 +72,7 @@ EN_MAKE10 = dict(
     scripts=["make10.js"], game=True,
     ui=_ui(dict(score="Score", time="Time left", aria="Number board. Move with the arrow keys, press Space to start and confirm a box",
                 start="Play today's board", cover="Everyone plays the same board. A new one comes at midnight (KST)",
-                daily="Daily board (ranked)", practice="Practice", nameq="Name for the ranking (you only set it once)", nameph="2–10 characters", namego="Submit",
+                daily="Daily (ranked)", practice="Practice", nameq="Name for the ranking (you only set it once)", nameph="2–10 characters", namego="Submit",
                 nameskip="Don't submit", rankh="Today's ranking", loading="Loading the ranking", nickl="Your name on the ranking", save="Save", more="Show top 50", hint="Hint 3", quit="Stop", share="Challenge a friend", card="Save image")),
     content="""
 <h2>How to play</h2>
