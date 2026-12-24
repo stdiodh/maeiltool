@@ -113,6 +113,7 @@ class GameApi:
         try: d = json.loads(self.rfile.read(n))
         except ValueError: return self.send_json(400, {})
         if not isinstance(d, dict): return self.send_json(400, {})
+        if not all(isinstance(d.get(k), (str, type(None))) for k in ("tok", "diff", "g", "lang", "op")): return self.send_json(400, {})   # 표에서 찾는 값이라 목록이 오면 서버 오류가 남
         if path == "/api/daily":
             day = kst_day()
             return self.send_json(200, {"day": day, "board": make10.m10_board(m10_seed(day), day), "tok": start_token("make10", day)})

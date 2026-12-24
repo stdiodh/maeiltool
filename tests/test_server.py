@@ -70,6 +70,12 @@ class ServerTest(unittest.TestCase):
                 self.assertEqual(self.post(p, body)[0], 400, (p, body))
             self.assertEqual(self.post(p, b" " * 30000)[0], 403, p)
 
+    def test_lists_instead_of_text_are_refused(self):
+        for path in GAME_PATHS:
+            for k in ("tok", "diff", "g", "lang", "op"):
+                with self.subTest(path=path, field=k):
+                    self.assertEqual(self.post(path, {k: [1]})[0], 400)
+
     def test_wrong_values_are_refused(self):
         bad = {"tok": "20260101.1.AAAAAAAAAAAAAAAA", "d": DEV_A, "name": "가나", "moves": "x", "t": 1, "g": "merge", "diff": "easy", "lang": "ko", "ws": ["가"], "times": [200] * 5}
         for p in ("score", "sd", "ty", "pl", "rx", "jm"):
