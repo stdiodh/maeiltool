@@ -55,6 +55,8 @@ def jm_show(x):
 # ---- 짝 맞추기: 랭킹 판(20장)은 시작할 때마다 서버가 따로 섞고, 카드는 한 장씩 뒤집을 때만 알려 줌.
 # 화면 코드를 들여다봐도 답을 알 수 없고, 뒤집은 횟수는 서버가 셈. 점수 = 맞춘 시도 횟수 × 1000 + 초 (적을수록 위)
 MT_N = 20
+MT_HOURLY = 60   # 한 사람(IP)이 한 시간에 새로 여는 판 수 (판 3,000개 자리를 혼자 채우지 못하게)
+_mt_ips = collections.defaultdict(list)
 _mt, _mt_lock = {}, threading.Lock()   # 시작 표 → {"f": 카드 그림 번호들, "open": 먼저 뒤집은 칸, "got": 맞춘 칸, "moves": 두 장씩 뒤집은 횟수, "at": 마지막 손댄 시각}
 
 def mt_state(tok, now):
@@ -298,6 +300,7 @@ class GameApi:
 
     def match_post(self, d, now):
         # {tok} → 지금까지 맞춘 카드(이어서 하기). {tok, i} → i번 카드 그림, 두 번째 장이면 맞았는지와 횟수
+        if d.get("tok") not in _mt and over_limit(_mt_ips, client_ip(self), MT_HOURLY): return self.send_json(429, {})
         st = mt_state(d.get("tok"), now)
         if not st: return self.send_json(200, {"gone": True})
         i = d.get("i")
