@@ -51,7 +51,7 @@ def m10_layered(rng, layer=0.35):
     return g
 
 def m10_board(seed, day):
-    # seed: 날짜와 서버 비밀 키로 만든 값 (server.py). 키를 모르면 내일 판을 미리 알 수 없음
+    # seed: 날짜와 서버 비밀 키로 만든 값 (api/games.py). 키를 모르면 내일 판을 미리 알 수 없음
     rng = random.Random(seed)
     if day >= M10_V2_FROM: return m10_layered(rng)
     while True:
